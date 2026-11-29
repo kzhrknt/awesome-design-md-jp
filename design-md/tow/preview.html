@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: テー・オー・ダブリュー（TOW）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=IBM+Plex+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ルートは実サイトと同じ 62.5% ＝ 10px。1920〜375px の 13 幅すべてで動かない（実測 2026-11-29）。
+     実サイトの CSS には html{font-size} の宣言が 4 つあり
+       calc(7px + .625vw) / 1.1111111111vw / 4.2666666667vw / 62.5%
+     後勝ちで 62.5% だけが効いている（前の 3 つは旧テンプレートの残骸）。
+     ルートは動かないので、サイズは rem ではなく vw で直書きする。 */
+  html { font-size: 62.5%; }
+
+  :root {
+    /* === Colors（実装値） ===
+       実サイトの :root には雛形の既定値が大量に残っている。
+       ここには「実際に描画されている色」だけを置く。 */
+    --color-black:  #0b051a;   /* ★面 63 / 文字 17〜915 要素。CTA の面、本文の文字 */
+    --color-black-30: rgba(11, 5, 26, 0.3);   /* ★面 66 要素。セカンダリボタン */
+    --color-white:  #ffffff;   /* ★文字 480〜1401 要素（最多） */
+    --color-white-10: rgba(255, 255, 255, 0.1);   /* ★面 4〜31 要素。グラデ上のカード */
+    --color-white-40: rgba(255, 255, 255, 0.4);
+    --color-purple: #613ebc;   /* ★文字 1 要素（about の OUR DNA） */
+
+    /* グラデーションの元。実サイトは --color2 が「90,90,1595」と書かれている
+       （255 を超える不正値。正しくは 90,90,159）。ここは正しい値で持つ。 */
+    --color1: 197, 79, 143;   /* マゼンタ */
+    --color2: 90, 90, 159;    /* インディゴ */
+
+    /* === Fonts ===
+       和文と欧文で 2 スタック。欧文スタックは和文を受け皿に持つ。
+       実サイトは typesquare.js を読み込むが、フォントファイルは 80 件すべて
+       fonts.gstatic.com（Figtree と IBM Plex Sans JP）で、和文 Web フォントは配信していない。 */
+    --font-family-sans: "IBM Plex Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    --font-family-eng:  "Figtree", "IBM Plex Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+
+    /* 宣言のみで可視 0（雛形の既定値・再現しない）:
+         --color-bg: #0a0a0f;  --color-accent: #00d4ff;  --color-accent-secondary: #7c3aed;
+         --glow-accent: 0 0 20px rgba(0,212,255,.4);  --color-code-bg: #1e1e3a;
+         --font-family-mono: "JetBrains Mono","Fira Code",monospace;
+         --font-family-base: "Noto Sans JP",sans-serif;   ← フォント要求も 0 件
+         --font-size-base: 16px;  --color-card-shadow: rgba(0,0,0,.3); */
+
+    /* === Weights ===
+       実サイトは 700 ではなく 600 を「bold」と定義する。実測でも 600 が最多（328 要素）。 */
+    --font-weight-regular: 400;
+    --font-weight-bold:    600;
+
+    /* === Radius ===
+       変数は --radius-sm: 4px / md: 8px / lg: 16px だが、実装は 5px / 10px / 20px。 */
+    --r:     5px;    /* ボタン・カード。実測 196 要素 */
+    --r-lg:  10px;   /* about の大きな面。実測 6〜7 要素 */
+    --r-tag: 20px;   /* タグ。実測 80 要素 */
+
+    /* === Spacing（vw） ===
+       余白も vw で取る。px の --spacing-* は雛形側で可視 0。 */
+    --site-padding:    7.93651vw;
+    --site-padding-sm: 7.69231vw;
+    --site-padding-xs: 5.12821vw;
+    --site-margin-lg: 10.58201vw;
+    --site-margin-md:  5.29101vw;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    color: var(--color-white);
+    font-family: var(--font-family-sans);
+    font-feature-settings: "palt";      /* ← ここ 1 行だけ。トップで 2323 要素に継承される */
+    -ms-font-feature-settings: normal;
+    font-kerning: normal;
+    font-size: 1rem;                    /* = 10px */
+    line-height: 10px;                  /* 比率 1.00。本文ブロックは必ず宣言し直す */
+    /* letter-spacing の宣言は無い。可視 496/496 要素が normal */
+    /* 面は body 自身の background。background-attachment: fixed を使うと
+       fullPage 撮影でビューポート分しか塗られず、以降が白地＋白文字になる（2026-11-29 に踏んだ）。 */
+    background-color: rgb(140, 84, 151);
+    background-image:
+      radial-gradient(circle at 14% 18%, rgba(var(--color2), 0.75) 0, rgba(var(--color2), 0) 34%),
+      radial-gradient(circle at 86% 42%, rgba(var(--color1), 0.75) 0, rgba(var(--color1), 0) 34%),
+      radial-gradient(circle at 24% 78%, rgba(var(--color1), 0.6) 0, rgba(var(--color1), 0) 30%),
+      linear-gradient(40deg, rgb(90, 90, 159), rgb(197, 79, 143));
+    background-repeat: no-repeat;
+  }
+
+  /* HEADER */
+  .header { position: sticky; top: 0; z-index: 10; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px); }
+  .header-inner { display: flex; align-items: center; gap: 2.4vw; padding: 1.2vw var(--site-padding-xs); }
+  .logo { font-family: var(--font-family-eng); font-size: 1.2vw; font-weight: 700; line-height: 1.1; color: var(--color-black); text-decoration: none; }
+  .header-nav { display: flex; gap: 1.6vw; margin-left: auto; }
+  .header-nav a { font-family: var(--font-family-eng); font-size: 0.9333vw; font-weight: 700; line-height: 1.0; color: var(--color-black); text-decoration: none; }
+  .cta-head {
+    font-family: var(--font-family-eng); font-size: 0.9333vw; font-weight: 700; line-height: 1.0;
+    color: var(--color-white); background: var(--color-black);
+    border-radius: var(--r); padding: 10px 20px; text-decoration: none; box-shadow: none;
+  }
+
+  /* HERO */
+  .hero { padding: 7vw var(--site-padding-xs) 5vw; }
+  .hero h1 { font-size: 8vw; font-weight: 600; line-height: 1.1; color: rgba(255, 255, 255, 0.55); margin: 0 0 2vw; }
+  .hero .statement { max-width: 34vw; margin-left: auto; font-size: 1.0667vw; font-weight: 400; line-height: 2.0; text-align: right; }
+
+  /* SECTIONS */
+  .section { padding: 5vw var(--site-padding-xs); }
+  .section-label { font-family: var(--font-family-eng); font-size: 0.8vw; font-weight: 600; line-height: 1.0; color: rgba(255, 255, 255, 0.7); margin-bottom: 0.6vw; }
+  .section-title { font-size: 4vw; font-weight: 600; line-height: 1.1; margin: 0 0 1.4vw; }
+  .section-lead { font-size: 1.2vw; font-weight: 400; line-height: 1.5; margin: 0 0 2.4vw; max-width: 62vw; }
+  .note { font-size: 0.9333vw; line-height: 1.5; color: rgba(255, 255, 255, 0.82); max-width: 62vw; margin-top: 1.2vw; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8vw; background: rgba(255, 255, 255, 0.14); padding: 0.1em 0.4em; border-radius: 3px; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 20px; }
+  .swatch { border-radius: var(--r); overflow: hidden; background: rgba(255, 255, 255, 0.1); }
+  .swatch-chip { height: 76px; }
+  .swatch-body { padding: 14px 16px; }
+  .swatch-name { font-size: 0.9333vw; font-weight: 600; line-height: 1.4; }
+  .swatch-hex { font-family: ui-monospace, Menlo, monospace; font-size: 0.8vw; line-height: 1.5; color: rgba(255, 255, 255, 0.78); margin-top: 3px; }
+  .swatch-use { font-size: 0.8vw; line-height: 1.5; color: rgba(255, 255, 255, 0.78); margin-top: 7px; }
+
+  /* GRADIENTS */
+  .grad-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+  .grad { border-radius: var(--r-lg); overflow: hidden; background: rgba(255, 255, 255, 0.1); }
+  .grad-chip { height: 120px; }
+  .grad-body { padding: 14px 16px; }
+  .grad-name { font-size: 0.9333vw; font-weight: 600; line-height: 1.4; }
+  .grad-val { font-family: ui-monospace, Menlo, monospace; font-size: 0.7vw; line-height: 1.6; color: rgba(255, 255, 255, 0.78); margin-top: 5px; word-break: break-all; }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 22vw 1fr; gap: 2vw; align-items: baseline; padding: 1.6vw 0; border-bottom: 1px solid rgba(255, 255, 255, 0.22); }
+  .type-meta { font-family: ui-monospace, Menlo, monospace; font-size: 0.75vw; line-height: 1.8; color: rgba(255, 255, 255, 0.78); }
+  .type-meta b { display: block; font-family: var(--font-family-sans); font-size: 0.9333vw; font-weight: 600; color: var(--color-white); }
+  .t-xl   { font-size: 8vw;      font-weight: 600; line-height: 1.1; }
+  .t-lg   { font-size: 6vw;      font-weight: 600; line-height: 1.1; }
+  .t-h2   { font-size: 4vw;      font-weight: 600; line-height: 1.1; }
+  .t-h3   { font-size: 2.4vw;    font-weight: 600; line-height: 1.3; }
+  .t-lead { font-size: 1.3333vw; font-weight: 400; line-height: 1.5; }
+  .t-body { font-size: 1.2vw;    font-weight: 400; line-height: 1.5; }
+  .t-sm   { font-size: 1.0667vw; font-weight: 600; line-height: 1.5; }
+  .t-nav  { font-size: 0.9333vw; font-weight: 700; line-height: 1.0; }
+  .t-cap  { font-size: 0.8vw;    font-weight: 600; line-height: 1.5; }
+  .t-credit { font-size: 0.6777vw; font-weight: 400; line-height: 1.4; color: rgba(255, 255, 255, 0.82); }
+
+  .weights { display: flex; gap: 2vw; flex-wrap: wrap; align-items: baseline; margin-bottom: 1.4vw; }
+  .weights div { font-size: 1.6vw; line-height: 1.4; }
+
+  /* palt デモ */
+  .palt-demo { display: grid; gap: 12px; max-width: 62vw; }
+  .palt-demo .row { padding: 14px 18px; background: rgba(255, 255, 255, 0.1); border-radius: var(--r); }
+  .palt-demo .k { font-family: ui-monospace, Menlo, monospace; font-size: 0.75vw; line-height: 1.6; color: rgba(255, 255, 255, 0.78); display: block; margin-bottom: 5px; }
+  .palt-demo .v { font-size: 1.9vw; font-weight: 600; line-height: 1.4; }
+  .palt-demo .v.off  { font-feature-settings: normal; }
+  .palt-demo .v.halt { font-feature-settings: "halt"; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  .card { background: rgba(255, 255, 255, 0.1); border-radius: var(--r); overflow: hidden; box-shadow: none; }
+  .card-thumb { height: 150px; background: linear-gradient(135deg, rgb(82, 78, 200) 0%, rgb(198, 7, 165) 100%); }
+  .card-body { padding: 20px 22px 24px; }
+  .card .date { font-family: var(--font-family-eng); font-size: 0.8vw; font-weight: 600; line-height: 1.5; color: rgba(255, 255, 255, 0.78); }
+  .card h4 { font-size: 1.2vw; font-weight: 600; line-height: 1.5; margin: 8px 0 10px; }
+  .card .client { font-size: 0.6777vw; font-weight: 400; line-height: 1.4; color: rgba(255, 255, 255, 0.82); }
+  .tags { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .tag { font-size: 0.8vw; font-weight: 600; line-height: 1.5; background: rgba(11, 5, 26, 0.3); color: var(--color-white); border-radius: var(--r-tag); padding: 5px 14px; }
+
+  /* BUTTONS */
+  .btn-row { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--font-family-eng); font-size: 0.9333vw; font-weight: 700; line-height: 1.0;
+    letter-spacing: normal; font-feature-settings: "palt";
+    color: var(--color-white); background: var(--color-black);
+    border: none; border-radius: var(--r); padding: 10px 20px;
+    text-decoration: none; cursor: pointer; box-shadow: none;
+  }
+  .btn--sub { background: rgba(11, 5, 26, 0.3); font-family: var(--font-family-sans); }
+  .btn--grad { background: linear-gradient(114deg, rgb(82, 78, 200) -3.11%, rgb(198, 7, 165) 97.57%); font-size: 2.4vw; padding: 2.4vw 2.4vw; }
+  .btn.is-focus { outline: 3px solid var(--color-white); outline-offset: 3px; }
+
+  /* GRADIENT TEXT（about の大見出し） */
+  .grad-text {
+    font-family: var(--font-family-eng);
+    font-size: 8vw; font-weight: 600; line-height: 1.1;
+    background-image: linear-gradient(102deg, rgb(207, 204, 232) 5.86%, rgb(232, 203, 228) 30.77%, rgb(232, 203, 229) 103.19%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    display: inline-block;
+  }
+
+  /* RADIUS DEMO。低彩度どうしを並べないよう、地より明確に明るい面で見せる */
+  .demo-row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .demo-box { width: 200px; height: 118px; background: rgba(255, 255, 255, 0.92); color: var(--color-black); display: flex; align-items: center; justify-content: center; font-size: 0.9333vw; line-height: 1.5; text-align: center; padding: 12px; }
+  .demo-box.r5  { border-radius: var(--r); }
+  .demo-box.r10 { border-radius: var(--r-lg); }
+  .demo-box.r20 { border-radius: var(--r-tag); }
+  .demo-box.r50 { border-radius: 50%; width: 118px; }
+
+  /* SCROLL ラベル（縦組みの唯一の用例） */
+  .scroll-demo { display: inline-flex; align-items: center; gap: 12px; }
+  .scroll-demo .label { writing-mode: vertical-lr; font-family: var(--font-family-eng); font-size: 0.8vw; line-height: 1.0; color: rgba(255, 255, 255, 0.82); }
+  .scroll-demo .bar { width: 1px; height: 64px; background: rgba(255, 255, 255, 0.4); }
+
+  /* FOOTER */
+  .footer { background: var(--color-black); }
+  .footer-inner { padding: 4vw var(--site-padding-xs); }
+  .footer h3 { font-family: var(--font-family-eng); font-size: 1.2vw; font-weight: 700; line-height: 1.4; margin: 0 0 10px; color: var(--color-white); }
+  .footer p { font-size: 0.8vw; line-height: 1.5; color: rgba(255, 255, 255, 0.78); margin: 0; }
+
+  /* 767px 以下はモバイル。h2 は 10vw、本文は 3vw に切り替わり、
+     デスクトップ（768px の 8.192px）より大きくなる */
+  @media screen and (max-width: 767px) {
+    .card-grid { grid-template-columns: 1fr; }
+    .type-row { grid-template-columns: 1fr; }
+    .hero h1, .t-xl, .grad-text { font-size: 14vw; }
+    .t-lg { font-size: 12vw; }
+    .section-title, .t-h2 { font-size: 10vw; }
+    .t-h3 { font-size: 6vw; }
+    .hero .statement, .section-lead, .t-body, .t-lead, .card h4 { font-size: 3vw; max-width: none; text-align: left; }
+    .note, .swatch-use, .swatch-hex, .swatch-name, .t-sm, .t-nav, .t-cap, .tag,
+    .btn, .cta-head, .header-nav a, .logo, .section-label, .type-meta, .type-meta b,
+    .card .date, .card .client, .t-credit, .demo-box, .footer p, .footer h3, code,
+    .palt-demo .k, .grad-name, .grad-val { font-size: 3vw; }
+    .palt-demo .v { font-size: 5vw; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#">TOW</a>
+    <nav class="header-nav">
+      <a href="#colors">ABOUT US</a>
+      <a href="#typography">SERVICE</a>
+      <a href="#components">WORKS</a>
+    </nav>
+    <a class="cta-head" href="#">CONTACT US</a>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>新しい時代の<br>体験を創る</h1>
+  <p class="statement">どんなに時代が変化しても人と人が存在する限り、「体験」は自由自在にかたちや役割を変え、生活者や社会に寄り添い、人のココロとカラダを動かす。我々は、リアルやデジタルなど様々な方法を駆使し、「体験」を創り出し、人々に感動や共感、ワクワクを届け続ける。</p>
+</section>
+
+<section class="section" id="colors">
+  <div class="section-label">01 / COLORS</div>
+  <h2 class="section-title">面はグラデーション、色は 2 つ</h2>
+  <p class="section-lead">文字色は <b>白</b>と <b><code>#0b051a</code></b> の 2 色だけ。地はピンク〜インディゴのグラデーションで、カードは白 10% を重ねる。</p>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#0b051a"></div><div class="swatch-body"><div class="swatch-name">Black ★</div><div class="swatch-hex">#0b051a</div><div class="swatch-use">CTA の面、白地での文字。面 63 / 文字 17〜915 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:rgba(11,5,26,0.3)"></div><div class="swatch-body"><div class="swatch-name">Black 30% ★</div><div class="swatch-hex">rgba(11, 5, 26, 0.3)</div><div class="swatch-use">セカンダリボタン、タグ。面 66 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#ffffff"></div><div class="swatch-body"><div class="swatch-name">White ★</div><div class="swatch-hex">#ffffff</div><div class="swatch-use">グラデ上の文字。480〜1401 要素で最多</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:rgba(255,255,255,0.1)"></div><div class="swatch-body"><div class="swatch-name">White 10% ★</div><div class="swatch-hex">rgba(255, 255, 255, 0.1)</div><div class="swatch-use">グラデ上のカード。面 4〜31 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#613ebc"></div><div class="swatch-body"><div class="swatch-name">Purple ★</div><div class="swatch-hex">#613ebc</div><div class="swatch-use">about の <code>OUR DNA</code> 1 要素のみ</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#00d4ff"></div><div class="swatch-body"><div class="swatch-name">Accent（使わない）</div><div class="swatch-hex">#00d4ff</div><div class="swatch-use"><b>ダークテーマ雛形の既定値。</b>2 ページとも可視 0</div></div></div>
+  </div>
+
+  <h3 class="section-title" style="font-size:2.4vw;margin-top:4vw">グラデーションがこのサイトの主役</h3>
+  <p class="note" style="margin-bottom:2vw"><b>角度と停止位置を丸めない。</b><code>40deg</code> / <code>102deg</code> / <code>114deg</code>、<code>5.86%</code> / <code>30.77%</code> / <code>103.19%</code> / <code>-3.11%</code> / <code>97.57%</code> をそのまま写す。</p>
+  <div class="grad-grid">
+    <div class="grad"><div class="grad-chip" style="background:linear-gradient(40deg, rgb(90,90,159), rgb(197,79,143))"></div><div class="grad-body"><div class="grad-name">ヒーロー全面 ★</div><div class="grad-val">linear-gradient(40deg, rgb(90,90,159), rgb(197,79,143))</div></div></div>
+    <div class="grad"><div class="grad-chip" style="background:radial-gradient(circle, rgba(197,79,143,0.8) 0px, rgba(197,79,143,0) 50%)"></div><div class="grad-body"><div class="grad-name">光の玉・マゼンタ ★（3 要素）</div><div class="grad-val">radial-gradient(circle, rgba(197,79,143,.8) 0px, rgba(197,79,143,0) 50%)</div></div></div>
+    <div class="grad"><div class="grad-chip" style="background:radial-gradient(circle, rgba(90,90,159,0.8) 0px, rgba(90,90,159,0) 50%)"></div><div class="grad-body"><div class="grad-name">光の玉・インディゴ ★（2 要素）</div><div class="grad-val">radial-gradient(circle, rgba(90,90,159,.8) 0px, rgba(90,90,159,0) 50%)</div></div></div>
+    <div class="grad"><div class="grad-chip" style="background:linear-gradient(114deg, rgb(82,78,200) -3.11%, rgb(198,7,165) 97.57%)"></div><div class="grad-body"><div class="grad-name">about の CTA ★</div><div class="grad-val">linear-gradient(114deg, rgb(82,78,200) -3.11%, rgb(198,7,165) 97.57%)</div></div></div>
+  </div>
+  <p class="note">グラデーションの元になる CSS 変数のうち <b><code>--color2</code> は実サイトで <code>90,90,1595</code> と書かれている</b>（255 を超える不正値）。<code>rgb()</code> に渡すと色が出ない。<b>再現では <code>90, 90, 159</code> と書く。</b></p>
+</section>
+
+<section class="section" id="typography">
+  <div class="section-label">02 / TYPOGRAPHY</div>
+  <h2 class="section-title">字間は足さず、palt で詰める</h2>
+  <p class="section-lead">和文は <b>IBM Plex Sans JP</b>、欧文は <b>Figtree</b>（可変 <code>300..900</code>）。<code>letter-spacing</code> は<b>可視 496 要素中 496 要素が <code>normal</code></b>。詰めは <code>body</code> の <code>font-feature-settings: "palt"</code> 1 行が担う。</p>
+
+  <div class="weights">
+    <div style="font-weight:400">400 — 新しい時代の体験を創る</div>
+    <div style="font-weight:500">500 — 新しい時代の体験を創る</div>
+    <div style="font-weight:600">600（既定の bold）— 新しい時代の体験を創る</div>
+    <div style="font-weight:700">700 — 新しい時代の体験を創る</div>
+  </div>
+  <p class="note" style="margin-bottom:2vw"><code>--font-weight-bold: 600</code> と定義されており、実測でも <b>600 が 328 要素で最多</b>。IBM Plex Sans JP は 300/400/500/600/700 の 5 本なので、<b>800 と 900 は合成太字になる</b>。</p>
+
+  <div class="type-row"><div class="type-meta"><b>about の巨大見出し</b>8vw（1440px で 115.2px）<br>600 / 1.1<br>1 文字ずつ span に割る</div><div class="t-xl">ABOUT</div></div>
+  <div class="type-row"><div class="type-meta"><b>セクション見出し（about）</b>6vw（86.4px）/ 600 / 1.1</div><div class="t-lg">SERVICE</div></div>
+  <div class="type-row"><div class="type-meta"><b>ページ見出し</b>4vw（57.6px）/ 600 / 1.1</div><div class="t-h2">新しい時代の体験を創る</div></div>
+  <div class="type-row"><div class="type-meta"><b>中見出し</b>2.4vw（34.56px）/ 600 / 1.3</div><div class="t-h3">プロモーションとリアルエンタメ</div></div>
+  <div class="type-row"><div class="type-meta"><b>導入文</b>1.3333vw（19.2px）/ 400 / 1.5</div><div class="t-lead">TOWグループは、体験デザインを起点に</div></div>
+  <div class="type-row"><div class="type-meta"><b>本文</b>1.2vw（17.28px）/ 400 / <b>1.5</b></div><div class="t-body">クライアントの課題と生活者のニーズを照らし合わせ、リアルとデジタルをシームレスに統合する力、そしてプロジェクトを成功にリードするプロデュース力で応える。</div></div>
+  <div class="type-row"><div class="type-meta"><b>リード</b>1.0667vw（15.36px）/ 600 / 1.5</div><div class="t-sm">体験価値をコアに、人のココロとカラダを動かす。</div></div>
+  <div class="type-row"><div class="type-meta"><b>ナビ・CTA</b>0.9333vw（13.44px）/ 700 / <b>1.0</b></div><div class="t-nav">CONTACT US</div></div>
+  <div class="type-row"><div class="type-meta"><b>ラベル</b>0.8vw（11.52px）/ 600 / 1.5</div><div class="t-cap">体験をコアに人のココロとカラダを動かす</div></div>
+  <div class="type-row"><div class="type-meta"><b>クレジット</b>0.6777vw（9.76px）/ 400 / 1.4</div><div class="t-credit">スターバックス コーヒー ジャパン 株式会社</div></div>
+
+  <h3 class="section-title" style="font-size:2.4vw;margin-top:4vw">palt は効き、halt は効かない</h3>
+  <p class="note" style="margin-bottom:2vw">実スタック・40px・weight 600 での実測: <code>normal</code> <b>794.81px</b> → <code>"palt"</code> <b>740.92px</b>（<b>−6.8%</b>）／ <code>"halt"</code> <b>794.81px</b>（<b>0.0%</b>）。<b>IBM Plex Sans JP は <code>halt</code> テーブルを持たない</b>ので、書いてもエラーも警告も出ずに無視される。</p>
+  <div class="palt-demo">
+    <div class="row"><span class="k">実サイトどおり（body の "palt"）</span><span class="v">プロモーションとリアルエンタメを横断する。</span></div>
+    <div class="row"><span class="k">normal（+6.8% 広い）</span><span class="v off">プロモーションとリアルエンタメを横断する。</span></div>
+    <div class="row"><span class="k">"halt"（normal と完全に同じ・効かない）</span><span class="v halt">プロモーションとリアルエンタメを横断する。</span></div>
+  </div>
+
+  <h3 class="section-title" style="font-size:2.4vw;margin-top:4vw">グラデ文字（about の大見出し）</h3>
+  <p class="note" style="margin-bottom:1.6vw"><code>background-clip: text</code> で文字そのものにグラデーションを流す（実測 8 要素）。</p>
+  <div class="grad-text">OUR DNA</div>
+
+  <h3 class="section-title" style="font-size:2.4vw;margin-top:4vw">縦組みは SCROLL ラベルだけ</h3>
+  <p class="note" style="margin-bottom:1.6vw"><code>writing-mode: vertical-lr</code> は <b>2 要素</b>（<code>SCROLL</code> と <code>PAGE TOP</code>）。本文の縦組みではないので、<b>「縦組みのサイト」として再現しない</b>。</p>
+  <div class="scroll-demo"><span class="label">SCROLL</span><span class="bar"></span></div>
+</section>
+
+<section class="section" id="components">
+  <div class="section-label">03 / COMPONENTS</div>
+  <h2 class="section-title">角丸 5px、影は 0 種</h2>
+  <p class="section-lead">変数は <code>--radius-sm: 4px</code> / <code>md: 8px</code> / <code>lg: 16px</code> だが、<b>実装は 5px / 10px / 20px</b>。影は 2 ページとも 1 つも無い。</p>
+
+  <div class="btn-row" style="margin-bottom:3vw">
+    <a class="btn" href="#">CONTACT US</a>
+    <a class="btn btn--sub" href="#">ALL TOPICS</a>
+    <a class="btn is-focus" href="#">フォーカス状態</a>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-thumb"></div>
+      <div class="card-body">
+        <div class="date">2026.11.16</div>
+        <h4>人気IPを起点にした体験設計</h4>
+        <div class="client">株式会社ポケモン</div>
+        <div class="tags"><span class="tag">#プロデュース</span><span class="tag">#イベント</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-thumb" style="background:linear-gradient(135deg, rgb(90,90,159) 0%, rgb(197,79,143) 100%)"></div>
+      <div class="card-body">
+        <div class="date">2026.10.13</div>
+        <h4>スポーツ観戦をリアルエンタメに</h4>
+        <div class="client">一般社団法人日本自動車工業会</div>
+        <div class="tags"><span class="tag">#スポーツ</span><span class="tag">#デジタル</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-thumb" style="background:linear-gradient(135deg, rgb(198,7,165) 0%, rgb(82,78,200) 100%)"></div>
+      <div class="card-body">
+        <div class="date">2026.09.28</div>
+        <h4>100日間、人が集まり続ける場</h4>
+        <div class="client">スターバックス コーヒー ジャパン 株式会社</div>
+        <div class="tags"><span class="tag">#空間</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-row" style="margin-top:3vw">
+    <div class="demo-box r5">radius 5px<br>ボタン・カード（196 要素）</div>
+    <div class="demo-box r10">radius 10px<br>about の大きな面</div>
+    <div class="demo-box r20">radius 20px<br>タグ（80 要素）</div>
+    <div class="demo-box r50">50%<br>アイコン</div>
+  </div>
+  <p class="note"><b>影を足さない。</b><code>--color-card-shadow: rgba(0,0,0,.3)</code> と <code>--glow-accent</code> / <code>--glow-accent-strong</code> / <code>--glow-secondary</code> は宣言されているが、2 ページとも可視 0。階層は <b>(a) グラデーションの明暗 (b) 白 10% の面 (c) 光の玉</b> で作る。</p>
+</section>
+
+<section class="section">
+  <div class="section-label">04 / RESPONSIVE</div>
+  <h2 class="section-title">ルートは固定、要素が vw で動く</h2>
+  <p class="section-lead"><code>html { font-size: 62.5% }</code> ＝ 10px は <b>1920〜375px の 13 幅すべてで動かない</b>。動くのは要素側の <code>vw</code>。</p>
+  <div class="type-row"><div class="type-meta"><b>崖は 768 → 767px の 1 箇所</b></div><div class="t-body"><code>h2</code> は <b>48px → 76.7px（1.60 倍）</b>、<code>h3</code> / <code>p</code> は <b>8.192px → 23.01px（2.81 倍）</b>。タブレット帯（768〜1023px）の本文は 8〜11px まで縮み、<b>モバイルの方が文字が大きい</b>。</div></div>
+  <div class="type-row"><div class="type-meta"><b>流体の書き方が 3 通り</b></div><div class="t-body"><code>clamp(1.4rem, 1.066667vw, 1.8rem)</code> ／ <code>max(3.4666666667vw, 13px)</code> ／ 下限なしの <code>2.5vw</code> 直書きが同じページに混在する。</div></div>
+  <div class="type-row"><div class="type-meta"><b>主ブレークポイント</b></div><div class="t-body"><code>(max-width: 767px)</code> が <b>340 件</b>で圧倒的。<code>min-width: 769px</code>（29 件）と <code>max-width: 768px</code>（7 件）も混在するので、768px ちょうどが抜ける組み合わせがある。</div></div>
+  <div class="type-row"><div class="type-meta"><b>余白も vw</b></div><div class="t-body"><code>--site-padding: 7.93651vw</code> / <code>--site-padding-sm: 7.69231vw</code> / <code>--site-padding-xs: 5.12821vw</code> / <code>--site-margin-lg: 10.58201vw</code>。px の <code>--spacing-*</code>（4/8/16/64/96px）は雛形側で可視 0。</div></div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <h3>TOW Co., Ltd.</h3>
+    <p>実測日 2026-11-29 / 対象 https://tow.co.jp/ , https://tow.co.jp/about/<br>
+    このプレビューは DESIGN.md の値をそのまま当てた再現です。雛形の既定トークン（<code>--color-accent</code> 等）と <code>--font-family-base: "Noto Sans JP"</code> は実サイトで可視 0・フォント要求 0 件のため再現していません。</p>
+  </div>
+</footer>
+
+</body>
+</html>

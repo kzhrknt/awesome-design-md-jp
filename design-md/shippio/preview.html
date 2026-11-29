@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: Shippio（シッピオ）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* ルートは実サイトと同じ 16px。1920〜375px の 13 幅すべてで動かない（実測 2026-11-29）。
+     動くのは body だけで、1200px 以下を clamp で 14px まで連続的に縮める。 */
+  html { font-size: 16px; }
+
+  :root {
+    /* === Colors ===
+       実サイトの :root 宣言をそのまま写した（自社トークン 11 個）。
+       可視で確認できたものに ★ を付けている。 */
+    --navy:             #000665;   /* ★面 9〜14 / 文字 6〜10 要素。本文中の大ボタン・見出し */
+    --blue:             #3a49d1;   /* ★面 4 要素。ヘッダー右上の CTA 専用 */
+    --dark-blue:        #0d1597;   /* 宣言のみ。2 ページとも可視 0 */
+    --middle-blue:      #c4cff9;   /* 宣言のみ */
+    --light-blue:       #eff3ff;   /* ★面 5〜7 要素。セクションの地色 */
+    --super-light-blue: #f2f5f9;   /* 宣言のみ */
+    --green:            #2ae61e;   /* ★線にだけ出る。面・文字としては可視 0 要素 */
+    --black:            #111111;   /* ★本文 19〜21 要素 */
+    --gray:             #757575;   /* ★日付・補足 5 要素 */
+    --white:            #ffffff;
+
+    /* === clamp ミックスインが body に展開する変数（実サイトそのまま） ===
+       --clamp-preffered-value は実サイトのタイプミス（正しくは preferred）。
+       --clamp-max: の上書きは CSS 全文で 46 箇所あり、要素ごとに別レンジを当てる。 */
+    --clamp-root-font-size: 16;
+    --clamp-viewport-min:  375;
+    --clamp-viewport-max: 1200;
+    --clamp-min: 14;
+    --clamp-max: 16;
+
+    /* lh 単位でハーフレディングを打ち消す。CSS 全文で 4 回使われている（死に変数ではない） */
+    --leading-trim: calc((1em - 1lh) / 2);
+
+    /* === Font ===
+       和文も欧文もこの 1 スタックだけ。可視 61/61 要素（トップ）。
+       実サイトは Roboto も宣言しているが、トップではフォント要求 0 件・可視 0 要素。 */
+    --font: "Noto Sans JP", sans-serif;
+
+    /* === Letter spacing ===
+       body に px の絶対値で 1 回だけ書く。em ではないので body の流体に追従しない。 */
+    --ls: 0.4px;
+    --ls-note: 0.2px;
+
+    /* === Radius ===
+       8px が唯一。ピルは 99px でも 999px でもなく 9990px と書く。 */
+    --r: 8px;
+    --r-pill: 9990px;
+
+    /* === Shadow ===
+       実質 2 種、それぞれ 1 要素だけ。カードにもボタンにも付けない。 */
+    --shadow-header: rgba(58, 62, 70, 0.25) 0px 1px 4px 0px;
+    --shadow-modal:  rgba(0, 0, 0, 0.2) 0px 5px 40px 0px;
+
+    --container: 1324px;      /* トップ。読み物（about）は 976px に絞る */
+    --container-read: 976px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--white);        /* 実サイトは html/body ともに塗り指定なし＝UA 既定の白 */
+    color: var(--black);
+    font-family: var(--font);
+    letter-spacing: var(--ls);        /* ← ここ 1 行だけ。全要素に px のまま降りる */
+    /* body だけが 1200px 以下で 14px まで連続的に縮む。崖は 1 箇所も無い */
+    font-size: clamp(14px, calc(14px + 2 * ((100vw - 375px) / 825)), 16px);
+    /* line-height の宣言は無い。実サイトも最多 48〜49 要素が normal（UA 既定） */
+  }
+
+  /* HEADER */
+  .header { position: sticky; top: 0; z-index: 10; background: var(--white); box-shadow: var(--shadow-header); }
+  .header-inner { display: flex; align-items: center; gap: 32px; max-width: var(--container); margin: 0 auto; padding: 16px 24px; }
+  .logo { font-size: 24px; font-weight: 700; color: var(--navy); text-decoration: none; letter-spacing: var(--ls); }
+  .header-nav { display: flex; gap: 24px; margin-left: auto; }
+  .header-nav a {
+    font-size: 18px; font-weight: 700; color: var(--black); text-decoration: none;
+    letter-spacing: var(--ls); padding: 5px 0;
+    /* アンダーラインは border-bottom ではなく 1 色の linear-gradient を background-image に当てる */
+    background-image: linear-gradient(var(--green), var(--green));
+    background-repeat: no-repeat; background-position: 0 100%; background-size: 0 3px;
+    transition: background-size .3s;
+  }
+  .header-nav a.is-current { background-size: 100% 3px; }
+  .cta-head {
+    background: var(--blue); color: var(--white); font-size: 16px; font-weight: 700;
+    line-height: normal; letter-spacing: var(--ls); border-radius: var(--r);
+    border: none; padding: 8px 16px; text-decoration: none; box-shadow: none;
+  }
+
+  /* SECTIONS */
+  .section { max-width: var(--container); margin: 0 auto; padding: 72px 24px; }
+  .section-alt { background: var(--light-blue); }
+  .section-alt .section-inner { max-width: var(--container); margin: 0 auto; padding: 72px 24px; }
+  .section-read { max-width: var(--container-read); margin: 0 auto; padding: 72px 24px; }
+  .section-label { font-size: 10px; font-weight: 700; color: var(--gray); letter-spacing: var(--ls); margin-bottom: 8px; }
+  .section-title { font-size: 42px; font-weight: 700; line-height: 1.40; color: var(--navy); margin: 0 0 16px; }
+  .section-lead { font-size: 24px; font-weight: 400; line-height: 1.20; margin: 0 0 32px; max-width: 880px; }
+  .note { font-size: 14px; line-height: 1.88; color: var(--gray); max-width: 880px; margin-top: 16px; }
+  code { font-size: 12px; background: var(--super-light-blue); padding: 1px 5px; border-radius: 2px; letter-spacing: 0; }
+
+  /* HERO */
+  .hero {
+    /* 実サイトは slick の背景画像（fv-01〜03-1440.webp 1440x812）が 3 枚切り替わる。
+       ここでは写真の代役として 2 枚重ねのグラデーションを要素自身の background-image に持たせる。 */
+    background-image:
+      linear-gradient(rgba(0, 6, 101, 0.45), rgba(0, 6, 101, 0.55)),
+      linear-gradient(135deg, #1b2a5e 0%, #35508f 45%, #7d8fb5 100%);
+    background-size: cover;
+    padding: 96px 24px 72px;
+  }
+  .hero-inner { max-width: var(--container); margin: 0 auto; }
+  .hero h1 { font-size: 60px; font-weight: 700; line-height: 1.40; color: var(--white); margin: 0 0 12px; }
+  .hero p { font-size: 24px; font-weight: 400; line-height: 1.20; color: var(--white); margin: 0 0 20px; }
+  .hero .rule { width: 244px; height: 8px; background: var(--green); }
+  .hero-card {
+    background: var(--white); border-radius: var(--r); padding: 28px 32px; margin-top: 40px;
+  }
+  .hero-card p { font-size: 14px; font-weight: 400; line-height: 1.88; color: var(--black); margin: 0 0 20px; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 16px; }
+  .swatch { border: 1px solid #e3e6ef; border-radius: var(--r); overflow: hidden; background: var(--white); }
+  .swatch-chip { height: 76px; }
+  .swatch-body { padding: 12px; }
+  .swatch-name { font-size: 14px; font-weight: 700; }
+  .swatch-hex { font-size: 12px; color: var(--gray); margin-top: 3px; letter-spacing: 0; }
+  .swatch-use { font-size: 12px; line-height: 1.60; color: var(--gray); margin-top: 6px; }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid #e3e6ef; }
+  .type-meta { font-size: 11px; color: var(--gray); line-height: 1.75; letter-spacing: 0; }
+  .type-meta b { display: block; font-size: 13px; font-weight: 700; color: var(--black); letter-spacing: var(--ls); }
+  .t-h1 { font-size: 60px; font-weight: 700; line-height: 1.40; color: var(--navy); }
+  .t-h2 { font-size: 42px; font-weight: 700; line-height: 1.40; color: var(--navy); }
+  .t-h3 { font-size: 32px; font-weight: 700; line-height: 1.40; }
+  .t-h4 { font-size: 24px; font-weight: 700; line-height: 1.40; }
+  .t-lead { font-size: 24px; font-weight: 400; line-height: 1.20; }
+  .t-nav { font-size: 18px; font-weight: 700; line-height: normal; }
+  .t-cta { font-size: 16px; font-weight: 700; line-height: normal; }
+  .t-body { font-size: 14px; font-weight: 400; line-height: 1.88; }
+  .t-note { font-size: 12px; font-weight: 400; line-height: 1.88; letter-spacing: var(--ls-note); color: var(--gray); }
+  .t-label { font-size: 10px; font-weight: 700; line-height: normal; color: var(--gray); }
+
+  .weights { display: flex; gap: 32px; flex-wrap: wrap; align-items: baseline; margin-bottom: 20px; }
+  .weights div { font-size: 24px; }
+
+  /* 字間デモ。body の 0.4px は px の絶対値なので、サイズが変われば比率が変わる */
+  .ls-demo { display: grid; gap: 10px; }
+  .ls-demo .row { display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: baseline; padding: 12px 16px; background: var(--light-blue); border-radius: var(--r); }
+  .ls-demo .k { font-size: 12px; color: var(--gray); letter-spacing: 0; }
+
+  /* palt デモ。実サイトは使っていないが、書体は -8.3% 効く */
+  .palt-demo { display: grid; gap: 10px; max-width: 760px; }
+  .palt-demo .row { padding: 12px 16px; background: var(--super-light-blue); border-radius: var(--r); }
+  .palt-demo .k { font-size: 12px; color: var(--gray); letter-spacing: 0; display: block; margin-bottom: 4px; }
+  .palt-demo .v { font-size: 28px; font-weight: 700; color: var(--navy); }
+  .palt-demo .v.on { font-feature-settings: "palt"; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .card { background: var(--white); border: 1px solid #e3e6ef; border-radius: var(--r); padding: 24px; box-shadow: none; }
+  .card .pill { display: inline-block; background: var(--navy); color: var(--white); font-size: 10px; font-weight: 700; line-height: normal; padding: 5px 12px; border-radius: var(--r-pill); margin-bottom: 12px; }
+  .card h4 { font-size: 24px; font-weight: 700; line-height: 1.40; margin: 0 0 8px; color: var(--navy); }
+  .card p { font-size: 14px; font-weight: 400; line-height: 1.60; margin: 0; color: var(--black); }
+  .card .date { font-size: 12px; color: var(--gray); margin-top: 12px; letter-spacing: var(--ls-note); }
+
+  /* BUTTONS */
+  .btn-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    background: var(--navy); color: var(--white);
+    border: none; border-radius: var(--r);
+    padding: 24px 10px; min-width: 280px;
+    font-family: var(--font); font-size: 16px; font-weight: 700;
+    line-height: normal; letter-spacing: var(--ls);
+    text-decoration: none; cursor: pointer; box-shadow: none;
+  }
+  .btn--blue { background: var(--blue); padding: 8px 16px; min-width: 0; }
+  .btn--outline { background: var(--white); color: var(--navy); border: 2px solid var(--navy); }
+  .btn.is-focus { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+  /* FORMS */
+  .form { display: grid; gap: 16px; max-width: 520px; }
+  .field label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .field input, .field select {
+    width: 100%; background: var(--white); color: var(--black);
+    border: 1px solid #c8cedf; border-radius: var(--r);
+    padding: 12px 14px; font-family: var(--font); font-size: 14px; letter-spacing: var(--ls);
+  }
+  .field input.is-focus { border-color: var(--blue); outline: 2px solid var(--middle-blue); }
+  .field .help { font-size: 12px; color: var(--gray); margin-top: 4px; letter-spacing: var(--ls-note); }
+
+  /* ELEVATION / RADIUS */
+  .demo-row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .demo-box { width: 192px; height: 112px; background: var(--white); border: 1px solid #e3e6ef; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--gray); text-align: center; padding: 10px; }
+  .demo-box.r8 { border-radius: var(--r); }
+  .demo-box.pill { border-radius: var(--r-pill); }
+  .demo-box.sh { border-radius: var(--r); box-shadow: var(--shadow-header); border: none; }
+  .demo-box.sh2 { border-radius: var(--r); box-shadow: var(--shadow-modal); border: none; }
+
+  /* FOOTER */
+  .footer { background: var(--navy); color: var(--white); }
+  .footer-inner { max-width: var(--container); margin: 0 auto; padding: 48px 24px; }
+  .footer h3 { font-size: 18px; font-weight: 700; margin: 0 0 12px; }
+  .footer p { font-size: 12px; line-height: 1.88; color: #c4cff9; margin: 0; }
+
+  @media screen and (max-width: 768px) {
+    .card-grid { grid-template-columns: 1fr; }
+    .type-row { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 32px; }   /* 実サイトも 769px → 768px で 51px → 32px に落とす */
+    .t-h1 { font-size: 32px; }
+    .section-title { font-size: 28px; }
+    .hero p, .section-lead, .t-lead { font-size: 14px; }   /* p は 1200px 以下で 24px → 14px */
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#">Shippio</a>
+    <nav class="header-nav">
+      <a href="#colors" class="is-current">私たちについて</a>
+      <a href="#typography">サービス</a>
+      <a href="#components">会社情報</a>
+    </nav>
+    <a class="cta-head" href="#">お問い合わせ</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>国際物流を、アドバンストに</h1>
+    <p>AI時代のテクノロジーと深いドメイン知識で、“理想の物流体験”をあたりまえにする</p>
+    <div class="rule"></div>
+    <div class="hero-card">
+      <p>国際物流は社会にとって不可欠な業界でありながら、多くの業務がいまだにアナログ手法に依存しています。日本初のデジタルフォワーダーとして培った専門知識とAI時代のデジタル技術を活用することで、国際物流業界と、そこに関わるすべての人々の役割・業務の高度化と付加価値向上を実現します。</p>
+      <a class="btn" href="#">→ 私たちについて</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="colors">
+  <div class="section-label">01 / COLORS</div>
+  <h2 class="section-title">白地にネイビーとブルーの 2 段</h2>
+  <p class="section-lead">ブランド色は <b>ネイビー <code>#000665</code></b> と <b>ブルー <code>#3a49d1</code></b>。ブルーはヘッダー右上の CTA 専用で、本文中の大ボタンはすべてネイビー。</p>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#000665"></div><div class="swatch-body"><div class="swatch-name">Navy ★</div><div class="swatch-hex">#000665</div><div class="swatch-use">本文中の大ボタン、セクション見出しの文字。面 9〜14 / 文字 6〜10 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#3a49d1"></div><div class="swatch-body"><div class="swatch-name">Blue ★</div><div class="swatch-hex">#3a49d1</div><div class="swatch-use">ヘッダー右上の CTA 専用。面 4 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#0d1597"></div><div class="swatch-body"><div class="swatch-name">Dark Blue</div><div class="swatch-hex">#0d1597</div><div class="swatch-use"><b>宣言のみ。</b>2 ページとも可視 0 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#eff3ff"></div><div class="swatch-body"><div class="swatch-name">Light Blue ★</div><div class="swatch-hex">#eff3ff</div><div class="swatch-use">セクションの地色。面 5〜7 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#c4cff9"></div><div class="swatch-body"><div class="swatch-name">Middle Blue</div><div class="swatch-hex">#c4cff9</div><div class="swatch-use">宣言のみ</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f2f5f9"></div><div class="swatch-body"><div class="swatch-name">Super Light Blue</div><div class="swatch-hex">#f2f5f9</div><div class="swatch-use">宣言のみ</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#2ae61e"></div><div class="swatch-body"><div class="swatch-name">Green ★（線専用）</div><div class="swatch-hex">#2ae61e</div><div class="swatch-use"><b>面にも文字にも可視 0。</b>ナビの下線（1 色の linear-gradient）とヒーロー下の帯だけ</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#111111"></div><div class="swatch-body"><div class="swatch-name">Black ★</div><div class="swatch-hex">#111111</div><div class="swatch-use">本文。19〜21 要素。純黒は使わない</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#757575"></div><div class="swatch-body"><div class="swatch-name">Gray ★</div><div class="swatch-hex">#757575</div><div class="swatch-use">日付・補足。5 要素</div></div></div>
+  </div>
+  <p class="note">ブルーは <code>#3a49d1</code> → <code>#0d1597</code> → <code>#000665</code> の 3 段に見えるが、<b>実装されているのは両端の 2 つだけ</b>。中間の <code>--dark-blue</code> は 2 ページとも可視 0。</p>
+</section>
+
+<section class="section-alt" id="typography">
+<div class="section-inner">
+  <div class="section-label">02 / TYPOGRAPHY</div>
+  <h2 class="section-title">Noto Sans JP の 1 スタックだけ</h2>
+  <p class="section-lead">和文も欧文も <code>"Noto Sans JP", sans-serif</code>。可視テキストは<b>トップ 61 要素中 61 要素</b>がこのスタック。</p>
+
+  <div class="weights">
+    <div style="font-weight:400">400 Regular — 国際物流を、アドバンストに</div>
+    <div style="font-weight:700">700 Bold — 国際物流を、アドバンストに</div>
+  </div>
+  <p class="note" style="margin-bottom:28px"><b>ウェイトは 400 と 700 の 2 段だけ。</b>Google Fonts は <code>wght@400;500;700</code> を読むが 500 は 1 要素も使っていない。同じスタック・100px で <code>Handgloves 2026</code> を測ると <b>100〜400 が 133.19px（＝400 で出る）／ 500 が 136.19px ／ 600〜900 が 140.08px（＝700 で出る）</b>。300 も 900 も書く意味が無い。</p>
+
+  <div class="type-row"><div class="type-meta"><b>ヒーロー大見出し</b>60px / 700 / 1.40<br>769px 以下で 51px、768px 以下で 32px</div><div class="t-h1">国際物流を、<br>アドバンストに</div></div>
+  <div class="type-row"><div class="type-meta"><b>セクション見出し</b>42px / 700 / 1.40</div><div class="t-h2">産業の転換点をつくる</div></div>
+  <div class="type-row"><div class="type-meta"><b>カード見出し</b>32px / 700 / 1.40</div><div class="t-h3">壮大な伝言ゲームを解消する</div></div>
+  <div class="type-row"><div class="type-meta"><b>中見出し</b>24px / 700 / 1.40</div><div class="t-h4">Shippio の 3 つの特徴</div></div>
+  <div class="type-row"><div class="type-meta"><b>リード文</b>24px / 400 / 1.20<br>1200px 以下で 14px に落ちる</div><div class="t-lead">AI時代のテクノロジーと深いドメイン知識で</div></div>
+  <div class="type-row"><div class="type-meta"><b>ナビ</b>18px / 700 / normal</div><div class="t-nav">私たちについて</div></div>
+  <div class="type-row"><div class="type-meta"><b>CTA</b>16px / 700 / normal</div><div class="t-cta">Shippio Platform について</div></div>
+  <div class="type-row"><div class="type-meta"><b>本文</b>14px / 400 / <b>1.88</b></div><div class="t-body">貿易は世界中の人々の生活を支え、さまざまな産業の土台になっています。多様なステークホルダーが存在する貿易業界では、1 件の輸送に何十通ものやりとりが発生します。</div></div>
+  <div class="type-row"><div class="type-meta"><b>注釈</b>12px / 400 / 1.88<br>字間だけ 0.2px</div><div class="t-note">フォワーダーは商社や製造業といった貨物の所有者（荷主）の代理として国際輸送全体をコーディネートする</div></div>
+  <div class="type-row"><div class="type-meta"><b>ラベル</b>10px / 700 / normal</div><div class="t-label">お知らせ</div></div>
+
+  <h3 class="section-title" style="font-size:24px;margin-top:48px">字間は body に 0.4px を 1 回だけ</h3>
+  <p class="note" style="margin-bottom:20px"><code>body { letter-spacing: 0.4px }</code> の <b>px の絶対値</b>。実測 56〜60 要素がこの値。<b><code>em</code> に読み替えない。</b>60px の見出しでは 0.0067em、14px の本文では 0.0286em になり、<b>大きい文字ほど字間が消える</b>。</p>
+  <div class="ls-demo">
+    <div class="row"><span class="k">60px に 0.4px（0.0067em）</span><span style="font-size:42px;font-weight:700;letter-spacing:0.4px;color:var(--navy)">産業の転換点</span></div>
+    <div class="row"><span class="k">42px に 0.025em（比較）</span><span style="font-size:42px;font-weight:700;letter-spacing:0.025em;color:var(--navy)">産業の転換点</span></div>
+    <div class="row"><span class="k">14px に 0.4px（0.0286em）</span><span style="font-size:14px;letter-spacing:0.4px">多様なステークホルダーが存在する貿易業界では</span></div>
+    <div class="row"><span class="k">12px の注釈は 0.2px</span><span style="font-size:12px;letter-spacing:0.2px;color:var(--gray)">国際輸送全体をコーディネート</span></div>
+  </div>
+
+  <h3 class="section-title" style="font-size:24px;margin-top:48px">palt は効くが使っていない</h3>
+  <p class="note" style="margin-bottom:20px"><code>font-feature-settings</code> の宣言は <b>CSS 全文に 0 件</b>。ただし Noto Sans JP は <code>palt</code> を持っており、同じスタック・40px での実測は <code>normal</code> <b>208.48px</b> → <code>"palt"</code> <b>191.19px</b>（<b>−8.3%</b>）、<code>"halt"</code> は −3.8%。<b>再現では足さない。</b>0.4px の字間と組み合わさって別物の字送りになる。</p>
+  <div class="palt-demo">
+    <div class="row"><span class="k">実サイトどおり（normal）</span><span class="v">国際物流を、アドバンストに。</span></div>
+    <div class="row"><span class="k">"palt" を足した場合（−8.3%・使わない）</span><span class="v on">国際物流を、アドバンストに。</span></div>
+  </div>
+</div>
+</section>
+
+<section class="section" id="components">
+  <div class="section-label">03 / COMPONENTS</div>
+  <h2 class="section-title">角丸 8px、ピルは 9990px</h2>
+  <p class="section-lead">角丸は <code>8px</code> のただ 1 種。バッジだけ <code>9990px</code> という桁で書く。</p>
+
+  <div class="btn-row" style="margin-bottom:36px">
+    <a class="btn btn--blue" href="#">お問い合わせ</a>
+    <a class="btn" href="#">→ 私たちについて</a>
+    <a class="btn btn--outline" href="#">→ サービス一覧</a>
+    <a class="btn btn--blue is-focus" href="#">フォーカス状態</a>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <span class="pill">お知らせ</span>
+      <h4>日本初のデジタルフォワーダー</h4>
+      <p>新しい貿易実務を実現する。リアルなオペレーションが主体の貿易業界には単なるシステムだけでは足りない。</p>
+      <div class="date">2026/11/16</div>
+    </div>
+    <div class="card">
+      <span class="pill">お知らせ</span>
+      <h4>サプライチェーンの高度化</h4>
+      <p>より高度なサプライチェーンを実現する荷主向け貿易管理プラットフォーム。</p>
+      <div class="date">2026/11/05</div>
+    </div>
+    <div class="card">
+      <span class="pill">お知らせ</span>
+      <h4>伝言ゲームをゼロにする</h4>
+      <p>壮大な伝言ゲームをゼロにする国際物流事業者向けの仕組み。</p>
+      <div class="date">2026/11/04</div>
+    </div>
+  </div>
+
+  <h3 class="section-title" style="font-size:24px;margin-top:48px">Forms</h3>
+  <div class="form">
+    <div class="field">
+      <label for="co">会社名</label>
+      <input id="co" type="text" value="株式会社Shippio">
+      <div class="help">正式名称をご記入ください</div>
+    </div>
+    <div class="field">
+      <label for="mail">メールアドレス</label>
+      <input id="mail" class="is-focus" type="text" value="contact@example.co.jp">
+      <div class="help">フォーカス状態（実サイトは autofocus を使わない）</div>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt">
+<div class="section-inner">
+  <div class="section-label">04 / ELEVATION &amp; RADIUS</div>
+  <h2 class="section-title">影は実質 2 種、どちらも 1 要素だけ</h2>
+  <p class="section-lead">カードにもボタンにも影を付けない。階層は面の色（白 / <code>#eff3ff</code> / <code>#000665</code>）で作る。</p>
+  <div class="demo-row">
+    <div class="demo-box r8">radius 8px<br>（唯一の角丸）</div>
+    <div class="demo-box pill">radius 9990px<br>（バッジ）</div>
+    <div class="demo-box sh">ヘッダーの影<br>rgba(58,62,70,.25) 0 1px 4px</div>
+    <div class="demo-box sh2">about のモーダル<br>rgba(0,0,0,.2) 0 5px 40px</div>
+  </div>
+</div>
+</section>
+
+<section class="section-read">
+  <div class="section-label">05 / RESPONSIVE</div>
+  <h2 class="section-title">html は固定、body だけが流体</h2>
+  <p class="section-lead">読み物ページは container を <b>976px</b> に絞る（トップは 1324px）。この節だけ 976px で組んでいる。</p>
+  <div class="type-row"><div class="type-meta"><b>html</b>16px 固定</div><div class="t-body">1920 / 1440 / 1200 / 1024 / 834 / 768 / 375px のどこでも <b>16px</b>。1px も動かない。</div></div>
+  <div class="type-row"><div class="type-meta"><b>body</b>clamp(14px, …, 16px)</div><div class="t-body">1200px 以上 16px → 1024px 15.5733px → 834px 15.1127px → 767px 14.9503px → 375px 14px。<b>崖は 1 箇所も無い</b>（SCSS の clamp ミックスインが <code>--clamp-*</code> 7 変数を body に展開する）。</div></div>
+  <div class="type-row"><div class="type-meta"><b>h1</b>60 / 51 / 32px</div><div class="t-body">1200px 以上 60px / 1199〜769px 51px / <b>768px 以下 32px</b>。<b>769px → 768px が唯一の崖（0.63 倍）</b>。</div></div>
+  <div class="type-row"><div class="type-meta"><b>p</b>24 / 14px</div><div class="t-body">1200px → 1199px で <b>24px → 14px</b>。リード文がモバイルで本文と同じサイズになる。</div></div>
+  <p class="note"><code>--leading-trim: calc((1em - 1lh) / 2)</code> は <b>CSS 全文で 4 回</b>使われており、見出しの <code>margin</code> に当ててハーフレディングを打ち消している。<code>lh</code> 単位が効かないブラウザでも <code>margin</code> なので壊れない。<code>--clamp-preffered-value</code> は実サイトのタイプミス（正しくは preferred）。</p>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <h3>Shippio</h3>
+    <p>実測日 2026-11-29 / 対象 https://www.shippio.io/ , https://www.shippio.io/about/<br>
+    このプレビューは DESIGN.md の値をそのまま当てた再現です。Roboto は実サイトに宣言がありますが、トップではフォント要求 0 件・可視 0 要素のため再現していません。</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (673 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (676 sites)</a>
 </p>
 
 <table>
@@ -1051,6 +1051,11 @@
 </tr>
 <tr>
 <td align="center"><strong>ルネサス</strong><br><img src="design-md/renesas/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>Shippio</strong><br><img src="design-md/shippio/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>テー・オー・ダブリュー</strong><br><img src="design-md/tow/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>上智大学</strong><br><img src="design-md/sophia/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1785,11 +1790,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [ラクス (RAKUS)](https://www.rakus.co.jp/) | SaaS / Corporate | [DESIGN.md](design-md/rakus/DESIGN.md) | [preview.html](design-md/rakus/preview.html) |
 | [立教大学 (RIKKYO UNIVERSITY)](https://www.rikkyo.ac.jp/) | University / Corporate | [DESIGN.md](design-md/rikkyo/DESIGN.md) | [preview.html](design-md/rikkyo/preview.html) |
 | [ルネサス エレクトロニクス (Renesas)](https://www.renesas.com/ja) | Semiconductor / Corporate | [DESIGN.md](design-md/renesas/DESIGN.md) | [preview.html](design-md/renesas/preview.html) |
+| [Shippio (シッピオ)](https://www.shippio.io/) | Logistics SaaS / Trade DX | [DESIGN.md](design-md/shippio/DESIGN.md) | [preview.html](design-md/shippio/preview.html) |
+| [テー・オー・ダブリュー (TOW)](https://tow.co.jp/) | Event / Experience Production | [DESIGN.md](design-md/tow/DESIGN.md) | [preview.html](design-md/tow/preview.html) |
+| [上智大学 (Sophia University)](https://www.sophia.ac.jp/jpn/) | Education / University | [DESIGN.md](design-md/sophia/DESIGN.md) | [preview.html](design-md/sophia/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (673 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (676 sites)</a>
 </p>
 
 <table>
@@ -2806,6 +2814,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>ルネサス</strong><br><img src="design-md/renesas/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>Shippio</strong><br><img src="design-md/shippio/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>テー・オー・ダブリュー</strong><br><img src="design-md/tow/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>上智大学</strong><br><img src="design-md/sophia/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

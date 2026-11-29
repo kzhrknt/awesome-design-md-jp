@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 上智大学（Sophia University）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Noto+Serif+JP:wght@200..900&family=Archivo+Narrow:wght@400;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* ルートは 3 段で切り替わる（実測 2026-11-29）。
+       1200px 以上  18px
+       1199〜601px  16px
+        600px 以下  14px
+     サイズは calc(<設計px> / var(--root-font-size, 16) * 1rem) で書く。 */
+  html { font-size: 18px; }
+  @media screen and (max-width: 1199px) { html { font-size: 16px; } :root { --root-font-size: 16; } }
+  @media screen and (max-width:  600px) { html { font-size: 14px; } :root { --root-font-size: 14; } }
+
+  :root {
+    --root-font-size: 18;
+    --base-font-size: 18;
+
+    /* 文字サイズ・行間を一括で変換する倍率トークン。実サイトは 4 つとも 1。
+       仕掛けだけ用意されていて、動かす UI はページに出ていない。1 以外にしない。 */
+    --font-size-transform-ratio-text:    1;
+    --font-size-transform-ratio-heading: 1;
+    --line-height-transform-ratio-text:    1;
+    --line-height-transform-ratio-heading: 1;
+
+    /* === Colors ===
+       実サイトの :root 宣言をそのまま。★ は可視で確認できたもの。 */
+    --color-sophia-claret:     #9a003d;   /* ★文字 221 要素 / 面 7〜32 要素 */
+    --color-sophia-claret-bg:  #99003d;   /* ★面 70 要素。トークンを経由せず hex を直書きしている（1 違い） */
+    --color-sophia-navy:       #1e2f4a;   /* ★文字 1542 要素で最多 / 面 106〜133 要素 */
+    --color-sophia-gray-dark:  #5c6778;   /* ★文字 905 / 面 25〜48 要素 */
+    --color-sophia-gray:       #929fae;   /* ★文字 51 要素 */
+    --color-sophia-gray-light: #dee1e5;   /* ★面 77〜127 要素。セクションの地 */
+    --color-extra-gray-light:  #f6f7f8;   /* ★面 7 要素 */
+    --color-extra-gray-dark:   #ebeef2;
+    --color-ui-gray:           #ebeef2;
+    --color-ui-red:            #d8210d;   /* ★日付。文字 120〜122 要素 */
+    --color-ui-blue:           #638cb3;
+    --color-ui-yellow:         #fdd000;
+    --color-ui-error:          #c63623;
+    --color-white:             #ffffff;
+    --color-decoration-line:   #9a003d;
+
+    /* 学部別カラー 9 色。ブランドカラーとは別系統として扱う */
+    --color-faculty-theo:  #548c62;   /* 神学部 */
+    --color-faculty-human: #ea916d;   /* 文学部 */
+    --color-faculty-hs:    #e592ad;   /* 総合人間科学部 */
+    --color-faculty-law:   #6996cc;   /* 法学部 */
+    --color-faculty-econ:  #b7cc70;   /* 経済学部 */
+    --color-faculty-fs:    #58b8df;   /* 外国語学部 */
+    --color-faculty-gs:    #ebc164;   /* 総合グローバル学部 */
+    --color-faculty-la:    #888bba;   /* 国際教養学部 */
+    --color-faculty-st:    #76aeb6;   /* 理工学部 */
+
+    /* === Fonts ===
+       実サイトは和文 2 本（Google Fonts の可変）＋ Adobe Fonts 6 ファミリー。
+       Adobe Fonts はドメインライセンスなのでローカルでは出ない。近い書体で代替する:
+         mr-eaves-xl-modern-narrow（ラベル）   → Archivo Narrow
+         mrs-eaves-roman-lining（英語見出し）   → Libre Baskerville
+       --font-heading-gothic-en: sofia-pro-condensed は
+       document.fonts に 1 本も載っておらず可視 0（Typekit のキットに入っていない）。再現しない。
+       --font-text-en: mr-eaves-xl-sans は :root:lang(en) body 専用で日本語ページでは可視 0。 */
+    --font-text-ja: "Noto Sans JP", "Yu Gothic", 游ゴシック, YuGothic, 游ゴシック体,
+                    "ヒラギノ角ゴ Pro W3", "Hiragino Kaku Gothic Pro",
+                    メイリオ, Meiryo, "MS P Gothic", "ＭＳ Ｐゴシック", sans-serif;
+    --font-heading-serif-ja: "Noto Serif JP", serif;
+    --font-heading-gothic-ja: "Noto Sans JP", sans-serif;
+    --font-label: "Archivo Narrow", var(--font-text-ja);
+    --font-heading-serif-en: "Libre Baskerville", serif;
+
+    /* === Radius ===
+       実サイトはピル形が 999px / 99px / 50px の 3 通りで混在している。999px に統一する。 */
+    --r-card: 3px;
+    --r-pill: 999px;
+
+    /* === Shadow ===
+       2 種、それぞれ 1 要素だけ。カードにもボタンにも付けない。 */
+    --shadow-panel:  rgba(27, 41, 62, 0.12) 0px 6px 24px 0px;
+    --shadow-cookie: rgba(172, 171, 171, 0.3) 0px -1px 10px 0px;
+
+    --container: 1200px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--color-white);
+    color: var(--color-sophia-navy);
+  }
+
+  /* :lang(ja) に本文の書体・ウェイト・字間・行間をまとめて 1 回だけ書く。
+     letter-spacing: .015em は px に解決されて全子孫に降りる
+     （18px → 0.27px / 16px → 0.24px / 14px → 0.21px）。 */
+  :root:lang(ja) body {
+    font-family: var(--font-text-ja);
+    font-weight: 500;
+    letter-spacing: .015em;
+    line-height: 2;
+    font-size: calc(18 / var(--root-font-size, 16) * 1rem * var(--font-size-transform-ratio-text));
+  }
+
+  /* HEADER */
+  .header { position: sticky; top: 0; z-index: 10; background: var(--color-white); box-shadow: var(--shadow-panel); }
+  .header-inner { display: flex; align-items: center; gap: 28px; max-width: var(--container); margin: 0 auto; padding: 14px 24px; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .logo-mark { width: 44px; height: 44px; border-radius: 50%; background: var(--color-sophia-claret-bg); color: var(--color-white); font-family: var(--font-heading-serif-ja); font-size: 18px; font-weight: 400; line-height: 44px; text-align: center; }
+  .logo-text { font-family: var(--font-heading-serif-ja); font-size: 20px; font-weight: 400; color: var(--color-sophia-navy); }
+  .header-nav { display: flex; gap: 22px; margin-left: auto; }
+  .header-nav a { font-size: 16px; font-weight: 500; line-height: 1.4; color: var(--color-sophia-navy); text-decoration: none; }
+  .lang { display: flex; gap: 6px; }
+  .lang a { font-family: var(--font-label); font-size: 14px; line-height: 14px; text-decoration: none; padding: 4px 6px; }
+  .lang .on  { color: var(--color-sophia-claret); font-weight: 700; }
+  .lang .off { color: var(--color-sophia-gray); }
+
+  /* HERO */
+  .hero {
+    /* 実サイトは <video>（03-autumn_15s_loop_v15.mp4 1440x720）。
+       写真の代役として 2 枚重ねのグラデーションを要素自身の background-image に持たせる。 */
+    background-image:
+      linear-gradient(rgba(30, 47, 74, 0.52), rgba(30, 47, 74, 0.62)),
+      linear-gradient(140deg, #253a5c 0%, #4a5f7f 42%, #8d7a74 78%, #b99a86 100%);
+    background-size: cover;
+    padding: 88px 24px 72px;
+  }
+  .hero-inner { max-width: var(--container); margin: 0 auto; }
+  .hero .mark { font-family: var(--font-heading-serif-en); font-size: 14px; line-height: 1.6; color: rgba(255, 255, 255, 0.9); letter-spacing: .08em; margin-bottom: 16px; }
+  .hero h1 { font-family: var(--font-heading-serif-ja); font-size: calc(54 / var(--root-font-size, 16) * 1rem); font-weight: 400; line-height: 1.4; color: var(--color-white); margin: 0 0 18px; }
+  .hero p { font-size: 18px; font-weight: 500; line-height: 2; color: var(--color-white); margin: 0; max-width: 760px; }
+
+  /* SECTIONS */
+  .section { max-width: var(--container); margin: 0 auto; padding: 72px 24px; }
+  .section-alt { background: var(--color-sophia-gray-light); }
+  .section-alt .section-inner { max-width: var(--container); margin: 0 auto; padding: 72px 24px; }
+  .section-label { font-family: var(--font-label); font-size: 13px; line-height: 1.6; color: var(--color-sophia-gray-dark); letter-spacing: .1em; margin-bottom: 8px; }
+  .section-title { font-family: var(--font-heading-serif-ja); font-size: calc(42 / var(--root-font-size, 16) * 1rem); font-weight: 400; line-height: 1.4; color: var(--color-sophia-navy); margin: 0 0 18px; border-bottom: 2px solid var(--color-decoration-line); padding-bottom: 12px; }
+  .section-lead { font-size: 18px; font-weight: 500; line-height: 2; margin: 0 0 32px; max-width: 880px; color: var(--color-sophia-gray-dark); }
+  .note { font-size: 16px; line-height: 2; color: var(--color-sophia-gray-dark); max-width: 880px; margin-top: 18px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; background: var(--color-extra-gray-light); padding: 1px 5px; border-radius: 2px; letter-spacing: 0; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 18px 36px; }
+  .swatch { border: 1px solid var(--color-ui-gray); border-radius: var(--r-card); overflow: hidden; background: var(--color-white); }
+  .swatch-chip { height: 78px; }
+  .swatch-body { padding: 14px; }
+  .swatch-name { font-size: 16px; font-weight: 600; line-height: 1.5; }
+  .swatch-hex { font-family: ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.6; color: var(--color-sophia-gray-dark); margin-top: 3px; }
+  .swatch-use { font-size: 13px; line-height: 1.7; color: var(--color-sophia-gray-dark); margin-top: 7px; }
+
+  .faculty-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px 36px; }
+  .faculty { display: flex; align-items: center; gap: 12px; border: 1px solid var(--color-ui-gray); border-radius: var(--r-card); padding: 12px 14px; background: var(--color-white); }
+  .faculty .bar { width: 6px; height: 36px; border-radius: 3px; flex: none; }
+  .faculty .name { font-size: 16px; font-weight: 500; line-height: 1.5; }
+  .faculty .hex { font-family: ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.5; color: var(--color-sophia-gray-dark); }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 36px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--color-ui-gray); }
+  .type-meta { font-family: ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.8; color: var(--color-sophia-gray-dark); letter-spacing: 0; }
+  .type-meta b { display: block; font-family: var(--font-text-ja); font-size: 14px; font-weight: 600; color: var(--color-sophia-navy); letter-spacing: .015em; }
+  .t-hero  { font-family: var(--font-heading-serif-ja); font-size: 54px; font-weight: 400; line-height: 1.4; }
+  .t-h1    { font-family: var(--font-heading-serif-ja); font-size: 42px; font-weight: 400; line-height: 1.4; }
+  .t-h1en  { font-family: var(--font-heading-serif-en); font-size: 48px; font-weight: 400; line-height: 1.4; letter-spacing: -.04em; }
+  .t-h3    { font-family: var(--font-heading-gothic-ja); font-size: 33px; font-weight: 700; line-height: 1.4; }
+  .t-body  { font-size: 18px; font-weight: 500; line-height: 2; }
+  .t-chip  { font-size: 13px; font-weight: 400; line-height: 1.2; }
+  .t-cta   { font-size: 12px; font-weight: 600; line-height: 1.5; }
+  .t-label { font-family: var(--font-label); font-size: 16px; line-height: 1.6; letter-spacing: .06em; }
+
+  .weights { display: flex; gap: 28px; flex-wrap: wrap; align-items: baseline; margin-bottom: 18px; }
+  .weights div { font-size: 24px; line-height: 1.6; }
+
+  /* 字間デモ */
+  .ls-demo { display: grid; gap: 12px; }
+  .ls-demo .row { display: grid; grid-template-columns: 210px 1fr; gap: 18px; align-items: baseline; padding: 14px 18px; background: var(--color-extra-gray-light); border-radius: var(--r-card); }
+  .ls-demo .k { font-family: ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.6; color: var(--color-sophia-gray-dark); letter-spacing: 0; }
+
+  /* palt デモ */
+  .palt-demo { display: grid; gap: 12px; max-width: 880px; }
+  .palt-demo .row { padding: 14px 18px; background: var(--color-extra-gray-light); border-radius: var(--r-card); }
+  .palt-demo .k { font-family: ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.6; color: var(--color-sophia-gray-dark); display: block; margin-bottom: 5px; letter-spacing: 0; }
+  .palt-demo .v { font-family: var(--font-heading-serif-ja); font-size: 28px; font-weight: 400; line-height: 1.6; color: var(--color-sophia-navy); }
+  .palt-demo .v.on { font-feature-settings: "palt"; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 36px; }
+  .card { background: var(--color-white); border: 1px solid var(--color-ui-gray); border-radius: var(--r-card); overflow: hidden; box-shadow: none; }
+  .card-thumb { height: 142px; }
+  .card-body { padding: 18px 20px 22px; }
+  .card .date { font-size: 13px; font-weight: 500; line-height: 1.6; color: var(--color-ui-red); }
+  .card h4 { font-family: var(--font-heading-gothic-ja); font-size: 18px; font-weight: 700; line-height: 1.6; margin: 6px 0 8px; color: var(--color-sophia-navy); }
+  .card p { font-size: 16px; font-weight: 500; line-height: 2; margin: 0; color: var(--color-sophia-gray-dark); }
+
+  /* CHIPS / BUTTONS */
+  .chip-row, .btn-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .chip {
+    background: var(--color-sophia-navy); color: var(--color-white);
+    font-size: 13px; font-weight: 400; line-height: 1.2;
+    border-radius: var(--r-pill); padding: 4px 12px; text-decoration: none;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #9aa1ac; color: var(--color-white);
+    border: none; border-radius: var(--r-pill);
+    padding: 11px 22px;
+    font-family: var(--font-text-ja); font-size: 12px; font-weight: 600; line-height: 1.5;
+    text-decoration: none; cursor: pointer; box-shadow: none;
+  }
+  .btn--claret { background: var(--color-sophia-claret-bg); }
+  .btn--navy   { background: var(--color-sophia-navy); }
+  .btn.is-focus { outline: 3px solid var(--color-ui-blue); outline-offset: 2px; }
+
+  /* FORMS */
+  .form { display: grid; gap: 18px; max-width: 520px; }
+  .field label { display: block; font-size: 16px; font-weight: 600; line-height: 1.6; margin-bottom: 6px; }
+  .field input {
+    width: 100%; background: var(--color-white); color: var(--color-sophia-navy);
+    border: 1px solid var(--color-sophia-gray); border-radius: var(--r-card);
+    padding: 12px 14px; font-family: var(--font-text-ja); font-size: 16px; letter-spacing: .015em;
+  }
+  .field input.is-focus { border-color: var(--color-sophia-claret); outline: 2px solid var(--color-sophia-gray-light); }
+  .field .help { font-size: 13px; line-height: 1.7; color: var(--color-sophia-gray-dark); margin-top: 4px; }
+  .field .err  { font-size: 13px; line-height: 1.7; color: var(--color-ui-error); margin-top: 4px; }
+
+  /* ELEVATION / RADIUS */
+  .demo-row { display: flex; gap: 36px; flex-wrap: wrap; }
+  .demo-box { width: 198px; height: 116px; background: var(--color-white); border: 1px solid var(--color-ui-gray); display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1.7; color: var(--color-sophia-gray-dark); text-align: center; padding: 12px; }
+  .demo-box.r3   { border-radius: var(--r-card); }
+  .demo-box.pill { border-radius: var(--r-pill); }
+  .demo-box.sh   { border-radius: var(--r-card); box-shadow: var(--shadow-panel); border: none; }
+  .demo-box.sh2  { border-radius: var(--r-card); box-shadow: var(--shadow-cookie); border: none; }
+
+  /* FOOTER */
+  .footer { background: var(--color-sophia-navy); color: var(--color-white); }
+  .footer-inner { max-width: var(--container); margin: 0 auto; padding: 48px 24px; }
+  .footer h3 { font-family: var(--font-heading-serif-ja); font-size: 22px; font-weight: 400; line-height: 1.5; margin: 0 0 10px; }
+  .footer p { font-size: 14px; line-height: 2; color: var(--color-sophia-gray-light); margin: 0; }
+  .footer code { background: rgba(255, 255, 255, 0.14); color: var(--color-white); }
+
+  /* 主ブレークポイントは 960px。実サイトは print, screen and (min-width: 960px) と書き、
+     印刷時もデスクトップ版のレイアウトを使う。 */
+  @media screen and (max-width: 960px) {
+    .card-grid { grid-template-columns: 1fr; }
+    .type-row { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 32px; }
+    .t-hero { font-size: 32px; }
+    .t-h1, .t-h1en { font-size: 28px; }
+    .t-h3 { font-size: 25px; }   /* 実サイトも 991px 以下で 33px → 25px */
+    .section-title { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <span class="logo-mark">上</span>
+      <span class="logo-text">上智大学</span>
+    </a>
+    <nav class="header-nav">
+      <a href="#colors">教育</a>
+      <a href="#typography">研究</a>
+      <a href="#components">学生生活</a>
+      <a href="#responsive">大学概要</a>
+    </nav>
+    <div class="lang"><a class="on" href="#">JP</a><a class="off" href="#">EN</a></div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="mark">For Others, With Others</div>
+    <h1>変化に挑み、他者とともに未来を拓く。</h1>
+    <p>真に力ある人とは、多様な価値観を受け入れ、ともに考え、ともに行動できる人である。上智大学は、学び続ける意志を持つ人を迎えます。</p>
+  </div>
+</section>
+
+<section class="section" id="colors">
+  <div class="section-label">01 / COLORS</div>
+  <h2 class="section-title">ソフィアクラレットとネイビー</h2>
+  <p class="section-lead">ブランド色は <b>ソフィアクラレット <code>#9a003d</code></b>。ただし<b>面の 70 要素は <code>#99003d</code></b>（トークンを経由せず hex を直書き）で、<b>同じ赤が 1 違いで 2 つある</b>。本文の文字色はネイビー <code>#1e2f4a</code>（1542 要素で最多）。</p>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#9a003d"></div><div class="swatch-body"><div class="swatch-name">Sophia Claret ★（文字）</div><div class="swatch-hex">#9a003d</div><div class="swatch-use">トークン <code>--color-sophia-claret</code>。文字 221 要素 / 面 7〜32 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#99003d"></div><div class="swatch-body"><div class="swatch-name">Claret ★（面）</div><div class="swatch-hex">#99003d</div><div class="swatch-use"><b>面 70 要素。</b>CSS に 4 回、hex 直書き。トークンと 1 違う</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#1e2f4a"></div><div class="swatch-body"><div class="swatch-name">Sophia Navy ★</div><div class="swatch-hex">#1e2f4a</div><div class="swatch-use">本文の文字。1542 要素で最多 / 面 106〜133 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#5c6778"></div><div class="swatch-body"><div class="swatch-name">Gray Dark ★</div><div class="swatch-hex">#5c6778</div><div class="swatch-use">補足テキスト。文字 905 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#929fae"></div><div class="swatch-body"><div class="swatch-name">Gray ★</div><div class="swatch-hex">#929fae</div><div class="swatch-use">文字 51 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#dee1e5"></div><div class="swatch-body"><div class="swatch-name">Gray Light ★</div><div class="swatch-hex">#dee1e5</div><div class="swatch-use">セクションの地。面 77〜127 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f6f7f8"></div><div class="swatch-body"><div class="swatch-name">Extra Gray Light ★</div><div class="swatch-hex">#f6f7f8</div><div class="swatch-use">淡い面。7 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#d8210d"></div><div class="swatch-body"><div class="swatch-name">UI Red ★</div><div class="swatch-hex">#d8210d</div><div class="swatch-use">日付・新着。文字 120〜122 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#638cb3"></div><div class="swatch-body"><div class="swatch-name">UI Blue</div><div class="swatch-hex">#638cb3</div><div class="swatch-use">リンク・情報</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#fdd000"></div><div class="swatch-body"><div class="swatch-name">UI Yellow</div><div class="swatch-hex">#fdd000</div><div class="swatch-use">注意</div></div></div>
+  </div>
+
+  <h3 class="section-title" style="font-size:26px;margin-top:48px">学部別カラー 9 色</h3>
+  <p class="note" style="margin-bottom:22px">9 色とも彩度を落とした中間色で、クラレットともネイビーとも干渉しない。<b>ブランドカラーと学部カラーを混ぜない。</b></p>
+  <div class="faculty-grid">
+    <div class="faculty"><span class="bar" style="background:#548c62"></span><span><span class="name">神学部</span><br><span class="hex">#548c62</span></span></div>
+    <div class="faculty"><span class="bar" style="background:#ea916d"></span><span><span class="name">文学部</span><br><span class="hex">#ea916d</span></span></div>
+    <div class="faculty"><span class="bar" style="background:#e592ad"></span><span><span class="name">総合人間科学部</span><br><span class="hex">#e592ad</span></span></div>
+    <div class="faculty"><span class="bar" style="background:#6996cc"></span><span><span class="name">法学部</span><br><span class="hex">#6996cc</span></span></div>
+    <div class="faculty"><span class="bar" style="background:#b7cc70"></span><span><span class="name">経済学部</span><br><span class="hex">#b7cc70</span></span></div>
+    <div class="faculty"><span class="bar" style="background:#58b8df"></span><span><span class="name">外国語学部</span><br><span class="hex">#58b8df</span></span></div>
+    <div class="faculty"><span class="bar" style="background:#ebc164"></span><span><span class="name">総合グローバル学部</span><br><span class="hex">#ebc164</span></span></div>
+    <div class="faculty"><span class="bar" style="background:#888bba"></span><span><span class="name">国際教養学部</span><br><span class="hex">#888bba</span></span></div>
+    <div class="faculty"><span class="bar" style="background:#76aeb6"></span><span><span class="name">理工学部</span><br><span class="hex">#76aeb6</span></span></div>
+  </div>
+</section>
+
+<section class="section-alt" id="typography">
+<div class="section-inner">
+  <div class="section-label">02 / TYPOGRAPHY</div>
+  <h2 class="section-title">見出しは明朝、本文はゴシックの 500</h2>
+  <p class="section-lead">和文は <b>Noto Sans JP（<code>wght@100..900</code>）</b>と <b>Noto Serif JP（<code>wght@200..900</code>）</b>の可変フォント 2 本。<code>:root:lang(ja) body</code> の 1 行に <b>書体・ウェイト 500・字間 .015em・行間 2</b> をまとめて書く。</p>
+
+  <div class="weights">
+    <div style="font-weight:400">400 — 変化に挑み、未来を拓く</div>
+    <div style="font-weight:500">500（本文の既定）— 変化に挑み、未来を拓く</div>
+    <div style="font-weight:600">600 — 変化に挑み、未来を拓く</div>
+    <div style="font-weight:700">700 — 変化に挑み、未来を拓く</div>
+  </div>
+  <p class="note" style="margin-bottom:28px"><b>本文の既定ウェイトは 500</b>（実測 129〜437 要素で最多。400 は 124 要素）。可変フォントなので 100〜900 のすべてが別の太さで描画される（実スタック・100px で <code>Handgloves 2026</code> が 755.75 → 866.36px と 9 段すべて異なる）。</p>
+
+  <div class="type-row"><div class="type-meta"><b>ヒーロー見出し（明朝）</b>calc(54 / --root-font-size * 1rem)<br>400 / 1.4</div><div class="t-hero">変化に挑み、未来を拓く</div></div>
+  <div class="type-row"><div class="type-meta"><b>h1（明朝）</b>calc(42 / --root-font-size * 1rem)<br>400 / 1.4</div><div class="t-h1">上智大学の全学共通教育</div></div>
+  <div class="type-row"><div class="type-meta"><b>h1（英語・明朝）</b>calc(72 / --root-font-size * 1rem)<br>400 / 1.4 / -.04em</div><div class="t-h1en">For Others</div></div>
+  <div class="type-row"><div class="type-meta"><b>h3（ゴシック）</b>33px（≥991px）/ 25px（≤990px）<br>700 / 1.4</div><div class="t-h3">言語教育研究センター</div></div>
+  <div class="type-row"><div class="type-meta"><b>本文</b>18px / 500 / <b>2.0</b></div><div class="t-body">多様な価値観を受け入れ、ともに考え、ともに行動できる人を育てます。学部・大学院を横断して学べる環境が、分野をまたぐ問いに向き合う力を育てます。</div></div>
+  <div class="type-row"><div class="type-meta"><b>学部チップ</b>13px / 400 / 1.2</div><div class="t-chip">総合グローバル学部</div></div>
+  <div class="type-row"><div class="type-meta"><b>CTA</b>12px / 600 / 1.5</div><div class="t-cta">資料請求</div></div>
+  <div class="type-row"><div class="type-meta"><b>ラベル（欧文）</b>Archivo Narrow で代替<br>（実サイトは mr-eaves-xl-modern-narrow）</div><div class="t-label">ACADEMICS / RESEARCH</div></div>
+
+  <h3 class="section-title" style="font-size:26px;margin-top:48px">字間もルートに連動して 3 段になる</h3>
+  <p class="note" style="margin-bottom:22px"><code>:root:lang(ja) body { letter-spacing: .015em }</code> の 1 行が px に解決されて全子孫に降りる。<b>要素ごとに <code>em</code> を書き直さない。</b>54px の見出しでも 0.27px（= 0.005em）で、<b>大きい文字ほど字間が消える</b>。</p>
+  <div class="ls-demo">
+    <div class="row"><span class="k">ルート 18px → 0.27px</span><span style="font-size:18px;letter-spacing:0.27px">多様な価値観を受け入れ、ともに考え、ともに行動できる人</span></div>
+    <div class="row"><span class="k">ルート 16px → 0.24px</span><span style="font-size:16px;letter-spacing:0.24px">多様な価値観を受け入れ、ともに考え、ともに行動できる人</span></div>
+    <div class="row"><span class="k">ルート 14px → 0.21px</span><span style="font-size:14px;letter-spacing:0.21px">多様な価値観を受け入れ、ともに考え、ともに行動できる人</span></div>
+    <div class="row"><span class="k">54px にも 0.27px（0.005em）</span><span style="font-family:'Noto Serif JP',serif;font-size:42px;letter-spacing:0.27px">未来を拓く</span></div>
+    <div class="row"><span class="k">54px に .015em（比較・使わない）</span><span style="font-family:'Noto Serif JP',serif;font-size:42px;letter-spacing:.015em">未来を拓く</span></div>
+  </div>
+
+  <h3 class="section-title" style="font-size:26px;margin-top:48px">palt は効くが使っていない</h3>
+  <p class="note" style="margin-bottom:22px"><code>font-feature-settings</code> は 2 ページとも実測 0 要素（出てくるのは Material Icons の <code>"liga"</code> だけ）。Noto Serif JP・40px での実測は <code>normal</code> <b>931.86px</b> → <code>"palt"</code> <b>844.59px</b>（<b>−9.4%</b>）。<b>再現では足さない。</b></p>
+  <div class="palt-demo">
+    <div class="row"><span class="k">実サイトどおり（normal）</span><span class="v">変化に挑み、他者とともに未来を拓く。</span></div>
+    <div class="row"><span class="k">"palt" を足した場合（−9.4%・使わない）</span><span class="v on">変化に挑み、他者とともに未来を拓く。</span></div>
+  </div>
+</div>
+</section>
+
+<section class="section" id="components">
+  <div class="section-label">03 / COMPONENTS</div>
+  <h2 class="section-title">カードは 3px、ピルは 999px</h2>
+  <p class="section-lead">実サイトはピル形が <code>999px</code>（8〜22 要素）/ <code>99px</code>（18〜41 要素）/ <code>50px</code>（3 要素）の<b>3 通りで混在</b>している。再現では <code>999px</code> に統一する。</p>
+
+  <div class="btn-row" style="margin-bottom:22px">
+    <a class="btn" href="#">資料請求</a>
+    <a class="btn btn--claret" href="#">Details</a>
+    <a class="btn btn--navy" href="#">入学希望の方</a>
+    <a class="btn is-focus" href="#">フォーカス状態</a>
+  </div>
+
+  <div class="chip-row" style="margin-bottom:36px">
+    <a class="chip" href="#">神学部</a>
+    <a class="chip" href="#">文学部</a>
+    <a class="chip" href="#">総合人間科学部</a>
+    <a class="chip" href="#">法学部</a>
+    <a class="chip" href="#">経済学部</a>
+    <a class="chip" href="#">外国語学部</a>
+    <a class="chip" href="#">総合グローバル学部</a>
+    <a class="chip" href="#">国際教養学部</a>
+    <a class="chip" href="#">理工学部</a>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-thumb" style="background:linear-gradient(135deg,#1e2f4a 0%,#5c6778 100%)"></div>
+      <div class="card-body">
+        <div class="date">2026.11.27</div>
+        <h4>高齢者の世帯構成と心の健康</h4>
+        <p>総合人間科学部の研究グループが、世帯構成と主観的健康感の関係を男女別に分析しました。</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-thumb" style="background:linear-gradient(135deg,#99003d 0%,#c2607f 100%)"></div>
+      <div class="card-body">
+        <div class="date">2026.11.26</div>
+        <h4>私を大きく変えたひとつの出会い</h4>
+        <p>外国語学部の在学生が、留学先での学びと卒業後の進路について語ります。</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-thumb" style="background:linear-gradient(135deg,#548c62 0%,#b7cc70 100%)"></div>
+      <div class="card-body">
+        <div class="date">2026.11.25</div>
+        <h4>SDGs 達成への貢献をはじめ</h4>
+        <p>環境負荷の低減と地域連携の両面から、キャンパスの取り組みを紹介します。</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="section-title" style="font-size:26px;margin-top:48px">Forms</h3>
+  <div class="form">
+    <div class="field">
+      <label for="nm">お名前</label>
+      <input id="nm" type="text" value="上智 花子">
+      <div class="help">在学生の方は学籍番号もご記入ください</div>
+    </div>
+    <div class="field">
+      <label for="ml">メールアドレス</label>
+      <input id="ml" class="is-focus" type="text" value="hanako@example.ac.jp">
+      <div class="err">入力形式をご確認ください</div>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt">
+<div class="section-inner">
+  <div class="section-label">04 / ELEVATION &amp; RADIUS</div>
+  <h2 class="section-title">影は 2 種、どちらも 1 要素だけ</h2>
+  <p class="section-lead">カードにもボタンにも影を付けない。階層は面のグレー 3 段（<code>#ffffff</code> / <code>#f6f7f8</code> / <code>#dee1e5</code>）で作る。</p>
+  <div class="demo-row">
+    <div class="demo-box r3">radius 3px<br>カード（70 要素）</div>
+    <div class="demo-box pill">radius 999px<br>ピル（99px / 50px とも混在）</div>
+    <div class="demo-box sh">追従パネル<br>rgba(27,41,62,.12) 0 6px 24px</div>
+    <div class="demo-box sh2">Cookie バー（上向き）<br>rgba(172,171,171,.3) 0 -1px 10px</div>
+  </div>
+</div>
+</section>
+
+<section class="section" id="responsive">
+  <div class="section-label">05 / RESPONSIVE</div>
+  <h2 class="section-title">ルートが 18 / 16 / 14px の 3 段</h2>
+  <p class="section-lead">サイズは <code>calc(&lt;設計px&gt; / var(--root-font-size, 16) * 1rem)</code> で書く。<b>設計値の px をそのまま分子に置ける</b>のがこの書き方の利点。</p>
+  <div class="type-row"><div class="type-meta"><b>1200px 以上</b></div><div class="t-body"><code>html</code> / <code>body</code> <b>18px</b>・字間 <b>0.27px</b>・行間 <b>36px</b>・<code>h3</code> 33px</div></div>
+  <div class="type-row"><div class="type-meta"><b>1199〜601px</b></div><div class="t-body"><code>html</code> / <code>body</code> <b>16px</b>・字間 0.24px・行間 32px・<code>h3</code> は 991px 以下で 25px</div></div>
+  <div class="type-row"><div class="type-meta"><b>600px 以下</b></div><div class="t-body"><code>html</code> / <code>body</code> <b>14px</b>・字間 0.21px・行間 28px</div></div>
+  <div class="type-row"><div class="type-meta"><b>崖は 2 箇所</b></div><div class="t-body">1200 → 1199px（0.89 倍）と 601 → 600px（0.875 倍）。どちらもなだらか。<b>字間と行間も <code>em</code> / 無単位の宣言なので一緒に 3 段になる。</b></div></div>
+  <div class="type-row"><div class="type-meta"><b>主ブレークポイント</b></div><div class="t-body"><code>not all and (min-width: 960px)</code> 152 件 ／ <b><code>print, screen and (min-width: 960px)</code> 143 件</b> ／ <code>screen and (max-width: 960px)</code> 90 件。<b>印刷時もデスクトップ版のレイアウトを使う。</b></div></div>
+  <p class="note"><code>--font-size-transform-ratio-text</code> / <code>-heading</code> と <code>--line-height-transform-ratio-text</code> / <code>-heading</code> の <b>4 つの倍率トークン</b>が全要素の計算式に掛かっているが、実測ではどれも <code>1</code>。<b>1 以外にしない。</b><br>
+  また <code>&lt;html lang="ja" data-site-name="official"&gt;</code> の属性で <b>official / piloti / admissions の 3 サイトを同じ CSS から出し分ける</b>。official は見出しが明朝（weight 400）、piloti と admissions はゴシック（weight 700）。</p>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <h3>上智大学 Sophia University</h3>
+    <p>実測日 2026-11-29 / 対象 https://www.sophia.ac.jp/jpn/ , https://www.sophia.ac.jp/jpn/aboutsophia/<br>
+    このプレビューは DESIGN.md の値をそのまま当てた再現です。Adobe Fonts（mr-eaves-xl-modern-narrow / mrs-eaves-roman-lining）はドメインライセンスのためローカルでは表示されず、Archivo Narrow と Libre Baskerville で代替しています。<code>sofia-pro-condensed</code> は実サイトでも <code>document.fonts</code> に載っておらず可視 0 のため再現していません。</p>
+  </div>
+</footer>
+
+</body>
+</html>
