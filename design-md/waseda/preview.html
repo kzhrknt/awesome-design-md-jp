@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 早稲田大学（Waseda University）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトは Roboto をウェイトごとに別ファミリー名で自社ホストから配信している
+     （"Roboto Thin" / "Roboto Light" / "Roboto Regular" / "Roboto Medium" / "Roboto Bold"）。
+     ここでは Google Fonts の Roboto で代替し、別ファミリー名の挙動は 02 節で実測値として示す。 -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;200;400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* 実サイトは html { font-size: 62.5% } = 10px、body 13px。
+     1920〜375px の 15 幅すべてで 1px も動かない。 */
+  html { font-size: 62.5%; }
+
+  :root {
+    /* === Colors ===
+       実サイトの CSS 変数 60 個はすべて WordPress / Gutenberg 由来（自社トークン 0）。
+       ここでは再現用にまとめているだけで、実サイトに設計トークンは存在しない。 */
+    --crimson:    #9b042c;   /* ★差し色はこの 1 色だけ。面 6 / 8 要素 */
+    --sidebar:    #222222;   /* ★左の固定ナビ。28 / 29 要素 */
+    --subnav:     #2f2f2f;   /* ★サイドバー第 2 階層。14 要素 */
+    --content:    #e6e6e6;   /* ★本文側の地。53 / 57 要素 */
+    --emergency:  #333333;   /* ★緊急時情報のバー */
+    --donate:     #666666;   /* ★ご寄付 */
+    --white:      #ffffff;   /* ★文字 89 / 82 要素（最多） */
+    --text:       #333333;   /* ★本文 72 / 18 要素 */
+    --muted:      #999999;   /* ★日付・補足 38 / 36 要素 */
+    --nav-en:     #b3b3b3;   /* ★サイドバーの英語ラベル 9 要素 */
+    --nav-ja:     #dadada;   /* ★サイドバーの日本語 5 要素 */
+    --date-green: #419604;   /* ★イベントの日付だけ緑。5 要素 */
+    --pink:       #f22a51;   /* ★総長室だより / お知らせのラベル。2 要素 */
+    --line:       #c1c1c1;
+
+    /* カテゴリの 5 色（記事タグ・radius 6px） */
+    --tag-videos:     #383838;
+    --tag-students:   #1ea896;
+    --tag-education:  #8c3865;
+    --tag-research:   #f2931f;
+    --tag-admissions: #f0544f;
+
+    /* === Font ===
+       欧文 4 つ（Roboto / Helvetica Neue / Helvetica / Arial）を和文より前に置く和欧分離。
+       ★実サイトの游ゴシックには Medium が入っていないため Windows で Regular に落ちる。
+         ここでは正しい形（Medium を手前に）で書き、DESIGN.md に並記している。 */
+    --font: Roboto, "Helvetica Neue", Helvetica, Arial,
+            "游ゴシック Medium", "Yu Gothic Medium", 游ゴシック, YuGothic,
+            "Hiragino Kaku Gothic ProN", "Hiragino Kaku Gothic Pro", Meiryo, メイリオ, "ＭＳ ゴシック", sans-serif;
+    /* 明朝スタックも定義されているが可視 0 要素 */
+    --font-mincho: Georgia, "Times New Roman", Times, 游明朝, YuMincho,
+                   "Hiragino Mincho ProN", "Hiragino Mincho Pro", "ＭＳ 明朝", serif;
+
+    --sidebar-w: 200px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--white);     /* html は rgba(0,0,0,0)、body が #ffffff */
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;              /* ★body 13px 固定 */
+    line-height: 22px;            /* ★px の絶対値。比率に直さない（13px なら 1.69） */
+    letter-spacing: normal;
+  }
+
+  /* LAYOUT — 左サイドバー ＋ 右本文 */
+  .wrap { display: flex; min-height: 100vh; }
+  .sidebar { width: var(--sidebar-w); flex: 0 0 var(--sidebar-w); background: var(--sidebar); }
+  .main { flex: 1 1 auto; min-width: 0; background: var(--white); }
+
+  .brand { padding: 26px 20px 22px; text-align: center; }
+  .brand .mark { width: 58px; height: 58px; margin: 0 auto 10px; background: var(--crimson); transform: rotate(45deg); }
+  .brand .en { font-size: 13px; color: var(--white); line-height: 18px; }
+  .brand .ja { font-size: 12px; color: var(--nav-ja); line-height: 18px; }
+
+  .nav-item { display: block; padding: 14px 20px; text-decoration: none; border-top: 1px solid #2c2c2c; }
+  .nav-item h4 { margin: 0; font-size: 16px; font-weight: 200; line-height: 1.40; color: var(--nav-en); }
+  .nav-item .ja { font-size: 12px; line-height: 22px; color: var(--nav-ja); }
+  .nav-item.is-anniv { background: var(--crimson); }
+  .nav-item.is-anniv h4 { color: var(--white); }
+  .nav-item.is-anniv .ja { color: var(--white); }
+  .subnav a { display: block; padding: 10px 20px; background: var(--subnav); color: var(--content); font-size: 13px; line-height: 22px; text-decoration: none; }
+  .nav-emergency { display: block; padding: 20px; background: var(--emergency); color: var(--white); font-size: 15px; font-weight: 700; text-decoration: none; line-height: 22px; }
+  .nav-donate { display: block; padding: 12px 20px; background: var(--donate); color: var(--white); font-size: 13px; text-decoration: none; line-height: 22px; }
+
+  /* HERO — 実サイトは <video>（1600x900）と写真スライド。
+     ここでは写真の代役を要素自身の background-image に持たせる。
+     実サイトは白文字に text-shadow も覆いも無く読みにくいので、
+     再現では覆いを 1 枚足している（DESIGN.md の 6 章に明記）。 */
+  .hero {
+    background-color: #2f4a2a;
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.42)),
+      linear-gradient(140deg, #22371f 0%, #4a6b3c 45%, #8fa96f 100%);
+    background-size: cover;
+    padding: 72px 40px 64px;
+  }
+  /* h1 は line-height: 0px。中の <p> が 58px に建て直す（実サイトそのまま） */
+  .hero h1 { margin: 0; line-height: 0; font-size: 30px; font-weight: 200; color: var(--white); }
+  .hero h1 small { display: block; font-size: 16px; font-weight: 400; line-height: 16px; color: var(--white); margin-bottom: 18px; }
+  .hero h1 p { margin: 0; font-size: 64px; font-weight: 400; line-height: 58px; letter-spacing: -0.96px; color: var(--white); }
+
+  /* SECTIONS */
+  .section { padding: 44px 40px; }
+  .section-alt { background: var(--content); }
+  .label { font-size: 12px; color: var(--muted); line-height: 22px; margin-bottom: 6px; }
+  .h2 { margin: 0 0 14px; font-size: 24px; font-weight: 700; line-height: 1.30; color: var(--text); }
+  .lead { margin: 0 0 24px; font-size: 15px; line-height: 22px; max-width: 860px; }
+  .note { font-size: 13px; line-height: 22px; color: var(--text); max-width: 880px; margin-top: 14px; }
+  code { font-size: 12px; background: var(--content); padding: 1px 5px; border-radius: 2px; }
+  .section-alt code { background: var(--white); }
+
+  /* COLORS */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; }
+  .sw { border: 1px solid var(--line); background: var(--white); }
+  .sw .chip { height: 64px; }
+  .sw .body { padding: 9px 11px 12px; }
+  .sw .nm { font-size: 13px; font-weight: 700; line-height: 20px; }
+  .sw .hex { font-size: 12px; color: var(--muted); line-height: 18px; }
+  .sw .use { font-size: 12px; line-height: 18px; margin-top: 3px; }
+
+  /* TYPE */
+  .trow { display: grid; grid-template-columns: 200px 1fr; gap: 22px; padding: 15px 0; border-top: 1px solid var(--line); align-items: baseline; }
+  .tmeta { font-size: 12px; line-height: 18px; color: var(--muted); }
+  .tmeta b { display: block; color: var(--text); font-size: 13px; }
+  .t64 { font-size: 64px; font-weight: 400; line-height: 58px; letter-spacing: -0.96px; }
+  .t48 { font-size: 48px; font-weight: 100; line-height: 1.2; }
+  .t36 { font-size: 36px; font-weight: 200; line-height: 1.15; }
+  .t24 { font-size: 24px; font-weight: 400; line-height: 1.30; }
+  .t16 { font-size: 16px; font-weight: 200; line-height: 1.40; }
+  .t15 { font-size: 15px; line-height: 22px; }
+  .t13 { font-size: 13px; line-height: 22px; }
+  .t12 { font-size: 12px; line-height: 22px; }
+  .t9  { font-size: 9px;  line-height: 2.00; }
+
+  .weights > div { padding: 6px 0; font-size: 24px; line-height: 1.4; }
+  .lh-demo .row, .ls-demo .row { display: grid; grid-template-columns: 250px 1fr; gap: 18px; padding: 10px 0; border-top: 1px solid var(--line); align-items: baseline; }
+  .lh-demo .k, .ls-demo .k { font-size: 12px; color: var(--muted); line-height: 18px; }
+  .lh-demo .box { background: var(--white); border: 1px solid var(--line); padding: 8px 10px; }
+  .section-alt .lh-demo .box { background: var(--white); }
+
+  /* COMPONENTS */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-block; background: var(--crimson); color: var(--white); border: 1px solid var(--crimson); border-radius: 4px; font-size: 13px; font-weight: 400; line-height: 22px; padding: 12px 28px; text-decoration: none; }
+  .btn.is-focus { outline: 2px solid var(--crimson); outline-offset: 2px; }
+  .btn-emg { display: inline-block; background: var(--emergency); color: var(--white); font-size: 15px; font-weight: 700; line-height: 22px; padding: 20px; border-radius: 0; text-decoration: none; }
+
+  .tagcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-top: 10px; }
+  .tagcard { border-radius: 6px; overflow: hidden; background: var(--white); border: 1px solid var(--line); }
+  .tagcard .hd { padding: 9px 12px; color: var(--white); border-radius: 6px 6px 0 0; }
+  /* .top-tag-name { font-weight: 700; color: #fff }。
+     親の .top-tag-head は color が #333333 のままなので、計測だけ見ると
+     「#383838 の地に #333333 の文字」に見えるが、実際に描画されるのは白の 700。 */
+  .tagcard .hd .en { font-size: 22px; font-weight: 700; line-height: 1.2; }
+  .tagcard .hd .ja { font-size: 12px; line-height: 18px; }
+  .tagcard .bd { padding: 12px; border-radius: 0 0 6px 6px; }
+  .tagcard .bd p { margin: 0 0 8px; font-size: 13px; line-height: 22px; }
+  .tagcard .bd .date { font-size: 12px; line-height: 22px; color: var(--date-green); }
+
+  .form { max-width: 520px; margin-top: 8px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; line-height: 22px; margin-bottom: 4px; }
+  .field input { width: 100%; font-family: var(--font); font-size: 13px; line-height: 22px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 3px; background: var(--white); color: var(--text); }
+  .field input.is-focus { border-color: var(--crimson); outline: 2px solid rgba(155, 4, 44, 0.3); }
+  .help { font-size: 12px; color: var(--muted); line-height: 18px; margin-top: 4px; }
+
+  /* ELEVATION */
+  .demo-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+  .demo-box { width: 215px; height: 108px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; line-height: 18px; background: var(--white); border: 1px solid var(--line); }
+  .demo-box.r6 { border-radius: 6px; }
+  .demo-box.r4 { border-radius: 4px; background: var(--crimson); color: var(--white); border-color: var(--crimson); }
+  .demo-box.r3 { border-radius: 3px; }
+
+  table.rt { border-collapse: collapse; width: 100%; max-width: 820px; margin-top: 8px; font-size: 13px; }
+  table.rt th, table.rt td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; line-height: 20px; }
+  table.rt th { background: var(--content); font-weight: 700; }
+  .section-alt table.rt th { background: var(--white); }
+  table.rt td.hl { background: #fff4e5; font-weight: 700; }
+
+  .footer { background: var(--sidebar); color: var(--white); }
+  .footer-inner { padding: 36px 40px; }
+  .footer h3 { margin: 0 0 8px; font-size: 16px; font-weight: 200; color: var(--nav-en); }
+  .footer p { margin: 0; font-size: 12px; line-height: 20px; color: var(--nav-ja); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark"></div>
+      <div class="en">WASEDA University</div>
+      <div class="ja">早稲田大学</div>
+    </div>
+    <a class="nav-item is-anniv" href="#"><h4>150th Anniversary</h4><div class="ja">150周年記念事業</div></a>
+    <a class="nav-item" href="#colors"><h4>News</h4><div class="ja">ニュース</div></a>
+    <a class="nav-item" href="#type"><h4>Give</h4><div class="ja">ご寄付</div></a>
+    <a class="nav-item" href="#components"><h4>About Waseda</h4><div class="ja">早稲田大学について</div></a>
+    <div class="subnav">
+      <a href="#">創立150周年に向けて</a>
+      <a href="#">大学紹介</a>
+      <a href="#">大学の取り組み</a>
+      <a href="#">情報公開</a>
+    </div>
+    <a class="nav-item" href="#responsive"><h4>Academics</h4><div class="ja">学部・大学院・図書館</div></a>
+    <a class="nav-emergency" href="#">緊急時情報</a>
+    <a class="nav-donate" href="#">ご寄付</a>
+  </aside>
+
+  <main class="main">
+    <section class="hero">
+      <h1>
+        <small>Waseda Vision 150</small>
+        <p>Best Education<br>Best Research<br>Best Community</p>
+      </h1>
+    </section>
+
+    <section class="section" id="colors">
+      <div class="label">01 / COLORS</div>
+      <h2 class="h2">差し色はえんじ 1 色、階層はグレーの明度で作る</h2>
+      <p class="lead">CSS 変数 60 個は<b>すべて WordPress / Gutenberg 由来で、自社の設計トークンは 0 個</b>。色は hex の直書き。</p>
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:#9b042c"></div><div class="body"><div class="nm">Crimson ★</div><div class="hex">#9b042c</div><div class="use">150th Anniversary バッジ、CTA、About Waseda の見出し帯。面 6 / 8 要素</div></div></div>
+        <div class="sw"><div class="chip" style="background:#222222"></div><div class="body"><div class="nm">Sidebar ★</div><div class="hex">#222222</div><div class="use">左の固定ナビ。28 / 29 要素</div></div></div>
+        <div class="sw"><div class="chip" style="background:#2f2f2f"></div><div class="body"><div class="nm">Sub-nav ★</div><div class="hex">#2f2f2f</div><div class="use">サイドバーの第 2 階層。14 要素</div></div></div>
+        <div class="sw"><div class="chip" style="background:#e6e6e6"></div><div class="body"><div class="nm">Content ★</div><div class="hex">#e6e6e6</div><div class="use">本文側の地。53 / 57 要素（最多）</div></div></div>
+        <div class="sw"><div class="chip" style="background:#333333"></div><div class="body"><div class="nm">Text ★</div><div class="hex">#333333</div><div class="use">本文 72 / 18 要素。緊急時情報のバーも同値</div></div></div>
+        <div class="sw"><div class="chip" style="background:#999999"></div><div class="body"><div class="nm">Muted ★</div><div class="hex">#999999</div><div class="use">日付・補足。38 / 36 要素</div></div></div>
+        <div class="sw"><div class="chip" style="background:#b3b3b3"></div><div class="body"><div class="nm">Nav Label EN ★</div><div class="hex">#b3b3b3</div><div class="use">サイドバーの英語見出し。9 要素</div></div></div>
+        <div class="sw"><div class="chip" style="background:#dadada"></div><div class="body"><div class="nm">Nav Label JA ★</div><div class="hex">#dadada</div><div class="use">サイドバーの日本語。5 要素</div></div></div>
+        <div class="sw"><div class="chip" style="background:#419604"></div><div class="body"><div class="nm">Date Green ★</div><div class="hex">#419604</div><div class="use">イベントの日付だけ緑。5 要素</div></div></div>
+        <div class="sw"><div class="chip" style="background:#f22a51"></div><div class="body"><div class="nm">Accent Pink ★</div><div class="hex">#f22a51</div><div class="use">総長室だより / お知らせのラベル。2 要素</div></div></div>
+      </div>
+      <p class="note">記事タグは 5 色（<code>#383838</code> / <code>#1ea896</code> / <code>#8c3865</code> / <code>#f2931f</code> / <code>#f0544f</code>）で、カード上端は <code>6px 6px 0 0</code>・本文側は <code>0 0 6px 6px</code> の上下分割。03 節に実物を置いた。</p>
+    </section>
+
+    <section class="section-alt section" id="type">
+      <div class="label">02 / TYPOGRAPHY</div>
+      <h2 class="h2">ウェイトを family 名に埋め込んだ結果、太さが 2 段しか出ない</h2>
+      <p class="lead"><code>@font-face</code> は 8 本あり、<code>"Roboto Thin"</code> / <code>"Roboto Light"</code> / <code>"Roboto Regular"</code> / <code>"Roboto Medium"</code> / <code>"Roboto Bold"</code> と<b>ファミリー名が別</b>で、<b>どれにも <code>font-weight</code> の宣言が無い</b>。本文スタックの先頭は <code>"Roboto Regular"</code> 固定。</p>
+
+      <div class="weights">
+        <div style="font-weight:100">100 — Headlines / ヘッドライン（"Roboto Thin" として別指定）</div>
+        <div style="font-weight:200">200 — News / Give（サイドバーの英語ラベル）</div>
+        <div style="font-weight:400">400 — 早稲田大学について Waseda University</div>
+        <div style="font-weight:700">700 — 緊急時情報 LINE公式（実サイトでは合成太字）</div>
+      </div>
+      <p class="note" style="margin-bottom:24px"><b>実サイトの 700 は 81 要素すべてブラウザの合成太字。</b>実スタック・100px で <code>Handgloves Waseda 2026</code> を 100〜900 で測ると <b>9 段すべて 1166.61px（完全一致）</b>。canvas のインク量は 400 → 1,736,473 / <b>700 → 2,071,691（+19.3%）</b> / 900 → 2,071,691（<b>700 と同値</b>）。<b><code>"Roboto Bold"</code> という本物があるのにスタックに書かれておらず、一生当たらない。</b></p>
+
+      <div class="trow"><div class="tmeta"><b>ヒーロー英文</b>64px / 400 / <b>58px（0.906）</b> / -0.96px<br>"Roboto Regular" 単独・1 要素</div><div class="t64">Best Education<br>Best Research</div></div>
+      <div class="trow"><div class="tmeta"><b>英語セクション見出し</b>48px / <b>100</b> / normal<br>"Roboto Thin"・5 要素</div><div class="t48">Headlines</div></div>
+      <div class="trow"><div class="tmeta"><b>ページ見出し（下層）</b>36px / 200 / 1.15<br>"Roboto Thin"・1 要素</div><div class="t36">About Waseda 早稲田大学について</div></div>
+      <div class="trow"><div class="tmeta"><b>リード</b>24px / 400 / 1.30</div><div class="t24">教育・研究・貢献の早稲田へ</div></div>
+      <div class="trow"><div class="tmeta"><b>サイドバー英語</b>16px / <b>200</b> / 1.40 / #b3b3b3</div><div class="t16">About Waseda</div></div>
+      <div class="trow"><div class="tmeta"><b>記事リスト</b>15px / 400 / <b>22px</b>（1.47）</div><div class="t15">創立150周年に向けた中長期計画「Waseda Vision 150」に基づき、さまざまな活動に取り組んでいます。</div></div>
+      <div class="trow"><div class="tmeta"><b>本文（body 既定）</b>13px / 400 / <b>22px</b>（1.69）</div><div class="t13">早稲田大学の概要と歴史をご紹介します。建学の理念に基づき、時代を切り拓く伝統と校風を受け継いでいます。</div></div>
+      <div class="trow"><div class="tmeta"><b>サイドバー日本語</b>12px / 400 / <b>22px</b>（1.83）</div><div class="t12">早稲田大学について</div></div>
+      <div class="trow"><div class="tmeta"><b>最小</b>9px / 400 / 2.00</div><div class="t9">© 2026 Waseda University</div></div>
+
+      <h3 class="h2" style="margin-top:42px">行送りは 22px の絶対値で全体に降りる</h3>
+      <p class="note" style="margin-bottom:16px"><code>body { font-size: 13px; line-height: 22px }</code>。<code>lineHeightRatio</code> の最多は <b>1.69（95 / 89 要素）</b>＝ 22 ÷ 13。<b>サイズが違っても行の高さは 22px のまま</b>なので、<b>比率に直さない</b>。</p>
+      <div class="lh-demo">
+        <div class="row"><span class="k">15px の文字に 22px（1.47）</span><span class="box" style="font-size:15px;line-height:22px">記事リストの 1 行目<br>記事リストの 2 行目</span></div>
+        <div class="row"><span class="k">13px の文字に 22px（1.69）</span><span class="box" style="font-size:13px;line-height:22px">本文の 1 行目<br>本文の 2 行目</span></div>
+        <div class="row"><span class="k">12px の文字に 22px（1.83）</span><span class="box" style="font-size:12px;line-height:22px">ナビの 1 行目<br>ナビの 2 行目</span></div>
+        <div class="row"><span class="k">比率 1.69 に直した場合（12px → 20.3px）</span><span class="box" style="font-size:12px;line-height:1.69">ナビの 1 行目<br>ナビの 2 行目（行が揃わない）</span></div>
+      </div>
+
+      <h3 class="h2" style="margin-top:42px">字間はほぼ触らない</h3>
+      <p class="note" style="margin-bottom:16px">トップ <code>normal</code> 220/235、<b>下層は 167/167（100%）</b>。例外は 3 つだけ。なお CSS の <code>letter-spacing: -5px</code> は字間ではなく、<b><code>display: inline-block</code> の隙間を潰す古典的なハック</b>。</p>
+      <div class="ls-demo">
+        <div class="row"><span class="k">12px の英語日付に -0.6px（-0.05em）</span><span style="font-size:12px;letter-spacing:-0.6px">Tue, 10 Nov 2026</span></div>
+        <div class="row"><span class="k">64px のヒーローに -0.96px（-0.015em）</span><span style="font-size:36px;letter-spacing:-0.015em;line-height:1.2">Best Research</span></div>
+        <div class="row"><span class="k">.name.ja に .08em !important</span><span style="font-size:20px;letter-spacing:.08em">早稲田大学について</span></div>
+        <div class="row"><span class="k">.name.en &gt; span に .05em !important</span><span style="font-size:20px;letter-spacing:.05em">Waseda University</span></div>
+      </div>
+      <p class="note"><b><code>font-feature-settings</code> の宣言は CSS 全文に 1 件も無い。</b>実測も 0 要素。<code>palt</code> も <code>halt</code> も使わないので、再現で足さない。</p>
+    </section>
+
+    <section class="section" id="components">
+      <div class="label">03 / COMPONENTS</div>
+      <h2 class="h2">ナビは英日二層、タグは上下分割カード</h2>
+      <p class="lead">サイドバーは <code>&lt;h4&gt;News&lt;/h4&gt;</code> ＋ <code>&lt;div&gt;ニュース&lt;/div&gt;</code> の二層で、<b>マークアップ上は英語が見出し・日本語が補足</b>。英 16px / weight 200 / <code>#b3b3b3</code>、和 12px / 400 / <code>#dadada</code>。</p>
+
+      <div class="btn-row">
+        <a class="btn" href="#">このまま進む</a>
+        <a class="btn is-focus" href="#">フォーカス状態</a>
+        <a class="btn-emg" href="#">緊急時情報</a>
+      </div>
+
+      <div class="tagcards">
+        <div class="tagcard"><div class="hd" style="background:var(--tag-videos)"><div class="en">Videos</div><div class="ja">動画</div></div><div class="bd"><p>2026年9月入学式を執り行いました</p><div class="date">2026/11/30</div></div></div>
+        <div class="tagcard"><div class="hd" style="background:var(--tag-students)"><div class="en">Students</div><div class="ja">学生の活躍</div></div><div class="bd"><p>アジア金メダリスト 水泳部での歩み</p><div class="date">2026/12/03</div></div></div>
+        <div class="tagcard"><div class="hd" style="background:var(--tag-education)"><div class="en">Education</div><div class="ja">教育</div></div><div class="bd"><p>早稲田のすごいゼミ&amp;研究室を紹介</p><div class="date">2026/12/03</div></div></div>
+        <div class="tagcard"><div class="hd" style="background:var(--tag-research)"><div class="en">Research</div><div class="ja">研究活動</div></div><div class="bd"><p>視線の揺らぎから書きの困難さを発見</p><div class="date">2026/12/05</div></div></div>
+        <div class="tagcard"><div class="hd" style="background:var(--tag-admissions)"><div class="en">Admissions</div><div class="ja">入試情報</div></div><div class="bd"><p>2027年度一般選抜・共通テスト利用入試の入学試験要項</p><div class="date">2026/12/10</div></div></div>
+      </div>
+
+      <h3 class="h2" style="margin-top:42px">Forms</h3>
+      <div class="form">
+        <div class="field">
+          <label for="name">お名前</label>
+          <input id="name" type="text" value="早稲田 太郎">
+          <div class="help">角丸 3px（言語切替と同じ値）</div>
+        </div>
+        <div class="field">
+          <label for="mail">メールアドレス</label>
+          <input id="mail" class="is-focus" type="text" value="contact@example.ac.jp">
+          <div class="help">フォーカス状態（実サイトは autofocus を使わない）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-alt section">
+      <div class="label">04 / ELEVATION &amp; RADIUS</div>
+      <h2 class="h2">影は 2 ページとも 0 種</h2>
+      <p class="lead">階層は<b>面の明度</b>（<code>#222222</code> → <code>#2f2f2f</code> → <code>#e6e6e6</code> → <code>#ffffff</code>）だけで作る。<b>ヒーローの白文字にも <code>text-shadow</code> が無い</b>ため、明るい写真の上では沈む（このプレビューでは覆いを 1 枚足している）。</p>
+      <div class="demo-row">
+        <div class="demo-box r6">radius 6px<br>記事タグのカード</div>
+        <div class="demo-box r4">radius 4px<br>CTA（#9b042c）</div>
+        <div class="demo-box r3">radius 3px<br>言語切替</div>
+        <div class="demo-box">box-shadow: none<br><b>全要素</b></div>
+      </div>
+    </section>
+
+    <section class="section" id="responsive">
+      <div class="label">05 / RESPONSIVE</div>
+      <h2 class="h2">ルートも本文も 15 幅で 1px も動かない</h2>
+      <p class="lead"><code>html { font-size: 62.5% }</code>（= 10px）、<code>body { font-size: 13px }</code>。1920 / 1440 / 1200 / 1024 / 992 / 834 / 769 / 768 / 767 / 751 / 750 / 601 / 600 / 480 / 375px の<b>どこでも同じ</b>。</p>
+      <table class="rt">
+        <tr><th>要素</th><th>1920〜1024px</th><th>992px 以下</th><th>備考</th></tr>
+        <tr><td>html</td><td>10px</td><td>10px</td><td>62.5% 固定</td></tr>
+        <tr><td>body</td><td>13px / line-height 22px</td><td>同じ</td><td>完全固定</td></tr>
+        <tr><td>h1</td><td>30px</td><td>30px</td><td>中の p が 64px</td></tr>
+        <tr><td>h2</td><td>24px</td><td>24px</td><td>—</td></tr>
+        <tr><td>h3</td><td>24px</td><td class="hl">18px</td><td><b>変わるのはここだけ</b></td></tr>
+      </table>
+      <p class="note">ブレークポイントは <code>(max-width: 764px)</code> 106 件、<code>(max-width: 765px)</code> 41 件、<code>(min-width: 765px)</code> 40 件、<code>(min-width: 1250px)</code> 29 件、<code>only screen and (max-width: 999px)</code> 20 件。<b>764 と 765 が両方あり、765px ちょうどで両方当たる。</b>新規に作るなら片方に揃える。</p>
+    </section>
+
+    <section class="section-alt section">
+      <div class="label">06 / ICON FONT</div>
+      <h2 class="h2">アイコンが罫線素片に割り当てられている</h2>
+      <p class="lead"><code>Iconset</code> は可視テキストの <b>69/235 要素（29%）/ 61/167 要素（37%）</b>を占めるが、割り当てが Private Use Area ではなく <code>╙</code>（U+2559）<code>╢</code>（U+2562）<code>╡</code>（U+2561）<code>ﬃ</code>（U+FB03）という<b>実在の文字</b>。</p>
+      <p class="note">外部リンクアイコンが <code>╢</code> なので、リンクのテキストをコピーすると <b><code>文化資源データベース╢</code></b> になり、読み上げでも読まれる。下層では 56px の <code>╡</code> が 4 要素。<br><b>再現するなら PUA（U+E000–U+F8FF）に割り当て、<code>aria-hidden="true"</code> を付ける。</b></p>
+      <p class="note"><b>Web フォントを 2 本読み込む宣言があるのに、どちらも 1 要素も使われていない。</b><code>@import</code> で <code>Zen Kaku Gothic Antique:wght@700</code> と <code>Roboto Mono:wght@700</code> を読むが、<code>document.fonts</code> は <b>121 件 / 6 件すべて <code>unloaded</code></b>、<b>2 ページとも可視 0 要素</b>、フォント要求も 0 件。CSS では <code>.post-module</code>（記事テンプレート）配下にだけ書かれている。<br>フォント要求は <b>5 件のみ</b>で、すべて自社ホストの Roboto 3 本とアイコン 2 本。形式は <code>.eot</code> / <code>.woff</code> / <code>.ttf</code> で <b><code>.woff2</code> が 1 本も無い</b>。</p>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <h3>WASEDA University</h3>
+        <p>実測日 2026-11-30 / 対象 https://www.waseda.jp/top/ , https://www.waseda.jp/top/about<br>
+        このプレビューは DESIGN.md の値をそのまま当てた再現です。実サイトは Roboto をウェイトごとに別ファミリー名で自社配信しているため、ここでは Google Fonts の Roboto（100/200/400/500/700）で代替し、別ファミリー名の挙動は 02 節に実測値として記しています。游ゴシックのスタックは実サイトに Medium が無いため、ここでは正しい形で書いています。</p>
+      </div>
+    </footer>
+  </main>
+</div>
+
+</body>
+</html>

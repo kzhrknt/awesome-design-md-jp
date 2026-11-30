@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: ウッドワン（WOODONE）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトと同じ 4 ファミリー。Lato は実サイトの CSS が font-family に書いているのに
+     この URL に入っておらず、下層の 60px 見出し 8 要素が sans-serif に落ちている。
+     ここでは「落ちる」事実を 06 節で示すため、あえて Lato を読み込まない。 -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&family=Noto+Sans+JP:wght@400;500;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ★実サイトは html に font-size の宣言が 1 件も無い。
+     ルートを決めているのは * （ユニバーサルセレクタ）で、PC 用・SP 用・ページ別・編集用の
+     CSS がそれぞれ別の px を書いている（14 / 13 / 15 / 16px !important）。
+     ここでは同じ値の出方を html の @media で再現している（* に書くのは真似しない）。 */
+  html { font-size: 16px; }                                   /* 1281px 以上 */
+  @media (min-width: 1024px) and (max-width: 1280px) { html { font-size: 14px; } }
+  @media (max-width: 768px)                          { html { font-size: 13px; } }
+
+  :root {
+    /* === Colors ===
+       実サイトの CSS 変数 146 個は Bootstrap 4（--blue / --primary / --breakpoint-*）と
+       Bootstrap 5（--bs-*）が同居したもので、自社の設計トークンは 0 個。
+       ここでは再現用にまとめているだけ。 */
+    --orange:   #ff4d00;   /* ★CTA。面 3 要素 */
+    --green:    #009d90;   /* ★CTA。面 1 要素 */
+    --green2:   #009f95;   /* ★ビジネスサイトTOPはこちら。面 2 要素 */
+    --green3:   #009e91;   /* ★下層フッターの社名ブロック。面 1 要素 */
+    --teal:     #008080;   /* ★業者様向け。面 1 要素 */
+    --teal-ol:  #17a2a4;   /* ★下層のアウトラインボタンの文字と枠 */
+
+    --wood1:    #f1eada;   /* ★セクションの地。3 要素 */
+    --wood2:    #e0d6c7;   /* ★フッター帯。1 要素 */
+    --wood3:    #c1af9c;   /* ★カテゴリ見出し。7 要素 */
+    --surface:  #ecebe7;   /* ★ONLINE STORE ブロック。2 要素 */
+    --gray-bg:  #f5f5f5;   /* ★ニュース一覧の地。3 要素 */
+
+    --text:     #212529;   /* Bootstrap 既定。35 要素。※実サイトは #000000 が 119 要素 */
+    --text2:    #444444;   /* ★27 / 19 要素 */
+    --muted:    #909090;   /* ★日付・著者。20 要素 */
+    --muted2:   #6c757d;   /* Bootstrap 既定。17 要素 */
+    --badge:    #333333;   /* ★リリース / イベント。5 / 2 要素 */
+    --new:      #e26931;   /* ★NEW バッジ */
+    --topic:    #1e73be;   /* ★下層のトピックバッジ */
+    --white:    #ffffff;
+    --line:     #dddddd;
+
+    /* === Font === */
+    --font: "Noto Sans JP", "Hiragino Kaku Gothic Pro", "ヒラギノ角ゴシック Pro",
+            Meiryo, メイリオ, "ＭＳ Ｐゴシック", "MS PGothic", sans-serif;
+    --font-head: "Noto Sans JP", sans-serif;   /* ヘッダー・フッター。palt はここに書く */
+    --font-date: Roboto, sans-serif;
+    --font-en:   Montserrat, sans-serif;
+
+    /* === Radius ===
+       実サイトはトップ 8 種・下層 4 種でばらついている。
+       ここでは DESIGN.md の推奨どおり 3 段に整理したものを併記する。 */
+    --r-pill: 100px;
+    --r-card: 12px;
+    --r-sm:   5px;
+
+    /* === Shadow === */
+    --shadow: rgba(0, 0, 0, 0.15) 0px 3px 15px 0px;
+
+    --container: 1240px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--white);   /* html/body ともに塗り指定なし＝UA 既定の白 */
+    color: var(--text);
+    font-family: var(--font);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.8;           /* = 28.8px。モバイルは 13px / 23.4px */
+    /* ★実サイトは body に word-break: break-all を当てているが、
+         日本語の禁則処理が無効になるので再現では書かない（DESIGN.md の Don't）。 */
+  }
+
+  /* HEADER / FOOTER — palt の宣言はこの 2 箇所だけ。継承で全体に降りる（実サイトどおり） */
+  .header { background: var(--white); font-family: var(--font-head); line-height: 1.5; font-feature-settings: "palt"; border-bottom: 1px solid var(--line); }
+  .footer { background: var(--wood2); font-family: var(--font-head); font-size: 16px; line-height: 1.5; font-feature-settings: "palt"; }
+
+  .header-inner { display: flex; align-items: center; gap: 24px; max-width: var(--container); margin: 0 auto; padding: 16px 24px; }
+  .logo { font-size: 20px; font-weight: 700; color: var(--orange); text-decoration: none; letter-spacing: 0.05em; }
+  .header-nav { display: flex; gap: 20px; margin-left: auto; }
+  .header-nav a { font-size: 12px; color: var(--text); text-decoration: none; line-height: 1.5; }
+  .btn-biz { background: var(--teal); color: var(--white); font-size: 14px; line-height: 1.5; padding: 7px 14px; border-radius: var(--r-sm); text-decoration: none; }
+  .btn-global { background: var(--text); color: var(--white); font-family: var(--font-en); font-size: 14px; font-weight: 500; line-height: 1.5; padding: 7px 14px; border-radius: var(--r-sm); text-decoration: none; }
+
+  /* HERO — 左にテキスト、右に写真。写真の代役は要素自身の background-image。 */
+  .hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; max-width: var(--container); margin: 0 auto; }
+  .hero-text { padding: 72px 24px 72px 24px; }
+  .hero-text p.tit {
+    margin: 0 0 20px; font-size: 44px; font-weight: 700; line-height: 1.3; color: var(--text);
+    font-feature-settings: "palt";   /* ★実サイトはここだけ normal。再現では当てる（DESIGN.md の Don't） */
+  }
+  .hero-text .sub { margin: 0 0 26px; font-size: 20px; line-height: 1.8; color: var(--text2); }
+  .hero-img {
+    min-height: 420px;
+    background-color: #e8d9c2;
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.08)),
+      linear-gradient(115deg, #f3e6d0 0%, #e2cbab 45%, #c8ac85 100%);
+    background-size: cover;
+  }
+
+  /* SECTIONS */
+  .section { max-width: var(--container); margin: 0 auto; padding: 64px 24px; }
+  .section-wood { background: var(--wood1); }
+  .section-wood .inner { max-width: var(--container); margin: 0 auto; padding: 64px 24px; }
+  .label { font-size: 13px; font-family: var(--font-date); color: var(--muted); line-height: 1.5; margin-bottom: 8px; letter-spacing: 0.05em; }
+  .h2 { margin: 0 0 16px; font-size: 32px; font-weight: 500; line-height: 1.4; letter-spacing: 0.1em; }
+  .lead { margin: 0 0 28px; font-size: 20px; line-height: 1.8; color: var(--text2); max-width: 840px; }
+  .note { font-size: 14px; line-height: 1.8; color: var(--text2); max-width: 880px; margin-top: 14px; letter-spacing: 0.05em; }
+  code { font-size: 12px; background: var(--gray-bg); padding: 1px 5px; border-radius: 2px; letter-spacing: 0; }
+  .section-wood code { background: var(--white); }
+
+  /* COLORS */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 15px; }
+  .sw { border: 1px solid var(--line); background: var(--white); border-radius: var(--r-sm); overflow: hidden; }
+  .sw .chip { height: 68px; }
+  .sw .body { padding: 10px 12px 13px; }
+  .sw .nm { font-size: 14px; font-weight: 700; line-height: 1.5; }
+  .sw .hex { font-size: 12px; color: var(--muted); line-height: 1.5; font-family: var(--font-date); }
+  .sw .use { font-size: 12px; line-height: 1.6; margin-top: 4px; color: var(--text2); }
+
+  /* TYPE */
+  .trow { display: grid; grid-template-columns: 215px 1fr; gap: 24px; padding: 17px 0; border-top: 1px solid var(--line); align-items: baseline; }
+  .tmeta { font-size: 12px; line-height: 1.6; color: var(--muted); }
+  .tmeta b { display: block; color: var(--text); font-size: 13px; }
+  .t60 { font-size: 60px; font-weight: 400; line-height: 1.10; }
+  .t44 { font-size: 44px; font-weight: 700; line-height: 1.3; }
+  .t32 { font-size: 32px; font-weight: 500; line-height: 1.4; letter-spacing: 0.1em; }
+  .t26 { font-size: 26px; font-weight: 700; line-height: 1.20; }
+  .t20 { font-size: 20px; line-height: 1.8; }
+  .t18 { font-size: 18px; font-weight: 500; line-height: 1.5; letter-spacing: 0.1em; }
+  .t14 { font-size: 14px; line-height: 1.8; letter-spacing: 0.05em; }
+  .t13 { font-family: var(--font-date); font-size: 13px; line-height: 1.5; letter-spacing: 0.05em; }
+  .t12 { font-size: 12px; line-height: 1.5; }
+  .t108 { font-size: 10.8px; line-height: 1.5; }
+
+  .weights > div { padding: 7px 0; font-size: 26px; line-height: 1.4; }
+  .ls-demo .row, .ffs-demo .row, .wb-demo .row { display: grid; grid-template-columns: 275px 1fr; gap: 20px; padding: 11px 0; border-top: 1px solid var(--line); align-items: baseline; }
+  .ls-demo .k, .ffs-demo .k, .wb-demo .k { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .ffs-demo .v { font-size: 30px; line-height: 1.4; font-feature-settings: normal; }
+  .ffs-demo .v.palt { font-feature-settings: "palt"; }
+  .wb-demo .box { width: 250px; border: 1px solid var(--line); padding: 8px 10px; font-size: 14px; line-height: 1.8; background: var(--white); }
+  .wb-demo .box.ba { word-break: break-all; }
+
+  /* COMPONENTS */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .pill { display: inline-block; border-radius: var(--r-pill); color: var(--white); font-size: 15px; font-weight: 700; line-height: 2.30; padding: 0 34px; text-decoration: none; }
+  .pill.orange { background: var(--orange); }
+  .pill.green  { background: var(--green); }
+  .pill.is-focus { outline: 2px solid var(--text); outline-offset: 3px; }
+  .btn-ol { display: inline-block; background: transparent; color: var(--teal-ol); border: 1px solid var(--teal-ol); border-radius: 30px; font-size: 14px; font-weight: 700; line-height: 1.5; padding: 10px 30px 10px 20px; text-decoration: none; }
+  .btn-nav { display: inline-block; background: var(--text); color: var(--white); border-radius: var(--r-card); font-size: 13px; font-weight: 700; line-height: 1.5; padding: 8px 20px; text-decoration: none; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 22px; margin-top: 26px; }
+  .card { background: var(--white); border-radius: var(--r-card); box-shadow: var(--shadow); overflow: hidden; }
+  .card .ph { height: 140px; background-color: #e8d9c2; background-image: linear-gradient(120deg, #f3e6d0 0%, #ddc5a2 100%); }
+  .card .bd { padding: 18px; }
+  .card .cat { display: inline-block; background: var(--wood3); color: var(--white); font-size: 10.8px; line-height: 1.5; padding: 2px 10px; }
+  .card h4 { margin: 10px 0 8px; font-size: 20px; font-weight: 500; line-height: 1.8; letter-spacing: 0.05em; }
+  .card p { margin: 0 0 10px; font-size: 14px; line-height: 1.8; color: var(--text2); letter-spacing: 0.05em; }
+  .card .date { font-family: var(--font-date); font-size: 13px; color: var(--muted); letter-spacing: 0.05em; }
+
+  .badges { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .bdg { font-size: 11px; font-weight: 700; color: var(--white); line-height: 1.8; padding: 2px 16px; border-radius: 0; }
+  .bdg.rel { background: var(--badge); }
+  .bdg.top { background: var(--topic); }
+  .bdg.new { background: var(--new); border-radius: var(--r-sm); }
+
+  .form { max-width: 540px; margin-top: 8px; }
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 14px; line-height: 1.8; margin-bottom: 4px; letter-spacing: 0.05em; }
+  .field input { width: 100%; font-family: var(--font); font-size: 16px; line-height: 1.8; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--white); color: var(--text); }
+  .field input.is-focus { border-color: var(--orange); outline: 2px solid rgba(255, 77, 0, 0.3); }
+  .help { font-size: 12px; color: var(--muted); line-height: 1.6; margin-top: 4px; }
+
+  /* ELEVATION */
+  .demo-row { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 8px; }
+  .demo-box { width: 232px; height: 118px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; line-height: 1.6; background: var(--white); border: 1px solid var(--line); }
+  .demo-box.s1 { box-shadow: rgba(0, 0, 0, 0.15) 0 3px 15px 0; border-color: transparent; }
+  .demo-box.s2 { box-shadow: rgba(0, 0, 0, 0.7) 0 0 10px 0; border-color: transparent; }
+  .demo-box.p  { border-radius: var(--r-pill); }
+  .demo-box.c  { border-radius: var(--r-card); }
+
+  table.rt { border-collapse: collapse; width: 100%; max-width: 800px; margin-top: 10px; font-size: 14px; }
+  table.rt th, table.rt td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; line-height: 1.6; }
+  table.rt th { background: var(--gray-bg); font-weight: 700; }
+  .section-wood table.rt th { background: var(--white); }
+  table.rt td.hl { background: #fff4e5; font-weight: 700; }
+
+  .lato-demo { font-family: Lato, sans-serif; font-size: 60px; font-weight: 400; line-height: 1.10; }
+
+  .footer-inner { max-width: var(--container); margin: 0 auto; padding: 40px 24px; }
+  .footer h3 { margin: 0 0 8px; font-size: 20px; font-weight: 500; letter-spacing: 0.1em; color: var(--text); }
+  .footer p { margin: 0; font-size: 12px; line-height: 1.9; color: var(--text2); letter-spacing: 0.05em; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#">WOODONE</a>
+    <nav class="header-nav">
+      <a href="#colors">商品情報</a>
+      <a href="#type">リフォーム</a>
+      <a href="#components">ショールーム</a>
+      <a href="#responsive">ウッドワンを知る</a>
+    </nav>
+    <a class="btn-biz" href="#">業者様向け</a>
+    <a class="btn-global" href="#">Global</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-text">
+    <p class="tit">ともに暮らす。<br>木と人と、<br>地球と。</p>
+    <p class="sub">上質で、時代に左右されない。そんな住まいを目指して、木という素材と向き合ってきました。</p>
+    <a class="pill orange" href="#">ご採用事例を見る</a>
+  </div>
+  <div class="hero-img"></div>
+</section>
+
+<section class="section" id="colors">
+  <div class="label">01 / COLORS</div>
+  <h2 class="h2">木のベージュに、オレンジと緑</h2>
+  <p class="lead">地は白と木のベージュ 3 段。CTA だけオレンジ <code>#ff4d00</code> と緑 <code>#009d90</code> で立てる。<b>ただし緑は 5 値ある。</b></p>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#ff4d00"></div><div class="body"><div class="nm">Orange ★</div><div class="hex">#ff4d00</div><div class="use">お客様サポートの固定タブ、ピル CTA。面 3 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:#009d90"></div><div class="body"><div class="nm">Green ★</div><div class="hex">#009d90</div><div class="use">リフォーム・リノベーションの CTA。面 1 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:#009f95"></div><div class="body"><div class="nm">Green 2 ★</div><div class="hex">#009f95</div><div class="use">ビジネスサイトTOPはこちら。面 2 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:#009e91"></div><div class="body"><div class="nm">Green 3 ★</div><div class="hex">#009e91</div><div class="use">下層フッターの社名ブロック。面 1 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:#008080"></div><div class="body"><div class="nm">Teal ★</div><div class="hex">#008080</div><div class="use">業者様向けのヘッダーボタン。面 1 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:#17a2a4"></div><div class="body"><div class="nm">Teal Outline ★</div><div class="hex">#17a2a4</div><div class="use">下層のアウトラインボタンの文字と枠</div></div></div>
+    <div class="sw"><div class="chip" style="background:#f1eada"></div><div class="body"><div class="nm">Wood 1 ★</div><div class="hex">#f1eada</div><div class="use">セクションの地。3 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:#e0d6c7"></div><div class="body"><div class="nm">Wood 2 ★</div><div class="hex">#e0d6c7</div><div class="use">フッターのコピーライト帯。1 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:#c1af9c"></div><div class="body"><div class="nm">Wood 3 ★</div><div class="hex">#c1af9c</div><div class="use">カテゴリ見出しの帯。7 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:#212529"></div><div class="body"><div class="nm">Text（推奨）★</div><div class="hex">#212529</div><div class="use">Bootstrap 既定。35 要素。<b>実サイトは #000000 が 119 要素あり二重になっている</b></div></div></div>
+    <div class="sw"><div class="chip" style="background:#444444"></div><div class="body"><div class="nm">Text 2 ★</div><div class="hex">#444444</div><div class="use">補足。27 / 19 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:#909090"></div><div class="body"><div class="nm">Muted ★</div><div class="hex">#909090</div><div class="use">日付・著者。20 要素</div></div></div>
+  </div>
+  <p class="note"><b>緑が 5 値ある。</b><code>#009d90</code> / <code>#009f95</code> / <code>#009e91</code> / <code>#008080</code> / <code>#17a2a4</code> はいずれも実装されていて、隣り合う CTA で違う緑が出る。新規に作るなら <code>#009d90</code> の 1 値に揃える。</p>
+</section>
+
+<section class="section-wood" id="type">
+<div class="inner">
+  <div class="label">02 / TYPOGRAPHY</div>
+  <h2 class="h2">palt を 412 要素に配り、大見出しだけ外れている</h2>
+  <p class="lead"><code>font-feature-settings: "palt"</code> の宣言は CSS 全文で <b>2 箇所だけ</b>（<code>.header</code> と <code>.footer</code>）。そこから継承で <b>412 要素（トップ）/ 211 要素（下層）</b>に届く。</p>
+
+  <div class="weights">
+    <div style="font-weight:400">400 Regular — ともに暮らす。木と人と、地球と。WOODONE 2026</div>
+    <div style="font-weight:500">500 Medium — ともに暮らす。木と人と、地球と。WOODONE 2026</div>
+    <div style="font-weight:700">700 Bold — ともに暮らす。木と人と、地球と。WOODONE 2026</div>
+  </div>
+  <p class="note" style="margin-bottom:26px"><b><code>font-weight: 900</code> を 22 要素に当てているが、描画は 700。</b>Google Fonts の URL は <code>Noto+Sans+JP:wght@400;500;700</code> で 900 を読んでいない。実スタック 100px で <code>Handgloves WOODONE 2026</code> を測ると <b>100/300/400 = 1326.56px / 500 = 1354.30px / 600/700/800/900 = 1390.20px</b>＝実在は <b>400 / 500 / 700 の 3 本</b>で、<b>合成太字も起きない</b>（900 が 700 より広くならない）。</p>
+
+  <div class="trow"><div class="tmeta"><b>セクション見出し（下層）</b>60px / 400 / 1.10<br><b>Lato → sans-serif に落ちる</b>・8 要素</div><div class="t60">ABOUT</div></div>
+  <div class="trow"><div class="tmeta"><b>ヒーロー見出し</b>44px / 700 / <b>normal</b><br>★実サイトは ffs: normal・9 要素</div><div class="t44">ともに暮らす。木と人と、地球と。</div></div>
+  <div class="trow"><div class="tmeta"><b>セクション見出し</b>32px / 500 / 3px（0.1em）<br>14 要素</div><div class="t32">WOODONE Style Select</div></div>
+  <div class="trow"><div class="tmeta"><b>カード見出し</b>26px / <b>900 →700</b> / 1.20<br>3 要素</div><div class="t26">理想の暮らしを実現する</div></div>
+  <div class="trow"><div class="tmeta"><b>リード</b>20px / 400 / 1.80<br>20 / 12 要素</div><div class="t20">上質で、時代に左右されない。そんな住まいを目指して、木という素材と向き合ってきました。</div></div>
+  <div class="trow"><div class="tmeta"><b>バナー見出し</b>18px / 500 / 1.8px（0.1em）<br>16 要素</div><div class="t18">暮らしが心地よくなる収納のヒント</div></div>
+  <div class="trow"><div class="tmeta"><b>本文</b>14px / 400 / <b>1.80</b> / 0.7px（0.05em）<br>47 / 62 要素</div><div class="t14">1935年広島県佐伯郡吉和村にて創業した「林業」から、自然と人を繋ぐ取り組みを続けています。</div></div>
+  <div class="trow"><div class="tmeta"><b>日付</b>Roboto 13px / 0.65px（0.05em）<br>18 要素</div><div class="t13">2026.11.20</div></div>
+  <div class="trow"><div class="tmeta"><b>ナビ</b>12px / 400 / 1.50<br>16 / 10 要素</div><div class="t12">ショールームを予約</div></div>
+  <div class="trow"><div class="tmeta"><b>カテゴリラベル</b><b>10.8px</b> / 400 / 1.50<br><b>50 要素（最多）</b></div><div class="t108">キッチン　無垢の木の洗面台　室内ドア・内装建具</div></div>
+
+  <h3 class="h2" style="font-size:24px;margin-top:44px">字間は 0.05em と 0.1em の 2 段だけ</h3>
+  <p class="note" style="margin-bottom:18px"><code>body</code> は <code>normal</code>。px 値はサイズに比例してきれいに割れる（18px→1.8px、13px→1.3px がどちらも 0.1em）。<b>各要素が <code>em</code> を自分で持つ型</b>なので、<code>body</code> に 1 行書いて継承させない。</p>
+  <div class="ls-demo">
+    <div class="row"><span class="k">18px に 1.8px（0.1em）</span><span style="font-size:18px;letter-spacing:0.1em">暮らしが心地よくなる収納のヒント</span></div>
+    <div class="row"><span class="k">14px に 1.4px（0.1em）</span><span style="font-size:14px;letter-spacing:0.1em">View Collection</span></div>
+    <div class="row"><span class="k">14px に 0.7px（0.05em）</span><span style="font-size:14px;letter-spacing:0.05em">壁に写真をおしゃれに飾る方法</span></div>
+    <div class="row"><span class="k">13px に 0.65px（0.05em）</span><span style="font-size:13px;letter-spacing:0.05em;font-family:Roboto,sans-serif">2026.11.18</span></div>
+  </div>
+  <p class="note">下層（企業情報）は <code>normal</code> が 123/125 要素で、字間を当てているのは社名（<code>2px</code>）とコピーライト（<code>0.6px</code>）の 2 要素だけ。<b>トップと下層で字間の設計が違う。</b></p>
+
+  <h3 class="h2" style="font-size:24px;margin-top:44px">palt は −12.7% 効く</h3>
+  <p class="note" style="margin-bottom:18px">実スタック・40px の実測は <code>normal</code> <b>1077.36px</b> → <code>"palt"</code> <b>940.19px（−12.7%）</b>。generic の <code>sans-serif</code> は 1097.45px なので <b>Noto Sans JP が実際に当たっている</b>。<b>ヒーローの 44px だけ <code>normal</code> に戻っているので、再現ではここにも当てる。</b></p>
+  <div class="ffs-demo">
+    <div class="row"><span class="k">normal（ヒーローの実装・1077.36px）</span><span class="v">ともに暮らす。木と人と、地球と。（WOODONE）「住まい」</span></div>
+    <div class="row"><span class="k">"palt"（412 要素・−12.7%）</span><span class="v palt">ともに暮らす。木と人と、地球と。（WOODONE）「住まい」</span></div>
+  </div>
+
+  <h3 class="h2" style="font-size:24px;margin-top:44px">body の word-break: break-all は真似しない</h3>
+  <p class="note" style="margin-bottom:18px">実サイトは <code>body { word-break: break-all }</code> を 2 ページとも当てており、<b>日本語の禁則処理が無効になって行末で熟語の途中でも折れる</b>。必要なのは長い URL だけで、それは <code>overflow-wrap: break-word</code> で足りる。</p>
+  <div class="wb-demo">
+    <div class="row"><span class="k">既定（normal）— 再現ではこちら</span><span class="box">1935年広島県佐伯郡吉和村にて創業した「林業」から、自然と人を繋ぐ取り組み</span></div>
+    <div class="row"><span class="k">word-break: break-all — 実サイトの実装</span><span class="box ba">1935年広島県佐伯郡吉和村にて創業した「林業」から、自然と人を繋ぐ取り組み</span></div>
+  </div>
+</div>
+</section>
+
+<section class="section" id="components">
+  <div class="label">03 / COMPONENTS</div>
+  <h2 class="h2">ピルの CTA と、整理した 3 段の角丸</h2>
+  <p class="lead">実サイトの <code>border-radius</code> は<b>トップ 8 種・下層 4 種</b>でばらついている（30 / 12 / 100 / 48 / 20 / 5px ほか）。ここでは <b>ピル 100px / カード 12px / 小物 5px</b> の 3 段に整理した。</p>
+  <div class="btn-row">
+    <a class="pill orange" href="#">ご採用事例を見る</a>
+    <a class="pill green" href="#">リフォーム・リノベーション</a>
+    <a class="pill orange is-focus" href="#">フォーカス状態</a>
+    <a class="btn-ol" href="#">ブランドムービーのフルバージョンはこちら</a>
+    <a class="btn-nav" href="#">ニュースリリース</a>
+  </div>
+
+  <div class="badges">
+    <span class="bdg rel">リリース</span>
+    <span class="bdg rel">イベント</span>
+    <span class="bdg top">トピック</span>
+    <span class="bdg new">NEW</span>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="ph"></div><div class="bd"><span class="cat">収納</span><h4>WOシリーズからノイズレスな「下地枠」を発売</h4><p>上質で、時代に左右されない。そんな住まいを目指した新商品です。</p><div class="date">2026.11.20</div></div></div>
+    <div class="card"><div class="ph"></div><div class="bd"><span class="cat">キッチン</span><h4>無垢の木の洗面台に新色が登場</h4><p>木のある暮らし、自分のある暮らし。素材の質感をそのまま活かしました。</p><div class="date">2026.11.18</div></div></div>
+    <div class="card"><div class="ph"></div><div class="bd"><span class="cat">Information</span><h4>暮らしが心地よくなる収納のヒント</h4><p>トレンドのオープン収納に程よい高級感をプラスする提案です。</p><div class="date">2026.11.13</div></div></div>
+  </div>
+
+  <h3 class="h2" style="font-size:24px;margin-top:44px">Forms</h3>
+  <div class="form">
+    <div class="field">
+      <label for="co">お名前</label>
+      <input id="co" type="text" value="株式会社ウッドワン">
+      <div class="help">角丸 5px（小物と同じ値）</div>
+    </div>
+    <div class="field">
+      <label for="mail">メールアドレス</label>
+      <input id="mail" class="is-focus" type="text" value="contact@example.co.jp">
+      <div class="help">フォーカス状態（実サイトは autofocus を使わない）</div>
+    </div>
+  </div>
+</section>
+
+<section class="section-wood">
+<div class="inner">
+  <div class="label">04 / ELEVATION &amp; RADIUS</div>
+  <h2 class="h2">影はトップだけ、下層は 0 種</h2>
+  <p class="lead">トップの影は 3 種（<code>rgba(0,0,0,0.15) 0 3px 15px</code> が 20 要素、<code>rgba(0,0,0,0.7) 0 0 10px</code> が 8 要素、<code>rgba(0,0,0,0.1) 0 3px 15px</code> が 1 要素）。<b>下層（企業情報）は影 0 種。</b></p>
+  <div class="demo-row">
+    <div class="demo-box s1 c">rgba(0,0,0,.15) 0 3px 15px<br>カード（20 要素・推奨）</div>
+    <div class="demo-box s2 c">rgba(0,0,0,.7) 0 0 10px<br><b>alpha 0.7 は濃すぎる</b>（8 要素）</div>
+    <div class="demo-box p">radius 100px<br>ピル CTA</div>
+    <div class="demo-box c">radius 12px<br>カード・ナビボタン</div>
+  </div>
+</div>
+</section>
+
+<section class="section" id="responsive">
+  <div class="label">05 / RESPONSIVE</div>
+  <h2 class="h2">ルートは * で決まり、広いほど小さい帯が真ん中にある</h2>
+  <p class="lead"><b><code>html { font-size: … }</code> の宣言は CSS に 1 件も無い。</b>決めているのは <code>*</code>（ユニバーサルセレクタ）で、<code>pc_main.css</code> が 14px、<code>sp_main.css</code> が 13px、<code>company_top.css</code> が 15px、<code>edit_mb.css</code> が <code>16px !important</code>（<code>@media (max-width: 1250px)</code> 内）をそれぞれ書いている。</p>
+  <table class="rt">
+    <tr><th>幅</th><th>html（トップ）</th><th>備考</th></tr>
+    <tr><td>1920 / 1440 / 1366 / 1300 / 1281px</td><td>16px</td><td><code>@media screen, tv, print { * { font-size: 16px } }</code></td></tr>
+    <tr><td><b>1280 / 1201 / 1200 / 1100 / 1025 / 1024px</b></td><td class="hl">14px</td><td><b>広いほうが小さい帯</b>（0.875 倍）</td></tr>
+    <tr><td>1023 / 1010 / 1001 / 992 / 834 / 769px</td><td>16px</td><td>1024 → 1023 で 1.143 倍に戻る</td></tr>
+    <tr><td><b>768 / 767 / 751 / 600 / 480 / 375px</b></td><td class="hl">13px</td><td>769 → 768 で 0.8125 倍</td></tr>
+  </table>
+  <p class="note"><b>崖は 3 箇所</b>（1281→1280 / 1024→1023 / 769→768）。<b>下層（企業情報）は 1440px でも <code>html: 15px</code></b>。<code>body</code> は両ページとも 16px（モバイル 13px）。<br><code>rootProbe</code> は <code>html</code> を測るので値自体は正しいが、<b>原因が <code>html</code> ではないので CSS の <code>html {</code> をいくら grep しても出てこない</b>。<code>*</code> で全要素に直接 px を当てているため <code>em</code> / <code>rem</code> の相対指定が意味を失い、<b><code>font-size</code> 分布に端数がほとんど出ない</b>（10.8 / 14.5 / 15.5px の 3 つを除いてすべて整数）。</p>
+  <p class="note">ブレークポイントは <b>3 系統が同居</b>している: 自社の <code>(min-width: 769px)</code> 123 件 / <code>(max-width: 768.98px)</code> 67 件、Bootstrap の <code>576 / 768 / 992 / 1200px</code>、旧テンプレートの <code>1000 / 1024 / 1250 / 1280px</code>。ルートの崖はこのうち 1024 / 1280 / 768 で起きる。</p>
+</section>
+
+<section class="section-wood">
+<div class="inner">
+  <div class="label">06 / FONT PROCUREMENT</div>
+  <h2 class="h2">Lato は呼ばれているが調達されていない</h2>
+  <p class="lead">下層の 60px 見出し <code>ABOUT</code> <code>STORY</code>（8 要素）は <code>font-family: Lato, sans-serif</code> だが、Google Fonts の URL に <b>Lato は入っていない</b>。<code>document.fonts</code> にも載らないので、<b>generic の <code>sans-serif</code> に落ちる</b>（= OS ごとに別の書体になる）。</p>
+  <div class="lato-demo">ABOUT　STORY</div>
+  <p class="note">このプレビューでも Lato を読み込んでいないので、上の見出しは実サイトと同じく <code>sans-serif</code> で描画されている。正しくは URL に <code>&amp;family=Lato:wght@400</code> を足すか、<code>font-family</code> 側を既存の書体に直す。<br><b><code>"Noto Sans"</code>（和文を持たない欧文版）も同様に読み込む宣言があるが、8 サブセットとも <code>unloaded</code>・可視 0 要素。</b></p>
+  <p class="note">調達は v2 の正しい書き方（<code>css2?family=A&amp;family=B&amp;family=C&amp;family=D</code>）。v1 の <code>/css?</code> なら 2 つ目以降が無視されるので、ここは問題ない。<br>CSS 変数 146 個は <b>Bootstrap 4（<code>--blue</code> / <code>--primary</code> / <code>--breakpoint-*</code> / <code>--font-family-sans-serif</code>）と Bootstrap 5（<code>--bs-*</code>）が同居</b>したもので、<b>自社の設計トークンは 0 個</b>。最大幅も 1240 / 1200 / 1150px の 3 つがある。</p>
+</div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <h3>WOODONE</h3>
+    <p>実測日 2026-11-30 / 対象 https://www.woodone.co.jp/ , https://www.woodone.co.jp/company/<br>
+    このプレビューは DESIGN.md の値をそのまま当てた再現です。実サイトとわざと変えているのは 3 点で、いずれも DESIGN.md の Don't に対応します: ①ヒーローの大見出しにも <code>palt</code> を当てている ②<code>body</code> に <code>word-break: break-all</code> を書いていない ③角丸を 3 段に整理している。ルートは実サイトと同じ値の出方を <code>html</code> の <code>@media</code> で再現しており、<code>*</code> への指定は真似していません。</p>
+  </div>
+</footer>
+
+</body>
+</html>

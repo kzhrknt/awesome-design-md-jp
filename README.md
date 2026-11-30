@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (676 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (679 sites)</a>
 </p>
 
 <table>
@@ -1056,6 +1056,11 @@
 </tr>
 <tr>
 <td align="center"><strong>上智大学</strong><br><img src="design-md/sophia/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>アルバック</strong><br><img src="design-md/ulvac/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>早稲田大学</strong><br><img src="design-md/waseda/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>ウッドワン</strong><br><img src="design-md/woodone/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1793,11 +1798,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [Shippio (シッピオ)](https://www.shippio.io/) | Logistics SaaS / Trade DX | [DESIGN.md](design-md/shippio/DESIGN.md) | [preview.html](design-md/shippio/preview.html) |
 | [テー・オー・ダブリュー (TOW)](https://tow.co.jp/) | Event / Experience Production | [DESIGN.md](design-md/tow/DESIGN.md) | [preview.html](design-md/tow/preview.html) |
 | [上智大学 (Sophia University)](https://www.sophia.ac.jp/jpn/) | Education / University | [DESIGN.md](design-md/sophia/DESIGN.md) | [preview.html](design-md/sophia/preview.html) |
+| [アルバック (ULVAC)](https://www.ulvac.co.jp/) | Vacuum Technology / Corporate | [DESIGN.md](design-md/ulvac/DESIGN.md) | [preview.html](design-md/ulvac/preview.html) |
+| [早稲田大学 (Waseda University)](https://www.waseda.jp/top/) | Education / University | [DESIGN.md](design-md/waseda/DESIGN.md) | [preview.html](design-md/waseda/preview.html) |
+| [ウッドワン (WOODONE)](https://www.woodone.co.jp/) | Building Materials / Corporate | [DESIGN.md](design-md/woodone/DESIGN.md) | [preview.html](design-md/woodone/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (676 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (679 sites)</a>
 </p>
 
 <table>
@@ -2819,6 +2827,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>上智大学</strong><br><img src="design-md/sophia/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>アルバック</strong><br><img src="design-md/ulvac/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>早稲田大学</strong><br><img src="design-md/waseda/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>ウッドワン</strong><br><img src="design-md/woodone/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

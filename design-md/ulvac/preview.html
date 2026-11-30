@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: アルバック（ULVAC）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  /* 実サイトは html に font-size の宣言が無く、751px 以上は UA 既定の 16px。
+     750px 以下だけ html, body ともに 4.375vw に切り替わる（1px またいで 2.05 倍）。 */
+  html { font-size: 16px; }
+  @media screen and (max-width: 750px) {
+    html, body { font-size: 4.375vw; }   /* 750px → 32.8125px ／ 375px → 16.4062px */
+  }
+
+  :root {
+    /* === Colors ===
+       実サイトの :root に CSS 変数は 0 個。色はすべて hex の直書き。
+       ここでは再現用にまとめているだけで、実サイトにトークンは存在しない。 */
+    --blue-top:   #007bd0;   /* ★トップ。スライドのページネーション、.fc-blue の文字、ハンバーガーの線 */
+    --blue-sub:   #1c7dcd;   /* ★下層。CTA の面 10 要素・番号バッジ・見出し下の罫 */
+    --pale:       #e7f5ff;   /* ★下層の番号付きカードの地（4 要素） */
+    --pale2:      #e9f4fe;   /* ★下層のセクション見出しブロックの地（2 要素） */
+    --text:       #333333;   /* ★本文 127 / 106 要素。純黒は使わない */
+    --white:      #ffffff;
+    --chip:       #dfe1e3;   /* ★言語切替の現在位置 */
+    --chip-brd:   #bfc4c8;   /* ★非選択の枠 */
+    --dark:       #575e64;   /* ★グローバルナビ第 2 階層の close ボタン（8 要素） */
+    --divider:    #efefef;
+    --slide-bg:   #cccccc;   /* スライド読み込み前の地。ページの地色ではない */
+
+    /* === Font ===
+       可視テキストの 100%（153/153・131/131）がこの 1 スタック。欧文も数字も同じ。 */
+    --font: "Noto Sans JP", "Hiragino Kaku Gothic ProN", meiryo, sans-serif;
+
+    /* === Radius ===
+       トップはピル 30px が主役（19 要素）。下層の面ボタンは 0px。 */
+    --r-pill: 30px;
+    --r-chip: 20px;
+
+    --container: 1100px;   /* body { min-width: 1100px } */
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--white);     /* html/body ともに塗り指定なし＝UA 既定の白 */
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;             /* body { line-height: 1.5 } = 24px */
+    /* letter-spacing の宣言は無い（normal）。字間は各要素が em で持つ */
+    min-width: 320px;
+  }
+
+  /* HEADER */
+  .header { background: var(--white); border-bottom: 1px solid var(--divider); }
+  .header-inner { display: flex; align-items: center; gap: 28px; max-width: var(--container); margin: 0 auto; padding: 18px 24px; }
+  .logo { font-size: 16px; font-weight: 400; color: var(--blue-top); text-decoration: none; letter-spacing: 0.02em; }
+  .header-nav { display: flex; gap: 22px; margin-left: auto; }
+  .header-nav a { font-size: 16px; font-weight: 400; color: var(--text); text-decoration: none; line-height: 1; padding: 6px 0; border-bottom: 2px solid transparent; }
+  .header-nav a.is-current { border-bottom-color: var(--blue-sub); }  /* 実サイトも下線は #1c7dcd */
+  .util { display: flex; align-items: center; gap: 10px; margin-left: 8px; }
+  .util .mini { font-size: 12px; letter-spacing: -0.03em; color: var(--text); text-decoration: none; }
+  .lang { display: flex; gap: 4px; }
+  .lang a { font-size: 12px; line-height: 18px; padding: 1px 12px; border-radius: var(--r-chip); text-decoration: none; color: var(--text); border: 1px solid var(--chip-brd); }
+  .lang a.is-current { background: var(--chip); border-color: var(--chip); }
+
+  /* HERO — 実サイトは slick のスライドで、1 枚目が企業ステートメントを焼き込んだ JPG
+     （img_kv_message.jpg 2560x1272・alt=""）。ここでは写真の代役として要素自身の
+     background-image に 2 枚重ねのグラデーションを持たせている（兄弟の絶対配置にしない）。 */
+  .hero {
+    background-color: #2b3a46;
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0.30), rgba(0, 0, 0, 0.45)),
+      linear-gradient(120deg, #15232e 0%, #244a68 48%, #3d7aa6 100%);
+    background-size: cover;
+    padding: 92px 24px 72px;
+  }
+  .hero-inner { max-width: var(--container); margin: 0 auto; }
+  .hero h1 { margin: 0 0 20px; font-size: 60px; font-weight: 300; line-height: 1.40; color: var(--white); letter-spacing: normal; }
+  .hero p { margin: 0 0 28px; font-size: 20px; font-weight: 400; line-height: 1.80; color: var(--white); max-width: 720px; }
+  .btn-ghost {
+    display: inline-block; background: rgba(255, 255, 255, 0.2); color: var(--white);
+    border: 1px solid var(--chip-brd); border-radius: var(--r-pill);
+    font-size: 14px; font-weight: 400; line-height: 1.2; padding: 8px 48px; text-decoration: none;
+  }
+  .dots { display: flex; gap: 10px; margin-top: 40px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--white); display: block; }
+  .dots i.on { background: var(--blue-top); }
+
+  /* SECTIONS */
+  .section { max-width: var(--container); margin: 0 auto; padding: 68px 24px; }
+  .section-alt { background: var(--pale2); }
+  .section-alt .inner { max-width: var(--container); margin: 0 auto; padding: 68px 24px; }
+  .label { font-size: 12px; color: var(--text); letter-spacing: 0.02em; margin-bottom: 10px; }
+  .h2-en { margin: 0 0 18px; font-size: 40px; font-weight: 400; line-height: 1; letter-spacing: -0.03em; }
+  .h2-sub { margin: 0 0 18px; font-size: 42px; font-weight: 700; line-height: 1; color: var(--text); }
+  .lead { margin: 0 0 30px; font-size: 20px; line-height: 2.00; max-width: 820px; }
+  .note { font-size: 14px; line-height: 1.70; color: var(--text); max-width: 860px; margin-top: 16px; }
+  code { font-size: 12px; background: var(--pale); padding: 1px 5px; border-radius: 2px; }
+
+  /* COLORS */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .sw { border: 1px solid var(--divider); }
+  .sw .chip { height: 72px; }
+  .sw .body { padding: 10px 12px 14px; }
+  .sw .nm { font-size: 14px; font-weight: 700; line-height: 1.5; }
+  .sw .hex { font-size: 12px; color: #6b7177; line-height: 1.5; }
+  .sw .use { font-size: 12px; line-height: 1.5; margin-top: 4px; }
+
+  /* TYPE */
+  .trow { display: grid; grid-template-columns: 210px 1fr; gap: 24px; padding: 18px 0; border-top: 1px solid var(--divider); align-items: baseline; }
+  .tmeta { font-size: 12px; line-height: 1.5; color: #6b7177; }
+  .tmeta b { display: block; color: var(--text); font-size: 13px; }
+  .t60 { font-size: 60px; font-weight: 300; line-height: 1.40; }
+  .t42 { font-size: 42px; font-weight: 700; line-height: 1; }
+  .t40 { font-size: 40px; font-weight: 400; line-height: 1; letter-spacing: -0.03em; }
+  .t20 { font-size: 20px; line-height: 1.70; }
+  .t16 { font-size: 16px; line-height: 1.5; }
+  .t16s { font-size: 16px; line-height: 1.8; letter-spacing: 0.05em; }
+  .t14 { font-size: 14px; line-height: 1.2; }
+  .t12 { font-size: 12px; line-height: 1.5; }
+
+  .weights > div { padding: 7px 0; font-size: 26px; line-height: 1.4; }
+  .ffs-demo .row, .ls-demo .row { display: grid; grid-template-columns: 290px 1fr; gap: 20px; padding: 11px 0; border-top: 1px solid var(--divider); align-items: baseline; }
+  .ffs-demo .k, .ls-demo .k { font-size: 12px; color: #6b7177; line-height: 1.5; }
+  .ffs-demo .v { font-size: 30px; line-height: 1.4; }
+  .ffs-demo .v.halt { font-feature-settings: "halt" 1; }
+  .ffs-demo .v.palt { font-feature-settings: "palt" 1; }
+
+  /* COMPONENTS */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .btn-solid { display: inline-block; background: var(--blue-sub); color: var(--white); font-size: 16px; font-weight: 700; line-height: 1.5; padding: 19.2px; border-radius: 0; text-decoration: none; }
+  .btn-pill { display: inline-block; background: var(--white); color: var(--blue-top); border: 1px solid var(--blue-top); border-radius: var(--r-pill); font-size: 14px; line-height: 1.2; padding: 8px 48px; text-decoration: none; }
+  .btn-solid.is-focus { outline: 2px solid var(--blue-top); outline-offset: 2px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 28px; }
+  .card { background: var(--pale); padding: 24px; }
+  .card .num { display: inline-block; background: var(--blue-sub); color: var(--white); font-size: 20px; font-weight: 700; line-height: 1; padding: 0 0 2px; min-width: 32px; text-align: center; }
+  .card h4 { margin: 12px 0 8px; font-size: 20px; font-weight: 700; line-height: 1.65; }
+  .card p { margin: 0; font-size: 16px; line-height: 1.7; }
+  .form { max-width: 560px; margin-top: 10px; }
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 14px; margin-bottom: 6px; }
+  .field input { width: 100%; font-family: var(--font); font-size: 16px; line-height: 1.5; padding: 10px 12px; border: 1px solid var(--chip-brd); border-radius: 0; background: var(--white); color: var(--text); }
+  .field input.is-focus { border-color: var(--blue-top); outline: 2px solid rgba(0, 123, 208, 0.35); outline-offset: 0; }
+  .help { font-size: 12px; color: #6b7177; margin-top: 5px; line-height: 1.5; }
+
+  /* ELEVATION */
+  .demo-row { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 8px; }
+  .demo-box { width: 230px; height: 120px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; line-height: 1.6; background: var(--white); border: 1px solid var(--chip-brd); }
+  .demo-box.pill { border-radius: 30px; }
+  .demo-box.chip { border-radius: 20px; }
+  .demo-box.flat { border-radius: 0; background: var(--blue-sub); color: var(--white); border-color: var(--blue-sub); }
+
+  table.rt { border-collapse: collapse; width: 100%; max-width: 760px; margin-top: 10px; font-size: 14px; }
+  table.rt th, table.rt td { border: 1px solid var(--divider); padding: 7px 10px; text-align: left; line-height: 1.6; }
+  table.rt th { background: var(--pale); font-weight: 700; }
+  table.rt td.hl { background: #fff4e5; font-weight: 700; }
+
+  .footer { background: var(--text); color: var(--white); margin-top: 20px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; padding: 44px 24px; }
+  .footer h3 { margin: 0 0 10px; font-size: 20px; font-weight: 400; }
+  .footer p { margin: 0; font-size: 12px; line-height: 1.9; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#">ULVAC</a>
+    <nav class="header-nav">
+      <a href="#colors" class="is-current">アルバックを知る</a>
+      <a href="#type">企業情報</a>
+      <a href="#components">事業領域</a>
+      <a href="#responsive">研究・開発</a>
+    </nav>
+    <div class="util">
+      <a class="mini" href="#">お問い合わせ</a>
+      <span class="lang"><a class="is-current" href="#">日</a><a href="#">EN</a></span>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>アルバックの“今”をよむ。</h1>
+    <p>真空技術を軸に、社会・CSR・現場の声を届けるオウンドメディア。装置・コンポーネント・材料・分析評価まで、ひとつの技術でつながる仕事を紹介します。</p>
+    <a class="btn-ghost" href="#">Vacuum Magazineを読む</a>
+    <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+  </div>
+</section>
+
+<section class="section" id="colors">
+  <div class="label">01 / COLORS</div>
+  <h2 class="h2-sub">白地に青 1 系統、ただし青は 2 値ある</h2>
+  <p class="lead">CSS 変数は <code>:root</code> に <b>0 個</b>。色はすべて hex の直書きで、トップは <code>#007bd0</code>、下層は <code>#1c7dcd</code> が実装されている。</p>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#007bd0"></div><div class="body"><div class="nm">Blue（トップ）★</div><div class="hex">#007bd0</div><div class="use">スライドのページネーション、<code>.fc-blue</code> の文字、ハンバーガーの線。面 5 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:#1c7dcd"></div><div class="body"><div class="nm">Blue（下層）★</div><div class="hex">#1c7dcd</div><div class="use">CTA の面 10 要素・番号バッジ・見出し下の罫。文字としても 8 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:#e7f5ff"></div><div class="body"><div class="nm">Pale Blue ★</div><div class="hex">#e7f5ff</div><div class="use">番号付きカードの地。4 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:#e9f4fe"></div><div class="body"><div class="nm">Pale Blue 2 ★</div><div class="hex">#e9f4fe</div><div class="use">セクション見出しブロックの地。2 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:#333333"></div><div class="body"><div class="nm">Text ★</div><div class="hex">#333333</div><div class="use">本文 127 / 106 要素。純黒は使わない</div></div></div>
+    <div class="sw"><div class="chip" style="background:#dfe1e3"></div><div class="body"><div class="nm">Chip ★</div><div class="hex">#dfe1e3</div><div class="use">言語切替の現在位置、ページトップボタン</div></div></div>
+    <div class="sw"><div class="chip" style="background:#575e64"></div><div class="body"><div class="nm">Dark Gray ★</div><div class="hex">#575e64</div><div class="use">グローバルナビ第 2 階層の close ボタン。8 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:#cccccc"></div><div class="body"><div class="nm">Slide BG</div><div class="hex">#cccccc</div><div class="use"><b>ページの地色ではない。</b>スライド読み込み前の地（9 要素）</div></div></div>
+  </div>
+  <p class="note"><b>青が 2 つあるのは事故ではない。</b><code>#007bd0</code> と <code>#1c7dcd</code> は RGB で 28/2/23 しか違わないが、トップのスライド番号と下層の CTA 面でそれぞれ実装されている。新規に作るなら <code>#007bd0</code> の 1 値に揃える。</p>
+</section>
+
+<section class="section-alt" id="type">
+<div class="inner">
+  <div class="label">02 / TYPOGRAPHY</div>
+  <h2 class="h2-sub">可視テキストの 100% が 1 スタック</h2>
+  <p class="lead"><code>"Noto Sans JP", "Hiragino Kaku Gothic ProN", meiryo, sans-serif</code> が<b>トップ 153/153 要素、下層 131/131 要素</b>。欧文用の別スタックも明朝も等幅も無い。</p>
+
+  <div class="weights">
+    <div style="font-weight:300">300 Light — 真空技術で、未来を創り出す。ULVAC 2026</div>
+    <div style="font-weight:400">400 Regular — 真空技術で、未来を創り出す。ULVAC 2026</div>
+    <div style="font-weight:700">700 Bold — 真空技術で、未来を創り出す。ULVAC 2026</div>
+  </div>
+  <p class="note" style="margin-bottom:26px"><b>トップページ本体に太字が 1 つも無い。</b><code>font-weight</code> の分布はトップが 400（141 要素）/ 300（10 要素）/ 700（2 要素）で、その 700 は<b>どちらも Cookie バナーのリンク</b>。しかも<b>一番大きい 60px の見出しが weight 300</b>。下層では 700 が 25 要素あり、ウェイトの設計がページで違う。<br><b>weight 500 は読み込んでいるが 1 要素も使っていない</b>（<code>document.fonts</code> の 124 件すべて <code>unloaded</code>）。</p>
+
+  <div class="trow"><div class="tmeta"><b>ヒーロー見出し</b>60px / 300 / 1.40 / normal<br>トップ 7 要素</div><div class="t60">アルバックの“今”をよむ。</div></div>
+  <div class="trow"><div class="tmeta"><b>セクション見出し（英）</b>40px / 400 / 1.00 / <b>-1.2px</b>（-0.03em）<br>トップ 3 要素</div><div class="t40">Our Business</div></div>
+  <div class="trow"><div class="tmeta"><b>ページ見出し（下層）</b>42px / 700 / 1.00 / normal<br>下層 5 要素</div><div class="t42">Who We Are</div></div>
+  <div class="trow"><div class="tmeta"><b>リード</b>20px / 400 / 2.00</div><div class="t20">アルバックは、コアテクノロジーである真空技術を基盤に、装置・コンポーネント・材料・分析評価までを一社で手がける。</div></div>
+  <div class="trow"><div class="tmeta"><b>本文・ナビ</b>16px / 400 / 1.50 / normal</div><div class="t16">半導体・電子デバイスを中心に、自動車、化学、医薬まで、あらゆる先端産業に真空技術が必要になる。</div></div>
+  <div class="trow"><div class="tmeta"><b>リスト項目</b>16px / 400 / 1.80 / <b>0.8px</b>（0.05em）<br>トップ 12 要素</div><div class="t16s">半導体及び電子部品製造装置</div></div>
+  <div class="trow"><div class="tmeta"><b>ボタン</b>14px / 400 / 1.20</div><div class="t14">Vacuum Magazineを読む</div></div>
+  <div class="trow"><div class="tmeta"><b>キャプション</b>12px / 400 / 1.50</div><div class="t12">2026.11.27　最先端プロセスで採用されるTiNメタルハードマスク</div></div>
+
+  <h3 class="h2-sub" style="font-size:24px;margin-top:46px">字間は要素ごとに em を持つ</h3>
+  <p class="note" style="margin-bottom:18px"><code>body</code> に <code>letter-spacing</code> の宣言は無く、実測も <b>normal が 129/153・128/131</b>。触るのは 4 種だけで、<b>サイズが違えば px も変わる</b>（16px→0.8px、40px→-1.2px）。<code>body</code> から px が継承される型ではないので、<b>1 行書いて継承させない</b>。</p>
+  <div class="ls-demo">
+    <div class="row"><span class="k">16px に 0.8px（0.05em）— リスト項目</span><span style="font-size:16px;letter-spacing:0.05em">半導体及び電子部品製造装置</span></div>
+    <div class="row"><span class="k">16px に 0.32px（0.02em）— ロゴ横</span><span style="font-size:16px;letter-spacing:0.02em">ULVAC 2026.11.27</span></div>
+    <div class="row"><span class="k">40px に -1.2px（-0.03em）— 英語見出し</span><span style="font-size:40px;letter-spacing:-0.03em;line-height:1">Our Business</span></div>
+    <div class="row"><span class="k">12px に -0.36px（-0.03em）— ユーティリティ</span><span style="font-size:12px;letter-spacing:-0.03em">お問い合わせ</span></div>
+  </div>
+  <p class="note">モバイルでは <code>letter-spacing</code> に <code>vw</code> を使う（CSS に <code>.2vw</code> / <code>.5vw</code> / <code>1vw</code> / <code>-.1vw</code> の宣言）。750px 以下でルートごと <code>vw</code> に切り替わる設計と揃えたもの。</p>
+
+  <h3 class="h2-sub" style="font-size:24px;margin-top:46px">約物の詰めは halt。palt のほうが効くのに</h3>
+  <p class="note" style="margin-bottom:18px">実装は下層の 9 要素だけで、クラス名は <code>.u-curning</code>（<b><code>kerning</code> の綴り違い</b>）、中身は <code>font-feature-settings: "halt" 1</code>。実スタック・40px の実測は <code>normal</code> <b>1494.41px</b> → <code>"halt"</code> <b>1394.41px（−6.7%）</b>／<code>"palt"</code> <b>1338.45px（−10.4%）</b>。<b>再現は実装どおり <code>halt</code> を書く。</b></p>
+  <div class="ffs-demo">
+    <div class="row"><span class="k">normal（トップ全体・1494.41px）</span><span class="v">アルバックは、コアテクノロジーである真空技術を基盤に（株式会社）「未来」へ。</span></div>
+    <div class="row"><span class="k">"halt"（下層 9 要素・−6.7%）</span><span class="v halt">アルバックは、コアテクノロジーである真空技術を基盤に（株式会社）「未来」へ。</span></div>
+    <div class="row"><span class="k">"palt"（CSS にはあるが可視 0・−10.4%）</span><span class="v palt">アルバックは、コアテクノロジーである真空技術を基盤に（株式会社）「未来」へ。</span></div>
+  </div>
+</div>
+</section>
+
+<section class="section" id="components">
+  <div class="label">03 / COMPONENTS</div>
+  <h2 class="h2-sub">トップはピル、下層は角 0</h2>
+  <p class="lead">同じサイトでボタンの形が 2 系統ある。トップの <code>border-radius: 30px</code> は 19 要素で最多、下層の面ボタンは <code>0px</code>。</p>
+  <div class="btn-row">
+    <a class="btn-solid" href="#">新中長期経営計画</a>
+    <a class="btn-solid is-focus" href="#">フォーカス状態</a>
+    <a class="btn-pill" href="#">アルバックを知る</a>
+  </div>
+
+  <div class="cards">
+    <div class="card"><span class="num">1</span><h4>半導体電子事業の成長加速</h4><p>真空装置、コンポーネント、材料、分析・評価技術までを一社で担う。</p></div>
+    <div class="card"><span class="num">2</span><h4>事業間シナジーを活用した新規事業</h4><p>装置提供にとどまらず、グローバルでのサービス・サポートを展開する。</p></div>
+    <div class="card"><span class="num">3</span><h4>AI関連ビジネス拡大の取り組み</h4><p>AI半導体の進化を可能にする、アルバックの成膜技術。</p></div>
+  </div>
+
+  <h3 class="h2-sub" style="font-size:24px;margin-top:46px">Forms</h3>
+  <div class="form">
+    <div class="field">
+      <label for="co">会社名</label>
+      <input id="co" type="text" value="株式会社アルバック">
+      <div class="help">角丸は付けない（下層の面ボタンと揃える）</div>
+    </div>
+    <div class="field">
+      <label for="mail">メールアドレス</label>
+      <input id="mail" class="is-focus" type="text" value="contact@example.co.jp">
+      <div class="help">フォーカス状態（実サイトは autofocus を使わない）</div>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt">
+<div class="inner">
+  <div class="label">04 / ELEVATION &amp; RADIUS</div>
+  <h2 class="h2-sub">影は 2 ページとも 0 種</h2>
+  <p class="lead"><code>box-shadow</code> も <code>filter: drop-shadow()</code> も使わない。面の色と罫線だけで階層を作る。<b>1 つ足した時点でこのサイトの平面性が壊れる。</b></p>
+  <div class="demo-row">
+    <div class="demo-box pill">radius 30px<br>トップのピル CTA（19 要素）</div>
+    <div class="demo-box chip">radius 20px<br>言語切替（2 要素）</div>
+    <div class="demo-box flat">radius 0px<br>下層の面ボタン・番号バッジ</div>
+    <div class="demo-box">box-shadow: none<br><b>全要素</b></div>
+  </div>
+</div>
+</section>
+
+<section class="section" id="responsive">
+  <div class="label">05 / RESPONSIVE</div>
+  <h2 class="h2-sub">751px を 1px またぐと 2.05 倍</h2>
+  <p class="lead">751px 以上は <code>html</code> も <code>body</code> も 16px 固定。750px 以下だけ <code>html, body { font-size: 4.375vw }</code> に切り替わる。<b>境界は 750 / 751 の 1 箇所だけ</b>で、タブレット用の中間段は存在しない。</p>
+  <table class="rt">
+    <tr><th>幅</th><th>html / body</th><th>備考</th></tr>
+    <tr><td>1920 / 1440 / 1200 / 1024 / 992 / 834 / 769 / 768 / 767 / <b>751</b> px</td><td>16px</td><td>完全固定</td></tr>
+    <tr><td><b>750px</b></td><td class="hl">32.8125px</td><td><b>1px またいで 2.05 倍</b></td></tr>
+    <tr><td>601px</td><td>26.2938px</td><td>4.375vw</td></tr>
+    <tr><td>480px</td><td>21px</td><td>4.375vw</td></tr>
+    <tr><td>375px</td><td>16.4062px</td><td>モバイルの実寸はデスクトップとほぼ同じ</td></tr>
+  </table>
+  <p class="note">規定の計測幅（1440 / 1200 / 834 / 375px）では <b>834px も 375px も 16px 前後</b>なので、4 幅だけ測ると「完全固定のサイト」に見える。<br>さらに <code>body { min-width: 1100px }</code> があるため、<b>751〜1100px では横スクロールが出る</b>。タブレット帯は縮むのではなくはみ出す。</p>
+</section>
+
+<section class="section-alt">
+<div class="inner">
+  <div class="label">06 / HERO</div>
+  <h2 class="h2-sub">企業ステートメントは 1 枚の JPG</h2>
+  <p class="lead">ヒーローのスライド 1 枚目 <code>img_kv_message.jpg</code>（2560×1272）には、<b>170 字超の本文とタグライン「技術屋は、世界が変わる場所にいる。」とロゴ</b>が焼き込まれており、<b><code>alt=""</code></b>。DOM 側の最大テキストは 60px のスライド見出しで、ステートメントの文字列は HTML 上にまったく存在しない。</p>
+  <p class="note">検索もコピーも読み上げも通らない。<b>再現では画像として扱い、新規に作るなら実テキスト＋適切な <code>alt</code> にする。</b>同じヒーローには <code>img_kv_wiki.png</code>、<code>img_kv_value.jpg</code>、<code>movie/top/about_kv.mp4</code> も入る。</p>
+</div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <h3>ULVAC</h3>
+    <p>実測日 2026-11-30 / 対象 https://www.ulvac.co.jp/ , https://www.ulvac.co.jp/about/index.html<br>
+    このプレビューは DESIGN.md の値をそのまま当てた再現です。Noto Sans JP は実サイトと同じ 300 / 400 / 700 のみを読み込んでいます（500 は実サイトでも可視 0）。</p>
+  </div>
+</footer>
+
+</body>
+</html>
