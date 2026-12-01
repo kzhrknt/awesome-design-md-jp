@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: ジェイテクト（JTEKT）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトと同じ Poppins の 300 / 600 だけを読む。和文は実サイトどおり Web フォント 0 本。 -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+<style>
+  /* ルートは 62.5% ＝ 10px。CSS 全文でこの 1 宣言だけで、1920〜375px の 19 幅すべて動かない
+     （実測 2026-12-01）。流体も崖も無い。 */
+  html { font-size: 62.5%; }
+
+  :root {
+    /* === Colors ===
+       実サイトの自社 CSS 変数は 0 個（検出された 2 個は Swiper）。色もサイズも実値運用。
+       ここは再現のために起こした値。 */
+    --jt-red:     #e30701;   /* ★ブランドレッド。文字 32 要素 / 面 6 要素 */
+    --jt-navy:    #2b3139;   /* ★濃紺グレーの面 6 要素。ナビ・採用情報 */
+    --jt-navy-60: rgba(43, 49, 57, 0.6);  /* 写真の上の覆い */
+    --jt-text:    #333333;   /* ★本文 70 要素 */
+    --jt-white:   #ffffff;   /* ★暗い面の上の文字 136 要素（最多） */
+    --jt-black:   #000000;   /* ★枠線ボタンの罫 7 要素 */
+    --jt-muted:   #696969;
+    --jt-disabled:#999999;
+    --jt-border:  #cccccc;
+    --jt-surface: #efefef;   /* ★タグ・カテゴリの面 3 要素 */
+    --jt-bg:      #ffffff;   /* ★地色（html も body も透明なので sample 由来） */
+    --jt-link:    #3860be;   /* 下層の本文リンク 3 要素 */
+    --jt-gray-a:  #c9caca;   /* 装飾の帯 14 要素 */
+    --jt-gray-b:  #cfcfcf;
+
+    /* === Fonts ===
+       和文は Web フォント 0 本（実描画は游ゴシック）。
+       フォント要求は fonts.gstatic.com への 2 件だけ ＝ Poppins 300 / 600 の latin サブセット。
+
+       実サイトのスタックには 2 つの事故がある:
+         (1) "游ゴシック Medium" が Regular の別名より後ろにあり Windows で一生使われない
+         (2) 末尾の Avenir / Open Sans / Helvetica Neue / Helvetica / Arial / Verdana / Roboto は
+             手前の和文書体が欧文グリフを持つため 1 度も到達しない（実測で欧文も游ゴシックで出る）
+       ここでは (1) を直した順序を使い、(2) の死んだ欧文は落とす。 */
+    --jt-font-ja: 游ゴシック, "游ゴシック Medium", "Yu Gothic Medium", "Yu Gothic",
+                  游ゴシック体, YuGothic, "ヒラギノ角ゴ Pro W3",
+                  "Hiragino Kaku Gothic Pro", "Meiryo UI", メイリオ, Meiryo, sans-serif;
+    --jt-font-en: Poppins, sans-serif;
+
+    --jt-container: 1000px;   /* ★実測で検出されたコンテナは 1000px と 100% の 2 つだけ */
+    --jt-radius: 6px;         /* ★既定の角丸 37 要素 */
+    --jt-shadow: rgba(0, 0, 0, 0.5) 0 5px 15px 0;  /* ★唯一の影。alpha 0.5 と濃い */
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: var(--jt-font-ja);
+    font-size: 16px;
+    letter-spacing: 0.01em;   /* ★= 0.16px。px で全子孫へ降りる（可視 254 中 200 要素） */
+    line-height: 1.2;         /* ★行間比の最多 117 要素 */
+    color: var(--jt-text);
+    background: var(--jt-bg);
+    margin: 0;
+    /* font-feature-settings は書かない。書体は対応していて −8.24% 詰まるが実装は 0 件 */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: var(--jt-container); margin: 0 auto; padding: 0 24px; }
+  section { padding: 64px 0; border-bottom: 1px solid var(--jt-border); }
+
+  /* ===== 英字セクション見出し ===== */
+  .en-heading {
+    font-family: var(--jt-font-en);
+    font-size: 50px; font-weight: 600;
+    line-height: 1.0;              /* ★比率 1.00 が 73 要素 */
+    letter-spacing: 0.12em;        /* ★6px / 50px、30px のときは 3.6px */
+    color: var(--jt-red);
+    margin: 0 0 6px;
+  }
+  .sec-title { font-size: 22px; font-weight: 700; line-height: 1.8; color: var(--jt-text); margin: 0 0 28px; }
+  .note { font-size: 13px; color: var(--jt-muted); line-height: 1.8; }
+  @media only screen and (max-width: 834px) {
+    .en-heading { font-size: 30px; letter-spacing: 0.12em; }
+    .sec-title { font-size: 18px; }
+  }
+
+  /* ===== Hero ===== */
+  /* 実サイトのヒーローは濃紺グレーの地に赤い斜め帯、右に赤いダイヤの粒子。
+     大見出しは main_title-txt2.svg（427×140px）の画像。ここでは実テキストで再現し、
+     DESIGN.md 側に「実装は SVG」と明記している。
+     面は要素自身の background に持たせる（絶対配置の兄弟にすると lint が祖先を辿れない）。 */
+  .hero {
+    background-color: var(--jt-navy);
+    background-image:
+      linear-gradient(115deg, rgba(227,7,1,0) 0 54%, var(--jt-red) 54% 56%, rgba(227,7,1,0) 56% 100%),
+      radial-gradient(circle at 78% 42%, rgba(227,7,1,.55) 0 2px, rgba(227,7,1,0) 3px),
+      radial-gradient(circle at 84% 30%, rgba(227,7,1,.45) 0 3px, rgba(227,7,1,0) 4px),
+      radial-gradient(circle at 72% 62%, rgba(227,7,1,.40) 0 2px, rgba(227,7,1,0) 3px);
+    padding: 110px 0 140px;
+    position: relative;
+  }
+  .hero-copy {
+    font-size: 40px; font-weight: 400; color: var(--jt-white);
+    line-height: 1.6; letter-spacing: 0.22em; margin: 0; max-width: 560px;
+  }
+  .hero-scroll {
+    font-family: var(--jt-font-en); font-size: 11px; letter-spacing: .2em;
+    color: var(--jt-white); opacity: .7; margin: 28px 0 0;
+  }
+  @media only screen and (max-width: 834px) { .hero-copy { font-size: 24px; letter-spacing: .16em; } }
+
+  /* ===== 斜めに切った面（サイトのモチーフ） ===== */
+  .search-bar { display: flex; align-items: stretch; margin-top: -46px; position: relative; z-index: 2; }
+  .search-ttl {
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+    background: var(--jt-bg);
+    padding: 20px 40px 20px 28px;   /* 切り口側（右）に余裕を持たせる */
+    font-family: var(--jt-font-en); font-weight: 600; font-size: 18px;
+    color: var(--jt-red); letter-spacing: .04em; white-space: nowrap;
+  }
+  .search-ttl small { font-family: var(--jt-font-ja); color: var(--jt-text); font-size: 13px; margin-left: 10px; font-weight: 400; }
+  .search-field {
+    flex: 1; background: var(--jt-surface); display: flex; align-items: center;
+    padding: 0 20px; font-size: 14px; color: var(--jt-muted);
+  }
+
+  /* ===== Type scale ===== */
+  .type-row { padding: 12px 0; border-top: 1px dashed var(--jt-border); }
+  .type-row:first-child { border-top: 0; }
+  .type-meta { font-size: 11px; color: var(--jt-muted); letter-spacing: .02em; margin-bottom: 6px; line-height: 1.6; }
+  .t-h3 { font-size: 22px; font-weight: 400; line-height: 1.8; }
+  .t-body { font-size: 14px; font-weight: 400; line-height: 1.2; }
+  .t-read { font-size: 14px; font-weight: 400; line-height: 1.8; }
+  .t-small { font-size: 12px; color: var(--jt-muted); line-height: 1.2; }
+
+  /* ===== 字間の継承デモ ===== */
+  .ls-demo { border: 1px solid var(--jt-border); border-radius: var(--jt-radius); padding: 20px 24px; }
+  .ls-demo p { margin: 0 0 10px; }
+  .ls-22 { font-size: 22px; letter-spacing: 0.16px; }
+  .ls-14 { font-size: 14px; letter-spacing: 0.16px; }
+  .ls-13 { font-size: 13px; letter-spacing: normal; }
+
+  /* ===== Buttons ===== */
+  .btns { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  .btn-primary {
+    background: var(--jt-red); color: var(--jt-white);
+    border: 1px solid var(--jt-red); padding: 12px 24px;
+    border-radius: var(--jt-radius); font-family: inherit;
+    font-size: 14px; font-weight: 700; letter-spacing: .01em; cursor: pointer; line-height: 1.4;
+  }
+  .btn-outline {
+    border: 1px solid var(--jt-black); background: transparent; color: var(--jt-text);
+    padding: 14px 30px; border-radius: var(--jt-radius);
+    font-family: inherit; font-size: 14px; font-weight: 400; cursor: pointer; line-height: 1.4;
+  }
+  .btn-outline:hover { background: var(--jt-black); color: var(--jt-white); }
+  .btn-outline.is-focus { outline: 2px solid var(--jt-red); outline-offset: 2px; }
+  .btn-nav {
+    background: var(--jt-navy); color: var(--jt-white); border: 0;
+    padding: 14px 26px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+
+  /* ===== Cards ===== */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 17px 40px; }
+  .card {
+    border: 1px solid var(--jt-border); border-radius: var(--jt-radius);
+    padding: 22px; background: var(--jt-bg);
+  }
+  .card .cat {
+    display: inline-block; background: var(--jt-surface); border-radius: 18px;
+    padding: 4px 14px; font-size: 11px; color: var(--jt-text); margin-bottom: 12px;
+  }
+  .card h4 { margin: 0 0 8px; font-size: 16px; font-weight: 700; line-height: 1.5; color: var(--jt-text); }
+  .card p { margin: 0; font-size: 13px; line-height: 1.8; color: var(--jt-muted); }
+  .card .date { font-family: var(--jt-font-en); font-size: 12px; color: var(--jt-muted); display: block; margin-bottom: 8px; }
+
+  .float { box-shadow: var(--jt-shadow); border-radius: var(--jt-radius); background: var(--jt-bg);
+           border: 1px solid var(--jt-border); padding: 22px; max-width: 320px; }
+
+  /* ===== Colors ===== */
+  .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .sw div { border: 1px solid var(--jt-border); border-radius: var(--jt-radius); overflow: hidden; }
+  .sw i { display: block; height: 54px; }
+  .sw span { display: block; padding: 8px 10px; font-size: 11px; color: var(--jt-muted); line-height: 1.5; }
+
+  @media only screen and (max-width: 960px) { .cards { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <p class="hero-copy">技術をつなぎ、<br>地球と働くすべての人を<br>笑顔にする。</p>
+    <p class="hero-scroll">SCROLL</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="search-bar">
+    <div class="search-ttl">Product Search<small>製品検索</small></div>
+    <div class="search-field">キーワード検索</div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <p class="en-heading">Typography</p>
+    <h2 class="sec-title">文字サイズ・ウェイト階層</h2>
+
+    <div class="type-row">
+      <div class="type-meta">英字セクション見出し ／ Poppins 50px ／ weight 600 ／ 行間 1.00 ／ 字間 0.12em ／ 834px 以下 30px</div>
+      <div class="en-heading" style="margin:0">News</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">h3 ／ 22px ／ weight 400 ／ 行間 1.80 ／ 字間は body から 0.16px 継承 ／ 834px 以下 18px</div>
+      <div class="t-h3">ベアリング・ステアリング・工作機械</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">本文 ／ 14px ／ weight 400 ／ 行間 1.20（81 要素）</div>
+      <div class="t-body">ジェイテクトは、自動車部品・軸受・工作機械の3つの事業を軸に、社会のあらゆる「動き」を支えています。</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">読み物の本文 ／ 14px ／ 行間 1.80（48 要素）</div>
+      <div class="t-read">創業以来培ってきた摩擦制御の技術は、自動車だけでなく、風力発電や鉄道、工作機械へと広がっています。No.1&amp;Only One の製品で、社会に貢献します。</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">キャプション ／ 12px ／ 行間 1.20</div>
+      <div class="t-small">※ 掲載内容は発表時点のものです。</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="en-heading">Letter Spacing</p>
+    <h2 class="sec-title">字間は body に 1 行、px で継承させる</h2>
+    <p class="note" style="margin:0 0 18px">
+      <code>body { letter-spacing: 0.01em }</code> ＝ <b>0.16px</b> が可視 254 要素中 200 要素。
+      サイズが違っても 0.16px のまま降りるので、<b>em に読み替えると挙動が変わる</b>。
+      自分で em を持つのは Poppins の見出しだけ（0.12em）。
+    </p>
+    <div class="ls-demo">
+      <p class="ls-22">22px の見出しも ─ 字間は 0.16px（= 0.0073em）</p>
+      <p class="ls-14">14px の本文も ─ 字間は 0.16px（= 0.0114em）</p>
+      <p class="ls-13">13px の本文（1366px 以下）は自分で normal を宣言して継承を打ち消す</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="en-heading">Buttons</p>
+    <h2 class="sec-title">赤の面・黒 1px の枠・濃紺グレー</h2>
+    <div class="btns">
+      <button class="btn-primary" type="button">お問合せ</button>
+      <button class="btn-outline" type="button">もっと見る</button>
+      <button class="btn-outline is-focus" type="button">フォーカス状態</button>
+      <button class="btn-nav" type="button">採用情報</button>
+    </div>
+    <p class="note" style="margin-top:20px">
+      角丸は <code>6px</code> が既定（37 要素）。他に <code>150px</code> のピル（5）、<code>18px</code> のタグ（2）。
+    </p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="en-heading">Cards</p>
+    <h2 class="sec-title">カードと唯一の影</h2>
+    <div class="cards">
+      <div class="card">
+        <span class="cat">製品情報</span>
+        <h4>ベアリング</h4>
+        <p>摩擦を制御し、あらゆる回転を支える。自動車から風力発電まで。</p>
+      </div>
+      <div class="card">
+        <span class="cat">製品情報</span>
+        <h4>ステアリング</h4>
+        <p>電動パワーステアリングで世界トップクラスのシェア。</p>
+      </div>
+      <div class="card">
+        <span class="cat">ニュース</span>
+        <span class="date">2026.11.24</span>
+        <h4>高圧水素製品の新ラインを稼働</h4>
+        <p>水素社会に向けた供給体制を強化します。</p>
+      </div>
+    </div>
+    <p class="note" style="margin:28px 0 14px">
+      影は 1 種類だけ（<code>rgba(0,0,0,.5) 0 5px 15px</code>）。alpha 0.5 と濃いので薄くしない。
+    </p>
+    <div class="float">
+      <h4 style="margin:0 0 8px;font-size:16px;font-weight:700">浮いている面</h4>
+      <p style="margin:0;font-size:13px;line-height:1.8;color:var(--jt-muted)">サイト全体で 1 要素だけに使われている。</p>
+    </div>
+  </div>
+</section>
+
+<section style="border-bottom:0">
+  <div class="wrap">
+    <p class="en-heading">Colors</p>
+    <h2 class="sec-title">色（自社 CSS 変数は 0 個）</h2>
+    <div class="sw">
+      <div><i style="background:#e30701"></i><span>#e30701<br>Primary / 文字 32 要素</span></div>
+      <div><i style="background:#2b3139"></i><span>#2b3139<br>Ink Navy / 面 6 要素</span></div>
+      <div><i style="background:#333333"></i><span>#333333<br>Text / 70 要素</span></div>
+      <div><i style="background:#000000"></i><span>#000000<br>枠線ボタンの罫</span></div>
+      <div><i style="background:#696969"></i><span>#696969<br>Muted</span></div>
+      <div><i style="background:#999999"></i><span>#999999<br>Disabled</span></div>
+      <div><i style="background:#cccccc"></i><span>#cccccc<br>Border</span></div>
+      <div><i style="background:#efefef"></i><span>#efefef<br>Surface</span></div>
+      <div><i style="background:#3860be"></i><span>#3860be<br>Link（下層 3 要素）</span></div>
+      <div><i style="background:#c9caca"></i><span>#c9caca<br>装飾の帯 14 要素</span></div>
+    </div>
+    <p class="note" style="margin-top:22px">
+      <b>ヒーローの大見出しは実装では画像</b>（<code>main_title-txt2.svg</code> 427×140px、<code>alt</code> に全文）。
+      <code>font-feature-settings</code> は書かない ─ 書体は対応していて実測 −8.24% 詰まるが、実装は 0 件。
+    </p>
+  </div>
+</section>
+
+</body>
+</html>

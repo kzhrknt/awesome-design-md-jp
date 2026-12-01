@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 朝日インテック（ASAHI INTECC）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトの欧文ディスプレイは自社ホスト配信の "ASAHI Garamond"（ドメインライセンスのため
+     手元では表示されない）。字形の近い EB Garamond で代替する。
+     和文は実サイトどおり Web フォントを読まず OS ローカル（游明朝・游ゴシック）に任せる。 -->
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ルートは 768px 以上 16px 固定、767px 以下だけ 3.73333vw の流体（実測 2026-12-01）。
+     768 → 767px で 16px → 28.63px（1.79 倍）に跳ぶ。
+     規定の 4 幅（1440/1200/834/375）では 834px も 375px も 16px / 14px で崖が見えない。 */
+  html { font-size: 16px; }
+  @media screen and (max-width: 767px) { html { font-size: 3.73333vw; } }
+
+  :root {
+    /* === Colors ===
+       実サイトに CSS Custom Properties は 1 個も無い（:root も body も宣言ゼロ）。
+       ここは再現のために起こした値。 */
+    --ai-red:        #c8161d;   /* ★ブランドレッド。面 31 要素（トップ）/ 21（下層） */
+    --ai-ink:        #111111;   /* ★ナビ・見出し。文字 54 要素 / 面 13 要素 */
+    --ai-text:       #333333;   /* ★本文。文字 56 要素（最多） */
+    --ai-muted:      #777777;
+    --ai-disabled:   #aaaaaa;
+    --ai-border:     #dddddd;   /* ★罫 10 要素 */
+    --ai-border-btn: #e7e7e7;   /* ボタンの枠 */
+    --ai-bg:         #ffffff;   /* ★ページ背景（body 由来） */
+    --ai-surface:    #f5f5f5;   /* ★セクションの面 */
+    --ai-overlay:    rgba(17, 17, 17, 0.9);
+
+    /* === Fonts ===
+       和文は Web フォント 0 本。フォント要求は ASAHI_Garamond.woff2 と icomoon.ttf の 2 件だけ
+       （どちらも自社ホスト）。実描画は游ゴシック / 游明朝 / ヒラギノ角ゴ ProN。
+       Roboto は @font-face が 11 件あるが unicode-range が日本語に掛からず 1 バイトも落ちてこない。 */
+    --ai-font-gothic: YuGothic, 游ゴシック, "Hiragino Kaku Gothic ProN",
+                      "Hiragino Sans", Meiryo, sans-serif;
+    --ai-font-mincho: YuMincho, 游明朝, "Times New Roman",
+                      "Hiragino Mincho ProN", HGS明朝B, "ＭＳ Ｐ明朝", serif;
+    /* 実サイトは "ASAHI Garamond" が先頭。ここは代替の EB Garamond */
+    --ai-font-display: "EB Garamond", YuMincho, 游明朝, "Times New Roman",
+                       "Hiragino Mincho ProN", serif;
+
+    --ai-container: 840px;      /* ★最頻（6 要素）。他に 1280 / 1296 / 1440 / 950px */
+    --ai-gap: 48px 40px;        /* ★最頻（13 要素） */
+    --ai-radius-sm: 7.2px;      /* = 0.4em。4 要素 */
+    --ai-radius-md: 14.4px;     /* = 0.8em。8 要素 */
+    --ai-radius-pill: 48px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    /* 実サイトの body は font-family: Arial, sans-serif（和文の指定が無く OS 任せ）。
+       ここは DESIGN.md の「正しくはこう」に従って和文スタックを当てる。 */
+    font-family: var(--ai-font-gothic);
+    font-size: 1.125rem;         /* = 18px。常に html の 1.125 倍 */
+    line-height: 1.75;           /* ★行間比の最多（31 要素） */
+    letter-spacing: normal;      /* ★既定。可視 130 中 89 要素が normal */
+    font-feature-settings: "palt";  /* ★body に 1 行。1539 要素へ継承 */
+    color: var(--ai-text);
+    background: var(--ai-bg);
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 読み物の本文だけ palt を解除する（実サイトの .typo-caption / .typo-reading-* と同じ） */
+  .typo-reading, .typo-caption { font-feature-settings: normal; }
+
+  .wrap { max-width: var(--ai-container); margin: 0 auto; padding: 0 24px; }
+  section { padding: 72px 0; border-bottom: 1px solid var(--ai-border); }
+  .sec-label {
+    font-family: var(--ai-font-display);
+    font-size: 13px; letter-spacing: 0.12em; color: var(--ai-red);
+    text-transform: uppercase; margin: 0 0 8px;
+  }
+  .sec-title { font-size: 24px; font-weight: 700; color: var(--ai-ink); margin: 0 0 32px; line-height: 1.25; }
+  .note { font-size: 14px; color: var(--ai-muted); line-height: 1.63; }
+
+  /* ===== Hero ===== */
+  .hero {
+    background: var(--ai-surface);
+    padding: 96px 0 88px;
+    border-bottom: 1px solid var(--ai-border);
+  }
+  .hero-en {
+    font-family: var(--ai-font-display);
+    font-size: 71.1px;            /* ★実測 27 要素 */
+    font-weight: 400;
+    line-height: 1.00;
+    letter-spacing: 0.05em;       /* ★3.555px / 71.1px */
+    color: var(--ai-ink);
+    margin: 0 0 20px;
+  }
+  .hero-ja {
+    font-size: 18px; font-weight: 500; color: var(--ai-text);
+    letter-spacing: 0.038em; margin: 0;
+  }
+  @media screen and (max-width: 767px) { .hero-en { font-size: 2.6rem; } }
+
+  /* ===== Type scale ===== */
+  .type-row { padding: 14px 0; border-top: 1px dashed var(--ai-border); }
+  .type-row:first-child { border-top: 0; }
+  .type-meta { font-size: 12px; color: var(--ai-muted); letter-spacing: 0.02em; margin-bottom: 6px; }
+  .t-display { font-family: var(--ai-font-display); font-size: 50.4px; font-weight: 400;
+               line-height: 1.25; letter-spacing: 0.038em; color: var(--ai-ink); }
+  .t-mincho  { font-family: var(--ai-font-mincho); font-size: 32px; font-weight: 400;
+               line-height: 1.25; letter-spacing: 0.038em; color: var(--ai-ink); }
+  .t-h3      { font-size: clamp(20px, 1.5vw, 24px); font-weight: 500;
+               line-height: 1.5; letter-spacing: 0.07em; color: var(--ai-ink); }
+  .t-body    { font-size: 18px; font-weight: 500; line-height: 1.75; }
+  .t-body-sm { font-size: 16px; font-weight: 500; line-height: 1.71; }
+  .t-caption { font-size: 14px; font-weight: 500; line-height: 1.63; color: var(--ai-muted); }
+
+  /* ===== palt 比較 ===== */
+  .palt-demo { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .palt-box { border: 1px solid var(--ai-border); border-radius: var(--ai-radius-md); padding: 20px 24px; }
+  .palt-box b { display: block; font-size: 12px; color: var(--ai-red); letter-spacing: .06em; margin-bottom: 8px; }
+  .palt-on  { font-feature-settings: "palt"; font-size: 22px; line-height: 1.75; color: var(--ai-ink); }
+  .palt-off { font-feature-settings: normal; font-size: 22px; line-height: 1.75; color: var(--ai-ink); }
+
+  /* ===== Weight ladder ===== */
+  .w-row { display: flex; align-items: baseline; gap: 16px; padding: 8px 0; }
+  .w-key { font-size: 12px; color: var(--ai-muted); width: 170px; flex: none; }
+  .w-val { font-size: 20px; color: var(--ai-ink); }
+
+  /* ===== Buttons ===== */
+  .btns { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  .btn-outline {
+    border: 1px solid var(--ai-border-btn);
+    background: transparent; color: var(--ai-ink);
+    padding: 20px 48px; border-radius: var(--ai-radius-pill);
+    font-family: inherit; font-size: 16px; font-weight: 500;
+    letter-spacing: 0.02em; cursor: pointer; line-height: 1.5;
+  }
+  .btn-outline:hover { border-color: var(--ai-ink); }
+  .btn-outline.is-focus { outline: 2px solid var(--ai-red); outline-offset: 3px; }
+  .btn-consent {
+    border: 1px solid var(--ai-border); background: transparent; color: var(--ai-ink);
+    padding: 12px 28px; border-radius: var(--ai-radius-pill);
+    font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
+  }
+  .link-under {
+    color: var(--ai-text); text-decoration: none;
+    border-bottom: 1px solid var(--ai-border); padding-bottom: 2px; font-size: 16px;
+  }
+  .link-under:hover { border-bottom-color: var(--ai-red); color: var(--ai-ink); }
+
+  /* ===== Cards / radius ===== */
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--ai-gap); }
+  .card {
+    border: 1px solid var(--ai-border); border-radius: var(--ai-radius-md);
+    padding: 28px; background: var(--ai-bg);
+    /* 影は実装 0 種。罫と面色の差だけで奥行きを作る */
+  }
+  .card h4 { margin: 0 0 10px; font-size: 20px; font-weight: 700; color: var(--ai-ink); line-height: 1.4; }
+  .card p  { margin: 0; font-size: 16px; line-height: 1.71; color: var(--ai-text); }
+  .tag {
+    display: inline-block; border: 1px solid var(--ai-border); border-radius: var(--ai-radius-sm);
+    padding: 4px 12px; font-size: 13px; color: var(--ai-muted); margin-bottom: 12px;
+  }
+  .radius-row { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end; }
+  .r-chip { background: var(--ai-ink); color: #fff; display: grid; place-items: center;
+            width: 108px; height: 72px; font-size: 12px; letter-spacing: .04em; }
+  .r-50  { border-radius: 50%; width: 72px; }
+  .r-144 { border-radius: 14.4px; }
+  .r-72  { border-radius: 7.2px; }
+  .r-48  { border-radius: 48px; }
+  .r-right { border-radius: 0 16px 16px 0; }
+
+  /* ===== 縦組み ===== */
+  /* 実サイトは p-indexSectionCoreTextBlock-title が 63×228px / 63×360px の縦組み見出し。
+     横に並べるので row-reverse（右→左が日本語の読み順）。 */
+  .v-wrap { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 40px; }
+  .v-title {
+    writing-mode: vertical-rl;
+    font-feature-settings: "vpal";   /* 縦組みでは palt ではなくこちら。軸が違うと黙って無視される */
+    font-family: var(--ai-font-mincho);
+    font-size: 28px; line-height: 1.5; letter-spacing: 0.1em;
+    color: var(--ai-ink); height: 260px;
+  }
+  .v-body { font-size: 16px; line-height: 1.75; max-width: 520px; }
+
+  /* ===== Colors ===== */
+  .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+  .sw div { border: 1px solid var(--ai-border); border-radius: var(--ai-radius-sm); overflow: hidden; }
+  .sw i { display: block; height: 56px; }
+  .sw span { display: block; padding: 8px 10px; font-size: 11px; color: var(--ai-muted); line-height: 1.5; }
+
+  @media screen and (max-width: 767px) {
+    .cards { grid-template-columns: 1fr; }
+    .v-wrap { flex-direction: column; }
+    .v-title { writing-mode: horizontal-tb; height: auto; font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <p class="hero-en">Your dreams.<br>Woven together.</p>
+    <p class="hero-ja">医療の未来を、オンリーワンの技術で</p>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <p class="sec-label">Typography</p>
+    <h2 class="sec-title">文字サイズ・ウェイト階層</h2>
+
+    <div class="type-row">
+      <div class="type-meta">ヒーロー大見出し ／ 欧文セリフ 71.1px ／ weight 400 ／ 行間 1.00 ／ 字間 0.05em（27 要素）</div>
+      <div class="hero-en" style="font-size:52px;margin:0">Woven together.</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">セクション見出し ／ 明朝 50.4px ／ weight 400 ／ 行間 1.25 ／ 字間 0.038em（22 要素）</div>
+      <div class="t-display">4つのコアテクノロジー</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">和文明朝の見出し ／ 32px ／ weight 400 ／ 行間 1.25（30 要素）</div>
+      <div class="t-mincho">医療と人々のQOL向上に貢献する</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">h3 ／ clamp(20px, 1.5vw, 24px) ／ weight 500 ／ 行間 1.50 ／ 字間 0.07em</div>
+      <div class="t-h3">ステアラブルガイドワイヤ</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">本文 ／ 18px ／ weight 500 ／ 行間 1.75 ／ 字間 normal（25 要素・最多）</div>
+      <div class="t-body">極細加工・コーティング・トルク・樹脂成形の4つのコアテクノロジーを軸に、医療や産業のニーズをとらえた製品を届けています。</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">本文（小） ／ 16px ／ 行間 1.71（22 要素）</div>
+      <div class="t-body-sm">自社ブランド製品とOEM/ODMサービスの両輪で、世界の医療現場を支えます。</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">キャプション ／ 14px ／ 行間 1.63 ／ palt を解除する</div>
+      <div class="t-caption typo-caption">※ 製品の仕様は予告なく変更される場合があります。</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="sec-label">OpenType</p>
+    <h2 class="sec-title">字間は配らず <code>palt</code> だけで詰める</h2>
+    <p class="note" style="margin:0 0 20px">
+      <code>letter-spacing</code> は可視 130 要素中 89 要素が <code>normal</code>。代わりに
+      <code>body</code> の 1 行で <code>font-feature-settings: "palt"</code> を 1539 要素へ継承させる。
+      実測で游ゴシック −8.24% ／ 游明朝 −9.79% 詰まる（40px・約物を含む実文）。
+    </p>
+    <div class="palt-demo">
+      <div class="palt-box">
+        <b>font-feature-settings: "palt"（実装・1539 要素）</b>
+        <div class="palt-on">医療の未来を、オンリーワンの技術で。「品質」が、すべての起点。</div>
+      </div>
+      <div class="palt-box">
+        <b>font-feature-settings: normal（読み物の本文クラスだけこちら）</b>
+        <div class="palt-off">医療の未来を、オンリーワンの技術で。「品質」が、すべての起点。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="sec-label">Weights</p>
+    <h2 class="sec-title">ウェイトは実測で 2 段しかない</h2>
+    <p class="note" style="margin:0 0 16px">
+      游ゴシックの幅実測（欧文・40px）で 100〜500 → 445.61px ／ 600〜900 → 467.97px の 2 面。
+      分布の最多は weight 500（74 要素）だが、<b>実際は Regular で出る</b>。
+    </p>
+    <div class="w-row"><span class="w-key">100 / 200 / 300 / 400 / 500</span><span class="w-val" style="font-weight:500">朝日インテック株式会社 — 445.61px の面</span></div>
+    <div class="w-row"><span class="w-key">600 / 700 / 800 / 900</span><span class="w-val" style="font-weight:700">朝日インテック株式会社 — 467.97px の面</span></div>
+    <div class="w-row"><span class="w-key">ASAHI Garamond（全 9 段）</span><span class="w-val" style="font-family:var(--ai-font-display);font-weight:700">Asahi Intecc — 480.17px で動かない</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="sec-label">Components</p>
+    <h2 class="sec-title">面を塗らない CTA</h2>
+    <p class="note" style="margin:0 0 20px">
+      可視 11 件の interactive はすべて <code>background: transparent</code> ＋ 枠線か、枠なしのテキストリンク。
+      <b>赤 <code>#c8161d</code> のボタンは実装に無い。</b>
+    </p>
+    <div class="btns">
+      <button class="btn-outline" type="button">お問い合わせ</button>
+      <button class="btn-outline is-focus" type="button">フォーカス状態</button>
+      <button class="btn-consent" type="button">同意する</button>
+      <a class="link-under" href="#type">製品一覧を見る</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="sec-label">Cards</p>
+    <h2 class="sec-title">影ゼロ・罫と面色だけで奥行きを作る</h2>
+    <div class="cards">
+      <div class="card">
+        <span class="tag">医療部材</span>
+        <h4>極細加工技術</h4>
+        <p>ステンレス素線を極限まで細く加工し、血管の末梢まで到達するデバイスをつくる。</p>
+      </div>
+      <div class="card">
+        <span class="tag">産業部材</span>
+        <h4>トルク技術</h4>
+        <p>手元の回転を先端へ正確に伝える。1対1のトルク伝達が操作性を決める。</p>
+      </div>
+    </div>
+    <p class="note" style="margin:28px 0 12px">角丸は本文 18px に対する em（<code>0.4em</code> / <code>0.8em</code>）。半端な数字として丸めない。</p>
+    <div class="radius-row">
+      <div class="r-chip r-72">7.2px<br>0.4em</div>
+      <div class="r-chip r-144">14.4px<br>0.8em</div>
+      <div class="r-chip r-48">48px</div>
+      <div class="r-chip r-right">0 16px<br>16px 0</div>
+      <div class="r-chip r-50">50%</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="sec-label">Vertical</p>
+    <h2 class="sec-title">縦組みのセクション見出し</h2>
+    <p class="note" style="margin:0 0 24px">
+      実サイトは <code>p-indexSectionCoreTextBlock-title</code> が 63×228px（事業領域・研究開発）と
+      63×360px（グローバル展開）の 3 要素。横組み用の <code>palt</code> は縦では効かないので
+      <code>vpal</code> に上書きする。767px 以下では横組みに戻す。
+    </p>
+    <div class="v-wrap">
+      <div class="v-title">事業領域</div>
+      <div class="v-body">
+        自社ブランド製品とOEM/ODMサービス、医療部材と産業部材、そして伴侶動物用製品。
+        4つのコアテクノロジーを軸に、領域を越えて技術を展開しています。
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="border-bottom:0">
+  <div class="wrap">
+    <p class="sec-label">Colors</p>
+    <h2 class="sec-title">色（実サイトに CSS 変数は 1 個も無い）</h2>
+    <div class="sw">
+      <div><i style="background:#c8161d"></i><span>#c8161d<br>Primary / 面 31 要素</span></div>
+      <div><i style="background:#111111"></i><span>#111111<br>Ink / 文字 54 要素</span></div>
+      <div><i style="background:#333333"></i><span>#333333<br>Text / 文字 56 要素</span></div>
+      <div><i style="background:#777777"></i><span>#777777<br>Muted</span></div>
+      <div><i style="background:#aaaaaa"></i><span>#aaaaaa<br>Disabled</span></div>
+      <div><i style="background:#dddddd"></i><span>#dddddd<br>Border / 10 要素</span></div>
+      <div><i style="background:#e7e7e7"></i><span>#e7e7e7<br>Button border</span></div>
+      <div><i style="background:#f5f5f5"></i><span>#f5f5f5<br>Surface</span></div>
+      <div><i style="background:#ffffff"></i><span>#ffffff<br>Background</span></div>
+    </div>
+    <p class="note" style="margin-top:24px">
+      セマンティックカラー（Danger / Warning / Success）は実装に存在しない。
+      赤 <code>#c8161d</code> はブランド色であってエラー色ではないので、流用しない。
+    </p>
+  </div>
+</section>
+
+</body>
+</html>

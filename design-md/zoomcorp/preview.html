@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: ZOOM（株式会社ズーム）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトの欧文は自社ホスト配信の Helvetica Neue LT Std と Geogrotesque
+     （34C987_*.woff2 ＝ Monotype の web font kit をセルフホスト）。手元では表示されないので、
+     ネオグロテスク系の Inter と、ジオメトリック系の Archivo で代替する。
+     和文は実サイトどおり Web フォントを読まない。 -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;600;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* 実サイトの CSS には html{font-size} の宣言が 1 件も無い（UA 既定の 16px）。
+     1920〜375px の 19 幅すべてで html も body も 16px から動かない（実測 2026-12-01）。
+     ここでも宣言しない。 */
+
+  :root {
+    /* === Colors（実装値） ===
+       実サイトの CSS 変数 30 個はすべて Bootstrap 4 の既定値で、
+       ブランド色 #2362ff も実際の書体も 1 つも入っていない
+       （--primary: #007bff は実装では可視 0）。ここには実際に描画されている色だけを置く。 */
+    --zm-blue:      #2362ff;   /* ★CTA の面 25 要素（下層 20） */
+    --zm-blue-dark: #1032cf;   /* ★hover 8 要素 */
+    --zm-white:     #ffffff;   /* ★暗い面の上の文字 58〜64 要素（最多） */
+    --zm-text:      #333333;   /* ★本文 22 要素 */
+    --zm-text-2:    #595959;   /* ★補足 39 要素 */
+    --zm-text-3:    #adadad;   /* ★キャプション 38 要素 */
+    --zm-muted:     #8a8a89;
+    --zm-rule:      #d6d6d6;   /* ★罫 39 要素 */
+    --zm-surface:   #eeeeee;   /* ★セクションの面 30〜41 要素 */
+    --zm-bg:        #ffffff;   /* ★ページ背景（body 由来） */
+    --zm-hero:      #000000;   /* ★ヒーロー帯の地（div.hero が 1440x900 を覆う） */
+
+    /* 宣言のみで可視 0（Bootstrap 4 の残骸・再現しない）:
+         --primary:#007bff  --blue:#007bff  --indigo:#6610f2  --purple:#6f42c1
+         --pink:#e83e8c  --red:#dc3545  --orange:#fd7e14  --yellow:#ffc107
+         --green:#28a745  --teal:#20c997  --cyan:#17a2b8  --gray:#6c757d
+         --font-family-sans-serif: -apple-system, BlinkMacSystemFont, …
+       また #212529 は Bootstrap 既定の body color がそのまま残ったもので、
+       ブランドの文字色は #333333 側。 */
+
+    /* === Fonts ===
+       欧文は 2 ファミリー・5 本をセルフホスト。和文は Web フォント 0 本・指定も無く、
+       末尾の sans-serif と Arial, Helvetica の受け皿で OS が持つ書体に落ちる
+       （実描画は macOS で Hiragino Kaku Gothic ProN）。
+       ここでは代替書体の後ろに和文スタックを明示する（DESIGN.md の「正しくはこう」）。 */
+    --zm-ja: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic Medium", "Yu Gothic", Meiryo, sans-serif;
+    --zm-font-body: "Inter", Arial, Helvetica, var(--zm-ja);      /* HelveticaNeueLTStd-Roman の代替 */
+    --zm-font-head: "Archivo", Helvetica, Arial, var(--zm-ja);    /* Geogrotesque-Md の代替 */
+
+    --zm-container: 1440px;   /* ★主コンテナ 13〜15 要素。他に 1600px / 1140px */
+    --zm-radius: 2px;         /* ★既定 27 要素。ほぼ角のまま */
+    --zm-shadow: rgba(0, 0, 0, 0.3) 0 30px 70px 0;  /* ★唯一の影。ぼかし 70px・alpha 0.3 と濃い */
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: var(--zm-font-body);
+    font-size: 16px;
+    font-weight: 500;        /* 欧文には効かず和文（受け皿）だけ太る。消さないこと */
+    line-height: 1.5;        /* ★行間比の最多 135 要素 */
+    letter-spacing: normal;  /* ★既定 120〜137 要素 */
+    color: var(--zm-text);
+    background: var(--zm-bg);
+    margin: 0;
+    /* font-feature-settings は書かない（効くが実装は 0 件） */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: var(--zm-container); margin: 0 auto; padding: 0 32px; }
+  section { padding: 72px 0; border-bottom: 1px solid var(--zm-rule); }
+  .kicker {
+    font-family: var(--zm-font-head); font-size: 17px; font-weight: 600;
+    letter-spacing: 1.8px; line-height: 1.2; color: var(--zm-blue);
+    text-transform: uppercase; margin: 0 0 10px;
+  }
+  .sec-title {
+    font-family: var(--zm-font-head); font-size: 30px; font-weight: 600;
+    letter-spacing: 0.75px; line-height: 1.2; color: var(--zm-text); margin: 0 0 30px;
+  }
+  .note { font-size: 15px; letter-spacing: .1px; line-height: 1.6; color: var(--zm-text-2); }
+
+  /* ===== Hero ===== */
+  /* 実サイトは全画面の <picture>（1440x900）＋ 実テキストの大見出し、地は黒。
+     面は要素自身の background-image に持たせる（絶対配置の兄弟だと lint が祖先を辿れない）。
+     background-attachment は既定の scroll のまま、位置は % で置き、
+     background-color でベースの 1 色も併せて置く。 */
+  .hero {
+    background-color: var(--zm-hero);
+    background-image:
+      linear-gradient(rgba(0,0,0,.40) 0%, rgba(0,0,0,.72) 100%),
+      radial-gradient(ellipse 60% 70% at 72% 38%, #3a4a63 0%, #121820 62%, #000 100%);
+    color: var(--zm-white);
+    padding: 150px 0 130px;
+  }
+  .hero h1 {
+    font-family: var(--zm-font-head);
+    font-size: 58px;          /* ★1440〜1200px のときの値。下表の 6 段 */
+    font-weight: 700;
+    line-height: 1.00;        /* ★ヒーロー h1 は 1.0 */
+    letter-spacing: normal;
+    margin: 0 0 18px;
+    color: var(--zm-white);
+  }
+  .hero p { font-size: 15px; letter-spacing: .1px; line-height: 1.6; color: var(--zm-white); margin: 0 0 30px; max-width: 540px; }
+  @media (min-width: 1920px) { .hero h1 { font-size: 100px; } }
+  @media (max-width: 1599px) { .hero h1 { font-size: 58px; } }
+  @media (max-width: 1080px) { .hero h1 { font-size: 54px; } }
+  @media (max-width: 991px)  { .hero h1 { font-size: 42px; } }
+  @media (max-width: 767px)  { .hero h1 { font-size: 38px; } }
+  @media (max-width: 414px)  { .hero h1 { font-size: 32px; } }
+
+  /* ===== Type scale ===== */
+  .type-row { padding: 14px 0; border-top: 1px dashed var(--zm-rule); }
+  .type-row:first-child { border-top: 0; }
+  .type-meta { font-size: 12px; color: var(--zm-text-3); line-height: 1.6; margin-bottom: 6px; }
+  .t-h3    { font-family: var(--zm-font-head); font-size: 30px; font-weight: 600; line-height: 1.2; letter-spacing: 0.75px; }
+  .t-prod  { font-family: var(--zm-font-head); font-size: 28px; font-weight: 300; line-height: 1.2; letter-spacing: 0.7px; }
+  .t-h2    { font-family: var(--zm-font-head); font-size: 17px; font-weight: 600; line-height: 1.2; letter-spacing: 1.8px; }
+  .t-body  { font-size: 15px; font-weight: 500; line-height: 1.6; letter-spacing: 0.1px; }
+  .t-small { font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--zm-text-2); }
+  .t-cap   { font-size: 12px; font-weight: 500; line-height: 1.5; color: var(--zm-text-3); }
+
+  /* ===== Weight demo ===== */
+  .w-grid { display: grid; grid-template-columns: 190px 1fr; gap: 10px 20px; align-items: baseline; }
+  .w-key { font-size: 12px; color: var(--zm-text-3); line-height: 1.5; }
+  .w-roman { font-family: var(--zm-font-body); font-size: 22px; }
+  .w-bold  { font-family: var(--zm-font-body); font-size: 22px; font-weight: 700; }
+  .w-thin  { font-family: var(--zm-font-body); font-size: 22px; font-weight: 400; }
+  .w-lt    { font-family: var(--zm-font-head); font-size: 22px; font-weight: 300; }
+  .w-md    { font-family: var(--zm-font-head); font-size: 22px; font-weight: 600; }
+
+  /* ===== Buttons ===== */
+  .btns { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+  .btn-primary {
+    background: var(--zm-blue); color: var(--zm-white);
+    border: 1px solid transparent; border-radius: var(--zm-radius);
+    padding: 14px 22px 12px;      /* 上下非対称（実装は 4px 6px 2px）。ベースライン合わせ */
+    font-family: var(--zm-font-head); font-size: 12px; font-weight: 600;
+    letter-spacing: 1.08px; text-transform: uppercase; cursor: pointer; line-height: 1.4;
+  }
+  .btn-primary:hover { background: var(--zm-blue-dark); }
+  .btn-primary.is-focus { outline: 2px solid var(--zm-blue-dark); outline-offset: 3px; }
+  .btn-ghost {
+    border: 2px solid var(--zm-text); background: transparent; color: var(--zm-text);
+    border-radius: var(--zm-radius); padding: 13px 22px;
+    font-family: var(--zm-font-head); font-size: 12px; font-weight: 600;
+    letter-spacing: 1.08px; text-transform: uppercase; cursor: pointer; line-height: 1.4;
+  }
+  .link-cta {
+    color: var(--zm-blue); text-decoration: none;
+    font-family: var(--zm-font-head); font-size: 17px; font-weight: 600;
+    letter-spacing: 1.7px; padding: 3px 16px 0 17.6px;  /* 左右非対称。字間の分だけ右を詰める */
+  }
+  .link-cta:hover { color: var(--zm-blue-dark); }
+
+  /* 暗い面の上の白枠ボタン */
+  .dark-panel {
+    background-color: var(--zm-hero);
+    background-image: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.25));
+    padding: 36px; border-radius: var(--zm-radius); margin-top: 24px;
+  }
+  .btn-white {
+    border: 2px solid var(--zm-white); background: transparent; color: var(--zm-white);
+    padding: 15px; border-radius: var(--zm-radius);
+    font-family: var(--zm-font-head); font-size: 12px; font-weight: 600;
+    letter-spacing: 1.08px; text-transform: uppercase; cursor: pointer;
+  }
+
+  /* ===== Cards ===== */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { border: 1px solid var(--zm-rule); border-radius: var(--zm-radius); background: var(--zm-bg); overflow: hidden; }
+  .card .ph {
+    height: 150px;
+    background-color: var(--zm-surface);
+    background-image: radial-gradient(ellipse 70% 80% at 40% 40%, #cfd3d8 0%, #9aa2ab 70%, #7b838d 100%);
+  }
+  .card .bd { padding: 20px; }
+  .card h4 { font-family: var(--zm-font-head); font-size: 28px; font-weight: 300;
+             letter-spacing: 0.7px; line-height: 1.2; margin: 0 0 8px; color: var(--zm-text); }
+  .card p { margin: 0 0 14px; font-size: 15px; line-height: 1.6; letter-spacing: .1px; color: var(--zm-text-2); }
+
+  .float { box-shadow: var(--zm-shadow); border-radius: var(--zm-radius);
+           background: var(--zm-bg); padding: 26px; max-width: 340px; margin-top: 36px; }
+
+  /* ===== Radius ===== */
+  .radius-row { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-end; }
+  .r-chip { background: var(--zm-blue); color: var(--zm-white); display: grid; place-items: center;
+            width: 104px; height: 70px; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+  .r-2 { border-radius: 2px; } .r-375 { border-radius: 3.75px; }
+  .r-8 { border-radius: 8px; } .r-32 { border-radius: 32px; }
+  .r-50 { border-radius: 50%; width: 70px; }
+
+  /* ===== Colors ===== */
+  .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .sw div { border: 1px solid var(--zm-rule); border-radius: var(--zm-radius); overflow: hidden; }
+  .sw i { display: block; height: 54px; }
+  .sw span { display: block; padding: 8px 10px; font-size: 11px; color: var(--zm-text-2); line-height: 1.5; }
+
+  @media (max-width: 991px) { .cards { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Instamic Pro Plus C</h1>
+    <p>ワイヤレスマイク機能を備える、防水設計の超小型3.0chレコーダー。あらゆる録音を、スタジオ品質に。</p>
+    <button class="btn-primary" type="button">今すぐ購入</button>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Typography</p>
+    <h2 class="sec-title">文字サイズ・ウェイト階層</h2>
+
+    <div class="type-row">
+      <div class="type-meta">ヒーロー h1 ／ Geogrotesque-Md 58px ／ weight 700 ／ 行間 1.00 ／ 字間 normal ／ 幅で 6 段</div>
+      <div style="font-family:var(--zm-font-head);font-size:48px;font-weight:700;line-height:1">H6studio</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">h3 ／ Geogrotesque-Md 30px ／ weight 600 ／ 行間 1.20 ／ 字間 0.75px（0.025em）</div>
+      <div class="t-h3">あらゆる録音を、スタジオ品質に。</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">製品見出し ／ Geogrotesque-Lt 28px ／ weight 300 ／ 行間 1.20 ／ 字間 0.7px（下層 47 要素）</div>
+      <div class="t-prod">すべてのテイクが、プロサウンド</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">h2 / 小見出し ／ Geogrotesque-Md 17px ／ weight 600 ／ 字間 1.8px（0.106em）</div>
+      <div class="t-h2">主な特長と仕様</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">本文 ／ HelveticaNeueLTStd-Roman 15px ／ weight 500 ／ 行間 1.60 ／ 字間 0.1px（54 要素・最多）</div>
+      <div class="t-body">Fシリーズ品質、EIN -127dBuの超低ノイズ。6トラック＋ステレオミックスを同時録音し、44.1kHzから192kHzまで対応します。</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">本文（小） ／ 14px ／ 行間 1.50（47 要素）</div>
+      <div class="t-small">Dual AD対応のマイクカプセル交換システム 3.0</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">キャプション ／ 12px ／ 行間 1.50</div>
+      <div class="t-cap">※ 仕様は予告なく変更される場合があります。</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Weights</p>
+    <h2 class="sec-title">太さはファミリー名で切り替える</h2>
+    <p class="note" style="margin:0 0 22px">
+      <code>@font-face</code> が <code>font-weight</code> を宣言していないため、どのウェイトを当てても同じファイルが返る。
+      実測（欧文・40px）で <b>100〜900 の 9 段すべて同じ幅</b>：
+      Roman 440.81px ／ Bd 458.61px ／ Geogrotesque-Lt 395.61px ／ -Md 402.69px。
+      ただし和文の受け皿（ヒラギノ）は 100〜500 / 600〜900 の 2 面を持つので、
+      <b>同じ <code>font-weight: 700</code> が欧文には効かず和文にだけ効く</b>。
+    </p>
+    <div class="w-grid">
+      <div class="w-key">HelveticaNeueLTStd-Roman<br>（本文・既定）</div><div class="w-roman">Recording for creators 録音のすべて</div>
+      <div class="w-key">HelveticaNeueLTStd-Bd<br>（太字）</div><div class="w-bold">Recording for creators 録音のすべて</div>
+      <div class="w-key">HelveticaNeueLTStd-Th<br>（細字）</div><div class="w-thin">Recording for creators 録音のすべて</div>
+      <div class="w-key">Geogrotesque-Lt<br>（製品名・ラベル）</div><div class="w-lt">Recording for creators 録音のすべて</div>
+      <div class="w-key">Geogrotesque-Md<br>（見出し・ナビ）</div><div class="w-md">Recording for creators 録音のすべて</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Buttons</p>
+    <h2 class="sec-title">青 1 色の CTA・角丸 2px</h2>
+    <div class="btns">
+      <button class="btn-primary" type="button">今すぐ購入</button>
+      <button class="btn-primary is-focus" type="button">フォーカス状態</button>
+      <button class="btn-ghost" type="button">主な特長と仕様</button>
+      <a class="link-cta" href="#type">詳細を見る</a>
+    </div>
+    <div class="dark-panel">
+      <button class="btn-white" type="button">製品バリエーションを見る</button>
+    </div>
+    <p class="note" style="margin-top:22px">
+      padding は上下・左右とも非対称（実装は <code>4px 6px 2px</code> / <code>3px 16px 0px 17.6px</code>）。
+      <code>letter-spacing</code> を足した分だけ右のアキが増えるのを右 padding で引いて光学的に揃えている。
+    </p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Cards</p>
+    <h2 class="sec-title">製品カードと唯一の影</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="ph"></div>
+        <div class="bd">
+          <h4>H6studio</h4>
+          <p>XLR4系統・最大8トラック・32bitフロートのハンディレコーダー。</p>
+          <button class="btn-primary" type="button">今すぐ購入</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ph"></div>
+        <div class="bd">
+          <h4>PodTrak P4next</h4>
+          <p>ポッドキャスト制作に必要なものを、1台に。</p>
+          <button class="btn-primary" type="button">今すぐ購入</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ph"></div>
+        <div class="bd">
+          <h4>LiveTrak L6max</h4>
+          <p>デジタルミキサーとマルチトラックレコーダーの統合。</p>
+          <button class="btn-primary" type="button">今すぐ購入</button>
+        </div>
+      </div>
+    </div>
+    <div class="float">
+      <h4 style="font-family:var(--zm-font-head);font-size:20px;font-weight:600;margin:0 0 8px;letter-spacing:.5px">製品写真を浮かせる影</h4>
+      <p style="margin:0;font-size:15px;line-height:1.6;color:var(--zm-text-2)">
+        <code>rgba(0,0,0,.3) 0 30px 70px</code> の 1 種類だけ。ぼかし 70px と大きく alpha も濃いので薄くしない。
+      </p>
+    </div>
+    <p class="note" style="margin:30px 0 14px">角丸は <code>2px</code> が既定（27 要素）＝ ほぼ角のまま。8px 以上を既定にすると別のサイトになる。</p>
+    <div class="radius-row">
+      <div class="r-chip r-2">2px<br>既定</div>
+      <div class="r-chip r-375">3.75px</div>
+      <div class="r-chip r-8">8px</div>
+      <div class="r-chip r-32">32px</div>
+      <div class="r-chip r-50">50%</div>
+    </div>
+  </div>
+</section>
+
+<section style="border-bottom:0">
+  <div class="wrap">
+    <p class="kicker">Colors</p>
+    <h2 class="sec-title">色（CSS 変数は全部 Bootstrap 4 の既定値）</h2>
+    <div class="sw">
+      <div><i style="background:#2362ff"></i><span>#2362ff<br>Primary / CTA 面 25 要素</span></div>
+      <div><i style="background:#1032cf"></i><span>#1032cf<br>hover 8 要素</span></div>
+      <div><i style="background:#000000"></i><span>#000000<br>ヒーロー帯の地</span></div>
+      <div><i style="background:#333333"></i><span>#333333<br>Text 22 要素</span></div>
+      <div><i style="background:#595959"></i><span>#595959<br>Text 2 / 39 要素</span></div>
+      <div><i style="background:#adadad"></i><span>#adadad<br>Text 3 / 38 要素</span></div>
+      <div><i style="background:#d6d6d6"></i><span>#d6d6d6<br>罫 39 要素</span></div>
+      <div><i style="background:#eeeeee"></i><span>#eeeeee<br>Surface 30〜41 要素</span></div>
+      <div><i style="background:#ffffff"></i><span>#ffffff<br>Background</span></div>
+    </div>
+    <p class="note" style="margin-top:22px">
+      <code>--primary: #007bff</code> は Bootstrap の既定値で実装では可視 0。
+      <code>#212529</code> も Bootstrap 既定 body color の残骸なので文字色に使わない。
+      <code>rgba(0,0,0,.05)</code> は 92 要素あるが全部 Cookiebot（CMP）。
+    </p>
+  </div>
+</section>
+
+</body>
+</html>

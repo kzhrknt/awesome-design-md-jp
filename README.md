@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (679 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (682 sites)</a>
 </p>
 
 <table>
@@ -1061,6 +1061,11 @@
 </tr>
 <tr>
 <td align="center"><strong>ウッドワン</strong><br><img src="design-md/woodone/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>朝日インテック</strong><br><img src="design-md/asahi-intecc/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>ジェイテクト</strong><br><img src="design-md/jtekt/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>ZOOM</strong><br><img src="design-md/zoomcorp/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1801,11 +1806,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [アルバック (ULVAC)](https://www.ulvac.co.jp/) | Vacuum Technology / Corporate | [DESIGN.md](design-md/ulvac/DESIGN.md) | [preview.html](design-md/ulvac/preview.html) |
 | [早稲田大学 (Waseda University)](https://www.waseda.jp/top/) | Education / University | [DESIGN.md](design-md/waseda/DESIGN.md) | [preview.html](design-md/waseda/preview.html) |
 | [ウッドワン (WOODONE)](https://www.woodone.co.jp/) | Building Materials / Corporate | [DESIGN.md](design-md/woodone/DESIGN.md) | [preview.html](design-md/woodone/preview.html) |
+| [ASAHI INTECC (朝日インテック)](https://www.asahi-intecc.co.jp/) | Medical Devices / Manufacturer | [DESIGN.md](design-md/asahi-intecc/DESIGN.md) | [preview.html](design-md/asahi-intecc/preview.html) |
+| [JTEKT (ジェイテクト)](https://www.jtekt.co.jp/) | Bearings / Steering / Machine Tools | [DESIGN.md](design-md/jtekt/DESIGN.md) | [preview.html](design-md/jtekt/preview.html) |
+| [ZOOM (株式会社ズーム)](https://zoomcorp.com/ja/jp/) | Audio Equipment / Manufacturer | [DESIGN.md](design-md/zoomcorp/DESIGN.md) | [preview.html](design-md/zoomcorp/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (679 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (682 sites)</a>
 </p>
 
 <table>
@@ -2832,6 +2840,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>ウッドワン</strong><br><img src="design-md/woodone/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>朝日インテック</strong><br><img src="design-md/asahi-intecc/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>ジェイテクト</strong><br><img src="design-md/jtekt/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>ZOOM</strong><br><img src="design-md/zoomcorp/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
