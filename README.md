@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (682 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (685 sites)</a>
 </p>
 
 <table>
@@ -1066,6 +1066,11 @@
 </tr>
 <tr>
 <td align="center"><strong>ZOOM</strong><br><img src="design-md/zoomcorp/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>クレハ</strong><br><img src="design-md/kureha/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>マニー</strong><br><img src="design-md/mani/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>三菱マテリアル</strong><br><img src="design-md/mmc/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1809,11 +1814,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [ASAHI INTECC (朝日インテック)](https://www.asahi-intecc.co.jp/) | Medical Devices / Manufacturer | [DESIGN.md](design-md/asahi-intecc/DESIGN.md) | [preview.html](design-md/asahi-intecc/preview.html) |
 | [JTEKT (ジェイテクト)](https://www.jtekt.co.jp/) | Bearings / Steering / Machine Tools | [DESIGN.md](design-md/jtekt/DESIGN.md) | [preview.html](design-md/jtekt/preview.html) |
 | [ZOOM (株式会社ズーム)](https://zoomcorp.com/ja/jp/) | Audio Equipment / Manufacturer | [DESIGN.md](design-md/zoomcorp/DESIGN.md) | [preview.html](design-md/zoomcorp/preview.html) |
+| [KUREHA (クレハ)](https://www.kureha.co.jp/) | Chemicals / Materials Manufacturer | [DESIGN.md](design-md/kureha/DESIGN.md) | [preview.html](design-md/kureha/preview.html) |
+| [MANI (マニー)](https://mani.co.jp/) | Medical Devices / Manufacturer | [DESIGN.md](design-md/mani/DESIGN.md) | [preview.html](design-md/mani/preview.html) |
+| [MITSUBISHI MATERIALS (三菱マテリアル)](https://www.mmc.co.jp/corporate/ja/) | Materials / Metals Manufacturer | [DESIGN.md](design-md/mmc/DESIGN.md) | [preview.html](design-md/mmc/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (682 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (685 sites)</a>
 </p>
 
 <table>
@@ -2845,6 +2853,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>ZOOM</strong><br><img src="design-md/zoomcorp/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>クレハ</strong><br><img src="design-md/kureha/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>マニー</strong><br><img src="design-md/mani/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>三菱マテリアル</strong><br><img src="design-md/mmc/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

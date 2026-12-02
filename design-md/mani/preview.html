@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: マニー（MANI）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=Noto+Sans+JP:wght@100..900&family=Zen+Old+Mincho&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       customPropertiesSummary は own 109 と出るが、うち 90 個近くは --_ 接頭辞の
+       Snow Monkey（WordPress テーマ）の既定値。自社トークンは --Color-Gray01/02 と
+       --color-* の 2 系統・16 個だけ。2026-12-02 実測 */
+    --sumi:        #303535;   /* ★文字 135 要素で最多。変数 --color-gothic と一致 */
+    --mincho:      #000000;   /* 明朝の見出し専用。変数 --color-mincho */
+    --yellow:      #fedb00;   /* MANI イエロー。NEW バッジ（可視 2 要素） */
+    --green:       #1b5e63;   /* Contact の面。変数 --color-green と一致 */
+    --pdf:         #ee3d23;   /* PDF バッジ（面 8 要素） */
+    --panel:       #444444;   /* ★面 17 要素で最多。Primary ボタン */
+    --olive:       #759238;   /* 社長あいさつカード */
+    --sky:         #c5ddf9;   /* 事業紹介カード */
+    --gray-1:      #f8fafc;   /* 変数 --Color-Gray01 / --color-gray-1 */
+    --gray-050:    #fbfbfb;
+    --gray-2:      #d9d9d9;   /* 変数 --Color-Gray02 / --color-gray-2 */
+    --gray-3:      #8792a0;   /* 変数 --color-gray-3 */
+    --muted:       #999999;   /* 変数 --color-gray と一致 */
+    --white:       #ffffff;
+    --bg:          #ffffff;   /* pageBackground.resolved（2 ページとも） */
+    /* 宣言 ≠ 実装：IR のカテゴリ色は変数の値と違う */
+    --cat-pr:      #932224;   /* 変数は --color-red: #CF1A1E */
+    --cat-sokai:   #877715;   /* 変数は --color-yellow: #CCA513 */
+    --cat-yuho:    #6d1d7b;   /* 対応する変数なし */
+
+    /* === Fonts ===
+       @font-face は CSS に 0 件。すべて @import の中にある（フォント要求 55 件は
+       全部 fonts.gstatic.com）。Bellefair も読み込んでいるが可視 0 要素なので外した。
+       実サイトには font-family: Inter（受け皿なし）が 24 要素あるが、ここでは直して書く。 */
+    --font-body:   Inter, "Noto Sans JP", sans-serif;
+    --font-en:     Inter, sans-serif;
+    --font-mincho: "Zen Old Mincho", serif;
+    --font-mono:   SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Line height === */
+    --lh-body:  1.7;    /* 本文（可視 69 要素） */
+    --lh-one:   1.0;    /* ★1 行で収まる要素は行送りゼロ（81 要素） */
+    --lh-read:  2.0;    /* 読み物の段落（8 要素） */
+    --lh-stat:  0.8;    /* 実績の数字 */
+    --lh-mid:   1.5;
+    --lh-tight: 1.3;
+
+    /* === Letter spacing: 0.03em を各要素が自分で持つ（body から px 継承ではない） === */
+    --ls: 0.03em;
+
+    --r:      4px;      /* ボタン（16 要素） */
+    --r-pill: 9999px;   /* 丸ピル（16 要素） */
+    --r-card: 60px;     /* ★片側だけ 60px */
+    --shadow: 0 0 14px rgba(0, 0, 0, 0.15);   /* 2 ページとも唯一の影 */
+
+    --container: 1280px;   /* 実測 21 要素。--_global--container-max-width とも一致 */
+    --outer:     1440px;
+    --half:      580px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { font-size: 16px; }   /* 320〜1920px すべて固定 */
+
+  body {
+    background: var(--bg);
+    color: var(--sumi);
+    font-family: var(--font-body);
+    /* 実サイトは min(1.111vw, 16px)。768px で 8.53px まで落ちるので下限を足した形で再現する。
+       設計の意図（1440px 設計・1600px 以上で 16px に止める）はそのまま。 */
+    font-size: clamp(14px, 1.111vw, 16px);
+    font-weight: 400;
+    line-height: var(--lh-body);
+    letter-spacing: var(--ls);
+    /* font-feature-settings は宣言 0 件。実スタックでは palt が −8.61% 効くが使わない。 */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .header { border-bottom: 1px solid var(--gray-2); background: var(--bg); }
+  .header-inner { display: flex; align-items: center; gap: 24px; max-width: var(--outer); margin: 0 auto; padding: 18px 20px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--sumi); }
+  .logo-mark { background: var(--yellow); color: var(--sumi); font-family: var(--font-en); font-size: 26px; font-weight: 700; font-style: italic; line-height: 1; padding: 10px 14px; letter-spacing: 0; }
+  .logo-sub { font-size: 1em; letter-spacing: var(--ls); }
+  .header-nav { display: flex; gap: 22px; margin-left: auto; flex-wrap: wrap; }
+  .header-nav a { font-size: 1.125em; font-weight: 500; line-height: var(--lh-one); color: var(--sumi); text-decoration: none; letter-spacing: var(--ls); }
+  .header-util { display: flex; gap: 18px; }
+  .header-util a { font-size: 0.875em; line-height: var(--lh-one); color: #444444; text-decoration: none; }
+
+  /* HERO — 実サイトはコピーを webp に焼き込んでいる。ここは実テキストで置く */
+  .hero { max-width: var(--outer); margin: 0 auto; padding: 0 20px; }
+  .hero-inner { position: relative; height: 420px; border-radius: 0; overflow: hidden;
+    background-color: #e9eef3;
+    background-image: linear-gradient(104deg, rgba(255,255,255,.92) 0%, rgba(255,255,255,.72) 46%, rgba(255,255,255,0) 72%),
+                      linear-gradient(140deg, #dfe8ef 0%, #c3d3e0 44%, #9fb6c6 100%);
+    display: flex; align-items: center; padding: 0 clamp(24px, 5vw, 80px); }
+  .hero h1 { font-family: var(--font-en); font-size: clamp(28px, 3.1vw, 44px); font-weight: 400; line-height: 1.25; letter-spacing: var(--ls); color: var(--sumi); max-width: 620px; }
+  .hero p { font-size: 1em; line-height: var(--lh-body); letter-spacing: var(--ls); margin-top: 18px; max-width: 560px; }
+  .hero .btn { margin-top: 24px; }
+
+  /* SECTIONS */
+  .section { padding: 72px 20px; max-width: var(--container); margin: 0 auto; }
+  .section-alt { background: var(--gray-1); }
+  .section-alt .section-inner { padding: 72px 20px; max-width: var(--container); margin: 0 auto; }
+  .section-label { font-family: var(--font-mono); font-size: 0.75em; color: var(--gray-3); margin-bottom: 12px; letter-spacing: 0; }
+  .title-en { font-family: var(--font-en); font-size: 3em; font-weight: 400; line-height: var(--lh-one); letter-spacing: var(--ls); display: block; }
+  .title-jp { font-family: var(--font-mincho); font-size: 1.5em; font-weight: 400; line-height: var(--lh-one); letter-spacing: var(--ls); color: var(--mincho); display: block; margin-top: 12px; }
+  .section-lead { font-size: 1em; line-height: var(--lh-body); letter-spacing: var(--ls); margin: 26px 0 36px; max-width: 840px; }
+  .note { font-size: 0.875em; line-height: var(--lh-body); letter-spacing: var(--ls); color: #5a6060; margin-top: 24px; max-width: 840px; }
+  code { font-family: var(--font-mono); font-size: 0.8125em; background: var(--gray-1); padding: 1px 5px; border-radius: 2px; letter-spacing: 0; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid var(--gray-2); border-radius: var(--r); overflow: hidden; background: var(--bg); }
+  .swatch-chip { height: 74px; }
+  .swatch-body { padding: 12px; }
+  .swatch-name { font-size: 0.875em; font-weight: 500; line-height: var(--lh-tight); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 0.6875em; color: var(--gray-3); margin-top: 3px; letter-spacing: 0; }
+  .swatch-use { font-size: 0.75em; line-height: var(--lh-mid); color: #5a6060; margin-top: 6px; }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--gray-2); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 0.6875em; color: var(--gray-3); line-height: 1.8; letter-spacing: 0; }
+  .type-meta b { display: block; font-family: var(--font-body); font-size: 1.18em; font-weight: 500; color: var(--sumi); letter-spacing: var(--ls); }
+
+  /* WEIGHT */
+  .wt-row { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: baseline; margin-top: 10px; }
+  .wt-row span { font-size: 1.75em; line-height: var(--lh-tight); }
+  .w100 { font-weight: 100; } .w300 { font-weight: 300; } .w400 { font-weight: 400; } .w500 { font-weight: 500; }
+
+  /* STATS */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 30px; }
+  .stat { border-top: 1px solid var(--gray-2); padding-top: 20px; }
+  .stat-num { font-family: var(--font-en); font-size: 4.5em; font-weight: 100; line-height: var(--lh-stat); letter-spacing: 0; }
+  .stat-num small { font-size: .38em; font-weight: 400; margin-left: 4px; }
+  .stat-label { font-size: 1.5em; line-height: var(--lh-mid); letter-spacing: var(--ls); margin-top: 12px; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 22px; }
+  .btn { font-family: var(--font-body); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; border: 0; letter-spacing: var(--ls); line-height: var(--lh-one); }
+  .btn-primary { background: var(--panel); color: var(--white); border-radius: var(--r); padding: 15px 32px; font-size: 1em; font-weight: 400; }
+  .btn-pill { background: var(--bg); color: var(--sumi); border: 1px solid var(--sumi); border-radius: var(--r-pill); padding: 13px 30px; font-size: 1em; }
+  .btn-green { background: var(--green); color: var(--white); border-radius: var(--r); padding: 15px 32px; font-size: 1em; }
+  .btn-circle { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--sumi); background: var(--bg); color: var(--sumi); font-size: 1em; }
+  .badge { display: inline-block; font-size: 0.625em; line-height: var(--lh-mid); letter-spacing: var(--ls); padding: 3px 10px; border-radius: 0; }
+  .badge-pdf { background: var(--pdf); color: var(--white); }
+  .badge-new { background: var(--yellow); color: var(--sumi); }
+  .cat { font-size: 0.8125em; line-height: var(--lh-one); letter-spacing: var(--ls); }
+  .cat-pr { color: var(--cat-pr); } .cat-sokai { color: var(--cat-sokai); } .cat-yuho { color: var(--cat-yuho); } .cat-news { color: var(--green); }
+
+  /* CARDS — 片側だけ 60px の角丸 */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px; }
+  .card { padding: 32px; color: var(--white); text-decoration: none; display: block; min-height: 190px; }
+  .card-l { border-radius: 0 0 0 var(--r-card); }
+  .card-r { border-radius: var(--r-card) 0 0; }
+  .card h3 { font-family: var(--font-mincho); font-size: 1.5em; font-weight: 400; line-height: var(--lh-one); letter-spacing: var(--ls); }
+  .card p { font-size: 0.875em; line-height: var(--lh-body); letter-spacing: var(--ls); margin-top: 16px; }
+  .card-olive { background: var(--olive); }
+  .card-sky   { background: #4a6e9c; }   /* 実サイトの #c5ddf9 は白文字だと読めないため、同系の濃度に置いた */
+  .card-gray  { background: #6c737c; }
+
+  /* LIST */
+  .ir-list { border-top: 1px solid var(--gray-2); }
+  .ir-item { display: flex; gap: 20px; align-items: center; padding: 16px 4px; border-bottom: 1px solid var(--gray-2); flex-wrap: wrap; }
+  .ir-date { font-family: var(--font-en); font-size: 0.875em; color: var(--gray-3); letter-spacing: 0; }
+  .ir-title { font-size: 1em; line-height: var(--lh-body); letter-spacing: var(--ls); }
+
+  /* ELEVATION / LAYOUT */
+  .elev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 30px; }
+  .elev { background: var(--bg); border: 1px solid var(--gray-2); border-radius: var(--r); padding: 28px; text-align: center; }
+  .elev.e1 { box-shadow: var(--shadow); border-color: transparent; }
+  .elev.e2 { background: var(--gray-1); border-color: transparent; }
+  .elev.e3 { background: var(--gray-050); border-color: transparent; }
+  .elev-name { font-size: 1em; font-weight: 500; line-height: var(--lh-tight); }
+  .elev-val { font-family: var(--font-mono); font-size: 0.6875em; color: var(--gray-3); margin-top: 8px; line-height: 1.7; letter-spacing: 0; }
+  .layout-demo { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .layout-bar { background: #dde3ea; color: #3b4247; height: 38px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.6875em; letter-spacing: 0; }
+  .radius-row { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 30px; justify-content: center; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 120px; height: 76px; background: var(--panel); }
+  .radius-label { font-family: var(--font-mono); font-size: 0.6875em; color: var(--gray-3); margin-top: 7px; letter-spacing: 0; }
+
+  /* TABLE */
+  .tbl { width: 100%; border-collapse: collapse; margin-top: 18px; }
+  .tbl th, .tbl td { font-size: 0.8125em; line-height: var(--lh-mid); letter-spacing: var(--ls); text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--gray-2); }
+  .tbl th { font-weight: 500; background: var(--gray-1); white-space: nowrap; }
+  .tbl td.num { font-family: var(--font-mono); letter-spacing: 0; }
+  .tbl tr.is-cliff td { background: #fdf2ef; font-weight: 500; }
+
+  /* FOOTER */
+  .footer { background: var(--sumi); color: var(--white); padding: 48px 20px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-head { font-family: var(--font-mincho); font-size: 1.5em; font-weight: 400; line-height: var(--lh-one); letter-spacing: var(--ls); }
+  .footer-cols { display: flex; gap: 48px; margin-top: 24px; flex-wrap: wrap; }
+  .footer-col a { display: block; font-size: 0.875em; line-height: 2; color: var(--white); text-decoration: none; letter-spacing: var(--ls); opacity: .88; }
+  .footer-copy { font-family: var(--font-en); font-size: 0.75em; line-height: var(--lh-mid); margin-top: 30px; opacity: .7; letter-spacing: 0; }
+
+  @media (max-width: 767px) {
+    .section, .section-alt .section-inner { padding: 48px 16px; }
+    .hero-inner { height: 340px; }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .header-nav, .header-util { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="#" class="logo"><span class="logo-mark">MANI</span><span class="logo-sub">コーポレートサイト</span></a>
+    <div class="header-util">
+      <a href="#">医療関係者向けサイト</a><a href="#">Global Site</a><a href="#">お問い合わせ</a>
+    </div>
+    <nav class="header-nav">
+      <a href="#">企業情報</a><a href="#">ニュース</a><a href="#">事業・製品</a><a href="#">研究開発</a><a href="#">IR情報</a><a href="#">サステナビリティ</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>The best quality in the world,<br>to the world</h1>
+      <p>Contributing to the world welfare through development, production and distribution of its products beneficial to patients and doctors.</p>
+      <a href="#" class="btn btn-pill">Global Site ⟶</a>
+    </div>
+  </div>
+</div>
+
+<section class="section" id="colors">
+  <div class="section-label">01 / Colors</div>
+  <span class="title-en">Colors</span>
+  <span class="title-jp">墨の一色、差すのは黄だけ</span>
+  <p class="section-lead">文字色を<b>書体で分けている</b>のがこのサイトの作法。ゴシックは <code>#303535</code>（変数 <code>--color-gothic</code>）、明朝は純黒 <code>#000000</code>（<code>--color-mincho</code>）。ブランドの黄 <code>#fedb00</code> は <code>NEW</code> バッジの 2 要素にしか出てこない。</p>
+
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#303535"></div><div class="swatch-body"><div class="swatch-name">Sumi（ゴシック）</div><div class="swatch-hex">#303535</div><div class="swatch-use">★文字 135 要素で最多。面としても 14 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#000000"></div><div class="swatch-body"><div class="swatch-name">Mincho Black</div><div class="swatch-hex">#000000</div><div class="swatch-use">Zen Old Mincho の見出し専用の文字色</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#fedb00"></div><div class="swatch-body"><div class="swatch-name">MANI Yellow</div><div class="swatch-hex">#fedb00</div><div class="swatch-use">NEW バッジ（可視 2 要素）。ロゴの黄</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#444444"></div><div class="swatch-body"><div class="swatch-name">Panel Dark</div><div class="swatch-hex">#444444</div><div class="swatch-use">★面 17 要素で最多。Primary ボタン</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#1b5e63"></div><div class="swatch-body"><div class="swatch-name">Deep Green</div><div class="swatch-hex">#1b5e63</div><div class="swatch-use">Contact の面。変数 --color-green と一致</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#ee3d23"></div><div class="swatch-body"><div class="swatch-name">PDF Red</div><div class="swatch-hex">#ee3d23</div><div class="swatch-use">PDF バッジ（面 8 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f8fafc"></div><div class="swatch-body"><div class="swatch-name">Surface 100</div><div class="swatch-hex">#f8fafc</div><div class="swatch-use">変数 --Color-Gray01 / --color-gray-1</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#d9d9d9"></div><div class="swatch-body"><div class="swatch-name">Border Gray</div><div class="swatch-hex">#d9d9d9</div><div class="swatch-use">変数 --Color-Gray02 / --color-gray-2</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#8792a0"></div><div class="swatch-body"><div class="swatch-name">Text Sub</div><div class="swatch-hex">#8792a0</div><div class="swatch-use">変数 --color-gray-3</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#999999"></div><div class="swatch-body"><div class="swatch-name">Muted</div><div class="swatch-hex">#999999</div><div class="swatch-use">EN。変数 --color-gray と一致</div></div></div>
+  </div>
+
+  <p class="note"><b>宣言 ≠ 実装がある。</b><code>--color-red: #CF1A1E</code> / <code>--color-yellow: #CCA513</code> / <code>--color-orange: #DC8F28</code> / <code>--color-deep_orange: #DC671B</code> は<b>可視 0 要素</b>で、実際に描かれる IR のカテゴリ色は別の値：
+    <span class="cat cat-pr">■ PR情報 #932224</span>　<span class="cat cat-sokai">■ 株主総会 #877715</span>　<span class="cat cat-yuho">■ 有報 #6d1d7b</span>　<span class="cat cat-news">■ お知らせ #1b5e63</span>
+  </p>
+  <p class="note"><b><code>own: 109</code> の大半は Snow Monkey（WordPress テーマ）の既定値。</b>目印は <code>--_</code> 接頭辞で、<code>--_base-font-family: "Helvetica Neue",Helvetica,Arial,sans-serif</code> のように<b>実サイトで使っていない値</b>が並ぶ。自社トークンは 16 個だけ。</p>
+</section>
+
+<section class="section-alt" id="typography">
+  <div class="section-inner">
+    <div class="section-label">02 / Typography</div>
+    <span class="title-en">Typography</span>
+    <span class="title-jp">和欧二層と、見出しの明朝</span>
+    <p class="section-lead">本文は <code>Inter, "Noto Sans JP", sans-serif</code> の<b>欧文先頭の和欧二層</b>（可視 191 要素）。<b>和文の見出しだけ</b> <code>"Zen Old Mincho", serif</code>（19 要素）。<code>@font-face</code> は CSS に 0 件で、すべて <code>@import</code> の中にある（フォント要求は 55 件とも <code>fonts.gstatic.com</code>）。</p>
+
+    <div class="type-row"><div class="type-meta"><b>Stat Number</b>80px / weight 100 / lh 0.8<br>Inter</div><div><span style="font-family:var(--font-en);font-size:5em;font-weight:100;line-height:.8;letter-spacing:0">120</span></div></div>
+    <div class="type-row"><div class="type-meta"><b>Section EN</b>48px / 400 / lh 1.0 / ls 0.03em<br>Inter</div><div class="title-en" style="font-size:3em">About Us</div></div>
+    <div class="type-row"><div class="type-meta"><b>Section JP</b>24px / 400 / lh 1.0 / ls 0.03em<br>Zen Old Mincho</div><div style="font-family:var(--font-mincho);font-size:1.5em;line-height:1;letter-spacing:.03em;color:#000">マニーについて</div></div>
+    <div class="type-row"><div class="type-meta"><b>Sub Heading</b>32px / 400 / lh 1.3<br>Zen Old Mincho</div><div style="font-family:var(--font-mincho);font-size:2em;line-height:1.3;letter-spacing:.03em;color:#000">世界一の品質を世界のすみずみへ</div></div>
+    <div class="type-row"><div class="type-meta"><b>Nav / Label</b>18px / 400・500 / lh 1.7</div><div style="font-size:1.125em;line-height:1.7;letter-spacing:.03em">サステナビリティ</div></div>
+    <div class="type-row"><div class="type-meta"><b>Body</b>16px / 400 / lh 1.7（27.2px）<br>ls 0.479952px ＝ 0.03em</div><div style="font-size:1em;line-height:1.7;letter-spacing:.03em">マニーの社会的使命は、高品質な医療機器で世界の人々の幸福に貢献することです。</div></div>
+    <div class="type-row"><div class="type-meta"><b>Caption</b>14px / 400 / lh 1.7</div><div style="font-size:0.875em;line-height:1.7;letter-spacing:.03em">2025年8月31日現在</div></div>
+    <div class="type-row"><div class="type-meta"><b>Badge</b>10px / 400 / lh 1.5</div><div><span class="badge badge-new">NEW</span> <span class="badge badge-pdf">PDF</span></div></div>
+
+    <h3 style="font-size:1.375em;font-weight:500;line-height:1.3;letter-spacing:.03em;margin:40px 0 6px">ウェイトは 100 / 300 / 400 / 500 の 4 段。700 を 1 要素も使わない</h3>
+    <p class="section-lead" style="margin:10px 0 0">Inter も Noto Sans JP も可変フォント（<code>wght 100..900</code>）なので 9 段すべて実在する。実スタック・40px の実測で <code>100 → 365.19px</code> から <code>900 → 426.02px</code> まで<b>すべて違う幅</b>になる（合成太字は起きない）。それでも使うのは 4 段だけで、<b>強調はサイズを上げるか明朝に変えて作る</b>。</p>
+    <div class="wt-row">
+      <span class="w100">100 極細の数字 01.</span>
+      <span class="w300">300 やや細い</span>
+      <span class="w400">400 本文の既定</span>
+      <span class="w500">500 ナビ・ラベル</span>
+    </div>
+
+    <h3 style="font-size:1.375em;font-weight:500;line-height:1.3;letter-spacing:.03em;margin:40px 0 6px">字間は 0.03em を各要素が自分で持つ</h3>
+    <p class="section-lead" style="margin:10px 0 0">CSS 全文の <code>letter-spacing</code> 宣言 <b>173 件</b>の実体はほぼ <code>0.03em</code> の 1 種。<b><code>body</code> から px で継承させていない</b>ので、サイズが変わっても em 比が保たれる（16px → 0.479952px ／ 24px → 0.72px ／ 48px → 1.43986px）。<br><b>行間は「1 行で収まる要素は <code>1.0</code>、段落は <code>1.7</code>、読み物は <code>2.0</code>」と振り切る</b>（<code>1.00</code> が 81 要素で最多）。</p>
+
+    <p class="note"><b><code>font-feature-settings</code> の宣言は 0 件。</b>ただし実スタックで <code>palt</code> は効く（<code>normal 1084.67px → "palt" 991.28px</code> ＝ <b>−8.61%</b>）。効くのに使っていないので、足すと約物まわりが 8.6% 詰まって別物になる。<br><b>Bellefair は <code>@import</code> で読み込んでいるが 3 サブセットとも <code>unloaded</code>・可視 0 要素</b>（宣言だけ）。</p>
+  </div>
+</section>
+
+<section class="section" id="stats">
+  <div class="section-label">03 / Stats</div>
+  <span class="title-en">Our Strengths</span>
+  <span class="title-jp">数字は極細で大きく</span>
+  <p class="section-lead">実績は <b>72〜80px / weight 100 / line-height 0.8</b>。細いまま大きくするのがこのサイトの強調のしかた。</p>
+  <div class="stats">
+    <div class="stat"><div class="stat-num">120<small>以上</small></div><div class="stat-label">販売地域</div></div>
+    <div class="stat"><div class="stat-num">No.1</div><div class="stat-label">眼科ナイフ国内シェア</div></div>
+    <div class="stat"><div class="stat-num">1956<small>年</small></div><div class="stat-label">創業</div></div>
+    <div class="stat"><div class="stat-num">35<small>%</small></div><div class="stat-label">グローバル展開</div></div>
+  </div>
+</section>
+
+<section class="section-alt" id="components">
+  <div class="section-inner">
+    <div class="section-label">04 / Components</div>
+    <span class="title-en">Components</span>
+    <span class="title-jp">四角い 4px と、完全な丸</span>
+    <p class="section-lead"><code>border-radius</code> は <b>4px（16 要素）</b>と <b>9999px（16 要素）</b>の 2 本立て。ボタンにも本文と同じ <code>0.03em</code> の字間を入れる。</p>
+
+    <div class="btn-grid">
+      <a href="#" class="btn btn-primary">企業情報 トップ</a>
+      <a href="#" class="btn btn-pill">社長あいさつを見る ⟶</a>
+      <a href="#" class="btn btn-green">お問い合わせ</a>
+      <button class="btn btn-circle" aria-label="次へ">›</button>
+      <span class="badge badge-new">NEW</span>
+      <span class="badge badge-pdf">PDF</span>
+    </div>
+
+    <h3 style="font-size:1.375em;font-weight:500;line-height:1.3;letter-spacing:.03em;margin:34px 0 18px">カードは片側だけ 60px の角丸</h3>
+    <div class="card-grid">
+      <a href="#" class="card card-olive card-l"><h3>社長あいさつ</h3><p>患者のためになり、医師の役に立つ製品の開発・生産に取り組んでいます。</p></a>
+      <a href="#" class="card card-sky card-r"><h3>事業・製品</h3><p>MANI は医科と歯科の医療機器メーカーです。4 つの事業領域で世界の医療を支えます。</p></a>
+      <a href="#" class="card card-gray card-l"><h3>ミッション</h3><p>マニーのミッション・ビジョン・バリューをご紹介します。</p></a>
+    </div>
+
+    <h3 style="font-size:1.375em;font-weight:500;line-height:1.3;letter-spacing:.03em;margin:34px 0 10px">IR の一覧</h3>
+    <div class="ir-list">
+      <div class="ir-item"><span class="ir-date">2026.11.28</span><span class="cat cat-sokai">株主総会</span><span class="ir-title">第70期 定時株主総会 招集ご通知</span><span class="badge badge-pdf">PDF</span></div>
+      <div class="ir-item"><span class="ir-date">2026.11.14</span><span class="cat cat-yuho">有報</span><span class="ir-title">第70期 有価証券報告書</span><span class="badge badge-pdf">PDF</span></div>
+      <div class="ir-item"><span class="ir-date">2026.11.02</span><span class="cat cat-pr">PR情報</span><span class="ir-title">統合報告書 2026 を公開しました</span><span class="badge badge-new">NEW</span></div>
+      <div class="ir-item"><span class="ir-date">2026.10.21</span><span class="cat cat-news">お知らせ</span><span class="ir-title">本社移転のご案内</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="elevation">
+  <div class="section-label">05 / Elevation &amp; Layout</div>
+  <span class="title-en">Depth</span>
+  <span class="title-jp">影は実質使わない</span>
+  <p class="section-lead">可視の影は Cookie バナーの 1 種だけ（2 ページとも）。階層は<b>面の色</b>と<b>片側 60px の角丸</b>で作る。</p>
+  <div class="elev-grid">
+    <div class="elev e1"><div class="elev-name">唯一の影</div><div class="elev-val">0 0 13.9968px<br>rgba(0,0,0,.15)</div></div>
+    <div class="elev e2"><div class="elev-name">Surface 100</div><div class="elev-val">#f8fafc</div></div>
+    <div class="elev e3"><div class="elev-name">Surface 050</div><div class="elev-val">#fbfbfb</div></div>
+  </div>
+
+  <div class="layout-demo" style="margin-top:40px">
+    <div class="layout-bar" style="width:100%">最大外枠 1440px</div>
+    <div class="layout-bar" style="width:88.9%">本文コンテナ 1280px</div>
+    <div class="layout-bar" style="width:94.4%">キービジュアル 1360px</div>
+    <div class="layout-bar" style="width:40.3%">2カラムの片側 580px</div>
+  </div>
+  <div class="radius-row">
+    <div class="radius-item"><div class="radius-box" style="border-radius:4px"></div><div class="radius-label">4px ★16要素</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:9999px"></div><div class="radius-label">9999px ★16要素</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:0 0 0 60px"></div><div class="radius-label">0 0 0 60px</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:60px 0 0"></div><div class="radius-label">60px 0 0</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:50%"></div><div class="radius-label">50%</div></div>
+  </div>
+  <p class="note"><code>gap</code> の最多は <b>40px</b>（10 要素）。余白も <code>em</code> で書かれているので、<code>body</code> のサイズが縮む帯では余白も一緒に潰れる。</p>
+</section>
+
+<section class="section-alt" id="responsive">
+  <div class="section-inner">
+    <div class="section-label">06 / Responsive</div>
+    <span class="title-en">Fluid</span>
+    <span class="title-jp">vw と vmin の二段流体</span>
+    <p class="section-lead"><code>html</code> は 320〜1920px すべて 16px で固定なのに、<code>body</code> だけが動く。<b><code>min(1.111vw, 16px)</code>（デスクトップ）＋ <code>≤767px</code> で <code>4.103vmin</code></b>。<code>vmin</code> は<b>幅だけでなく高さにも依存する</b>。</p>
+    <table class="tbl">
+      <tr><th>幅</th><th>body</th><th>&lt;p&gt;</th><th>&lt;h2&gt;</th><th>式</th></tr>
+      <tr><td class="num">1920 / 1600px</td><td class="num">16px</td><td class="num">14px</td><td class="num">24px</td><td>上限</td></tr>
+      <tr><td class="num">1440px</td><td class="num">15.9984px</td><td class="num">13.9968px</td><td class="num">23.9976px</td><td>1.111vw</td></tr>
+      <tr><td class="num">1200px</td><td class="num">13.332px</td><td class="num">11.664px</td><td class="num">19.998px</td><td>1.111vw</td></tr>
+      <tr><td class="num">1024px</td><td class="num">11.3766px</td><td class="num">9.95328px</td><td class="num">17.065px</td><td>1.111vw</td></tr>
+      <tr><td class="num">834px</td><td class="num">9.26574px</td><td class="num">8.10648px</td><td class="num">13.8986px</td><td>1.111vw</td></tr>
+      <tr class="is-cliff"><td class="num">768px</td><td class="num">8.53248px（最小）</td><td class="num">7.46496px</td><td class="num">12.7987px</td><td>1.111vw</td></tr>
+      <tr class="is-cliff"><td class="num">767px</td><td class="num">31.47px</td><td class="num">27.5353px</td><td class="num">47.205px</td><td>4.103vmin（3.69 倍）</td></tr>
+      <tr><td class="num">375px</td><td class="num">15.3862px</td><td class="num">13.4625px</td><td class="num">23.0794px</td><td>4.103vmin</td></tr>
+      <tr><td class="num">320px</td><td class="num">13.1296px</td><td class="num">11.488px</td><td class="num">19.6944px</td><td>4.103vmin</td></tr>
+    </table>
+    <p class="note"><b>タブレット帯（768〜1200px）で本文が 7.5〜11.7px まで縮む。</b>834px では <code>&lt;p&gt;</code> が <b>8.11px</b>。崖は 768 → 767px の 1 箇所で <b>3.69 倍</b>、しかもモバイルの方が大きい。<br><b>再現するときは下限を付ける</b>（この preview は <code>clamp(14px, 1.111vw, 16px)</code> にしてある）。設計の意図 ── 1440px で 16px、1600px 以上で止める ── はそのまま保てる。<br>上の表はビューポート高 900px での値。<code>4.103vmin</code> は<b>横向きのスマホでは高さが分母になる</b>（812×375 なら 15.39px）。実サイトは <code>(max-width: 767px) and (orientation: landscape)</code> を別途当てている。</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">マニー株式会社</div>
+    <div class="footer-cols">
+      <div class="footer-col"><a href="#">企業情報</a><a href="#">事業・製品</a><a href="#">研究開発</a></div>
+      <div class="footer-col"><a href="#">IR情報</a><a href="#">サステナビリティ</a><a href="#">採用情報</a></div>
+      <div class="footer-col"><a href="#">サイトマップ</a><a href="#">プライバシーポリシー</a><a href="#">サイトポリシー</a></div>
+    </div>
+    <div class="footer-copy">© MANI, INC. All Rights Reserved.</div>
+  </div>
+</footer>
+
+</body>
+</html>
