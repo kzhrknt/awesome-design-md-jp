@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 日清オイリオ（The Nisshin OilliO）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       実サイトは :root, :where(.gheader.webcomponents, .gfooter.webcomponents) に 33 個を配る。
+       ヘッダー／フッターがカスタム要素なので同じトークンを届けている。2026-12-03 実測 */
+    --orange:      #ea5504;   /* ★CTA の面・英語ラベル。参照 19 回 / 可視 17 要素 */
+    --orange-dark: #ea5404;   /* ホバー。--orange と G が 1 違い */
+    --orangeAA:    #C44704;   /* アクセシビリティ用の濃い版。参照 2 回だが可視 0 → 文字色にはこちらを使う */
+    --green:       #3caa0a;   /* ★企業情報側の主色。参照 41 回 */
+    --green-light: #6eb92b;
+    --new-green:   #2E8208;   /* 濃い版。参照 5 回だが可視 0 */
+    --black:       #515151;   /* ナビ・見出し（28 要素） */
+    --text:        #444444;   /* ★本文。可視 45 / 31 要素で最多 */
+    --text-3:      #333333;   /* カードの本文 */
+    --gray:        #686868;   /* フッターの補助リンク */
+    --gray-light:  #d9e3d2;   /* 緑に寄せたグレーの罫 */
+    --beige-light: #fbf7ef;   /* ★ページの地色。白ではない */
+    --beige-dark:  #e7dfce;   /* パンくず */
+    --surface:     #ffffff;
+    --surface-green: #e6f4e1;
+    --surface-yellow: #fff8e3;
+    --yellow:      #ffb211;   /* 不透明のオフセット影にだけ出る */
+    --white:       #ffffff;
+
+    /* === Fonts ===
+       "Noto Sans"（欧文・CJK を持たない）→ "BIZ UDGothic"（和文）の和欧二層。
+       この順序に意味がある。入れ替えると欧文まで UD 書体の欧文グリフで組まれる。 */
+    --font-base: "Noto Sans", "BIZ UDGothic", sans-serif;
+    --font-mono: SFMono-Regular, Consolas, Menlo, monospace;
+
+    /* === Size tokens（実サイトは 3 つだけ。--fs-sm はモバイル専用） === */
+    --fs-lg: 18.5px;
+    --fs-ml: 17px;
+    --fs-md: 16px;
+    --fs-sm: 12px;   /* ★実サイトでは ≤768px でだけ宣言される */
+
+    /* === Line height === */
+    --lh-root: 1.7;    /* ★body。81 / 46 要素で最多 */
+    --lh-sm:   1.6;    /* --line-height-sm */
+    --lh-head: 1.45;
+    --lh-mid:  1.40;
+    --lh-tight: 1;
+
+    /* === Letter spacing: 要素ごとに em を持つ === */
+    --ls:       normal;   /* 本文（118 / 60 要素） */
+    --ls-nav:   0.02em;   /* グローバルナビ（実測 0.32px @16px） */
+    --ls-en:    0.025em;  /* 英語ラベル（実測 0.475px @19px） */
+
+    --border-radius-md: 10px;
+    --border-radius-lg: 20px;   /* カード。SP では 16px */
+    --border-radius-xl: 30px;   /* CTA のピル。SP では 16px */
+    --r-badge: 6px;
+    --shadow-1: 0 0 7.2px 0.8px rgba(0, 0, 0, 0.1);
+    --shadow-2: 1px 3px 3px 0 rgba(10, 10, 10, 0.2);
+    --shadow-offset: 3px 4px 0 0 var(--yellow);   /* ★不透明の黄色をぼかさず右下へ */
+
+    --inner-width: 1370px;
+    --gap-col: 40px;
+    --hover-transition: .15s ease-in;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--beige-light);
+    color: var(--text);
+    font-family: var(--font-base);
+    font-size: 14px;
+    font-weight: 500;              /* ★実サイトは 500 だが @font-face は 400/700 の 2 本 → 実際は 400 で出る */
+    line-height: var(--lh-root);
+    letter-spacing: var(--ls);
+    /* font-feature-settings: 'palt' は実サイトでもコメントアウトされている。
+       BIZ UDGothic は palt テーブルを持たず、実測 ±0.00px。足しても効かない。 */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---- HEADER ---- */
+  .utility { background: var(--white); border-bottom: 1px solid var(--gray-light); }
+  .utility-inner { max-width: var(--inner-width); margin: 0 auto; padding: 10px 24px; display: flex; gap: 22px; justify-content: flex-end; }
+  .utility a { font-size: 13px; font-weight: 500; line-height: var(--lh-root); color: var(--gray); text-decoration: none; }
+  .header { background: var(--white); }
+  .header-inner { max-width: var(--inner-width); margin: 0 auto; padding: 16px 24px 20px; display: flex; align-items: center; gap: 36px; }
+  .logo { display: flex; flex-direction: column; gap: 2px; flex: none; }
+  .logo .mark { font-size: 26px; font-weight: 700; line-height: var(--lh-tight); color: var(--orange); letter-spacing: var(--ls-en); }
+  .logo .tag { font-size: 12px; font-weight: 700; line-height: var(--lh-tight); color: var(--green); }
+  .gnav { display: flex; gap: 28px; margin-left: auto; }
+  .gnav a { font-size: var(--fs-md); font-weight: 700; line-height: var(--lh-tight); letter-spacing: var(--ls-nav); color: var(--black); text-decoration: none; }
+  .gnav a:hover { color: var(--orangeAA); }
+
+  /* ---- HERO（実サイトは video にコピーを焼き込み） ---- */
+  .hero { position: relative; height: 420px;
+    background-color: #2f3a1f;
+    background-image: linear-gradient(180deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,.42) 100%),
+                      radial-gradient(circle at 50% 46%, #6f8a3c 0%, #3d5222 46%, #26300f 100%);
+    display: flex; align-items: center; justify-content: center; text-align: center; }
+  .hero .copy { font-size: 56px; font-weight: 700; line-height: var(--lh-mid); letter-spacing: var(--ls-en); color: var(--white); }
+  .hero .note { margin-top: 14px; font-size: 13px; font-weight: 500; line-height: var(--lh-root); color: rgba(255,255,255,.88); }
+
+  /* ---- NOTICE ---- */
+  .notice { max-width: var(--inner-width); margin: 0 auto; padding: 40px 24px 0; }
+  .notice-box { display: flex; background: var(--white); border-radius: var(--border-radius-lg); overflow: hidden; box-shadow: var(--shadow-1); }
+  .notice-box .head { flex: none; width: 200px; background: var(--orange); color: var(--white); font-size: var(--fs-lg); font-weight: 700; line-height: var(--lh-mid); display: flex; align-items: center; justify-content: center; }
+  .notice-box .body { padding: 26px 30px; font-size: 18px; font-weight: 500; line-height: var(--lh-root); color: var(--text-3); }
+
+  /* ---- SECTION ---- */
+  .section { max-width: var(--inner-width); margin: 0 auto; padding: 56px 24px; }
+  .section-head .en { display: block; font-size: 19px; font-weight: 700; line-height: var(--lh-head); letter-spacing: var(--ls-en); color: var(--orange); }
+  .section-head .en.is-green { color: var(--green); }
+  .section-head h2 { margin-top: 6px; font-size: 30px; font-weight: 700; line-height: var(--lh-head); letter-spacing: var(--ls-en); color: var(--black); }
+
+  /* ---- CARDS ---- */
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap-col); margin-top: 28px; }
+  .card { background: var(--white); border-radius: var(--border-radius-lg); overflow: hidden; box-shadow: var(--shadow-1); }
+  .card .thumb { height: 128px; background-color: #d7e6cd;
+    background-image: linear-gradient(135deg, #eef6e8 0%, #a9ce8e 100%); }
+  .card .body { padding: 18px 20px 24px; }
+  .card .name { font-size: 15px; font-weight: 700; line-height: var(--lh-mid); color: var(--text-3); }
+  .card .desc { margin-top: 8px; font-size: 14px; font-weight: 500; line-height: var(--lh-root); color: var(--text); }
+
+  /* ---- LIST（18.5px の太字リンク） ---- */
+  .list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px var(--gap-col); margin-top: 28px; }
+  .list a { display: flex; align-items: center; gap: 12px; background: var(--white); border-radius: var(--border-radius-lg); padding: 20px 24px; font-size: var(--fs-lg); font-weight: 700; line-height: var(--lh-mid); color: var(--text-3); text-decoration: none; transition: var(--hover-transition); }
+  .list a:hover { color: var(--orangeAA); }
+  .list a i { width: 10px; height: 10px; border-right: 3px solid var(--orange); border-bottom: 3px solid var(--orange); transform: rotate(-45deg); flex: none; }
+
+  /* ---- BUTTONS ---- */
+  .btns { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 32px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 12px; font-family: var(--font-base); font-size: var(--fs-lg); font-weight: 700; line-height: var(--lh-mid); text-decoration: none; cursor: pointer; padding: 15px 34px; border-radius: var(--border-radius-xl); border: 2px solid transparent; }
+  .btn-orange { background: var(--orange); color: var(--white); border-color: var(--orange); }
+  .btn-green  { background: var(--green);  color: var(--white); border-color: var(--green); }
+  .btn-outline { background: var(--white); color: var(--orangeAA); border-color: var(--orange); }
+  .btn-sm { font-size: 15px; padding: 11px 20px; border-radius: var(--r-badge); background: var(--orange); color: var(--white); border-color: var(--orange); }
+  .btn-offset { background: var(--white); color: var(--text-3); border: 2px solid var(--text-3); border-radius: var(--r-badge); box-shadow: var(--shadow-offset); padding: 13px 24px; font-size: 15px; }
+
+  /* ---- BADGES ---- */
+  .badges { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 24px; }
+  .badge { font-size: 13px; font-weight: 700; line-height: var(--lh-root); color: #000000; border-radius: var(--r-badge); padding: 6px 16px; }
+  .badge.green { background: var(--surface-green); }
+  .badge.yellow { background: var(--surface-yellow); }
+
+  /* ---- BREADCRUMB ---- */
+  .crumb { background: var(--beige-dark); }
+  .crumb-inner { max-width: var(--inner-width); margin: 0 auto; padding: 10px 24px; font-size: 13px; font-weight: 500; line-height: var(--lh-root); color: var(--text); }
+  .crumb-inner a { color: var(--text); text-decoration: none; }
+
+  /* ---- FORM ---- */
+  .form { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 28px; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .field label { font-size: var(--fs-md); font-weight: 700; line-height: var(--lh-mid); color: var(--black); letter-spacing: var(--ls-nav); }
+  .field input, .field select { font-family: var(--font-base); font-size: var(--fs-md); font-weight: 500; line-height: 1.3; color: var(--text); background: var(--white); border: 1px solid var(--gray-light); border-radius: var(--border-radius-md); padding: 13px 16px; min-width: 260px; }
+  .field input.is-focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(234, 85, 4, .18); outline: none; }
+
+  /* ---- SPECIMEN / SWATCH ---- */
+  .specimen table { width: 100%; border-collapse: collapse; margin-top: 20px; background: var(--white); border-radius: var(--border-radius-md); overflow: hidden; }
+  .specimen th, .specimen td { border-bottom: 1px solid var(--gray-light); padding: 14px 12px; text-align: left; font-size: 14px; font-weight: 500; line-height: var(--lh-root); color: var(--text); vertical-align: baseline; }
+  .specimen th { font-weight: 700; color: var(--black); background: var(--surface-green); }
+  .sp-sample { font-size: 19px; font-weight: 700; line-height: var(--lh-head); color: var(--text-3); }
+
+  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-top: 20px; }
+  .sw { background: var(--white); border-radius: var(--r-badge); overflow: hidden; border: 1px solid var(--gray-light); }
+  .sw .chip { height: 56px; }
+  .sw .name { padding: 8px 10px 10px; font-size: var(--fs-sm); font-weight: 500; line-height: var(--lh-sm); color: var(--text); }
+  .sw .name b { display: block; font-weight: 700; font-size: 13px; color: var(--black); }
+
+  .demos { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 20px; }
+  .demo { background: var(--white); width: 210px; padding: 22px 18px; font-size: 13px; font-weight: 500; line-height: var(--lh-sm); color: var(--text); }
+  .demo b { display: block; font-weight: 700; font-size: 14px; color: var(--black); margin-bottom: 6px; }
+  .demo.d-lg { border-radius: var(--border-radius-lg); }
+  .demo.d-xl { border-radius: var(--border-radius-xl); text-align: center; }
+  .demo.d-md { border-radius: var(--border-radius-md); }
+  .demo.d-s1 { border-radius: var(--border-radius-lg); box-shadow: var(--shadow-1); }
+  .demo.d-s2 { border-radius: var(--border-radius-lg); box-shadow: var(--shadow-2); }
+  .demo.d-s3 { border-radius: var(--r-badge); box-shadow: var(--shadow-offset); border: 2px solid var(--text-3); }
+
+  .note { max-width: var(--inner-width); margin: 0 auto; padding: 0 24px 56px; font-size: 13px; font-weight: 500; line-height: var(--lh-root); color: var(--gray); }
+  .note code { font-family: var(--font-mono); font-size: var(--fs-sm); background: var(--white); padding: 1px 5px; border-radius: 3px; }
+
+  /* ---- FOOTER ---- */
+  .footer { background: var(--white); border-top: 4px solid var(--green); }
+  .footer-inner { max-width: var(--inner-width); margin: 0 auto; padding: 36px 24px; display: flex; gap: 24px; flex-wrap: wrap; align-items: center; }
+  .footer a { font-size: 13px; font-weight: 500; line-height: var(--lh-root); color: var(--gray); text-decoration: none; }
+  .footer .copy { margin-left: auto; font-size: 13px; font-weight: 500; color: var(--gray); }
+
+  /* ---- Responsive: 768px / 768.02px の対で切り替える ---- */
+  @media (max-width: 768px) {
+    :root {
+      --border-radius-lg: 16px;   /* ★SP では lg と xl がどちらも 16px に統合される */
+      --border-radius-xl: 16px;
+      --fs-lg: 16px;
+    }
+    .gnav { display: none; }
+    .cards { grid-template-columns: repeat(2, 1fr); }
+    .list { grid-template-columns: 1fr; }
+    .swatches { grid-template-columns: repeat(3, 1fr); }
+    .hero { height: 300px; }
+    .hero .copy { font-size: 32px; }
+    .section-head h2 { font-size: 22px; }
+    .notice-box { flex-direction: column; }
+    .notice-box .head { width: 100%; padding: 14px 0; }
+  }
+  @media (max-width: 576px) {
+    .cards { grid-template-columns: 1fr; }
+    .swatches { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="utility">
+  <div class="utility-inner">
+    <a href="#">オンラインショップ</a><a href="#">お客様相談窓口</a><a href="#">サイトマップ</a><a href="#">English</a>
+  </div>
+</div>
+<header class="header">
+  <div class="header-inner">
+    <div class="logo"><span class="mark">NISSHIN OilliO</span><span class="tag">“植物のチカラ”</span></div>
+    <nav class="gnav">
+      <a href="#">商品情報</a><a href="#">知る・楽しむ</a><a href="#">わくわくレシピ</a><a href="#">企業情報</a><a href="#">サステナビリティ</a><a href="#">株主・投資家情報</a><a href="#">採用情報</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <p class="copy">“植物のチカラ”</p>
+    <p class="note">実サイトではこのコピーは &lt;video&gt;（1440×480）に焼き込み。DOM に該当テキストは無い。</p>
+  </div>
+</section>
+
+<section class="notice">
+  <div class="notice-box">
+    <div class="head">お知らせ</div>
+    <div class="body">いつも当社ホームページをご利用いただき、誠にありがとうございます。緊急メンテナンスを行っておりましたが、安全性が確保されたページより公開を再開しております。</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><span class="en">Products Info</span><h2>商品情報</h2></div>
+  <div class="cards">
+    <div class="card"><div class="thumb"></div><div class="body"><div class="name">日清ヘルシークリア</div><p class="desc">軽やかな風味で、素材の味を引き立てる家庭用食用油です。</p></div></div>
+    <div class="card"><div class="thumb"></div><div class="body"><div class="name">BOSCO</div><p class="desc">イタリア産のオリーブオイル。香りと果実味をそのままに。</p></div></div>
+    <div class="card"><div class="thumb"></div><div class="body"><div class="name">日清マヨドレ</div><p class="desc">卵を使わず植物素材で仕上げた、やさしい味わいの調味料。</p></div></div>
+    <div class="card"><div class="thumb"></div><div class="body"><div class="name">MCT オイル</div><p class="desc">高齢者・介護対応食品として、日々の食事にとり入れやすく。</p></div></div>
+  </div>
+
+  <div class="list">
+    <a href="#"><i></i>家庭用食用油</a>
+    <a href="#"><i></i>調味料</a>
+    <a href="#"><i></i>高齢者・介護対応食品</a>
+  </div>
+
+  <div class="btns">
+    <a class="btn btn-orange" href="#">商品情報TOP</a>
+    <a class="btn btn-green" href="#">企業情報TOP</a>
+    <a class="btn btn-outline" href="#">メニュー別で検索する</a>
+    <a class="btn btn-sm" href="#">商品別で検索する</a>
+    <a class="btn btn-offset" href="#">OIL BENRI BOOK</a>
+  </div>
+
+  <div class="badges">
+    <span class="badge green">サステナビリティ</span>
+    <span class="badge yellow">お知らせ</span>
+    <span class="badge green">ニュースリリース</span>
+  </div>
+
+  <div class="form">
+    <div class="field"><label for="q">サイト内検索</label><input id="q" type="text" value="オリーブオイル レシピ"></div>
+    <div class="field"><label for="c">カテゴリ</label><select id="c"><option>すべて</option><option>家庭用食用油</option><option>調味料</option></select></div>
+    <div class="field"><label for="q2">フォーカス時（.is-focus）</label><input id="q2" class="is-focus" type="text" value="MCT オイル"></div>
+  </div>
+</section>
+
+<div class="crumb"><div class="crumb-inner"><a href="#">HOME</a> ＞ <a href="#">企業情報</a> ＞ トップメッセージ</div></div>
+
+<section class="section">
+  <div class="section-head"><span class="en is-green">Message</span><h2>トップメッセージ</h2></div>
+  <div class="list">
+    <a href="#"><i></i>企業理念体系</a>
+    <a href="#"><i></i>ビジョン2030</a>
+    <a href="#"><i></i>会社概要</a>
+  </div>
+</section>
+
+<section class="section specimen">
+  <div class="section-head"><span class="en">Typography</span><h2>書体と字間</h2></div>
+  <table>
+    <thead><tr><th>役割</th><th>見本</th><th>指定</th></tr></thead>
+    <tbody>
+      <tr><td>見出し</td><td class="sp-sample" style="font-size:30px;">植物のチカラで、いのちと健康を。</td><td>30px / 700 / lh 1.45 / ls 0.025em</td></tr>
+      <tr><td>英語ラベル</td><td class="sp-sample">Products Info / Our Brands / Message</td><td>19px / 700 / ls 0.025em</td></tr>
+      <tr><td>グローバルナビ</td><td style="font-size:16px;font-weight:700;letter-spacing:var(--ls-nav);color:var(--black);">商品情報　知る・楽しむ　わくわくレシピ</td><td>16px / 700 / ls 0.02em</td></tr>
+      <tr><td>CTA・リスト</td><td style="font-size:18.5px;font-weight:700;line-height:var(--lh-mid);color:var(--text-3);">家庭用食用油、調味料、高齢者・介護対応食品。</td><td>18.5px / 700 / lh 1.4 / ls normal</td></tr>
+      <tr><td>本文</td><td style="font-size:18px;line-height:var(--lh-root);">自然のめぐみがいっぱい詰まった、油の魅力をご紹介します。</td><td>18px / 500 / lh 1.7 / ls normal</td></tr>
+      <tr><td>和欧の割れ方</td><td class="sp-sample">品質の Quality を、2026 年も。</td><td>欧文は Noto Sans、和文は BIZ UDGothic</td></tr>
+    </tbody>
+  </table>
+
+  <div class="section-head" style="margin-top:44px;"><span class="en is-green">Color</span><h2>色</h2></div>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:var(--orange)"></div><div class="name"><b>--orange</b>#ea5504</div></div>
+    <div class="sw"><div class="chip" style="background:var(--orangeAA)"></div><div class="name"><b>--orangeAA</b>#C44704（可視0）</div></div>
+    <div class="sw"><div class="chip" style="background:var(--green)"></div><div class="name"><b>--green</b>#3caa0a</div></div>
+    <div class="sw"><div class="chip" style="background:var(--new-green)"></div><div class="name"><b>--new-green</b>#2E8208（可視0）</div></div>
+    <div class="sw"><div class="chip" style="background:var(--green-light)"></div><div class="name"><b>--green-light</b>#6eb92b</div></div>
+    <div class="sw"><div class="chip" style="background:var(--beige-light)"></div><div class="name"><b>--beige-light</b>#fbf7ef（地色）</div></div>
+    <div class="sw"><div class="chip" style="background:var(--beige-dark)"></div><div class="name"><b>パンくず</b>#e7dfce</div></div>
+    <div class="sw"><div class="chip" style="background:var(--surface-green)"></div><div class="name"><b>バッジ緑</b>#e6f4e1</div></div>
+    <div class="sw"><div class="chip" style="background:var(--surface-yellow)"></div><div class="name"><b>バッジ黄</b>#fff8e3</div></div>
+    <div class="sw"><div class="chip" style="background:var(--text)"></div><div class="name"><b>--text</b>#444444</div></div>
+    <div class="sw"><div class="chip" style="background:var(--black)"></div><div class="name"><b>--black</b>#515151</div></div>
+    <div class="sw"><div class="chip" style="background:var(--gray-light)"></div><div class="name"><b>--gray-light</b>#d9e3d2</div></div>
+  </div>
+
+  <div class="section-head" style="margin-top:44px;"><span class="en">Radius &amp; Shadow</span><h2>角丸と影</h2></div>
+  <div class="demos">
+    <div class="demo d-lg"><b>radius 20px</b>カード。SP では 16px</div>
+    <div class="demo d-xl"><b>radius 30px</b>CTA のピル。SP では 16px</div>
+    <div class="demo d-md"><b>radius 10px</b>入力欄</div>
+    <div class="demo d-s1"><b>shadow 1</b>0 0 7.2px .8px rgba(0,0,0,.1)</div>
+    <div class="demo d-s2"><b>shadow 2</b>1px 3px 3px rgba(10,10,10,.2)</div>
+    <div class="demo d-s3"><b>offset</b>3px 4px 0 #ffb211<br>不透明の黄色。ぼかさない</div>
+  </div>
+</section>
+
+<p class="note">
+  計測メモ: <code>"Noto Sans", "BIZ UDGothic", sans-serif</code> の和欧二層。CDP で本文の
+  <code>&lt;p&gt;</code> を見ると <strong>Noto Sans 9 グリフ ＋ BIZ UDGothic 159 グリフ</strong>に割れる。
+  <strong>BIZ UDGothic は <code>palt</code> テーブルを持たない</strong>（実測 1120.00px → 1120.00px の ±0.00。
+  同じ文字列でヒラギノは −7.7%）。実サイトも <code>font-feature-settings: 'palt' 1</code> をコメントアウトしている。
+  ウェイトは 500 と 700 の 2 段だが <code>@font-face</code> は 400 / 700 の 2 本なので、<strong>500 は 400 で描画される</strong>。
+  <code>--fs-sm</code> / <code>--border-radius-md</code> / <code>--btn-wrap-mt</code> はデスクトップでは未宣言、
+  <code>--fs-lg</code> はモバイルでは未宣言。<code>var()</code> にはフォールバックを添える。
+</p>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <a href="#">公告</a><a href="#">ご利用規約</a><a href="#">ヘルプ</a><a href="#">プライバシーポリシー</a><a href="#">公式SNSアカウント一覧</a>
+    <span class="copy">© The Nisshin OilliO Group, Ltd.</span>
+  </div>
+</footer>
+
+</body>
+</html>
