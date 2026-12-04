@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (688 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (691 sites)</a>
 </p>
 
 <table>
@@ -1076,6 +1076,11 @@
 </tr>
 <tr>
 <td align="center"><strong>日清オイリオ</strong><br><img src="design-md/nisshin-oillio/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>住友金属鉱山</strong><br><img src="design-md/smm/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>住友電工</strong><br><img src="design-md/sei/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>新光電気工業</strong><br><img src="design-md/shinko-elec/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1825,11 +1830,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [不二越 (NACHI-FUJIKOSHI)](https://www.nachi-fujikoshi.co.jp/) | 製造・機械 | [DESIGN.md](design-md/nachi-fujikoshi/DESIGN.md) | [preview.html](design-md/nachi-fujikoshi/preview.html) |
 | [長瀬産業 (NAGASE)](https://www.nagase.co.jp/) | 商社・化学 | [DESIGN.md](design-md/nagase/DESIGN.md) | [preview.html](design-md/nagase/preview.html) |
 | [日清オイリオ (The Nisshin OilliO)](https://www.nisshin-oillio.com/) | 食品・飲料 | [DESIGN.md](design-md/nisshin-oillio/DESIGN.md) | [preview.html](design-md/nisshin-oillio/preview.html) |
+| [住友金属鉱山 (Sumitomo Metal Mining)](https://www.smm.co.jp/) | 非鉄金属・資源 | [DESIGN.md](design-md/smm/DESIGN.md) | [preview.html](design-md/smm/preview.html) |
+| [住友電工 (Sumitomo Electric Industries)](https://sumitomoelectric.com/jp/) | 電線・電装部品 | [DESIGN.md](design-md/sei/DESIGN.md) | [preview.html](design-md/sei/preview.html) |
+| [新光電気工業 (SHINKO ELECTRIC)](https://www.shinko.co.jp/) | 半導体パッケージ | [DESIGN.md](design-md/shinko-elec/DESIGN.md) | [preview.html](design-md/shinko-elec/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (688 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (691 sites)</a>
 </p>
 
 <table>
@@ -2871,6 +2879,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>日清オイリオ</strong><br><img src="design-md/nisshin-oillio/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>住友金属鉱山</strong><br><img src="design-md/smm/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>住友電工</strong><br><img src="design-md/sei/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>新光電気工業</strong><br><img src="design-md/shinko-elec/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

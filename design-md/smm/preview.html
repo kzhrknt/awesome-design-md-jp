@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 住友金属鉱山（Sumitomo Metal Mining）</title>
+<style>
+  :root {
+    /* === Colors ===
+       実サイトの :root にある自社トークン 18 個（＋ Swiper の既定値 2 個）を
+       そのまま写した。6 個は宣言だけで可視 0 要素。実測 2026-12-04 */
+    --c-1:         #2569a3;   /* ★住友ブルー。文字 124 要素 / 面 4 / 罫 3 */
+    --c-link:      #2569a3;   /* --c-1 と同値 */
+    --c-2:         #a1d2ea;   /* 面 6 要素。「重要なお知らせ」の帯 */
+    --c-3:         #73afcc;   /* 罫 7 要素。面には使わない */
+    --c-4:         #f6f9fa;   /* 面 2 要素。ニュース一覧の地 */
+    --c-5:         #d8d8d8;   /* 罫 2 要素 */
+    --c-b1:        #a6433a;   /* 資源事業。文字 1 要素 */
+    --c-b2:        #2569a3;   /* 製錬事業。--c-1 と同値 */
+    --c-b3:        #3d8f44;   /* 材料事業。文字 1 要素 */
+    /* ↓ 宣言はあるが 2 ページとも可視 0 */
+    --c-alert:     #de1159;   /* 可視 0 */
+    --c-hover-bg:  #ebf8ff;   /* ホバー時のみ */
+    --c-hover-text:#0f4571;   /* ホバー時のみ */
+    --l-m:         2.2;       /* 可視 0（行間比 2.2 の要素が 1 つも無い） */
+    --r-1:         0.2rem;    /* 可視 0（border-radius: 2px の要素が 1 つも無い） */
+    --r-2:         0.2rem;    /* 可視 0 */
+    /* サイズと余白のトークン（rem なのでルートの 3 段に連動する） */
+    --f-s:         1.4rem;    /* 14px / タブレット帯 12.6px */
+    --f-m:         1.6rem;    /* 16px / タブレット帯 14.4px */
+    --gap-int:     3rem;      /* 30px / タブレット帯 27px */
+
+    /* トークンになっていない実装値 */
+    --panel:       #c0e2f3;   /* ★ピル型タグの面。実測 21 要素 */
+    --util-bg:     #f0f5f6;   /* 最上部の印刷・サイトマップ帯 */
+    --text:        #000000;   /* 本文。可視 128 要素。純黒 */
+    --white:       #ffffff;
+    --bg:          #ffffff;   /* body に background-color の宣言あり */
+
+    /* === Fonts ===
+       Web フォントを 1 本も読み込まない（@font-face 0 件 / @import 0 件 /
+       フォントファイルのリクエスト 0 件 / document.fonts 0 件）。
+       和文がどの書体で出るかは端末しだい。実測環境（macOS）では Noto Sans JP が
+       描画された（CDP の CSS.getPlatformFontsForNode）。無ければヒラギノ角ゴ ProN。
+       同じ文字列を 40px で測ると、このスタックは 1082.97px、ヒラギノ単体は 1113px で
+       約 2.7% 違う。幅をピッタリ合わせる設計にしないこと。 */
+    --font-body: "Helvetica Neue", Arial, "Noto Sans JP",
+                 "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", Sans-Serif;
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Line height ===
+       実サイトは html に line-height: 1.6em を置く。ルートが 10px の帯では 16px、
+       9px の帯では 14.4px という「絶対値」が全子孫に降りる。
+       これが行間比 1.00 が 75 要素という分布の正体。本文は自分で 1.6 / 1.7 を宣言し直す。 */
+    --lh-root:   1.6em;   /* ← 単位ありのまま。単位なしの 1.6 に書き換えない */
+    --lh-body:   1.6;     /* 本文が宣言し直す値（37 要素） */
+    --lh-read:   1.7;     /* ニュース本文（23 要素） */
+    --lh-title:  1.4;     /* 和欧併記の見出し（26 要素） */
+
+    /* === Letter spacing ===
+       body に 0.1em を 1 行。16px × 0.1 = 1.6px という絶対値が 109 要素に降りる。
+       11px のバッジでも 46px の見出しでも同じ 1.6px。 */
+    --ls:        0.1em;     /* body。実測 1.6px */
+    --ls-en:     0.075em;   /* .Lang_en body。英語版だけ下げる */
+    --ls-nav:    0.2em;     /* グローバルナビ・パネル見出し。実測 2.8px */
+    --ls-hero:   0.05em;    /* KV の欧文。実測 1.9px */
+
+    --r-pill:    900px;     /* ★ピル。実測 22 要素 */
+    --r-half-l:  900px 0 0 900px;
+    --r-half-r:  0 900px 900px 0;
+
+    --container: 1110px;    /* 下層の本文カラム（8 要素）。ブレークポイントと同じ数字 */
+    --wide:      1560px;    /* ヘッダー・フッターの内側 */
+    --outer:     2000px;    /* 最外周 */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ★ルートは 3 段。両端が 10px で、タブレット帯だけ 9px に落ちる。
+     getComputedStyle(html).fontSize は全幅 10px を返すが嘘で、1rem の実測だけが 9px を返す。 */
+  html { font-size: calc(10 / 16 * 100%); line-height: var(--lh-root); }
+  @media print, screen and (min-width: 768px)  { html { font-size: calc(9  / 16 * 100%); } }
+  @media print, screen and (min-width: 1110px) { html { font-size: calc(10 / 16 * 100%); } }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--f-m);              /* 1.6rem = 16px / 14.4px */
+    letter-spacing: var(--ls);          /* 0.1em → 1.6px が絶対値で降りる */
+    overflow-wrap: anywhere;            /* word-break ではない */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 見出しは一律 bold。これで weight 700 が 115 要素と最多になる */
+  h1, h2, h3, h4, h5, h6, th, dt, strong, em { font-weight: bold; }
+  em { font-style: normal; }
+
+  /* HEADER */
+  .util { background: var(--util-bg); }
+  .util-inner { max-width: var(--wide); margin: 0 auto; padding: 7px 20px; display: flex; gap: 20px; align-items: center; justify-content: flex-end; }
+  .util a { font-size: 1.2rem; line-height: 1; color: var(--text); text-decoration: none; }
+  .lang { display: flex; }
+  .lang span, .lang a { font-size: 1.2rem; font-weight: 700; line-height: 1; padding: 5px 11px; text-decoration: none; }
+  .lang .is-on { background: var(--c-1); color: var(--white); }
+  .lang .is-off { color: var(--c-1); }
+
+  .header { border-bottom: 1px solid var(--c-5); background: var(--bg); }
+  .header-inner { max-width: var(--wide); margin: 0 auto; padding: 18px 20px; display: flex; align-items: center; gap: 36px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+  .logo-mark { width: 26px; height: 26px; background: var(--c-1); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  .logo-text { font-size: 2.2rem; font-weight: 700; line-height: 1; letter-spacing: var(--ls); }
+  /* ★グローバルナビ：font-weight: bold → 500 の二重宣言（後勝ち）＋ palt */
+  .gnav { display: flex; gap: 26px; margin-left: auto; flex-wrap: wrap; }
+  .gnav a {
+    font-size: var(--f-m);
+    font-weight: bold;
+    font-weight: 500;                        /* ← 後勝ち。実サイトのまま */
+    font-feature-settings: "palt";
+    letter-spacing: var(--ls-nav);           /* 0.2em = 2.8px */
+    line-height: 1;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  /* HERO — 写真の上の白文字。面は要素自身の background-image に 2 枚重ねて持たせる */
+  .hero {
+    background-image:
+      linear-gradient(rgba(0,0,0,.34), rgba(0,0,0,.22)),
+      linear-gradient(170deg, #7fb6d8 0%, #4e86ad 34%, #2f6b4a 62%, #1f4c35 100%);
+    background-color: #2f5f7f;
+    color: var(--white);
+  }
+  .hero-inner { max-width: var(--wide); margin: 0 auto; padding: 96px 20px 110px; }
+  .hero h1 {
+    font-size: 3.2rem;                 /* 32px。実測の KV 和文 */
+    font-weight: 700;
+    letter-spacing: var(--ls);         /* 0.1em = 3.2px */
+    line-height: 1.5;
+    font-feature-settings: "palt";
+  }
+  .hero .en {
+    font-size: 3.8rem;                 /* 38px。実測の KV 欧文 */
+    font-weight: 700;
+    letter-spacing: var(--ls-hero);    /* 0.05em = 1.9px */
+    line-height: 1;
+    margin-top: 18px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,.55);
+    font-feature-settings: "palt";
+  }
+  .hero .caption { font-size: var(--f-s); margin-top: 60px; text-align: right; }
+  .hero .view { display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; padding: 11px 26px; border: 1px solid rgba(255,255,255,.8); border-radius: var(--r-pill); color: var(--white); text-decoration: none; font-size: var(--f-s); font-weight: 700; letter-spacing: var(--ls-nav); }
+
+  /* BAND */
+  .band { background: var(--c-2); }
+  .band-inner { max-width: var(--wide); margin: 0 auto; padding: 16px 20px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .band b { font-size: var(--f-m); font-weight: 700; letter-spacing: var(--ls); }
+  .band a { font-size: var(--f-s); color: var(--c-1); }
+
+  /* SECTIONS */
+  .section { max-width: var(--container); margin: 0 auto; padding: 64px 20px; }
+  .section-alt { background: var(--c-4); }
+  .section-alt .inner { max-width: var(--container); margin: 0 auto; padding: 64px 20px; }
+  .eyebrow { font-family: var(--font-mono); font-size: 1.2rem; letter-spacing: .08em; color: var(--c-1); }
+  .mds-h2 {
+    font-size: 2.8rem;
+    font-weight: bold;
+    font-feature-settings: "palt";        /* .MdsH2〜.MdsH5 の実装 */
+    letter-spacing: var(--ls);
+    line-height: var(--lh-title);
+    margin: 10px 0 14px;
+  }
+  .page-title {
+    border-top: 1px solid var(--c-1);      /* .PageTitle_Mds の実装 */
+    font-feature-settings: "palt";
+    font-size: 4.6rem;
+    font-weight: bold;
+    letter-spacing: var(--ls);
+    line-height: var(--lh-title);
+    padding-top: 18px;
+  }
+  .lead { font-size: var(--f-m); line-height: var(--lh-body); margin-bottom: 34px; max-width: 880px; }
+  .note { font-size: var(--f-s); line-height: var(--lh-read); color: #333333; margin-top: 22px; max-width: 880px; }
+  code { font-family: var(--font-mono); font-size: 1.2rem; background: var(--c-4); border: 1px solid var(--c-5); padding: 1px 5px; letter-spacing: 0; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid var(--c-5); background: var(--bg); overflow: hidden; }
+  .swatch-chip { height: 74px; }
+  .swatch-body { padding: 12px; }
+  .swatch-name { font-size: var(--f-s); font-weight: 700; line-height: var(--lh-body); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 1.1rem; color: #555555; margin-top: 3px; letter-spacing: 0; }
+  .swatch-use { font-size: 1.2rem; line-height: var(--lh-body); color: #333333; margin-top: 6px; }
+  .swatch.is-dead { opacity: .55; }
+  .swatch.is-dead .swatch-name::after { content: "（可視 0）"; font-weight: 400; font-size: 1.1rem; color: #a6433a; }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 260px 1fr; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--c-5); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 1.1rem; color: #555555; line-height: 1.75; letter-spacing: 0; }
+  .type-meta b { display: block; font-family: var(--font-body); font-size: 1.3rem; font-weight: 700; color: var(--text); letter-spacing: var(--ls); }
+
+  /* palt DEMO */
+  .demo { border: 1px solid var(--c-5); background: var(--bg); padding: 22px; margin-top: 10px; }
+  .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .demo-box { border: 1px solid var(--c-5); padding: 18px; background: var(--bg); }
+  .demo-box h4 { font-size: 1.3rem; font-weight: 700; color: var(--c-1); margin-bottom: 10px; letter-spacing: var(--ls); }
+  .demo-line { font-size: 2.2rem; line-height: 1.5; white-space: nowrap; overflow-x: auto; }
+  .is-palt { font-feature-settings: "palt"; }
+  .is-normal { font-feature-settings: normal; }
+  .demo-cap { font-family: var(--font-mono); font-size: 1.1rem; color: #555555; margin-top: 8px; line-height: 1.7; letter-spacing: 0; }
+
+  /* LETTER SPACING DEMO */
+  .ls-demo p { margin-bottom: 14px; line-height: var(--lh-body); }
+  .ls-11 { font-size: 1.1rem; }
+  .ls-46 { font-size: 4.6rem; font-weight: 700; line-height: var(--lh-title); }
+  .ls-own { letter-spacing: var(--ls); }   /* 自分で 0.1em を持つと比例する */
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 22px; }
+  .btn { font-family: var(--font-body); cursor: pointer; border: 0; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .btn-tag {
+    background: var(--panel); color: var(--text);
+    font-size: 1.1rem; font-weight: 700;
+    letter-spacing: var(--ls);            /* 1.6px が降りる（11px でも同じ値） */
+    line-height: 1.1rem;
+    padding: 9px 22px;
+    border-radius: var(--r-pill);
+    font-feature-settings: "palt";
+  }
+  .btn-lang { background: var(--c-1); color: var(--white); font-size: 1.2rem; font-weight: 700; letter-spacing: var(--ls); line-height: 1.2rem; padding: 8px 18px; border-radius: 0; }
+  .btn-band { background: var(--c-2); color: var(--text); font-size: var(--f-m); font-weight: 700; letter-spacing: var(--ls); line-height: var(--f-m); padding: 12px 24px; border-radius: 0; }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--text); font-size: var(--f-m); font-weight: 400; letter-spacing: var(--ls); line-height: var(--f-m); padding: 12px 28px; border-radius: var(--r-pill); }
+  .btn-half-l { background: var(--panel); color: var(--text); font-size: 1.1rem; font-weight: 700; letter-spacing: var(--ls); padding: 9px 22px; border-radius: var(--r-half-l); }
+  .btn-half-r { background: var(--panel); color: var(--text); font-size: 1.1rem; font-weight: 700; letter-spacing: var(--ls); padding: 9px 22px; border-radius: var(--r-half-r); }
+  .btn.is-focus { outline: 2px solid var(--c-1); outline-offset: 2px; }
+  .viewmore { display: inline-flex; align-items: center; gap: 10px; font-size: var(--f-s); font-weight: 700; letter-spacing: var(--ls-nav); color: var(--c-1); text-decoration: none; }
+
+  /* LIST */
+  .news { border-top: 1px solid var(--c-3); }
+  .news-item { display: flex; gap: 20px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--c-3); flex-wrap: wrap; }
+  .news-date { font-size: 1.5rem; letter-spacing: var(--ls); }
+  .news-title { font-size: 1.5rem; font-weight: 500; line-height: var(--lh-read); letter-spacing: var(--ls); color: var(--c-1); text-decoration: none; }
+
+  /* BUSINESS */
+  .biz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: var(--gap-int); }
+  .biz { border: 1px solid var(--c-5); padding: 24px; background: var(--bg); }
+  .biz-en { font-family: var(--font-mono); font-size: 1.2rem; letter-spacing: .06em; }
+  .biz-ja { font-size: 2.1rem; font-weight: 700; letter-spacing: var(--ls); margin-top: 8px; font-feature-settings: "palt"; }
+  .biz.b1 .biz-en { color: var(--c-b1); } .biz.b1 { border-top: 4px solid var(--c-b1); }
+  .biz.b2 .biz-en { color: var(--c-b2); } .biz.b2 { border-top: 4px solid var(--c-b2); }
+  .biz.b3 .biz-en { color: var(--c-b3); } .biz.b3 { border-top: 4px solid var(--c-b3); }
+
+  /* TABLE */
+  .tbl { width: 100%; border-collapse: collapse; margin-top: 18px; }
+  .tbl th, .tbl td { font-size: 1.3rem; line-height: var(--lh-body); text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--c-5); letter-spacing: var(--ls); }
+  .tbl th { font-weight: 700; background: var(--c-4); white-space: nowrap; }
+  .tbl td.num { font-family: var(--font-mono); letter-spacing: 0; }
+  .tbl tr.is-step td { background: #eef6fb; font-weight: 700; }
+
+  /* RADIUS */
+  .radius-row { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 10px; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 128px; height: 62px; background: var(--c-1); }
+  .radius-box.r-pill { border-radius: var(--r-pill); }
+  .radius-box.r-half { border-radius: var(--r-half-l); }
+  .radius-box.r-0 { border-radius: 0; }
+  .radius-box.r-dead { border-radius: var(--r-1); background: var(--c-5); }
+  .radius-label { font-family: var(--font-mono); font-size: 1.1rem; color: #555555; margin-top: 7px; letter-spacing: 0; }
+
+  /* LAYOUT */
+  .layout-demo { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .layout-bar { background: var(--c-2); color: #0f4571; height: 38px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 1.1rem; letter-spacing: 0; }
+
+  /* FOOTER */
+  .footer { background: var(--c-4); border-top: 1px solid var(--c-3); padding: 44px 20px 0; }
+  .footer-inner { max-width: var(--wide); margin: 0 auto; }
+  .footer-head { font-size: 2.2rem; font-weight: 700; letter-spacing: var(--ls); font-feature-settings: "palt"; }
+  .footer-cols { display: flex; gap: 48px; margin-top: 20px; flex-wrap: wrap; }
+  .footer-col a { display: block; font-size: var(--f-s); line-height: 2; color: var(--text); text-decoration: none; letter-spacing: var(--ls); font-feature-settings: "palt"; }
+  .footer-copy { background: var(--c-2); margin-top: 34px; padding: 14px 20px; text-align: center; font-size: 1.2rem; letter-spacing: var(--ls); }
+
+  @media (max-width: 767px) {
+    .hero-inner { padding: 56px 16px 66px; }
+    .hero h1 { font-size: 2.1rem; }
+    .hero .en { font-size: 2.4rem; }
+    .section, .section-alt .inner { padding: 44px 16px; }
+    .page-title { font-size: 2.8rem; }
+    .mds-h2 { font-size: 2.1rem; }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .gnav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="util">
+  <div class="util-inner">
+    <a href="#">印刷</a><a href="#">サイトマップ</a>
+    <span class="lang"><span class="is-on">JP</span><a href="#" class="is-off">EN</a></span>
+  </div>
+</div>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="#" class="logo"><span class="logo-mark"></span><span class="logo-text">住友金属鉱山</span></a>
+    <nav class="gnav">
+      <a href="#">企業情報</a><a href="#">事業・製品</a><a href="#">株主・投資家情報</a><a href="#">サステナビリティ</a><a href="#">ニュース</a><a href="#">採用</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>地球・社会・人と共にあゆむ</h1>
+    <div class="en">Coexistence with the Earth and Society</div>
+    <a href="#" class="view">VIEW MORE →</a>
+    <div class="caption">旧別子銅山</div>
+  </div>
+</div>
+
+<div class="band">
+  <div class="band-inner">
+    <b>重要なお知らせ</b>
+    <a href="#">【注意喚起】当社のシンボルマークおよびタグラインを用いたWebサイト・アプリにご注意ください</a>
+  </div>
+</div>
+
+<section class="section" id="colors">
+  <div class="eyebrow">01 / Colors</div>
+  <h2 class="mds-h2">トークンは 18 個。うち 6 個は宣言だけ</h2>
+  <p class="lead">ブランド色は <b><code>--c-1: #2569a3</code></b>。面よりも<b>文字色として 124 要素</b>に使われる。面に使う青はトークンになっていない <code>#c0e2f3</code> で、ピル型のタグ 21 要素がこれ。<b>罫は <code>--c-3</code>、面は <code>--c-2</code> / <code>--c-4</code> と役割が分かれている。</b></p>
+
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#2569a3"></div><div class="swatch-body"><div class="swatch-name">--c-1 / --c-link</div><div class="swatch-hex">#2569a3</div><div class="swatch-use">★文字 124 要素 / 面 4 / 罫 3。リンク・パンくず</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#c0e2f3"></div><div class="swatch-body"><div class="swatch-name">Panel Blue（変数なし）</div><div class="swatch-hex">#c0e2f3</div><div class="swatch-use">★面 21 要素。ピル型タグ。トークン化されていない</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#a1d2ea"></div><div class="swatch-body"><div class="swatch-name">--c-2</div><div class="swatch-hex">#a1d2ea</div><div class="swatch-use">面 6 要素。「重要なお知らせ」の帯、コピーライト行</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#73afcc"></div><div class="swatch-body"><div class="swatch-name">--c-3</div><div class="swatch-hex">#73afcc</div><div class="swatch-use">罫 7 要素。<b>面には使わない</b></div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f6f9fa"></div><div class="swatch-body"><div class="swatch-name">--c-4</div><div class="swatch-hex">#f6f9fa</div><div class="swatch-use">面 2 要素。ニュース一覧の地</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#d8d8d8"></div><div class="swatch-body"><div class="swatch-name">--c-5</div><div class="swatch-hex">#d8d8d8</div><div class="swatch-use">罫 2 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#a6433a"></div><div class="swatch-body"><div class="swatch-name">--c-b1</div><div class="swatch-hex">#a6433a</div><div class="swatch-use">資源事業。文字 1 要素だけ</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#3d8f44"></div><div class="swatch-body"><div class="swatch-name">--c-b3</div><div class="swatch-hex">#3d8f44</div><div class="swatch-use">材料事業。文字 1 要素だけ</div></div></div>
+    <div class="swatch is-dead"><div class="swatch-chip" style="background:#de1159"></div><div class="swatch-body"><div class="swatch-name">--c-alert</div><div class="swatch-hex">#de1159</div><div class="swatch-use">2 ページとも使われていない</div></div></div>
+    <div class="swatch is-dead"><div class="swatch-chip" style="background:#ebf8ff"></div><div class="swatch-body"><div class="swatch-name">--c-hover-bg</div><div class="swatch-hex">#ebf8ff</div><div class="swatch-use">ホバー時のみ発動</div></div></div>
+    <div class="swatch is-dead"><div class="swatch-chip" style="background:#0f4571"></div><div class="swatch-body"><div class="swatch-name">--c-hover-text</div><div class="swatch-hex">#0f4571</div><div class="swatch-use">ホバー時のみ発動</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#000000"></div><div class="swatch-body"><div class="swatch-name">Text</div><div class="swatch-hex">#000000</div><div class="swatch-use">本文・見出し。可視 128 要素。<b>純黒を使う</b></div></div></div>
+  </div>
+
+  <p class="note"><b>3 事業に色を割り当てているが、トップで出るのは文字色として 1 要素ずつだけ。</b>面にも罫にも使われていない。</p>
+
+  <div class="biz-grid" style="margin-top:26px">
+    <div class="biz b1"><div class="biz-en">Mineral Resources</div><div class="biz-ja">資源事業</div></div>
+    <div class="biz b2"><div class="biz-en">Smelting &amp; Refining</div><div class="biz-ja">製錬事業</div></div>
+    <div class="biz b3"><div class="biz-en">Materials</div><div class="biz-ja">材料事業</div></div>
+  </div>
+</section>
+
+<section class="section-alt" id="typography">
+  <div class="inner">
+    <div class="eyebrow">02 / Typography</div>
+    <h2 class="mds-h2">Web フォント 0 本。詰めと字間だけで組む</h2>
+    <p class="lead"><code>@font-face</code> <b>0 件</b> / <code>@import</code> <b>0 件</b> / フォントファイルのリクエスト <b>0 件</b> / <code>document.fonts</code> <b>0 件</b>。1 つのスタックが可視 192 要素を全部受け持つ。<b>和文がどの書体で出るかは端末しだい</b>（実測環境では Noto Sans JP、無ければヒラギノ角ゴ ProN）。</p>
+
+    <div class="type-row"><div class="type-meta"><b>KV 和文</b>32px / 700 / ls 0.1em（3.2px）<br>lh 1.5 / palt</div><div style="font-size:3.2rem;font-weight:700;letter-spacing:.1em;line-height:1.5;font-feature-settings:'palt'">地球・社会・人と共にあゆむ</div></div>
+    <div class="type-row"><div class="type-meta"><b>KV 欧文</b>38px / 700 / ls 0.05em（1.9px）<br>lh 1.0 / palt</div><div style="font-size:3.8rem;font-weight:700;letter-spacing:.05em;line-height:1;font-feature-settings:'palt'">Coexistence with the Earth</div></div>
+    <div class="type-row"><div class="type-meta"><b>Page Title</b>46px / bold / ls 0.1em<br>border-top 1px #2569a3 / palt</div><div class="page-title" style="font-size:4.6rem">サステナビリティ</div></div>
+    <div class="type-row"><div class="type-meta"><b>Section Heading</b>28px / bold / lh 1.4 / palt<br>.MdsH2〜.MdsH5</div><div style="font-size:2.8rem;font-weight:700;line-height:1.4;letter-spacing:.1em;font-feature-settings:'palt'">重要課題と「2030年のありたい姿」</div></div>
+    <div class="type-row"><div class="type-meta"><b>Global Nav</b>16px / bold→500（後勝ち）<br>ls 0.2em（2.8px）/ palt</div><div style="font-size:1.6rem;font-weight:bold;font-weight:500;letter-spacing:.2em;font-feature-settings:'palt'">株主・投資家情報</div></div>
+    <div class="type-row"><div class="type-meta"><b>Body</b>16px / 400 / ls 0.1em<br>lh は本文で 1.6 を宣言し直す</div><div style="font-size:1.6rem;line-height:1.6">住友金属鉱山グループは、社会の持続的発展に貢献する企業を目指しています。</div></div>
+    <div class="type-row"><div class="type-meta"><b>News</b>15px / 500 / ls 0.1em（1.5px）<br>lh 1.7</div><div style="font-size:1.5rem;font-weight:500;line-height:1.7;color:#2569a3">貼り合わせSiC基板「SiCkrest」を使用した評価を開始しました</div></div>
+    <div class="type-row"><div class="type-meta"><b>Pill Tag</b>11px / 700 / ls 0.1em（1.6px）<br>lh 11px / palt</div><div><span class="btn btn-tag">サステナビリティ</span></div></div>
+
+    <h3 class="mds-h2" style="font-size:2.1rem;margin-top:40px">`palt` は見出しとナビにだけ当てる</h3>
+    <p class="lead">宣言は <code>body</code> でも <code>*</code> でもなく<b>コンポーネント単位の 7 セレクタ</b>（<code>.GlobalNav_Menu_Each a</code> / <code>.MdsH2〜.MdsH5</code> / <code>.PageTitle_Mds</code> / <code>.PanelMenu_Mds</code> / <code>.PanelMenu_Mds_Sub</code> / <code>.Footer_Menu_Child a</code> / <code>.LinkList_1 a</code>）。<b>本文には当たっていない。</b></p>
+
+    <div class="demo-grid">
+      <div class="demo-box"><h4>font-feature-settings: normal</h4><div class="demo-line is-normal">地球・社会・人と、「共に」。</div><div class="demo-cap">実測 1082.97px（40px・約物入りの実文）</div></div>
+      <div class="demo-box"><h4>font-feature-settings: "palt"</h4><div class="demo-line is-palt">地球・社会・人と、「共に」。</div><div class="demo-cap">実測 989.56px ＝ <b>−8.6%</b>。halt なら 1022.97px（−5.5%）</div></div>
+    </div>
+
+    <p class="note">ユーティリティクラス <code>.TxtPalt</code> は CSS に用意されているが、<b>中身がコメントアウトされて封印されている</b>（<code>/* font-feature-settings: "palt" !important; */</code>）。grep すると見つかるが使われていない。</p>
+
+    <h3 class="mds-h2" style="font-size:2.1rem;margin-top:40px">字間は `body` の 0.1em が px で降りる</h3>
+    <p class="lead"><code>body { letter-spacing: 0.1em }</code> は <b>16px × 0.1 = 1.6px という絶対値</b>になって全子孫に継承される。<b>11px のバッジでも 46px の見出しでも同じ 1.6px</b>なので、大きい文字ほど字間が相対的に消える。</p>
+
+    <div class="demo">
+      <div class="ls-demo">
+        <p class="ls-11">11px に 1.6px が降りる（= 0.145em 相当・実測 109 要素のひとつ）</p>
+        <p class="ls-46">46px に 1.6px（= 0.035em 相当）</p>
+        <p class="ls-46 ls-own">46px に 0.1em を自分で宣言（= 4.6px）</p>
+      </div>
+      <div class="demo-cap">上 2 行は <code>body</code> からの継承、3 行目は要素が自分で <code>0.1em</code> を持つ場合。<b>同じ宣言でも結果がまったく違う。</b></div>
+    </div>
+
+    <p class="note"><b><code>.Lang_en body { letter-spacing: 0.075em }</code> — 英語版だけ字間を下げている。</b>言語で字間を切り替える設計。宣言されている em 値は 10 段（0.01 / 0.02 / 0.025 / 0.03 / 0.04 / 0.05 / 0.075 / 0.1 / 0.15 / 0.2em）。</p>
+
+    <h3 class="mds-h2" style="font-size:2.1rem;margin-top:40px">行送りは `html` の 1.6em が絶対値で降りる</h3>
+    <p class="lead"><code>html { line-height: 1.6em }</code> は、ルートが 10px の帯では <b>16px</b>、9px の帯では <b>14.4px</b> という絶対値になって全子孫へ継承される。これが<b>行間比 1.00 が 75 要素</b>という分布の正体で、<b>28px の見出しは行間比 0.57</b> になる。本文ブロックは自分で 1.6 / 1.7 を宣言し直している。</p>
+    <p class="note"><b>単位なしの <code>1.6</code> に書き換えないこと。</b>絶対値として降りる前提で各要素が組まれている。</p>
+  </div>
+</section>
+
+<section class="section" id="buttons">
+  <div class="eyebrow">03 / Buttons</div>
+  <h2 class="mds-h2">ピルは `border-radius: 900px`</h2>
+  <p class="lead">角丸は<b>「十分に大きい値でピルにする」</b>書き方。<code>--r-1: 0.2rem</code>（2px）というトークンが宣言されているが<b>可視 0 要素</b>なので、角丸 2px は使わない。片側だけピルにする指定（<code>900px 0 0 900px</code>）も 1 要素ずつある。</p>
+
+  <div class="btn-grid">
+    <span class="btn btn-tag">サステナビリティ</span>
+    <span class="btn btn-tag">事業・製品</span>
+    <span class="btn btn-outline">詳しく見る</span>
+    <span class="btn btn-lang">JP</span>
+    <span class="btn btn-band">重要なお知らせ</span>
+    <span class="btn btn-tag is-focus">フォーカス</span>
+  </div>
+  <div class="btn-grid">
+    <span class="btn btn-half-l">左だけピル</span>
+    <span class="btn btn-half-r">右だけピル</span>
+    <a href="#" class="viewmore">VIEW MORE →</a>
+  </div>
+
+  <div class="radius-row">
+    <div class="radius-item"><div class="radius-box r-pill"></div><div class="radius-label">900px（22 要素）</div></div>
+    <div class="radius-item"><div class="radius-box r-half"></div><div class="radius-label">900px 0 0 900px</div></div>
+    <div class="radius-item"><div class="radius-box r-0"></div><div class="radius-label">0px（帯・言語切替）</div></div>
+    <div class="radius-item"><div class="radius-box r-dead"></div><div class="radius-label">--r-1 = 2px（可視 0）</div></div>
+  </div>
+
+  <h3 class="mds-h2" style="font-size:2.1rem;margin-top:40px">ニュース一覧</h3>
+  <div class="news">
+    <div class="news-item"><span class="news-date">2026.12.1</span><span class="btn btn-tag">お知らせ</span><a href="#" class="news-title">「PRIDE指標」最高位のゴールドに3年連続認定されました</a></div>
+    <div class="news-item"><span class="news-date">2026.11.28</span><span class="btn btn-tag">ニュース</span><a href="#" class="news-title">タガニートHPALニッケル社とコーラルベイニッケル社の操業状況について</a></div>
+    <div class="news-item"><span class="news-date">2026.11.20</span><span class="btn btn-tag">サステナビリティ</span><a href="#" class="news-title">TNFDの開示枠組みなどに基づく自然関連情報を公開しました</a></div>
+  </div>
+</section>
+
+<section class="section-alt" id="layout">
+  <div class="inner">
+    <div class="eyebrow">04 / Layout &amp; Elevation</div>
+    <h2 class="mds-h2">影を 1 つも使わない</h2>
+    <p class="lead"><code>box-shadow</code> の実測は 2 ページとも <b>Cookie バナー（外部ウィジェット）の 1 種だけ</b>で、サイト本体は 0。奥行きは<b>面の色の濃淡</b>（<code>#ffffff</code> → <code>#f6f9fa</code> → <code>#c0e2f3</code> → <code>#a1d2ea</code>）と<b>罫線</b>（<code>#73afcc</code> / <code>#d8d8d8</code>）で作る。</p>
+
+    <div class="layout-demo">
+      <div class="layout-bar" style="width:100%;max-width:2000px">--outer 2000px（最外周・KV の最大幅）</div>
+      <div class="layout-bar" style="width:100%;max-width:1560px">--wide 1560px（ヘッダー・フッターの内側）</div>
+      <div class="layout-bar" style="width:100%;max-width:1110px">--container 1110px（下層の本文カラム・8 要素）</div>
+      <div class="layout-bar" style="width:100%;max-width:964px">964px（トップのニュース欄）</div>
+    </div>
+    <p class="note"><b><code>1110px</code> はブレークポイントの <code>1110px</code> と同じ数字。</b>コンテンツ幅に合わせてルートの <code>font-size</code> を 9px → 10px に戻している。</p>
+  </div>
+</section>
+
+<section class="section" id="responsive">
+  <div class="eyebrow">05 / Responsive</div>
+  <h2 class="mds-h2">ルートが 3 段。タブレット帯だけ 0.9 倍</h2>
+  <p class="lead"><code>html { font-size: calc(10 / 16 * 100%) }</code> が両端、<code>calc(9 / 16 * 100%)</code> が真ん中。<b>768〜1109px の帯だけルートが 9px</b> になり、<code>rem</code> のトークンが全部 0.9 倍に縮む。規定の幅で測ると 1440px と 375px が同じ値なので、<b>この帯を測らないと見えない</b>。</p>
+
+  <table class="tbl">
+    <thead><tr><th>幅</th><th><code>1rem</code> の実測</th><th><code>body</code>（1.6rem）</th><th><code>letter-spacing</code></th><th><code>line-height</code></th><th><code>--f-s</code>（1.4rem）</th></tr></thead>
+    <tbody>
+      <tr><td class="num">≥1110px</td><td class="num">10px</td><td class="num">16px</td><td class="num">1.6px</td><td class="num">16px</td><td class="num">14px</td></tr>
+      <tr class="is-step"><td class="num">1109〜768px</td><td class="num">9px</td><td class="num">14.4px</td><td class="num">1.44px</td><td class="num">14.4px</td><td class="num">12.6px</td></tr>
+      <tr><td class="num">≤767px</td><td class="num">10px</td><td class="num">16px</td><td class="num">1.6px</td><td class="num">16px</td><td class="num">14px</td></tr>
+    </tbody>
+  </table>
+
+  <p class="note"><b><code>getComputedStyle(document.documentElement).fontSize</code> は全幅 <code>10px</code> を返すが、これは嘘。</b><code>1rem</code> の実測だけが 9px を返す。判定はルートの computed ではなく、<code>font-size: 1rem</code> の要素を置いて実測すること。</p>
+
+  <table class="tbl">
+    <thead><tr><th>要素</th><th>≥1110px</th><th>1109〜768px</th><th>≤767px</th></tr></thead>
+    <tbody>
+      <tr><td>h2</td><td class="num">16px</td><td class="num">14.4px</td><td class="num">12px</td></tr>
+      <tr><td>h3</td><td class="num">28px</td><td class="num">25.2px</td><td class="num">21px</td></tr>
+      <tr><td>p（0.2em を自分で持つ）</td><td class="num">15px / ls 3px</td><td class="num">13.5px / ls 2.7px</td><td class="num">13px / ls 2.6px</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><code>p</code> は <code>0.2em</code> を自分で持っているので、サイズが変わると字間も比例して動く。<code>body</code> から px を継承する要素とは挙動が違う。</p>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">住友金属鉱山株式会社</div>
+    <div class="footer-cols">
+      <div class="footer-col"><a href="#">企業情報</a><a href="#">トップメッセージ</a><a href="#">企業理念</a><a href="#">会社案内</a></div>
+      <div class="footer-col"><a href="#">事業・製品</a><a href="#">資源事業</a><a href="#">製錬事業</a><a href="#">材料事業</a></div>
+      <div class="footer-col"><a href="#">サステナビリティ</a><a href="#">重要課題・ガバナンス</a><a href="#">ESGデータブック</a><a href="#">統合報告書</a></div>
+    </div>
+  </div>
+  <div class="footer-copy">© Sumitomo Metal Mining Co., Ltd.</div>
+</footer>
+
+</body>
+</html>

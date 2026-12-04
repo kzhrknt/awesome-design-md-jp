@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 新光電気工業（SHINKO ELECTRIC INDUSTRIES）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cuprum:wght@400;700&family=EB+Garamond:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       CSS Custom Properties は 2 ページとも 0 個（:root / html / body すべて）。
+       CORS で読めなかったシートは 4 枚あるが、すべて Google Fonts の CSS なので変数は無い。
+       以下は computed style と CSS 全文の実測値。2026-12-04 */
+    --text:        #251D1B;   /* ★本文・見出し。可視 184 要素で最多。純黒ではなく赤みのある黒茶 */
+    --text-muted:  #808080;   /* メガメニューの項目名。可視 34 要素 */
+    --text-black:  #000000;   /* グローバルナビ。可視 11 要素（下層 30） */
+    --text-dark:   #333333;   /* 下層の本文。可視 9 要素 */
+    --white:       #ffffff;   /* 面の上の文字。可視 24 要素 */
+    --blue:        #1F6EA2;   /* ★シンコーブルー。面 9 / 文字 9。Cuprum 見出しの色 */
+    --blue-link:   #004EA2;   /* リンク。文字 3 要素 */
+    /* セクション識別色 — 導線カードの面でセクションを見分けさせる */
+    --sec-company: #174E97;   /* 企業情報。面 3 要素 */
+    --sec-sustain: #8AAC62;   /* サステナビリティ。面 3 要素 */
+    --sec-news:    #CB6A6A;   /* お知らせ。面 1 要素 */
+    --sec-ir:      #8D5FB4;   /* IR 情報。トップでは可視 0（メガメニュー展開時のみ） */
+    --surface:     #F3F8FD;   /* メガメニューの地。トップのビューポートでは可視 0 */
+    --rule:        #D6D6D6;   /* 罫線。15 要素 */
+    --bg:          #ffffff;   /* pageBackground.resolved = rgb(255,255,255) */
+
+    /* === Fonts ===
+       実サイトの本文スタックは先頭が 'Noto Sans CJK JP'（自社ホストから .woff を
+       7 ウェイト配信、400/500/700 が loaded）だが、**1 文字も描画されていない**。
+       CDP の CSS.getPlatformFontsForNode は和文 7 要素すべて YuGothic を返し、
+       幅の実測でも 'Noto Sans CJK JP' 480.00px ＝ '游ゴシック体' 480.00px ＝
+       sans-serif 480.00px と完全一致する（＝当たっていない signature）。
+
+       ここでは「正しい形」で再現する：Noto Sans CJK JP を外し、游ゴシックの
+       Medium 系別名を Regular より前に置く。実サイトは Medium をスタックに入れないまま
+       font-weight: 500 を 84 要素に当てているので、Windows では Regular に落ちる。 */
+    --font-body: "游ゴシック Medium", "Yu Gothic Medium", 游ゴシック体,
+                 "Yu Gothic", YuGothic,
+                 "ヒラギノ角ゴシック Pro", "Hiragino Kaku Gothic Pro",
+                 メイリオ, Meiryo, Osaka, "ＭＳ Ｐゴシック", "MS PGothic", sans-serif;
+    /* 実サイトのスタックそのまま（weight 500 が Windows で効かないことの実演用） */
+    --font-asis: 游ゴシック体, "Yu Gothic", YuGothic,
+                 "ヒラギノ角ゴシック Pro", "Hiragino Kaku Gothic Pro",
+                 メイリオ, Meiryo, Osaka, "ＭＳ Ｐゴシック", "MS PGothic", sans-serif;
+    /* ヒーローの 3 要素だけが使う別系統（Google Fonts・実際に効いている） */
+    --font-hero: "Noto Sans JP", sans-serif;
+    --font-en:   "Cuprum", sans-serif;      /* 欧文セクション見出し・3 要素 */
+    --font-serif:"EB Garamond", serif;      /* Newsroom の 1 要素 */
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Line height — 比率で指定する === */
+    --lh:       1.6;    /* 本文・body（16px → 25.6px）。75 要素で最多 */
+    --lh-nav:   1.2;    /* グローバルナビ・メガメニュー。51 要素 */
+    --lh-en:    1.4;    /* Cuprum の見出し。8 要素 */
+    --lh-read:  1.7;    /* カード内のリード文。3 要素 */
+
+    /* === Letter spacing ===
+       normal が 121 要素。当てるのは見出しと一部ラベルだけで、
+       em を各要素に持たせる型（body から px で降ろす型ではない）。 */
+    --ls:       normal;
+    --ls-en:    0.08em;   /* Cuprum の見出し・カードの見出し・リード */
+    --ls-hero:  0.16px;   /* ヒーローの 3 要素。px 直書き */
+    --ls-p:     0.1px;    /* p / a（15px・全幅固定） */
+
+    --r-pill:   32px;     /* ピル。4 要素 */
+    --r-round:  50%;      /* 丸ボタン（80 周年特設への導線）。1 要素 */
+    --r-s:      8px;      /* 1〜2 要素 */
+
+    --container: 1440px;  /* ヘッダー・フッター */
+    --outer:     1600px;  /* 最外周 */
+    --inner:     1100px;  /* セクションの内側 */
+    --article:   1080px;  /* 下層の本文カラム */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ルートも body も 1920〜320px の全幅で 16px 固定。動くのは見出しだけ */
+  html { font-size: 16px; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 500;              /* 実測 84 要素で最多 */
+    line-height: var(--lh);
+    letter-spacing: var(--ls);
+    /* font-feature-settings は CSS 全文で 0 件。この書体では palt が −8.2% 効くが使わない */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .header { background: var(--bg); border-bottom: 1px solid var(--rule); }
+  .header-inner { max-width: var(--container); margin: 0 auto; padding: 16px 20px; display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-black); }
+  .logo-mark { width: 34px; height: 30px; background: linear-gradient(100deg, #1F6EA2 0 40%, #174E97 40% 100%); clip-path: polygon(0 100%, 22% 0, 100% 0, 78% 100%); }
+  .logo-text { font-size: 24px; font-weight: 700; line-height: var(--lh-nav); letter-spacing: .06em; }
+  .logo-sub { font-size: 14px; font-weight: 700; line-height: var(--lh-nav); }
+  .gnav { display: flex; gap: 22px; margin-left: auto; flex-wrap: wrap; }
+  .gnav a { font-size: 14px; font-weight: 700; line-height: var(--lh-nav); color: var(--text-black); text-decoration: none; }
+  .gnav a.is-en { background: var(--blue); color: var(--white); padding: 9px 18px; font-size: 17px; }
+
+  /* HERO — ヒーローの 3 要素だけが Google Fonts の Noto Sans JP */
+  .hero { background: var(--bg); }
+  .hero-inner { max-width: var(--container); margin: 0 auto; padding: 56px 20px 70px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 30px; align-items: center; }
+  .hero h1 {
+    font-family: var(--font-hero);
+    font-size: 53.25px;               /* 1440px 時点の実測 */
+    font-weight: 700;
+    line-height: 57px;                /* 1.07 */
+    letter-spacing: var(--ls-hero);
+    color: var(--text);
+  }
+  .hero .pre { font-family: var(--font-hero); font-size: 23.25px; font-weight: 700; line-height: 34.87px; letter-spacing: var(--ls-hero); color: var(--text); margin-top: 30px; }
+  .hero .sub { font-family: var(--font-hero); font-size: 31.5px; font-weight: 700; line-height: 48px; letter-spacing: var(--ls-hero); color: var(--text); }
+  .hero-art { height: 300px; background-image: linear-gradient(145deg, #9fd8f2 0%, #d9eefb 28%, #f6c9d2 54%, #bfe6f7 78%, #7fc6ea 100%); }
+
+  /* SECTIONS */
+  .section { max-width: var(--inner); margin: 0 auto; padding: 64px 20px; }
+  .section-alt { background: var(--surface); }
+  .section-alt .inner { max-width: var(--inner); margin: 0 auto; padding: 64px 20px; }
+  /* ★欧文セクション見出し：Cuprum / #1f6ea2 / 0.08em / 1.4。サイズだけが 5 段の階段 */
+  .title-en {
+    font-family: var(--font-en);
+    font-size: 2.31875rem;            /* = 37.1px（53px の 0.70）。1440〜1025px の値 */
+    color: var(--blue);
+    letter-spacing: var(--ls-en);
+    line-height: var(--lh-en);
+    margin-bottom: 11px;
+    text-align: center;
+  }
+  .title-ja { font-size: 23.1px; font-weight: 700; letter-spacing: var(--ls-en); line-height: var(--lh-en); text-align: center; }
+  .lead { font-size: 16px; line-height: var(--lh); letter-spacing: var(--ls-en); max-width: 880px; margin: 20px auto 34px; }
+  .note { font-size: 15px; line-height: var(--lh-read); color: var(--text-dark); margin-top: 20px; max-width: 880px; }
+  code { font-family: var(--font-mono); font-size: 12px; background: var(--surface); border: 1px solid var(--rule); padding: 1px 5px; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid var(--rule); background: var(--bg); overflow: hidden; border-radius: var(--r-s); }
+  .swatch-chip { height: 74px; }
+  .swatch-body { padding: 12px; }
+  .swatch-name { font-size: 14px; font-weight: 700; line-height: var(--lh); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+  .swatch-use { font-size: 12px; line-height: var(--lh); color: var(--text-dark); margin-top: 6px; }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 260px 1fr; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); line-height: 1.75; }
+  .type-meta b { display: block; font-family: var(--font-body); font-size: 13px; font-weight: 700; color: var(--text); }
+
+  /* FONT DEMO */
+  .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 10px; }
+  .demo-box { border: 1px solid var(--rule); padding: 18px; background: var(--bg); border-radius: var(--r-s); }
+  .demo-box h4 { font-size: 13px; font-weight: 700; line-height: var(--lh); color: var(--blue); margin-bottom: 10px; }
+  .demo-line { font-size: 24px; line-height: 1.5; }
+  .demo-cap { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 8px; line-height: 1.7; }
+  .f-asis { font-family: var(--font-asis); }
+  .f-fix  { font-family: var(--font-body); }
+  .f-hero { font-family: var(--font-hero); }
+  .w400 { font-weight: 400; } .w500 { font-weight: 500; } .w700 { font-weight: 700; }
+  .is-palt { font-feature-settings: "palt"; }
+  .is-normal { font-feature-settings: normal; }
+
+  /* SECTION CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .card { text-decoration: none; display: block; color: var(--white); }
+  .card-img { height: 200px; }
+  .card.c1 .card-img { background-image: linear-gradient(140deg, #8fb6d8 0%, #4a7fae 100%); }
+  .card.c2 .card-img { background-image: linear-gradient(140deg, #b7cf9a 0%, #6e9148 100%); }
+  .card.c3 .card-img { background-image: linear-gradient(140deg, #e3a9a9 0%, #a85454 100%); }
+  .card-body { padding: 18px 20px 22px; }
+  .card.c1 .card-body { background: var(--sec-company); }
+  .card.c2 .card-body { background: var(--sec-sustain); }
+  .card.c3 .card-body { background: var(--sec-news); }
+  .card-title { font-size: 23.1px; font-weight: 700; letter-spacing: var(--ls-en); line-height: var(--lh-en); }
+  .card-desc { font-size: 15px; font-weight: 500; line-height: 24px; margin-top: 10px; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 22px; }
+  .btn { font-family: var(--font-body); cursor: pointer; border: 0; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; letter-spacing: var(--ls); }
+  .btn-blue { background: var(--blue); color: var(--white); font-size: 15px; font-weight: 500; line-height: 24px; padding: 12px 28px; }
+  .btn-company { background: var(--sec-company); color: var(--white); font-size: 15px; font-weight: 500; line-height: 24px; padding: 12px 28px; }
+  .btn-sustain { background: var(--sec-sustain); color: var(--white); font-size: 15px; font-weight: 500; line-height: 24px; padding: 12px 28px; }
+  .btn-news { background: var(--sec-news); color: var(--white); font-size: 15px; font-weight: 500; line-height: 24px; padding: 12px 28px; }
+  .btn-pill { background: var(--blue); color: var(--white); font-size: 15px; font-weight: 500; line-height: 24px; padding: 12px 30px; border-radius: var(--r-pill); }
+  .btn-round { background: var(--blue); color: var(--white); width: 92px; height: 92px; border-radius: var(--r-round); font-size: 12px; font-weight: 700; line-height: 1.4; text-align: center; }
+  .btn-link { background: transparent; color: var(--blue-link); font-size: 14.25px; font-weight: 700; line-height: 19.5px; padding: 0; }
+  .btn.is-focus { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  /* NEWS */
+  .news { border-top: 1px solid var(--rule); }
+  .news-item { display: flex; gap: 18px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+  .news-date { font-family: var(--font-mono); font-size: 14px; color: var(--text-muted); }
+  .news-title { font-size: 14.25px; font-weight: 700; line-height: 19.5px; color: var(--blue-link); text-decoration: none; }
+
+  /* TABLE */
+  .tbl { width: 100%; border-collapse: collapse; margin-top: 18px; }
+  .tbl th, .tbl td { font-size: 13px; line-height: var(--lh); text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--rule); }
+  .tbl th { font-weight: 700; background: var(--surface); white-space: nowrap; }
+  .tbl td.num { font-family: var(--font-mono); }
+  .tbl tr.is-step td { background: #eaf2fa; font-weight: 700; }
+
+  /* RADIUS */
+  .radius-row { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 10px; align-items: flex-end; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 120px; height: 66px; background: var(--blue); }
+  .radius-box.r-pill { border-radius: var(--r-pill); }
+  .radius-box.r-s { border-radius: var(--r-s); }
+  .radius-box.r-round { width: 92px; height: 92px; border-radius: var(--r-round); }
+  .radius-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 7px; }
+
+  /* LAYOUT */
+  .layout-demo { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .layout-bar { background: #dbe8f5; color: #174E97; height: 38px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; }
+
+  /* FOOTER */
+  .footer { background: var(--surface); border-top: 1px solid var(--rule); padding: 44px 20px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-head { font-size: 22px; font-weight: 700; line-height: var(--lh); }
+  .footer-cols { display: flex; gap: 48px; margin-top: 20px; flex-wrap: wrap; }
+  .footer-col a { display: block; font-size: 14px; line-height: 2; color: var(--text-muted); text-decoration: none; }
+  .footer-copy { font-family: var(--font-mono); font-size: 12px; line-height: var(--lh); margin-top: 28px; color: var(--text-muted); }
+
+  /* ★見出しだけが 5 段の階段で縮む。本文は 1px も動かない */
+  @media only screen and (max-width: 1024px) {
+    .title-en { font-size: 26.5px; }      /* 53px の 0.50 */
+    .title-ja { font-size: 20px; }
+    .hero h1 { font-size: 40px; line-height: 1.15; }
+    .hero .sub { font-size: 26px; line-height: 1.4; }
+  }
+  @media only screen and (max-width: 768px) {
+    .title-en { font-size: 21.2px; }      /* 53px の 0.40 */
+    .hero-inner { grid-template-columns: 1fr; padding: 40px 16px 52px; }
+    .hero h1 { font-size: 30px; }
+    .hero .pre { font-size: 18px; line-height: 1.5; }
+    .hero .sub { font-size: 21px; }
+    .section, .section-alt .inner { padding: 44px 16px; }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .gnav { display: none; }
+  }
+  @media only screen and (max-width: 480px) {
+    .title-en { font-size: 20px; }        /* 下限 */
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="#" class="logo"><span class="logo-mark"></span><span class="logo-text">SHINKO</span><span class="logo-sub">新光電気工業株式会社</span></a>
+    <nav class="gnav">
+      <a href="#">創立80周年記念</a><a href="#">製品情報</a><a href="#">技術情報</a><a href="#">サステナビリティ</a><a href="#">ニュース</a><a href="#">企業情報</a><a href="#">採用情報</a><a href="#" class="is-en">English</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>人と社会に、“新たな光”を。</h1>
+      <div class="pre">おかげさまで</div>
+      <div class="sub">新光電気工業は創立80周年を迎えました</div>
+    </div>
+    <div class="hero-art"></div>
+  </div>
+</div>
+
+<section class="section" id="colors">
+  <div class="title-en">Colors</div>
+  <div class="title-ja">セクションごとに識別色を持つ</div>
+  <p class="lead">CSS Custom Properties は <b>2 ページとも 0 個</b>。色は hex の直書きで、本文色は<b>純黒ではなく <code>#251D1B</code></b>（赤みのある黒茶・可視 184 要素で最多）。導線カードは<b>セクションごとに面を塗り分ける</b>。</p>
+
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#251D1B"></div><div class="swatch-body"><div class="swatch-name">Text Primary</div><div class="swatch-hex">#251D1B</div><div class="swatch-use">★可視 184 要素で最多。<b>純黒ではない</b></div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#1F6EA2"></div><div class="swatch-body"><div class="swatch-name">Shinko Blue</div><div class="swatch-hex">#1F6EA2</div><div class="swatch-use">★面 9 / 文字 9。Cuprum 見出しの色・CTA</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#174E97"></div><div class="swatch-body"><div class="swatch-name">Section 企業情報</div><div class="swatch-hex">#174E97</div><div class="swatch-use">面 3 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#8AAC62"></div><div class="swatch-body"><div class="swatch-name">Section サステナビリティ</div><div class="swatch-hex">#8AAC62</div><div class="swatch-use">面 3 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#CB6A6A"></div><div class="swatch-body"><div class="swatch-name">Section お知らせ</div><div class="swatch-hex">#CB6A6A</div><div class="swatch-use">面 1 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#8D5FB4"></div><div class="swatch-body"><div class="swatch-name">Section IR</div><div class="swatch-hex">#8D5FB4</div><div class="swatch-use"><b>トップでは可視 0</b>（メガメニュー展開時のみ）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#004EA2"></div><div class="swatch-body"><div class="swatch-name">Link Blue</div><div class="swatch-hex">#004EA2</div><div class="swatch-use">文字 3 要素。ニュース一覧のリンク</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#808080"></div><div class="swatch-body"><div class="swatch-name">Text Muted</div><div class="swatch-hex">#808080</div><div class="swatch-use">可視 34 要素。メガメニューの項目名</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#F3F8FD"></div><div class="swatch-body"><div class="swatch-name">Surface Pale</div><div class="swatch-hex">#F3F8FD</div><div class="swatch-use">メガメニューの地</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#D6D6D6"></div><div class="swatch-body"><div class="swatch-name">Border</div><div class="swatch-hex">#D6D6D6</div><div class="swatch-use">罫線 15 要素</div></div></div>
+  </div>
+
+  <div class="card-grid" style="margin-top:30px">
+    <a href="#" class="card c1"><div class="card-img"></div><div class="card-body"><div class="card-title">企業情報</div><div class="card-desc">「限りなき発展」を目指して。新光電気の基本情報をご紹介します。</div></div></a>
+    <a href="#" class="card c2"><div class="card-img"></div><div class="card-body"><div class="card-title">サステナビリティ</div><div class="card-desc">社会の健全な発展に寄与する取り組みをご紹介します。</div></div></a>
+    <a href="#" class="card c3"><div class="card-img"></div><div class="card-body"><div class="card-title">お知らせ</div><div class="card-desc">世界に輝く技術を発信する。最新のニュースをお届けします。</div></div></a>
+  </div>
+</section>
+
+<section class="section-alt" id="typography">
+  <div class="inner">
+    <div class="title-en">Typography</div>
+    <div class="title-ja">読み込んだ和文 Web フォントが描画されていない</div>
+    <p class="lead">本文スタックの<b>先頭</b>は <code>'Noto Sans CJK JP'</code>。自社ホストから <code>.woff</code> を <b>7 ウェイト</b>配信し、<code>document.fonts</code> で <b>400 / 500 / 700 が <code>loaded</code></b> になっている。<b>それでも 1 文字も描画されていない。</b></p>
+
+    <table class="tbl">
+      <thead><tr><th>判定方法</th><th>結果</th></tr></thead>
+      <tbody>
+        <tr><td>CDP <code>CSS.getPlatformFontsForNode</code>（和文 7 要素）</td><td><b>すべて <code>YuGothic</code></b></td></tr>
+        <tr class="is-step"><td>隠し要素の幅（40px・<code>'Noto Sans CJK JP'</code>）</td><td class="num">480.00px</td></tr>
+        <tr class="is-step"><td>同（<code>'游ゴシック体'</code>）</td><td class="num">480.00px</td></tr>
+        <tr class="is-step"><td>同（<code>sans-serif</code>）</td><td class="num">480.00px</td></tr>
+        <tr><td>同（<code>'Noto Sans JP'</code>・Google Fonts 側）</td><td class="num"><b>478.81px</b>（独立値＝生きている）</td></tr>
+      </tbody>
+    </table>
+
+    <p class="note"><b><code>document.fonts</code> の <code>loaded</code> も、スタックの先頭にあることも、「使われている」証拠にならない。</b>この 3 つが揃っていても描画 0 ということが実際に起きる。判定は <b>(a) CDP の実描画書体 (b) 幅が generic と完全一致するか</b> の 2 つだけで行う。<code>@font-face</code> は CSS 全文で <b>1535 件</b>あるが、これも件数は使用の証拠にならない。</p>
+
+    <h3 class="title-ja" style="text-align:left;font-size:20px;margin-top:34px">游ゴシックのスタックに Medium が無い</h3>
+    <p class="lead">実サイトは <code>游ゴシック体, "Yu Gothic", YuGothic, …</code> に <b>Medium 系の別名を 1 つも入れていない</b>まま、<code>font-weight: 500</code> を <b>84 要素（最多）</b>に当てている。macOS では Medium 相当に当たるが、<b>Windows では Regular に落ちて太さが揃わない</b>。</p>
+
+    <div class="demo-grid">
+      <div class="demo-box">
+        <h4>実サイトのスタック（Medium 無し）</h4>
+        <div class="demo-line f-asis w500">人と社会に、新たな光を。</div>
+        <div class="demo-cap">游ゴシック体, "Yu Gothic", YuGothic, … ／ weight 500<br><b>Windows では Regular で出る</b></div>
+      </div>
+      <div class="demo-box">
+        <h4>正しい形（Medium を前に置く）</h4>
+        <div class="demo-line f-fix w500">人と社会に、新たな光を。</div>
+        <div class="demo-cap">"游ゴシック Medium", "Yu Gothic Medium", 游ゴシック体, … ／ weight 500</div>
+      </div>
+    </div>
+
+    <h3 class="title-ja" style="text-align:left;font-size:20px;margin-top:34px">書体は 4 系統。ヒーローだけが別系統</h3>
+    <div class="type-row"><div class="type-meta"><b>Hero（Noto Sans JP）</b>53.25px / 700 / lh 57px（1.07）<br>ls 0.16px（px 直書き）/ #251D1B<br>Google Fonts・3 要素だけ</div><div class="f-hero" style="font-size:40px;font-weight:700;line-height:1.07;letter-spacing:.16px">人と社会に、“新たな光”を。</div></div>
+    <div class="type-row"><div class="type-meta"><b>Hero Sub</b>31.5px / 700 / lh 48px（1.52）</div><div class="f-hero" style="font-size:26px;font-weight:700;line-height:1.52;letter-spacing:.16px">新光電気工業は創立80周年を迎えました</div></div>
+    <div class="type-row"><div class="type-meta"><b>欧文見出し（Cuprum）</b>53px → 37.1px → 26.5px → 21.2px → 20px<br>#1f6ea2 / ls 0.08em / lh 1.4</div><div style="font-family:var(--font-en);font-size:37.1px;color:#1F6EA2;letter-spacing:.08em;line-height:1.4">Our Activities</div></div>
+    <div class="type-row"><div class="type-meta"><b>Newsroom（EB Garamond）</b>@import で読み込み<br>可視 1 要素だけ</div><div style="font-family:var(--font-serif);font-size:32px;color:#1F6EA2">Newsroom</div></div>
+    <div class="type-row"><div class="type-meta"><b>カード見出し</b>23.1px / 700 / ls 0.08em（1.848px）</div><div style="font-size:23.1px;font-weight:700;letter-spacing:.08em;line-height:1.4">製品・サービス</div></div>
+    <div class="type-row"><div class="type-meta"><b>カードのリード</b>16px / 500 / ls 0.08em（1.28px）<br>lh 1.7</div><div style="font-size:16px;font-weight:500;letter-spacing:.08em;line-height:1.7">半導体パッケージの領域で、今後も成長し続ける半導体デバイスに貢献します。</div></div>
+    <div class="type-row"><div class="type-meta"><b>Global Nav</b>14px / 700 / lh 1.2 / ls normal<br>48 要素</div><div style="font-size:14px;font-weight:700;line-height:1.2">製品情報　技術情報　サステナビリティ</div></div>
+    <div class="type-row"><div class="type-meta"><b>Body</b>15〜16px / 500 / lh 1.6<br>p・a は ls 0.1px で全幅固定</div><div style="font-size:16px;font-weight:500;line-height:1.6">半導体パッケージの領域で培った技術を、社会の健全な発展に役立てます。</div></div>
+
+    <h3 class="title-ja" style="text-align:left;font-size:20px;margin-top:34px">`palt` は書いていない（でも効く）</h3>
+    <p class="lead"><code>font-feature-settings</code> は <b>CSS 全文で 0 件</b>、実測も 2 ページとも 0 要素。ただし本文スタック（実体は游ゴシック）では<b>効く</b>ので、「できるのにやっていない」側。</p>
+    <div class="demo-grid">
+      <div class="demo-box"><h4>font-feature-settings: normal（実サイト）</h4><div class="demo-line is-normal">人と社会に、「新たな光」を。</div><div class="demo-cap">実測 1089.69px（40px・約物入りの実文）</div></div>
+      <div class="demo-box"><h4>font-feature-settings: "palt"</h4><div class="demo-line is-palt">人と社会に、「新たな光」を。</div><div class="demo-cap">実測 999.92px ＝ <b>−8.2%</b>。halt なら 1029.69px（−5.5%）</div></div>
+    </div>
+    <p class="note"><b>足さないこと。</b>既存ページと字送りが変わる。</p>
+  </div>
+</section>
+
+<section class="section" id="components">
+  <div class="title-en">Components</div>
+  <div class="title-ja">影を 1 つも使わない</div>
+  <p class="lead"><code>box-shadow</code> の実測は 2 ページとも <b>Cookiebot（外部）の 1 種だけ</b>で、サイト本体は 0。角丸は <b>32px のピル（4 要素）</b>、<b>50% の丸ボタン（1 要素）</b>、<b>8px（1〜2 要素）</b>の 3 つ。<code>3.75px</code> の角丸は Cookiebot の値なのでサイトの設計ではない。</p>
+
+  <div class="btn-grid">
+    <a href="#" class="btn btn-blue">詳しく見る</a>
+    <a href="#" class="btn btn-company">企業情報へ</a>
+    <a href="#" class="btn btn-sustain">サステナビリティへ</a>
+    <a href="#" class="btn btn-news">お知らせ一覧</a>
+    <a href="#" class="btn btn-pill">創立80周年特設サイトへ</a>
+    <a href="#" class="btn btn-blue is-focus">フォーカス</a>
+  </div>
+  <div class="btn-grid">
+    <span class="btn btn-round">80th<br>特設</span>
+    <a href="#" class="btn btn-link">ニュース一覧 ＞</a>
+  </div>
+
+  <div class="radius-row">
+    <div class="radius-item"><div class="radius-box r-pill"></div><div class="radius-label">32px（4 要素）</div></div>
+    <div class="radius-item"><div class="radius-box r-round"></div><div class="radius-label">50%（1 要素）</div></div>
+    <div class="radius-item"><div class="radius-box r-s"></div><div class="radius-label">8px（1〜2 要素）</div></div>
+    <div class="radius-item"><div class="radius-box"></div><div class="radius-label">0px（カード・帯）</div></div>
+  </div>
+
+  <h3 class="title-ja" style="text-align:left;font-size:20px;margin-top:36px">ニュース一覧</h3>
+  <div class="news">
+    <div class="news-item"><span class="news-date">2026.12.01</span><a href="#" class="news-title">2026年度第2回「森林（もり）の里親促進事業」に参加しました</a></div>
+    <div class="news-item"><span class="news-date">2026.11.26</span><a href="#" class="news-title">役員の異動について (103.7 KB)</a></div>
+    <div class="news-item"><span class="news-date">2026.11.14</span><a href="#" class="news-title">賃貸借契約締結に関するお知らせ (154.4 KB)</a></div>
+  </div>
+</section>
+
+<section class="section-alt" id="layout">
+  <div class="inner">
+    <div class="title-en">Layout</div>
+    <div class="title-ja">1600px の外枠に 1440px のヘッダー</div>
+    <p class="lead"><code>gap</code> の実測はトップ 0 種（下層に <code>normal 100px</code> が 1 件）。余白は <code>margin</code> で作る。</p>
+    <div class="layout-demo">
+      <div class="layout-bar" style="width:100%;max-width:1600px">1600px（最外周）</div>
+      <div class="layout-bar" style="width:100%;max-width:1440px">1440px（ヘッダー・フッター）</div>
+      <div class="layout-bar" style="width:100%;max-width:1245px">1245px / 1100px / 1064px（セクションの内側）</div>
+      <div class="layout-bar" style="width:100%;max-width:1080px">1080px（下層の本文カラム）</div>
+      <div class="layout-bar" style="width:100%;max-width:650px">650px / 600px / 478px（カード・テキストブロック）</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="responsive">
+  <div class="title-en">Responsive</div>
+  <div class="title-ja">見出しは 53px を基準に 0.70 / 0.50 / 0.40</div>
+  <p class="lead"><code>html</code> も <code>body</code> も 1920〜320px の全幅で <b>16px 固定</b>。流体は使わない。動くのは<b>見出しだけ</b>で、<code>2.31875rem</code> のような半端な rem は <b>53px の 70% を rem に直した値</b>。</p>
+
+  <table class="tbl">
+    <thead><tr><th>幅</th><th><code>.title_type01 h2</code></th><th>rem 宣言</th><th>53px 比</th><th><code>letter-spacing</code>（0.08em）</th></tr></thead>
+    <tbody>
+      <tr><td class="num">≥1441px</td><td class="num">53px</td><td class="num">3.3125rem</td><td class="num">1.00</td><td class="num">4.24px</td></tr>
+      <tr class="is-step"><td class="num">1440〜1025px</td><td class="num">37.1px</td><td class="num">2.31875rem</td><td class="num"><b>0.70</b></td><td class="num">2.968px</td></tr>
+      <tr class="is-step"><td class="num">1024〜769px</td><td class="num">26.5px</td><td class="num">—</td><td class="num"><b>0.50</b></td><td class="num">2.12px</td></tr>
+      <tr class="is-step"><td class="num">768〜481px</td><td class="num">21.2px</td><td class="num">—</td><td class="num"><b>0.40</b></td><td class="num">1.696px</td></tr>
+      <tr><td class="num">≤480px</td><td class="num">20px</td><td class="num">1.25rem</td><td class="num">0.38</td><td class="num">1.6px</td></tr>
+    </tbody>
+  </table>
+
+  <table class="tbl">
+    <thead><tr><th>要素</th><th>≥1441</th><th>1440〜1025</th><th>1024〜769</th><th>768〜481</th><th>≤480</th></tr></thead>
+    <tbody>
+      <tr><td><code>html</code> / <code>body</code></td><td class="num">16px</td><td class="num">16px</td><td class="num">16px</td><td class="num">16px</td><td class="num">16px</td></tr>
+      <tr class="is-step"><td><code>h2</code></td><td class="num">53px</td><td class="num">37.1px</td><td class="num">26.5px</td><td class="num">21.2px</td><td class="num">20px</td></tr>
+      <tr><td><code>h3</code></td><td class="num">33px</td><td class="num">23.1px</td><td class="num">20px</td><td class="num">20px</td><td class="num">20px</td></tr>
+      <tr><td><code>p</code> / <code>a</code></td><td class="num">15px</td><td class="num">15px</td><td class="num">15px</td><td class="num">15px</td><td class="num">15px</td></tr>
+    </tbody>
+  </table>
+
+  <p class="note"><b>本文は 1px も動かない。</b>崖は 1441/1440・1025/1024・769/768・481/480 の 4 箇所で、すべて見出しの側にある。グローバルナビは 14px なので、<b>モバイルでは 44px の高さを確保すること</b>。</p>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">新光電気工業株式会社</div>
+    <div class="footer-cols">
+      <div class="footer-col"><a href="#">製品情報</a><a href="#">半導体パッケージ</a><a href="#">放熱部品</a><a href="#">半導体製造装置向け製品</a><a href="#">金属加工製品</a></div>
+      <div class="footer-col"><a href="#">技術情報</a><a href="#">コアテクノロジー</a><a href="#">研究開発</a><a href="#">ものづくり技術・基盤</a></div>
+      <div class="footer-col"><a href="#">サステナビリティ</a><a href="#">トップメッセージ</a><a href="#">サステナビリティマネジメント</a><a href="#">SDGsへの取り組み</a></div>
+    </div>
+    <div class="footer-copy">© SHINKO ELECTRIC INDUSTRIES CO., LTD.</div>
+  </div>
+</footer>
+
+</body>
+</html>

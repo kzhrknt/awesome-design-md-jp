@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 住友電工（Sumitomo Electric Industries）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       CSS Custom Properties は 2 ページとも 0 個（:root / html / body すべて）。
+       CORS で読めなかったシートも 0 枚なので、本当に変数を使っていない。
+       以下は computed style と CSS 全文の実測値。2026-12-04 */
+    --purple:      #2E008B;   /* ★住友パープル。文字 45〜62 要素 / 面 11 要素。唯一のブランド色 */
+    --purple-deep: #121065;   /* メガメニュー見出しの面。1 要素 */
+    --text:        rgba(34, 34, 34, 0.78);  /* ★本文。html, body に直接宣言。alpha 0.78 */
+    --text-strong: #222222;   /* 見出し・ラベル。4〜6 要素 */
+    --text-faint:  rgba(0, 0, 0, 0.5);      /* グローバルナビの非選択。1〜2 要素 */
+    --white:       #ffffff;   /* 可視 88 要素でトップ最多 */
+    --surface:     #E8ECF4;   /* ニュースのカテゴリタグの面。7 要素 */
+    --bg:          #ffffff;   /* html / body とも塗り指定なし＝UA 既定の白 */
+    --rule:        #d9d9d9;   /* 表・リストの罫 */
+
+    /* === Fonts ===
+       Web フォントは欧文の HCo Gotham SSm（Hoefler&Co）1 書体だけ。自社ドメインから
+       セルフホスト配信、@font-face 14 件、loaded は 400 と 500 の 2 本。
+       和文の Web フォントは 1 本も無い。
+
+       和文はモリサワ「UD新ゴ」を OS 書体として名指しするが @font-face は無いので、
+       入っていない端末では必ず外れて "Hiragino Kaku Gothic Pro" に落ちる。
+       実測：UD新ゴ R / M / ヒラギノ Pro / sans-serif がすべて 349.81px で完全一致
+       （＝未インストール）。Gotham だけ 366.69px と独立値。
+       CDP でも h2 が「Hiragino Kaku Gothic Pro ＋ H&Co typography.com」と返る。
+
+       Gotham はドメインライセンスのためローカルでは表示されない。ここでは字形の近い
+       幾何学サンセリフ Montserrat を Google Fonts で代替する。 */
+    --font-r: "Montserrat", "HCo Gotham SSm",
+              "UD新ゴ R JIS2004", "UD Shin Go Regular JIS2004",
+              "Hiragino Kaku Gothic Pro", Meiryo, sans-serif;
+    --font-m: "Montserrat", "HCo Gotham SSm",
+              "UD新ゴ M JIS2004", "UD Shin Go Medium JIS2004",
+              "Hiragino Kaku Gothic Pro", Meiryo, sans-serif;
+    /* 実サイトには L（Light）のスタックもあるが 2 ページとも可視 0 要素 */
+    --font-l: "Montserrat", "HCo Gotham SSm",
+              "UD新ゴ L JIS2004", "UD Shin Go Light JIS2004",
+              "Hiragino Kaku Gothic Pro", Meiryo, sans-serif;
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Line height — 要素ごとに px で指定する（継承させる設計ではない） === */
+    --lh-body:  24px;   /* 16px に対して 1.50（18 要素） */
+    --lh-nav:   14px;   /* 12px に対して 1.17（50 要素・最多） */
+    --lh-news:  16px;   /* 12px に対して 1.33（49 要素） */
+    --lh-lead:  22px;   /* 14px に対して 1.57（20 要素） */
+    --lh-tag:   14px;   /* 10px に対して 1.40（18 要素） */
+    --lh-kv:    64px;   /* 48px に対して 1.33 */
+
+    /* === Letter spacing ===
+       normal が 157/164 要素。宣言は 1px 未満の微調整だけ（負の値もある）。 */
+    --ls:       normal;
+    --ls-nav:   0.011em;   /* 実測 0.121px */
+    --ls-tight: -0.164px;  /* 欧文見出しの詰め。px 直書き */
+
+    --r:        0px;    /* ★角丸ゼロ。borderRadius の分布が 2 ページとも 0 種 */
+    --shadow:   none;   /* ★影ゼロ。boxShadow の分布も 0 種 */
+
+    --container: 1152px;   /* 本文カラム（16〜18 要素）。このサイトの基準幅 */
+    --outer:     1920px;
+    --half:      552px;    /* KV のコピー幅・2 カラムの片側 */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ルートも body も 1920〜320px の全幅で 16px 固定。rem も vw も clamp() も使わない */
+  html, body {
+    color: var(--text);
+    font-family: var(--font-r);
+    font-size: 16px;
+  }
+  body {
+    background: var(--bg);
+    line-height: var(--lh-body);
+    letter-spacing: var(--ls);
+    word-break: normal;        /* CSS 全文でこれ 1 つ */
+    /* font-feature-settings は宣言 0 件。この書体では palt が −8.5% 効くが使わない */
+    -webkit-font-smoothing: antialiased;
+  }
+  .is-medium { font-family: var(--font-m); }
+  .is-light  { font-family: var(--font-l); }
+
+  /* HEADER */
+  .header { background: var(--bg); border-bottom: 1px solid var(--rule); }
+  .header-inner { max-width: var(--container); margin: 0 auto; padding: 18px 20px; display: flex; align-items: center; gap: 30px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--purple); font-family: var(--font-m); }
+  .logo-mark { width: 30px; height: 30px; background: var(--purple); clip-path: polygon(50% 4%, 96% 50%, 50% 96%, 4% 50%); }
+  .logo-text { font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .logo-sub { font-size: 10px; line-height: var(--lh-tag); color: var(--text); }
+  .gnav { display: flex; gap: 26px; margin-left: auto; flex-wrap: wrap; }
+  .gnav a { font-size: 12px; line-height: var(--lh-nav); letter-spacing: var(--ls-nav); color: var(--text); text-decoration: none; }
+  .gnav a.is-current { color: var(--purple); font-family: var(--font-m); font-weight: 700; }
+
+  /* HERO — 写真の上の白文字。面は要素自身の background-image に 2 枚重ねる */
+  .hero {
+    background-image:
+      linear-gradient(rgba(10, 0, 50, .42), rgba(10, 0, 50, .30)),
+      linear-gradient(118deg, #1b1060 0%, #2E008B 34%, #3f45a8 62%, #6f8fd0 100%);
+    background-color: #241468;
+    color: var(--white);
+  }
+  .hero-inner { max-width: var(--container); margin: 0 auto; padding: 108px 20px 120px; }
+  .hero .eyebrow-kv { font-family: var(--font-m); font-size: 16px; font-weight: 700; line-height: var(--lh-body); }
+  .hero h1 {
+    font-size: 48px;                 /* 実測 48px / weight 400 / lh 64px / 552×64px */
+    font-weight: 400;
+    line-height: var(--lh-kv);
+    letter-spacing: var(--ls);
+    max-width: var(--half);
+    margin-top: 6px;
+  }
+  .hero .cta { margin-top: 26px; }
+
+  /* SECTIONS */
+  .section { max-width: var(--container); margin: 0 auto; padding: 64px 20px; }
+  .section-alt { background: var(--surface); }
+  .section-alt .inner { max-width: var(--container); margin: 0 auto; padding: 64px 20px; }
+  .eyebrow { font-family: var(--font-mono); font-size: 10px; line-height: var(--lh-tag); color: var(--purple); letter-spacing: .08em; }
+  h2.sec { font-family: var(--font-m); font-size: 24px; font-weight: 400; line-height: 32px; color: var(--text-strong); margin: 10px 0 14px; }
+  .lead { font-size: 14px; line-height: var(--lh-lead); max-width: 880px; margin-bottom: 30px; }
+  .note { font-size: 12px; line-height: var(--lh-news); color: var(--text); margin-top: 20px; max-width: 880px; }
+  code { font-family: var(--font-mono); font-size: 11px; background: var(--surface); padding: 1px 5px; border-radius: var(--r); }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid var(--rule); background: var(--bg); overflow: hidden; border-radius: var(--r); }
+  .swatch-chip { height: 74px; }
+  .swatch-body { padding: 12px; }
+  .swatch-name { font-family: var(--font-m); font-size: 14px; font-weight: 700; line-height: var(--lh-lead); color: var(--text-strong); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 11px; color: var(--text); margin-top: 3px; }
+  .swatch-use { font-size: 12px; line-height: var(--lh-news); color: var(--text); margin-top: 6px; }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 11px; line-height: 1.75; color: var(--text); }
+  .type-meta b { display: block; font-family: var(--font-m); font-size: 13px; font-weight: 700; color: var(--text-strong); }
+
+  /* WEIGHT DEMO */
+  .wt { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 10px; }
+  .wt-box { border: 1px solid var(--rule); padding: 18px; background: var(--bg); border-radius: var(--r); }
+  .wt-box h4 { font-family: var(--font-m); font-size: 13px; font-weight: 700; line-height: var(--lh-lead); color: var(--purple); margin-bottom: 10px; }
+  .wt-line { font-size: 22px; line-height: 1.5; }
+  .wt-cap { font-family: var(--font-mono); font-size: 11px; color: var(--text); margin-top: 8px; line-height: 1.7; }
+  .w300 { font-weight: 300; } .w400 { font-weight: 400; } .w500 { font-weight: 500; } .w700 { font-weight: 700; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 22px; }
+  .btn {
+    font-family: var(--font-m);        /* ★CTA は必ず Medium スタック */
+    cursor: pointer; border: 0; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    letter-spacing: var(--ls);
+    border-radius: var(--r);           /* 0px */
+    box-shadow: var(--shadow);         /* none */
+  }
+  .btn-primary { background: var(--purple); color: var(--white); font-size: 16px; font-weight: 700; line-height: var(--lh-body); padding: 14px 32px; }
+  .btn-small   { background: var(--purple); color: var(--white); font-size: 12px; font-weight: 700; line-height: var(--lh-news); padding: 10px 22px; }
+  .btn-tag     { background: var(--surface); color: var(--purple); font-size: 10px; font-weight: 700; line-height: var(--lh-tag); padding: 6px 14px; }
+  .btn-tag-inv { background: var(--purple); color: var(--white); font-size: 10px; font-weight: 700; line-height: var(--lh-tag); padding: 6px 14px; }
+  .btn-text    { background: transparent; color: var(--purple); font-size: 16px; font-weight: 700; line-height: var(--lh-body); padding: 0; }
+  .btn.is-focus { outline: 2px solid var(--purple); outline-offset: 2px; }
+  .on-purple { background: var(--purple); padding: 24px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .btn-ghost { background: transparent; color: var(--white); border: 1px solid var(--white); font-size: 12px; font-weight: 700; line-height: var(--lh-news); padding: 10px 22px; }
+
+  /* UNDERLINE DEMO — border-bottom でも text-decoration でもなく背景のハードストップ */
+  .ul-demo { border: 1px solid var(--rule); padding: 22px; background: var(--bg); }
+  .ul-purple {
+    background: linear-gradient(rgba(0, 0, 0, 0) calc(100% - 1.6px), rgb(46, 0, 139) 1.6px);
+    color: var(--purple); font-family: var(--font-m); font-weight: 700;
+    font-size: 16px; line-height: 28px; text-decoration: none;
+  }
+  .on-purple-box { background: var(--purple); padding: 22px; margin-top: 16px; }
+  .ul-white {
+    background: linear-gradient(rgba(0, 0, 0, 0) calc(100% - 1.2px), rgb(255, 255, 255) 1.2px);
+    color: var(--white); font-family: var(--font-m); font-weight: 700;
+    font-size: 16px; line-height: 28px; text-decoration: none;
+  }
+
+  /* NEWS */
+  .news { border-top: 1px solid var(--rule); }
+  .news-item { display: flex; gap: 18px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+  .news-date { font-family: var(--font-m); font-size: 12px; font-weight: 700; line-height: var(--lh-news); color: var(--text-strong); }
+  .news-title { font-size: 12px; line-height: var(--lh-news); color: var(--text); text-decoration: none;
+    background: linear-gradient(rgba(0, 0, 0, 0) calc(100% - 1.6px), rgb(46, 0, 139) 1.6px); }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(326px, 1fr)); gap: 24px; }
+  .card { background: var(--bg); border: 1px solid var(--rule); border-radius: var(--r); box-shadow: var(--shadow); padding: 0; text-decoration: none; display: block; }
+  .card-img { height: 180px; background-image: linear-gradient(140deg, #cfd6e8 0%, #9aa6cc 50%, #6f7fb5 100%); }
+  .card-body { padding: 18px; }
+  .card-title { font-family: var(--font-m); font-size: 16px; font-weight: 700; line-height: var(--lh-body); color: var(--purple); }
+  .card-desc { font-size: 12px; line-height: var(--lh-news); color: var(--text); margin-top: 8px; }
+
+  /* TABLE */
+  .tbl { width: 100%; border-collapse: collapse; margin-top: 18px; }
+  .tbl th, .tbl td { font-size: 12px; line-height: var(--lh-news); text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--rule); }
+  .tbl th { font-family: var(--font-m); font-weight: 700; background: var(--surface); color: var(--text-strong); white-space: nowrap; }
+  .tbl td.num { font-family: var(--font-mono); }
+  .tbl tr.is-cliff td { background: #f2eefb; font-weight: 700; }
+
+  /* LAYOUT */
+  .layout-demo { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .layout-bar { background: var(--surface); color: var(--purple); height: 38px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; }
+  .col-demo { display: grid; grid-template-columns: 33.3333% 33.3333% 33.3333%; gap: 0; margin-top: 18px; }
+  .col-demo div { border: 1px solid var(--rule); padding: 14px; font-family: var(--font-mono); font-size: 11px; text-align: center; }
+
+  /* FOOTER */
+  .footer { background: var(--purple); color: var(--white); padding: 44px 20px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-head { font-family: var(--font-m); font-size: 20px; font-weight: 700; line-height: var(--lh-body); }
+  .footer-cols { display: flex; gap: 48px; margin-top: 20px; flex-wrap: wrap; }
+  .footer-col a { display: block; font-size: 12px; line-height: 2; color: var(--white); text-decoration: none; }
+  .footer-copy { font-family: var(--font-mono); font-size: 10px; line-height: var(--lh-tag); margin-top: 28px; color: rgba(255,255,255,.75); }
+
+  /* ★崖は 768 → 767px の 1 箇所だけ。見出しだけが切り替わり、本文は動かない */
+  @media (max-width: 767px) {
+    .hero-inner { padding: 64px 16px 72px; }
+    .hero h1 { font-size: 28px; line-height: 38px; }
+    .hero .eyebrow-kv { font-size: 12px; }
+    h2.sec { font-size: 16px; line-height: 24px; }
+    .section, .section-alt .inner { padding: 44px 16px; }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .gnav { display: none; }
+    .col-demo { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="#" class="logo"><span class="logo-mark"></span><span><span class="logo-text">住友電工</span><span class="logo-sub"> Connect with Innovation</span></span></a>
+    <nav class="gnav">
+      <a href="#" class="is-current">製品情報</a><a href="#">企業情報</a><a href="#">研究開発</a><a href="#">サステナビリティ</a><a href="#">ニュースルーム</a><a href="#">IR情報</a><a href="#">採用情報</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow-kv">住友電気工業株式会社</div>
+    <h1>中期経営計画2028</h1>
+    <div class="cta"><a href="#" class="btn btn-primary">詳細はこちら</a></div>
+  </div>
+</div>
+
+<section class="section" id="colors">
+  <div class="eyebrow">01 / COLORS</div>
+  <h2 class="sec">紫 1 色と白。変数は 1 つも使わない</h2>
+  <p class="lead">CSS Custom Properties は <b>2 ページとも 0 個</b>（<code>:root</code> / <code>html</code> / <code>body</code> すべて）。CORS で読めなかったシートも 0 枚なので、本当に変数を使っていない設計。色は hex の直書きで、<b>ブランド色は <code>#2E008B</code> ただ 1 つ</b>。</p>
+
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#2E008B"></div><div class="swatch-body"><div class="swatch-name">Sumitomo Purple</div><div class="swatch-hex">#2E008B</div><div class="swatch-use">★文字 45〜62 要素 / 面 11 要素。CTA・見出し・リンク・下線</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#121065"></div><div class="swatch-body"><div class="swatch-name">Purple Deep</div><div class="swatch-hex">#121065</div><div class="swatch-use">面 1 要素。メガメニューの見出し</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:rgba(34,34,34,0.78)"></div><div class="swatch-body"><div class="swatch-name">Text Primary</div><div class="swatch-hex">rgba(34,34,34,0.78)</div><div class="swatch-use">★本文の既定色。<b>html, body に直接宣言。alpha 0.78</b></div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#222222"></div><div class="swatch-body"><div class="swatch-name">Text Strong</div><div class="swatch-hex">#222222</div><div class="swatch-use">見出し・ラベル。4〜6 要素。<b>不透明な方は少数派</b></div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#E8ECF4"></div><div class="swatch-body"><div class="swatch-name">Surface Pale</div><div class="swatch-hex">#E8ECF4</div><div class="swatch-use">ニュースのカテゴリタグの面。7 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#ffffff;border:1px solid #d9d9d9"></div><div class="swatch-body"><div class="swatch-name">White</div><div class="swatch-hex">#ffffff</div><div class="swatch-use">★可視 88 要素でトップ最多。KV・CTA・ナビ</div></div></div>
+  </div>
+
+  <p class="note"><b>本文色を不透明な <code>#222222</code> に置き換えないこと。</b><code>html, body</code> に <code>rgba(34, 34, 34, 0.78)</code> が直接宣言されていて、白地の上でわずかに薄い。<code>#222222</code> を使っているのは見出しとラベルの 4〜6 要素だけ。</p>
+</section>
+
+<section class="section-alt" id="typography">
+  <div class="inner">
+    <div class="eyebrow">02 / TYPOGRAPHY</div>
+    <h2 class="sec">太さを font-weight ではなく font-family で切り替える</h2>
+    <p class="lead">和文スタックが <b>3 本</b>ある：<code>UD新ゴ <b>L</b></code> / <code><b>R</b></code> / <code><b>M</b></code>。可視は R（99 要素）と M（65 要素）の 2 本で、<b>L は 2 ページとも可視 0</b>。和文名と英字名を必ず 2 つ並べるのは、OS の言語設定でフォント名の登録が変わるための両張り。</p>
+
+    <div class="wt">
+      <div class="wt-box">
+        <h4>Regular スタック（本文・99 要素）</h4>
+        <div class="wt-line w400">住友電気工業株式会社</div>
+        <div class="wt-cap">"HCo Gotham SSm", "UD新ゴ R JIS2004", "UD Shin Go Regular JIS2004", "Hiragino Kaku Gothic Pro", Meiryo, sans-serif</div>
+      </div>
+      <div class="wt-box">
+        <h4>Medium スタック（CTA・見出し・65 要素）</h4>
+        <div class="wt-line is-medium w700">住友電気工業株式会社</div>
+        <div class="wt-cap">"HCo Gotham SSm", "UD新ゴ M JIS2004", "UD Shin Go Medium JIS2004", "Hiragino Kaku Gothic Pro", Meiryo, sans-serif</div>
+      </div>
+    </div>
+
+    <p class="note"><b>UD新ゴは実測環境に入っていない。</b>隠し要素の幅で測ると <code>UD新ゴ R</code> / <code>UD新ゴ M</code> / <code>Hiragino Kaku Gothic Pro</code> / <code>sans-serif</code> が<b>すべて 349.81px で完全一致</b>（＝未インストール）。Gotham だけ 366.69px と独立値だった。CDP の <code>CSS.getPlatformFontsForNode</code> でも <code>h2</code> が「Hiragino Kaku Gothic Pro ＋ H&amp;Co typography.com」と返り、<b>1 つの見出しの中で和文がヒラギノ、欧文が Gotham</b> に割れている。</p>
+
+    <p class="note"><b>ヒラギノは <code>ProN</code> ではなく <code>Pro</code>。</b>書体名に <code>JIS2004</code> と書いているのに受け皿が JIS1990 字形の <code>Pro</code> なのは実サイトの実態で、UD新ゴが無い端末では字形が揃わない。<code>ProN</code> に変えないこと。</p>
+
+    <h3 class="sec" style="font-size:16px;margin-top:36px">font-weight は欧文にしか効かない</h3>
+    <p class="lead">実スタック・100px・欧文文字列での実測。<b>実在するのは 400 / 500 / 700 の 3 段だけ。</b>和文は CJK が等幅なので 9 段すべて 1100px で変わらず、ヒラギノ角ゴ Pro の W3 / W6 という <b>2 面</b>でしか太さが動かない。</p>
+
+    <table class="tbl">
+      <thead><tr><th>指定</th><th>幅（欧文・100px）</th><th>実際に出る太さ</th></tr></thead>
+      <tbody>
+        <tr><td class="num">100 / 200 / 300</td><td class="num">1063.91px</td><td>すべて Light（200）に丸められる</td></tr>
+        <tr class="is-cliff"><td class="num">400</td><td class="num">1118.50px</td><td>Book（@font-face あり・loaded）</td></tr>
+        <tr class="is-cliff"><td class="num">500</td><td class="num">1127.70px</td><td>Medium（@font-face あり・loaded）</td></tr>
+        <tr class="is-cliff"><td class="num">600 / 700</td><td class="num">1138.50px</td><td>600 は 700 に丸められる</td></tr>
+        <tr><td class="num">800 / 900</td><td class="num">1153.11px</td><td><b>合成太字</b>（@font-face に無い）</td></tr>
+      </tbody>
+    </table>
+
+    <div class="wt" style="margin-top:20px">
+      <div class="wt-box"><h4>weight 300（→ Light で出る）</h4><div class="wt-line w300">Handgloves SEI 2026</div></div>
+      <div class="wt-box"><h4>weight 400</h4><div class="wt-line w400">Handgloves SEI 2026</div></div>
+      <div class="wt-box"><h4>weight 500</h4><div class="wt-line w500">Handgloves SEI 2026</div></div>
+      <div class="wt-box"><h4>weight 700</h4><div class="wt-line w700">Handgloves SEI 2026</div></div>
+    </div>
+
+    <h3 class="sec" style="font-size:16px;margin-top:36px">字間は normal。行間は px で書く</h3>
+    <p class="lead"><code>letter-spacing: normal</code> が <b>157/164 要素</b>。宣言されているのは <code>0.011em</code> / <code>0.01em</code> / <code>0</code> / <code>0.05px</code> / <code>-0.08px</code> / <code>-0.164px</code> の 6 つだけで、どれも <b>1px に満たない微調整</b>。負の字間もある。行間は継承させず、<b>要素ごとに自分のサイズに合った px</b> を持つ。</p>
+
+    <div class="type-row"><div class="type-meta"><b>KV</b>48px / 400 / lh 64px（1.33）<br>白・552×64px の実テキスト</div><div style="font-size:48px;font-weight:400;line-height:64px;color:var(--purple)">中期経営計画2028</div></div>
+    <div class="type-row"><div class="type-meta"><b>Section Heading</b>24px / 400 / lh 32px<br>Medium スタック</div><div class="is-medium" style="font-size:24px;font-weight:400;line-height:32px;color:#222222">会社概要・経営理念</div></div>
+    <div class="type-row"><div class="type-meta"><b>Body / CTA</b>16px / 700 / lh 24px（1.50）<br>Medium スタック・18 要素</div><div class="is-medium" style="font-size:16px;font-weight:700;line-height:24px">120年以上の歴史を持つグローバル企業</div></div>
+    <div class="type-row"><div class="type-meta"><b>Lead</b>14px / 400 / lh 22px（1.57）<br>20 要素</div><div style="font-size:14px;line-height:22px">1897年に大阪で創業した住友電工は、環境エネルギー・情報通信・自動車の各分野へ製品を届けています。</div></div>
+    <div class="type-row"><div class="type-meta"><b>Default</b>12px / 400 / lh 16px（1.33）<br><b>80 要素で最多</b></div><div style="font-size:12px;line-height:16px">社内外での当社に関連する様々な行事やトピックスをお届けします</div></div>
+    <div class="type-row"><div class="type-meta"><b>Global Nav</b>12px / 400 / lh 14px（1.17）<br>ls 0.011em（0.121px）・50 要素</div><div style="font-size:12px;line-height:14px;letter-spacing:.011em">研究開発　サステナビリティ　ニュースルーム</div></div>
+    <div class="type-row"><div class="type-meta"><b>Tag</b>10px / 700 / lh 14px（1.40）<br>Medium スタック・18 要素</div><div><span class="btn btn-tag">プレスリリース</span> <span class="btn btn-tag-inv">展示会</span></div></div>
+
+    <p class="note"><b><code>font-feature-settings</code> は CSS 全文で 0 件。</b>ただし実測では効く（40px・約物入りの実文で <code>normal</code> 1130.64px → <code>"palt"</code> <b>1034.05px ＝ −8.5%</b>）。<b>「できるのにやっていない」側</b>なので、足すと既存ページと字送りが別物になる。</p>
+  </div>
+</section>
+
+<section class="section" id="buttons">
+  <div class="eyebrow">03 / COMPONENTS</div>
+  <h2 class="sec">角丸ゼロ・影ゼロ</h2>
+  <p class="lead"><code>border-radius</code> の分布が <b>2 ページとも 0 種</b>、<code>box-shadow</code> も <b>0 種</b>。装飾を一切足さず、面と罫だけで組む。CTA はすべて Medium スタックの weight 700。</p>
+
+  <div class="btn-grid">
+    <a href="#" class="btn btn-primary">詳細はこちら</a>
+    <a href="#" class="btn btn-small">お知らせ一覧</a>
+    <span class="btn btn-tag">プレスリリース</span>
+    <span class="btn btn-tag-inv">展示会</span>
+    <a href="#" class="btn btn-text">用途から製品を探す →</a>
+    <a href="#" class="btn btn-primary is-focus">フォーカス</a>
+  </div>
+
+  <div class="on-purple">
+    <a href="#" class="btn btn-ghost">English</a>
+    <a href="#" class="btn btn-ghost">Japan | JP</a>
+  </div>
+
+  <h3 class="sec" style="font-size:16px;margin-top:36px">下線はグラデーションのハードストップで引く</h3>
+  <p class="lead"><code>border-bottom</code> でも <code>text-decoration</code> でもなく、<b><code>background-image</code> のハードストップ</b>で下線を作る。行の折り返しに追従して各行に下線が付く。<b>白が 1.2px、紫が 1.6px</b> と太さを使い分けている。</p>
+
+  <div class="ul-demo">
+    <a href="#" class="ul-purple">一部のグループ会社のWebサイトの一時停止について</a>
+    <div class="wt-cap" style="font-family:var(--font-mono);font-size:11px;margin-top:10px;color:var(--text)">linear-gradient(rgba(0,0,0,0) calc(100% - 1.6px), rgb(46,0,139) 1.6px) — 6 要素</div>
+    <div class="on-purple-box">
+      <a href="#" class="ul-white">環境エネルギー　情報通信　自動車</a>
+      <div style="font-family:var(--font-mono);font-size:11px;margin-top:10px;color:rgba(255,255,255,.8)">linear-gradient(rgba(0,0,0,0) calc(100% - 1.2px), rgb(255,255,255) 1.2px) — 15 要素</div>
+    </div>
+  </div>
+
+  <h3 class="sec" style="font-size:16px;margin-top:36px">ニュース一覧</h3>
+  <div class="news">
+    <div class="news-item"><span class="news-date">03 December 2026</span><span class="btn btn-tag">プレスリリース</span><a href="#" class="news-title">英国初のHVDC海底ケーブル製造工場の開所式を開催しました</a></div>
+    <div class="news-item"><span class="news-date">30 November 2026</span><span class="btn btn-tag">製品・技術</span><a href="#" class="news-title">超微細孔径PTFE膜でCO₂の効率的な回収・有効利用を実現</a></div>
+    <div class="news-item"><span class="news-date">28 November 2026</span><span class="btn btn-tag">IR</span><a href="#" class="news-title">2026年度中間決算を発表しました</a></div>
+  </div>
+
+  <div class="card-grid" style="margin-top:34px">
+    <a href="#" class="card"><div class="card-img"></div><div class="card-body"><div class="card-title">会社概要</div><div class="card-desc">1897年創業。環境エネルギー・情報通信・自動車の各分野で事業を展開しています。</div></div></a>
+    <a href="#" class="card"><div class="card-img"></div><div class="card-body"><div class="card-title">経営理念・基本思想</div><div class="card-desc">住友の事業精神を受け継ぎ、社会に貢献する企業を目指します。</div></div></a>
+    <a href="#" class="card"><div class="card-img"></div><div class="card-body"><div class="card-title">経営戦略</div><div class="card-desc">中期経営計画2028 のもとで取り組む重点施策をご紹介します。</div></div></a>
+  </div>
+</section>
+
+<section class="section-alt" id="layout">
+  <div class="inner">
+    <div class="eyebrow">04 / LAYOUT</div>
+    <h2 class="sec">1152px と 3 分割グリッド</h2>
+    <p class="lead">コンテナは <b>1152px</b>（16〜18 要素）。カラム比は <code>33.3333%</code>（10〜12 要素）と <code>66.6667%</code>（4〜6 要素）で、3 分割グリッドが基本。<code>gap</code> の実測は 2 ページとも <b>0 種</b>で、余白は <code>margin</code> で作る。</p>
+
+    <div class="layout-demo">
+      <div class="layout-bar" style="width:100%;max-width:1920px">1920px（最外周）</div>
+      <div class="layout-bar" style="width:100%;max-width:1152px">1152px（本文カラム・基準幅）</div>
+      <div class="layout-bar" style="width:100%;max-width:552px">552px（KV のコピー幅・2 カラムの片側）</div>
+    </div>
+    <div class="col-demo"><div>33.3333%</div><div>33.3333%</div><div>33.3333%</div></div>
+  </div>
+</section>
+
+<section class="section" id="responsive">
+  <div class="eyebrow">05 / RESPONSIVE</div>
+  <h2 class="sec">崖は 1 箇所。見出しだけが切り替わる</h2>
+  <p class="lead"><code>html, body</code> は 1920〜320px の全幅で <b>16px 固定</b>。<code>rem</code> も <code>vw</code> も <code>clamp()</code> も使わない。<b>動くのは見出しだけ</b>で、本文は 1px も変わらない。</p>
+
+  <table class="tbl">
+    <thead><tr><th>要素</th><th>≥768px</th><th>≤767px</th><th>比</th></tr></thead>
+    <tbody>
+      <tr><td><code>html</code> / <code>body</code></td><td class="num">16px</td><td class="num">16px</td><td class="num">1.00</td></tr>
+      <tr class="is-cliff"><td><code>h2</code></td><td class="num">48px</td><td class="num">28px</td><td class="num">0.58</td></tr>
+      <tr class="is-cliff"><td><code>h3</code></td><td class="num">24px</td><td class="num">16px</td><td class="num">0.67</td></tr>
+      <tr class="is-cliff"><td><code>h1</code></td><td class="num">16px</td><td class="num">12px</td><td class="num">0.75</td></tr>
+      <tr><td><code>p</code></td><td class="num">12px</td><td class="num">12px</td><td class="num">1.00</td></tr>
+      <tr><td><code>a</code></td><td class="num">16px</td><td class="num">16px</td><td class="num">1.00</td></tr>
+    </tbody>
+  </table>
+
+  <p class="note">10〜12px のタグが多い。<b>モバイルでは 44px の高さを確保すること。</b></p>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">住友電気工業株式会社</div>
+    <div class="footer-cols">
+      <div class="footer-col"><a href="#">企業情報</a><a href="#">トップメッセージ</a><a href="#">存在価値</a><a href="#">コーポレートブランディング</a></div>
+      <div class="footer-col"><a href="#">製品情報</a><a href="#">環境エネルギー</a><a href="#">情報通信</a><a href="#">自動車</a></div>
+      <div class="footer-col"><a href="#">研究開発</a><a href="#">研究開発本部長メッセージ</a><a href="#">研究開発ビジョン</a></div>
+    </div>
+    <div class="footer-copy">© Sumitomo Electric Industries, Ltd.</div>
+  </div>
+</footer>
+
+</body>
+</html>
