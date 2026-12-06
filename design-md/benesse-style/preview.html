@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: ベネッセスタイルケア（Benesse Style Care）</title>
+<style>
+  :root {
+    /* === Colors ===
+       実サイトに CSS Custom Properties は 0 個（:root / html / body とも）。
+       色はすべて実値で書かれている。以下は実測値を変数にまとめたもの。実測 2026-12-06 */
+    --greige:      #bbb5b0;   /* ★面 13/4 要素。セクション見出しの帯。最も目立つ有彩面 */
+    --greige-veil: rgba(129, 120, 115, 0.58);  /* 面 3 要素。写真の上に敷く帯 */
+    --warm-gray:   #817873;   /* 面 3 要素。上の不透明版 */
+    --dark-brown:  #382c25;   /* 面 5 要素 */
+
+    --badge-press: #6189b5;   /* 面 20 要素。プレスリリース */
+    --badge-open:  #d59553;   /* 面 7 要素。オープン情報 */
+    --badge-info:  #8a8a8a;   /* 面 3 要素。お知らせ */
+
+    --text:        #414141;   /* ★文字 165/61 要素。body の color */
+    --text-alt:    #231815;   /* 文字 55 要素。お知らせ一覧。本文の黒が 2 系統ある */
+    --text-sub:    #a0a0a0;   /* 文字 1 要素 */
+    --white:       #ffffff;
+    --bg:          #ffffff;   /* html / body */
+    --page:        #fafbf9;   /* 面 6/2 要素。わずかに緑に振った白 */
+    --header-bg:   #f1f0ee;   /* 面 1 要素 */
+    --footer-bg:   #eae9e7;   /* 面 1 要素 */
+
+    /* === Fonts ===
+       Web フォントを 1 本も読み込まない。@font-face 0 件 / @import 0 件 /
+       フォントファイルのリクエスト 0 件 / document.fonts 0 件。
+       ゴシックも明朝も端末任せ。CDP の実描画書体は h2 が YuMincho、h3/li が
+       Hiragino Kaku Gothic ProN。 */
+    --font-body:   "Hiragino Kaku Gothic ProN", "ヒラギノ角ゴ ProN W3",
+                   Meiryo, "メイリオ", sans-serif;
+    --font-mincho: "游明朝", 'Yu Mincho', YuMincho,
+                   "ヒラギノ明朝 ProN W3", "Hiragino Mincho ProN", serif;
+    --font-mono:   SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Line height / Letter spacing ===
+       ★body の 1 行で、字間と行間が正反対に継承される。
+       letter-spacing: .03em は 18px に対する 0.54px という「絶対値」が降り（144 要素）、
+       line-height: 1.8 は各要素が自分のサイズで再計算する（101 要素）。 */
+    --ls-body:   .03em;   /* body。18px → 0.54px が継承。≤736px は 0.42px */
+    --ls-title:  .1em;    /* 見出し・帯・バッジ */
+    --ls-wide:   .16em;   /* 下層の大見出し・カード見出し */
+    --ls-label:  .25em;   /* SCROLL などのラベル */
+    --ls-lead:   .08em;   /* リード文 */
+    --ls-link:   -.01em;  /* 事業リンク一覧。唯一の負値（設計） */
+
+    --lh-body:  1.8;   /* body。101/33 要素 */
+    --lh-card:  1.5;   /* カードの説明文。41/23 要素 */
+    --lh-list:  1.6;   /* お知らせ一覧。33 要素 */
+    --lh-cat:   1.4;   /* 事業カテゴリ。13/8 要素 */
+    --lh-band:  1.3;   /* セクション見出しの帯。5/4 要素 */
+    --lh-creed: 2.2;   /* 理念文。最も開く。2/3 要素 */
+    --lh-one:   1;     /* ボタン・1 行見出し。70/2 要素 */
+
+    --r-btn:    10px;  /* 採用ボタンだけ */
+    --sh-card:  rgba(0, 0, 0, 0.1) 4px 4px 8px 0;   /* トップに 3 要素だけ */
+
+    --container: 1220px;   /* body の min-width と同じ数字 */
+    --col-main:  920px;    /* 下層の本文カラム */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ルートは 10px。ヘッダーの文字サイズ切替（中/大）で 10px → 11.84px（1.184 倍）になり、
+     rem / em で組まれた全要素が連動する。だから px を直書きしない */
+  html { font-size: 62.5%; background: var(--bg); }
+  html.is-large { font-size: 11.84px; }   /* ★「大」を押した状態 */
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 1.8rem;             /* 18px */
+    font-weight: 400;              /* ★このサイトは 400 しか使わない */
+    line-height: var(--lh-body);   /* 無単位。比率が継承される */
+    letter-spacing: var(--ls-body);/* .03em → 0.54px という絶対値が降りる */
+    -webkit-font-smoothing: antialiased;
+  }
+  @media only screen and (max-width: 736px) {
+    /* 実サイトは rem ではなく em。ルート 10px に対する 1.4em = 14px。
+       .03em の字間が 0.54px → 0.42px へ自動で追従する */
+    body { font-size: 1.4em; }
+  }
+
+  /* HEADER */
+  .header { background: var(--header-bg); }
+  .header-inner { max-width: var(--container); margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; gap: 26px; flex-wrap: wrap; }
+  .logo { display: flex; flex-direction: column; gap: 3px; text-decoration: none; color: var(--text); }
+  .logo .tag { font-size: 1.2rem; line-height: var(--lh-one); letter-spacing: var(--ls-title); }
+  .logo .name { font-size: 2.2rem; line-height: var(--lh-one); letter-spacing: var(--ls-title); }
+  .fsize { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+  .fsize .txt { font-size: 1.3rem; line-height: var(--lh-one); }
+  .fsize .button { width: 32px; height: 32px; border: 1px solid var(--text); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; line-height: var(--lh-one); cursor: pointer; background: var(--white); }
+  .fsize .button.current { background: var(--text); color: var(--white); }
+  .hbtn { border: 1px solid var(--text); background: var(--white); color: var(--text); font-size: 1.6rem; font-weight: 400; line-height: 1.375; letter-spacing: var(--ls-body); padding: 9px 20px; text-decoration: none; border-radius: 0; }
+  .hbtn.is-solid { background: #000000; color: var(--white); border-color: #000000; }
+  .gnav { display: flex; gap: 22px; width: 100%; }
+  .gnav a { font-size: 1.6rem; line-height: var(--lh-body); color: var(--text); text-decoration: none; letter-spacing: var(--ls-body); }
+
+  /* HERO — 実サイトは mv.jpg〜mv5.jpg（1440x1029）の 5 枚スライドで、
+     コピー「その方らしさに、深く寄りそう。」は画像に焼き込まれている。
+     ここでは再現のため実テキストで置いているが、面は要素自身の background-image に持たせる */
+  .hero {
+    background-image:
+      linear-gradient(rgba(0,0,0,.26), rgba(0,0,0,.34)),
+      linear-gradient(128deg, #c8bba8 0%, #ddd2c2 42%, #b9ae9e 100%);
+    background-color: #b3a894;
+    color: var(--white);
+  }
+  .hero-inner { max-width: var(--container); margin: 0 auto; padding: 150px 24px 130px; text-align: center; }
+  .hero h1 {
+    font-size: 4rem; font-weight: 400;
+    letter-spacing: var(--ls-title);
+    line-height: var(--lh-cat);
+  }
+  .hero .scroll {
+    display: inline-block; margin-top: 54px;
+    writing-mode: vertical-rl;              /* ★縦組みはこのラベル 1 つだけ */
+    font-size: 1.2rem; letter-spacing: var(--ls-label); line-height: var(--lh-one);
+  }
+  .hero .cap { font-size: 1.3rem; line-height: var(--lh-body); margin-top: 24px; }
+
+  /* SECTIONS */
+  .section { max-width: var(--container); margin: 0 auto; padding: 72px 24px; }
+  .section-alt { background: var(--page); }
+  .section-alt .inner { max-width: var(--container); margin: 0 auto; padding: 72px 24px; }
+  .mds-56 { font-family: var(--font-mincho); font-size: 5.6rem; font-weight: 400; letter-spacing: var(--ls-title); line-height: var(--lh-cat); margin-bottom: 22px; }
+  .mds-56.is-wide { letter-spacing: var(--ls-wide); }
+  .mds-30 { font-family: var(--font-mincho); font-size: 3rem; font-weight: 400; letter-spacing: var(--ls-title); line-height: var(--lh-band); margin: 34px 0 14px; }
+  .mds-24 { font-family: var(--font-mincho); font-size: 2.4rem; font-weight: 400; letter-spacing: var(--ls-wide); line-height: var(--lh-cat); }
+  .lead { font-size: 2rem; letter-spacing: var(--ls-lead); line-height: var(--lh-card); margin-bottom: 26px; max-width: var(--col-main); }
+  .body-text { font-size: 1.6rem; line-height: var(--lh-body); max-width: var(--col-main); }
+  .creed { font-size: 1.8rem; line-height: var(--lh-creed); letter-spacing: var(--ls-body); max-width: var(--col-main); }
+  .note { font-size: 1.4rem; line-height: var(--lh-body); color: #6b6b6b; margin-top: 20px; max-width: var(--col-main); }
+  code { font-family: var(--font-mono); font-size: 1.2rem; background: var(--page); border: 1px solid #ddd9d4; padding: 1px 5px; letter-spacing: 0; }
+
+  /* BAND */
+  .band { background: var(--greige); color: var(--white); }
+  .band-inner { max-width: var(--container); margin: 0 auto; padding: 22px 24px; display: flex; gap: 32px; flex-wrap: wrap; }
+  .band b { font-size: 1.8rem; font-weight: 400; letter-spacing: var(--ls-title); line-height: var(--lh-card); }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid #ddd9d4; background: var(--white); overflow: hidden; }
+  .swatch-chip { height: 72px; }
+  .swatch-body { padding: 12px; }
+  .swatch-name { font-size: 1.4rem; line-height: var(--lh-list); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 1.1rem; color: #6b6b6b; margin-top: 3px; letter-spacing: 0; }
+  .swatch-use { font-size: 1.2rem; line-height: var(--lh-list); color: #555555; margin-top: 6px; }
+
+  /* TYPOGRAPHY TABLE */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 24px; padding: 18px 0; border-bottom: 1px solid #ddd9d4; align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 1.1rem; color: #6b6b6b; line-height: 1.75; letter-spacing: 0; }
+  .type-meta b { display: block; font-family: var(--font-body); font-size: 1.3rem; color: var(--text); letter-spacing: var(--ls-body); }
+
+  /* DEMO */
+  .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .demo-box { border: 1px solid #ddd9d4; padding: 18px; background: var(--white); }
+  .demo-box h4 { font-size: 1.3rem; color: var(--badge-press); margin-bottom: 10px; line-height: var(--lh-list); letter-spacing: var(--ls-body); }
+  .demo-line { font-size: 2.2rem; line-height: 1.5; white-space: nowrap; overflow-x: auto; }
+  .is-pkna { font-feature-settings: "pkna"; }
+  .is-palt { font-feature-settings: "palt"; }
+  .is-normal { font-feature-settings: normal; }
+  .demo-cap { font-family: var(--font-mono); font-size: 1.1rem; color: #6b6b6b; margin-top: 8px; line-height: 1.7; letter-spacing: 0; }
+  .bad { color: #a2342a; }
+  .good { color: #2f6b3c; }
+
+  /* LETTER SPACING DEMO */
+  .ls-demo p { margin-bottom: 16px; line-height: var(--lh-body); }
+  .ls-13 { font-size: 1.3rem; }
+  .ls-56 { font-family: var(--font-mincho); font-size: 5.6rem; line-height: var(--lh-cat); }
+  .ls-own { letter-spacing: var(--ls-title); }   /* 自分で em を持つと比例する */
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 20px; }
+  .btn { font-family: var(--font-body); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; font-weight: 400; border-radius: 0; }
+  .btn-solid { background: #000000; color: var(--white); border: 1px solid #000000; font-size: 1.6rem; line-height: 1.375; letter-spacing: var(--ls-body); padding: 9px 26px; }
+  .btn-outline { background: var(--white); color: #000000; border: 1px solid #000000; font-size: 1.6rem; line-height: 1.375; letter-spacing: var(--ls-body); padding: 9px 26px; }
+  .btn-line { background: transparent; color: var(--text); border: 1px solid var(--text); font-size: 1.6rem; line-height: var(--lh-one); letter-spacing: var(--ls-body); padding: 13px 26px; }
+  .btn:focus-visible, .btn.is-focus { outline: 2px solid var(--badge-press); outline-offset: 3px; }
+
+  /* 写真の上に置く採用ボタン。面は要素自身の background-image に持たせる */
+  .recruit {
+    background-image:
+      linear-gradient(rgba(0,0,0,.30), rgba(0,0,0,.38)),
+      linear-gradient(120deg, #9aa6b4 0%, #c3cad3 60%, #8f9aa7 100%);
+    background-color: #8c97a4;
+    padding: 44px 24px;
+  }
+  .recruit-inner { max-width: var(--container); margin: 0 auto; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .recruit h3 { font-family: var(--font-mincho); color: var(--white); font-size: 3rem; font-weight: 400; letter-spacing: var(--ls-title); line-height: var(--lh-band); }
+  .btn-recruit { border: 1px solid var(--white); color: var(--white); background: transparent; font-size: 1.5rem; letter-spacing: .08em; line-height: 1.3; padding: 11px 28px; border-radius: var(--r-btn); }
+
+  /* BADGES */
+  .badge { display: inline-block; color: var(--white); font-size: 1.3rem; font-weight: 400; letter-spacing: var(--ls-title); line-height: var(--lh-one); padding: 8px 18px; border-radius: 0; }
+  .badge-press { background: var(--badge-press); }
+  .badge-open  { background: var(--badge-open); }
+  .badge-info  { background: var(--badge-info); }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 26px; }
+  .card { background: var(--white); border-radius: 0; box-shadow: var(--sh-card); padding: 26px 24px 30px; }
+  .card h4 { font-size: 2.2rem; font-weight: 400; letter-spacing: var(--ls-link); line-height: var(--lh-cat); }
+  .card p { font-size: 1.6rem; line-height: var(--lh-card); letter-spacing: .12em; margin-top: 12px; }
+
+  /* NEWS */
+  .news-row { display: grid; grid-template-columns: 130px 150px 1fr; gap: 20px; padding: 18px 0; border-bottom: 1px solid #ddd9d4; align-items: center; }
+  .news-row .date { font-size: 1.4rem; letter-spacing: .15em; line-height: var(--lh-list); color: var(--text-alt); }
+  .news-row .title { font-size: 1.6rem; line-height: var(--lh-list); color: var(--text-alt); text-decoration: none; }
+
+  /* LINK LIST */
+  .link-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 28px; }
+  .link-list a { font-size: 1.7rem; letter-spacing: var(--ls-link); line-height: var(--lh-card); color: var(--text); text-decoration: none; padding: 6px 0; display: block; }
+
+  /* DO / DONT */
+  .dd { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+  .dd ul { list-style: none; }
+  .dd li { font-size: 1.4rem; line-height: 1.9; padding-left: 20px; position: relative; }
+  .dd li::before { position: absolute; left: 0; top: 0; }
+  .dd-do li::before { content: "○"; color: #2f6b3c; }
+  .dd-dont li::before { content: "×"; color: #a2342a; }
+  .dd h3 { font-family: var(--font-mincho); font-size: 2.4rem; font-weight: 400; letter-spacing: var(--ls-title); margin-bottom: 12px; line-height: var(--lh-band); }
+
+  /* FOOTER */
+  .footer { background: var(--footer-bg); margin-top: 40px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; padding: 40px 24px; font-size: 1.3rem; line-height: var(--lh-body); color: #5d5d5d; }
+
+  /* ★分岐は 736/737px の 1 箇所だけ。タブレット帯はデスクトップ扱い */
+  @media only screen and (max-width: 736px) {
+    .hero h1 { font-size: 2.6rem; }
+    .hero-inner { padding: 90px 24px 70px; }
+    .mds-56 { font-size: 2.8rem; }
+    .mds-30 { font-size: 2rem; }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .news-row { grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <span class="tag">その方らしさに、深く寄りそう。</span>
+      <span class="name">ベネッセスタイル ケア</span>
+    </a>
+    <div class="fsize">
+      <span class="txt">文字の大きさ</span>
+      <span class="button current">中</span>
+      <span class="button">大</span>
+    </div>
+    <a class="hbtn is-solid" href="#">オーナー様募集</a>
+    <a class="hbtn" href="#">お問い合わせ</a>
+    <nav class="gnav">
+      <a href="#">TOP</a>
+      <a href="#">わたしたちについて</a>
+      <a href="#">取り組み</a>
+      <a href="#">企業情報</a>
+      <a href="#">採用情報</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>その方らしさに、深く寄りそう。</h1>
+    <p class="cap">実サイトではこのコピーは mv.jpg〜mv5.jpg（1440×1029）の 5 枚に焼き込まれており、DOM に該当テキストは 0 件です。</p>
+    <span class="scroll">SCROLL</span>
+  </div>
+</section>
+
+<div class="band">
+  <div class="band-inner">
+    <b>事業理念</b>
+    <b>行動宣言・行動基準</b>
+    <b>取り組み</b>
+    <b>ピックアップ</b>
+  </div>
+</div>
+
+<section class="section">
+  <h2 class="mds-56">このサイトの核心</h2>
+  <p class="lead">太さを一切使わず、字間だけで階層を作る。</p>
+  <p class="body-text">
+    トップは可視 267 要素すべてが <code>font-weight: 400</code>。下層でようやく 700 が 6 要素出るだけ。
+    代わりに <code>letter-spacing</code> を 12 種類使い、見出しは明朝に替えて 0.16em まで開く。
+    Web フォントは 1 本も読み込まない（<code>@font-face</code> 0 件 / リクエスト 0 件 / <code>document.fonts</code> 0 件）。
+  </p>
+
+  <h3 class="mds-30">Colors</h3>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#bbb5b0"></div><div class="swatch-body"><div class="swatch-name">グレージュ（帯）</div><div class="swatch-hex">#bbb5b0</div><div class="swatch-use">面 13/4 要素。最も目立つ有彩面</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#817873"></div><div class="swatch-body"><div class="swatch-name">ウォームグレー</div><div class="swatch-hex">#817873</div><div class="swatch-use">面 3 要素。写真の上は alpha .58</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#382c25"></div><div class="swatch-body"><div class="swatch-name">ダークブラウン</div><div class="swatch-hex">#382c25</div><div class="swatch-use">面 5 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#6189b5"></div><div class="swatch-body"><div class="swatch-name">プレスリリース</div><div class="swatch-hex">#6189b5</div><div class="swatch-use">面 20 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#d59553"></div><div class="swatch-body"><div class="swatch-name">オープン情報</div><div class="swatch-hex">#d59553</div><div class="swatch-use">面 7 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#8a8a8a"></div><div class="swatch-body"><div class="swatch-name">お知らせ</div><div class="swatch-hex">#8a8a8a</div><div class="swatch-use">面 3 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#414141"></div><div class="swatch-body"><div class="swatch-name">本文</div><div class="swatch-hex">#414141</div><div class="swatch-use">文字 165/61 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#231815"></div><div class="swatch-body"><div class="swatch-name">本文（もう 1 系統）</div><div class="swatch-hex">#231815</div><div class="swatch-use">文字 55 要素。お知らせ一覧</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#fafbf9"></div><div class="swatch-body"><div class="swatch-name">ページ地</div><div class="swatch-hex">#fafbf9</div><div class="swatch-use">面 6/2 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f1f0ee"></div><div class="swatch-body"><div class="swatch-name">ヘッダー面</div><div class="swatch-hex">#f1f0ee</div><div class="swatch-use">面 1 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#eae9e7"></div><div class="swatch-body"><div class="swatch-name">フッター面</div><div class="swatch-hex">#eae9e7</div><div class="swatch-use">面 1 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#a0a0a0"></div><div class="swatch-body"><div class="swatch-name">補足</div><div class="swatch-hex">#a0a0a0</div><div class="swatch-use">文字 1 要素</div></div></div>
+  </div>
+  <p class="note"><strong>本文の黒が 2 系統ある。</strong><code>body</code> の <code>#414141</code> と、お知らせ一覧の <code>#231815</code>。どちらも実装されている。</p>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds-56">Typography</h2>
+    <div class="type-row"><div class="type-meta"><b>セクション見出し</b>56px / 游明朝 / ls .1em</div><div class="mds-56" style="margin:0">事業紹介</div></div>
+    <div class="type-row"><div class="type-meta"><b>下層の大見出し</b>56px / 游明朝 / ls .16em</div><div class="mds-56 is-wide" style="margin:0">事業理念</div></div>
+    <div class="type-row"><div class="type-meta"><b>小見出し</b>30px / 游明朝 / ls .1em</div><div class="mds-30" style="margin:0">重要なお知らせ</div></div>
+    <div class="type-row"><div class="type-meta"><b>カード見出し</b>24px / 游明朝 / ls .16em</div><div class="mds-24">介護事業理念</div></div>
+    <div class="type-row"><div class="type-meta"><b>事業カテゴリ</b>22px / ヒラギノ / ls −.01em</div><div style="font-size:2.2rem;letter-spacing:-.01em;line-height:1.4">入居型介護サービス・高齢者住宅</div></div>
+    <div class="type-row"><div class="type-meta"><b>リード文</b>20px / ls .08em / lh 1.5</div><div class="lead" style="margin:0">その方らしさに寄りそうケアを、全国の現場で実践しています。</div></div>
+    <div class="type-row"><div class="type-meta"><b>標準本文</b>16px / lh 1.8 / ls 0.54px<br>最多 100/17 要素</div><div class="body-text" style="max-width:none">全国350施設以上の有料老人ホームやサービス付き高齢者向け住宅を運営し、住み慣れた地域でいつまでも暮らしていただくための在宅サービスも提供しています。</div></div>
+    <div class="type-row"><div class="type-meta"><b>リンク一覧</b>17px / ls −.01em</div><div><a href="#" style="font-size:1.7rem;letter-spacing:-.01em;color:#414141">入居型介護サービス高齢者住宅事業</a></div></div>
+    <div class="type-row"><div class="type-meta"><b>日付・バッジ</b>14 / 13px / ls .15em・.1em</div><div><span class="badge badge-press">プレスリリース</span></div></div>
+    <div class="type-row"><div class="type-meta"><b>理念文</b>18px / lh 2.2</div><div class="creed">「自分や自分の家族がしてもらいたいサービスを提供する」という理念のもと、お客様と従業員の双方にとってよい場をつくります。</div></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="mds-56">字間は絶対値、行間は比率</h2>
+  <p class="body-text">
+    <code>body</code> の同じ 1 行の中で、継承のしかたが正反対になる。
+    <code>letter-spacing: .03em</code> は 18px に対する <strong>0.54px という絶対値</strong>が全子孫に降りる（144 要素）。
+    一方 <code>line-height: 1.8</code> は<strong>各要素が自分のサイズで再計算</strong>する（101 要素）。
+  </p>
+  <div class="ls-demo" style="margin-top:22px">
+    <p class="ls-13">13px のバッジ — 継承した 0.54px は 0.042em 相当なので、しっかり効いて見える</p>
+    <p class="ls-56">56px の見出し — 同じ 0.54px は 0.0096em 相当で、ほぼ消える</p>
+    <p class="ls-56 ls-own">56px ＋ 自分で .1em を宣言 — これが実サイトの見出し（5.6px）</p>
+  </div>
+  <p class="note"><code>line-height</code> を px で書いたり、<code>letter-spacing</code> を各要素に <code>em</code> で配り直したりすると、どちらも別物になる。</p>
+
+  <h3 class="mds-30">OpenType は palt ではなく pkna</h3>
+  <div class="demo-grid">
+    <div class="demo-box">
+      <h4>normal（本文の既定）</h4>
+      <div class="demo-line is-normal">その方らしさに、深く寄りそう。「介護」</div>
+      <p class="demo-cap">実測 1131.38px</p>
+    </div>
+    <div class="demo-box">
+      <h4>"pkna"（実装されているのはこちら）</h4>
+      <div class="demo-line is-pkna">その方らしさに、深く寄りそう。「介護」</div>
+      <p class="demo-cap"><span class="good">1095.13px（−3.2%）。仮名だけをプロポーショナル幅にする</span></p>
+    </div>
+    <div class="demo-box">
+      <h4>"palt"（使っていない）</h4>
+      <div class="demo-line is-palt">その方らしさに、深く寄りそう。「介護」</div>
+      <p class="demo-cap"><span class="bad">1034.77px（−8.5%）。差し替えると詰まりすぎて別物になる</span></p>
+    </div>
+  </div>
+  <p class="note">CSS 全文に <code>font-feature-settings: "pkna"</code> が 29 hits。実際に描画されるのは下層の <code>h1.low-title</code>（56px）。</p>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds-56">Buttons</h2>
+    <div class="btn-grid">
+      <a class="btn btn-solid" href="#">オーナー様募集</a>
+      <a class="btn btn-outline" href="#">お問い合わせ</a>
+      <a class="btn btn-line" href="#">一覧を見る</a>
+      <a class="btn btn-outline is-focus" href="#">フォーカス状態</a>
+    </div>
+    <p class="note"><strong>角は丸めない</strong>（<code>border-radius: 0</code> が既定）。<code>font-weight</code> も 400 のまま。</p>
+
+    <h3 class="mds-30">Badges</h3>
+    <div class="btn-grid">
+      <span class="badge badge-press">プレスリリース</span>
+      <span class="badge badge-open">オープン情報</span>
+      <span class="badge badge-info">お知らせ</span>
+    </div>
+
+    <h3 class="mds-30">News</h3>
+    <div class="news-row"><span class="date">2026.12.01</span><span><span class="badge badge-open">オープン情報</span></span><a class="title" href="#">2026年12月オープン予定のホームのご案内</a></div>
+    <div class="news-row"><span class="date">2026.11.19</span><span><span class="badge badge-press">プレスリリース</span></span><a class="title" href="#">介護現場の実践知を言語化する取り組みを拡大します</a></div>
+    <div class="news-row"><span class="date">2026.11.01</span><span><span class="badge badge-info">お知らせ</span></span><a class="title" href="#">年末年始のお問い合わせ受付について</a></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="mds-56">Cards</h2>
+  <div class="card-grid">
+    <div class="card">
+      <h4>入居型介護サービス・高齢者住宅</h4>
+      <p>全国350施設以上の有料老人ホームやサービス付き高齢者向け住宅を運営しています。</p>
+    </div>
+    <div class="card">
+      <h4>在宅介護</h4>
+      <p>住み慣れた地域でいつまでも暮らしていただくために、訪問と通所の両面で支えます。</p>
+    </div>
+    <div class="card">
+      <h4>介護資格講座</h4>
+      <p>介護分野での人財育成を目指して「介護職員初任者研修」などを開講しています。</p>
+    </div>
+  </div>
+  <p class="note">影はトップに 1 種・3 要素だけ（<code>rgba(0,0,0,.1) 4px 4px 8px</code>）。下層は 0 種。</p>
+
+  <h3 class="mds-30">リンク一覧</h3>
+  <div class="link-list">
+    <a href="#">入居型介護サービス高齢者住宅事業</a>
+    <a href="#">在宅介護事業</a>
+    <a href="#">介護事業者向けeラーニング</a>
+    <a href="#">保育・学童事業</a>
+    <a href="#">研修・人財育成</a>
+    <a href="#">シニア・介護研究所</a>
+  </div>
+</section>
+
+<div class="recruit">
+  <div class="recruit-inner">
+    <h3>採用情報</h3>
+    <a class="btn btn-recruit" href="#">中途採用</a>
+    <a class="btn btn-recruit" href="#">新卒採用</a>
+  </div>
+</div>
+
+<section class="section">
+  <h2 class="mds-56">Do's and Don'ts</h2>
+  <div class="dd">
+    <div class="dd-do">
+      <h3>Do</h3>
+      <ul>
+        <li><code>font-weight</code> は 400 だけ使う</li>
+        <li>見出しは游明朝に替える（56 / 30 / 24px の 3 段）</li>
+        <li><code>letter-spacing</code> を body に <code>.03em</code> で 1 回だけ書く</li>
+        <li>見出しの字間は em で各要素に（.1em / .16em）</li>
+        <li><code>line-height</code> は無単位（body 1.8、理念文 2.2）</li>
+        <li>OpenType は <code>"pkna"</code>（仮名だけ）</li>
+        <li>角を丸めない</li>
+        <li>サイズはすべて rem / em（文字サイズ切替が連動する）</li>
+      </ul>
+    </div>
+    <div class="dd-dont">
+      <h3>Don't</h3>
+      <ul>
+        <li><code>font-weight: 700</code> を見出しに使わない</li>
+        <li><code>"palt"</code> に差し替えない（−3.2% が −8.5% になる）</li>
+        <li><code>line-height</code> を px で書かない</li>
+        <li><code>letter-spacing</code> を各要素に <code>.03em</code> で配り直さない</li>
+        <li><code>font-size</code> を px で直書きしない（文字サイズ切替から取り残される）</li>
+        <li>ヒーローのコピーを Web フォントで組まない（実サイトは画像）</li>
+        <li>Web フォントを読み込まない</li>
+        <li>影を足さない</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    Design System Preview — ベネッセスタイルケア（Benesse Style Care）／実測 2026-12-06 ／ 対象 https://www.benesse-style-care.co.jp/, /about/<br>
+    このページは DESIGN.md の値を確認するための再現サンプルで、ベネッセスタイルケア公式のものではありません。
+  </div>
+</footer>
+
+</body>
+</html>

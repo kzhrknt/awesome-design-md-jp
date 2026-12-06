@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: ALSOK（綜合警備保障）</title>
+<style>
+  :root {
+    /* === Colors ===
+       実サイトの :root にある自社トークンは 0 個。CSS 全文の CSS 変数 271 個は
+       すべて marsflag（サイト内検索）と ReadSpeaker（読み上げ）由来で、
+       サイト本体の色は全部が実値で書かれている。以下は実測値を変数にまとめたもの。
+       実測 2026-12-06 */
+    --blue-face:  #1d50a2;   /* ★面 10/6 要素。最も使われる青 */
+    --blue-badge: #212c7f;   /* 面 5/4 要素。ニュースリリースのバッジ */
+    --blue-dark:  #173d7c;   /* 面 2 要素 ＋ 下層 h1 の文字色 */
+    --blue-deep:  #0a3290;   /* 面 1 要素。ご利用中のお客様 */
+    --blue-light: #4c98e3;   /* 面 1 要素。お知らせのバッジ */
+    --yellow:     #feef00;   /* ★面 5 要素。手順の番号（丸）。ロゴのイエロー */
+
+    --orange:     #d54200;   /* 面 2 ＋ 文字 2 要素。資料請求の CTA */
+    --orange-vivid: #fa6400; /* 面 1 要素。右端に固定された「すぐに相談したい」 */
+    --brown:      #bf5c2b;   /* 面 2 要素。フロート（個人） */
+    --slate:      #5f718e;   /* 面 2 要素。フロート（法人） */
+
+    --text:       #333333;   /* ★文字 147/136 要素。本文はほぼこれ 1 色 */
+    --text-sub:   #666666;   /* 文字 1 要素 */
+    --white:      #ffffff;
+    --bg:         #ffffff;   /* body */
+    --panel:      #f1f3f5;   /* 面 3/4 要素。個人タブのパネル */
+    --panel-alt:  #d7dee4;   /* 面 1 要素。法人タブのパネル */
+    --panel-pale: #f6f9fa;   /* 面 1 要素 */
+    --rule:       #e5e5e5;   /* 罫。影の色としても使う */
+
+    /* 下層の会社情報ナビだけグラデーション */
+    --grad-nav: linear-gradient(to right, #0194d8, #0850a1);
+
+    /* === Fonts ===
+       Web フォントを 1 本も読み込まない。@font-face は 2 件だけで、
+       どちらも base64 のアイコン（hl-icons）と読み上げウィジェット（Open Sans webReader）。
+       フォントファイルのリクエストは 0 件。
+       ★このスタックに Medium が 1 つも無い。游ゴシック体 / YuGothic / 游ゴシック /
+       "Yu Gothic" はすべて Regular を指す名前で、"游ゴシック Medium" が入っていない。
+       そのため font-weight: 500 は Regular で描画される
+       （実測・欧文 40px: 100〜500 → 595.61px / 600〜900 → 627.38px の 2 面だけ）。 */
+    --font-body: 游ゴシック体, YuGothic, 游ゴシック, "Yu Gothic",
+                 "ヒラギノ角ゴ Pro", "Hiragino Kaku Gothic Pro",
+                 メイリオ, Meiryo, Osaka, Arial,
+                 "ＭＳ Ｐゴシック", "MS PGothic", sans-serif;
+    /* 欧文見出し（Pick Up / News / About Us・可視 6 要素）。
+       実サイトは font-family: Arial, Helvetica, "sans-serif" と generic をクォートしており、
+       受け皿が死ぬ。ここでは正しく書いている。 */
+    --font-en:   Arial, Helvetica, sans-serif;
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Line height / Letter spacing ===
+       body に無単位の 1.6 を書いて比率を継承させる（可視 118/127 要素）。
+       letter-spacing は normal のまま（可視 165/173 要素）。
+       CSS 全文の letter-spacing 宣言は 3 件しかない。 */
+    --lh-body:  1.6;
+    --lh-card:  1.1;
+    --lh-cta:   1.2;
+    --lh-float: 1.4;
+
+    /* 負の字間はフローティングボタンだけ。組版の設計ではなく幅合わせ */
+    --ls-float: -0.6px;
+    --ls-cta:   -1px;
+
+    /* === Radius ===
+       実サイトはピル型を 9999px / 500px / 99px の 3 通りで書いている。
+       ここでは 9999px に統一した（DESIGN.md の Don't に従う）。 */
+    --r-pill:  9999px;
+    --r-card:  10px;   /* カード外側 */
+    --r-in:    20px;   /* カード内側の見出し。外側より大きい（実サイトのまま） */
+    --r-sm:    8px;
+
+    /* === Shadow ===
+       主役は「ぼかし 0」。面をずらして重ねた見た目になる */
+    --sh-card:  rgba(0, 0, 0, 0.1) 0 3px 0 0;     /* 11 要素 */
+    --sh-cta:   rgba(0, 0, 0, 0.2) 3px 6px 0 0;   /* 3 要素 */
+    --sh-gray:  rgb(229, 229, 229) 0 3px 0 0;     /* 1 要素 */
+    --sh-float: rgba(0, 0, 0, 0.1) 0 0 20px 0;    /* 1 要素。唯一のぼかし影 */
+
+    --container: 1264px;   /* body の min-width と同じ数字 */
+    --wide:      1664px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ルートは 10px 固定。1920〜320px の 38 幅で 1px も動かない */
+  html { font-size: 62.5%; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 1.6rem;          /* 16px */
+    font-weight: 500;           /* ← 実サイトのまま。游ゴシックでは Regular で出る */
+    line-height: var(--lh-body);
+    letter-spacing: normal;     /* 字間は触らない */
+    word-break: normal;
+    -webkit-font-smoothing: antialiased;
+  }
+  @media only screen and (max-width: 767px) {
+    /* 実サイトはここで font-weight も 400 に落とすが、500 と 400 は同じ面に落ちるので
+       字面は 1px も変わらない。DESIGN.md の Don't 参照 */
+    body { font-size: 1.4rem; font-weight: 400; }
+  }
+
+  /* HEADER */
+  .header { border-bottom: 1px solid var(--rule); background: var(--bg); }
+  .header-inner { max-width: var(--wide); margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+  .logo-mark { width: 34px; height: 24px; background: var(--yellow); clip-path: polygon(0 0, 100% 0, 72% 100%, 0 100%); }
+  .logo-text { font-size: 2.4rem; font-weight: 700; line-height: 1; color: var(--blue-face); }
+  .gnav { display: flex; gap: 26px; margin-left: auto; flex-wrap: wrap; }
+  .gnav a { font-size: 1.7rem; font-weight: 700; line-height: 1.6; color: var(--text); text-decoration: none; }
+  .header-cta {
+    background: var(--blue-deep); color: var(--white);
+    font-size: 1.6rem; font-weight: 500; line-height: var(--lh-body);
+    padding: 9px 22px; border-radius: 99px; text-decoration: none;
+  }
+
+  /* HERO — 実サイトはモーションロゴの <video>（1440x345）。
+     ここでは面そのものに background-image を持たせて代役にしている
+     （絶対配置の兄弟要素にしない。lint が祖先しか遡らないため） */
+  .hero {
+    background-image:
+      linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.34)),
+      linear-gradient(118deg, #0a3290 0%, #1d50a2 46%, #173d7c 100%);
+    background-color: #123a7d;
+    color: var(--white);
+  }
+  .hero-inner { max-width: var(--wide); margin: 0 auto; padding: 72px 24px 80px; }
+  .hero h1 { font-size: 3.9rem; font-weight: 700; line-height: 1.3; }
+  .hero .en { font-family: var(--font-en); font-size: 3.8rem; font-weight: 700; line-height: 1; margin-top: 10px; color: var(--yellow); }
+  .hero p { font-size: 1.5rem; line-height: var(--lh-body); margin-top: 20px; max-width: 620px; }
+
+  /* NOTICE BAND */
+  .notice { border-bottom: 1px solid var(--rule); }
+  .notice-inner { max-width: var(--container); margin: 0 auto; padding: 16px 24px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .notice .tag { background: var(--blue-badge); color: var(--white); font-size: 1.2rem; font-weight: 700; line-height: var(--lh-card); padding: 7px 18px; }
+  .notice a { font-size: 1.9rem; font-weight: 400; color: var(--text); line-height: var(--lh-body); }
+
+  /* SECTIONS */
+  .section { max-width: var(--container); margin: 0 auto; padding: 56px 24px; }
+  .section-alt { background: var(--panel); }
+  .section-alt .inner { max-width: var(--container); margin: 0 auto; padding: 56px 24px; }
+  .eyebrow { font-family: var(--font-en); font-size: 3.8rem; font-weight: 500; line-height: 1.1; color: var(--blue-dark); }
+  h2.mds { font-size: 2.6rem; font-weight: 500; line-height: var(--lh-card); margin: 8px 0 16px; }
+  h3.mds { font-size: 2rem; font-weight: 500; line-height: var(--lh-cta); margin: 26px 0 10px; }
+  .lead { font-size: 1.5rem; line-height: var(--lh-body); margin-bottom: 28px; max-width: 860px; }
+  .note { font-size: 1.4rem; line-height: var(--lh-body); color: var(--text-sub); margin-top: 18px; max-width: 860px; }
+  code { font-family: var(--font-mono); font-size: 1.2rem; background: var(--panel); border: 1px solid var(--rule); padding: 1px 5px; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid var(--rule); background: var(--bg); overflow: hidden; }
+  .swatch-chip { height: 72px; }
+  .swatch-body { padding: 12px; }
+  .swatch-name { font-size: 1.4rem; font-weight: 700; line-height: var(--lh-body); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 1.1rem; color: #555555; margin-top: 3px; }
+  .swatch-use { font-size: 1.2rem; line-height: var(--lh-body); color: #444444; margin-top: 6px; }
+
+  /* TYPOGRAPHY TABLE */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 24px; padding: 16px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 1.1rem; color: #555555; line-height: 1.75; }
+  .type-meta b { display: block; font-family: var(--font-body); font-size: 1.3rem; font-weight: 700; color: var(--text); }
+
+  /* DEMO */
+  .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .demo-box { border: 1px solid var(--rule); padding: 18px; background: var(--bg); }
+  .demo-box h4 { font-size: 1.3rem; font-weight: 700; color: var(--blue-face); margin-bottom: 10px; }
+  .demo-line { font-size: 2.2rem; line-height: 1.5; white-space: nowrap; overflow-x: auto; }
+  .is-palt { font-feature-settings: "palt"; }
+  .is-normal { font-feature-settings: normal; }
+  .w400 { font-weight: 400; }
+  .w500 { font-weight: 500; }
+  .w700 { font-weight: 700; }
+  .demo-cap { font-family: var(--font-mono); font-size: 1.1rem; color: #555555; margin-top: 8px; line-height: 1.7; }
+  .bad { color: #b3200c; font-weight: 700; }
+  .good { color: #0b6b32; font-weight: 700; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 20px; }
+  .btn { font-family: var(--font-body); cursor: pointer; border: 0; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .btn-primary {
+    background: var(--orange); color: var(--white);
+    font-size: 1.6rem; font-weight: 500; line-height: var(--lh-body);
+    padding: 15px 38px; border-radius: var(--r-pill);
+    box-shadow: var(--sh-cta);                 /* ★ぼかし 0 */
+  }
+  .btn-outline {
+    background: var(--white); color: var(--text);
+    font-size: 1.6rem; font-weight: 500; line-height: var(--lh-body);
+    padding: 13px 34px; border: 1px solid var(--rule); border-radius: var(--r-pill);
+    box-shadow: var(--sh-gray);
+  }
+  .btn-blue {
+    background: var(--blue-face); color: var(--white);
+    font-size: 1.8rem; font-weight: 500; line-height: 1.2;
+    padding: 14px 34px; border-radius: var(--r-pill);
+  }
+  .btn-float {
+    background: var(--brown); color: var(--white);
+    font-size: 1rem; font-weight: 500; line-height: var(--lh-float);
+    letter-spacing: var(--ls-float);           /* −0.6px。幅合わせの詰め */
+    padding: 12px 10px; width: 86px; text-align: center;
+    box-shadow: var(--sh-float);               /* 唯一のぼかし影 */
+    flex-direction: column; gap: 4px;
+  }
+  .btn-float.is-corp { background: var(--slate); }
+  .btn-float.is-urgent { background: var(--orange-vivid); letter-spacing: -0.75px; }
+  .btn:focus-visible, .btn.is-focus { outline: 2px solid var(--blue-face); outline-offset: 2px; }
+
+  /* BADGES */
+  .badge {
+    display: inline-block; color: var(--white);
+    font-size: 1.2rem; font-weight: 700; line-height: var(--lh-card);
+    padding: 7px 18px; border-radius: 0;
+  }
+  .badge-news { background: var(--blue-badge); }
+  .badge-info { background: var(--blue-light); }
+  .badge-person { background: #9d4002; }
+  .badge-corp { background: #495363; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
+  .card {
+    background-image:
+      linear-gradient(rgba(255,255,255,.72), rgba(255,255,255,.72)),
+      linear-gradient(140deg, #8aa8cf 0%, #c9d6e6 100%);
+    border-radius: var(--r-card);
+    box-shadow: var(--sh-card);               /* ★ぼかし 0 */
+    padding: 24px 22px 28px;
+  }
+  .card .cap {
+    display: inline-block; background: var(--white);
+    border-radius: var(--r-in);               /* 外側 10px・内側 20px で逆転 */
+    font-size: 1.8rem; font-weight: 500; line-height: var(--lh-cta);
+    padding: 8px 18px; margin-bottom: 14px;
+  }
+  .card h4 { font-size: 2.6rem; font-weight: 500; line-height: var(--lh-card); }
+  .card p { font-size: 1.5rem; line-height: var(--lh-body); margin-top: 10px; }
+
+  /* STEPS */
+  .steps { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 12px; }
+  .step { display: flex; align-items: center; gap: 12px; }
+  .step .num { width: 44px; height: 44px; border-radius: 50%; background: var(--yellow); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 700; color: var(--text); }
+  .step span { font-size: 1.5rem; line-height: var(--lh-body); }
+
+  /* SHADOW DEMO — 低彩度どうしを避けるため、面は白・地はグレーで差を出す */
+  .sh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 24px; }
+  .sh-box { background: var(--white); border: 1px solid var(--rule); padding: 20px; font-size: 1.3rem; line-height: var(--lh-body); }
+  .sh-1 { box-shadow: var(--sh-card); }
+  .sh-2 { box-shadow: var(--sh-cta); }
+  .sh-3 { box-shadow: var(--sh-float); }
+
+  /* NAV GRADIENT */
+  .subnav { background: var(--grad-nav); }
+  .subnav-inner { max-width: var(--container); margin: 0 auto; padding: 16px 24px; display: flex; gap: 26px; flex-wrap: wrap; }
+  .subnav a { color: var(--white); font-size: 1.6rem; font-weight: 500; line-height: 2; text-decoration: none; }
+
+  /* DO / DONT */
+  .dd { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+  .dd ul { list-style: none; }
+  .dd li { font-size: 1.4rem; line-height: 1.8; padding-left: 20px; position: relative; }
+  .dd li::before { position: absolute; left: 0; top: 0; }
+  .dd-do li::before { content: "○"; color: #0b6b32; }
+  .dd-dont li::before { content: "×"; color: #b3200c; }
+  .dd h3 { font-size: 1.8rem; font-weight: 700; margin-bottom: 10px; }
+
+  /* FOOTER */
+  .footer { background: var(--panel); margin-top: 40px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; padding: 36px 24px; font-size: 1.2rem; line-height: var(--lh-body); color: var(--text-sub); }
+
+  @media (max-width: 767px) {
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .hero h1 { font-size: 2.6rem; }
+    .hero .en { font-size: 2.6rem; }
+    .eyebrow { font-size: 2.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <span class="logo-mark"></span>
+      <span class="logo-text">ALSOK</span>
+    </a>
+    <nav class="gnav">
+      <a href="#">個人のお客様</a>
+      <a href="#">法人のお客様</a>
+      <a href="#">会社情報</a>
+      <a href="#">株主・投資家情報</a>
+      <a href="#">採用情報</a>
+    </nav>
+    <a class="header-cta" href="#">ご利用中のお客様</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>あなたの安全に、いつも寄りそう。</h1>
+    <p class="en">ALWAYS SECURITY</p>
+    <p>ホームセキュリティから法人向けの警備まで、24時間365日の体制でお守りします。この面は実サイトではモーションロゴの動画（1440×345）です。</p>
+  </div>
+</section>
+
+<div class="notice">
+  <div class="notice-inner">
+    <span class="tag">お知らせ</span>
+    <a href="#">当社社員を騙る不審な訪問者にご注意ください</a>
+  </div>
+</div>
+
+<section class="section">
+  <p class="eyebrow">About Us</p>
+  <h2 class="mds">このサイトの核心</h2>
+  <p class="lead">
+    Web フォントを 1 本も読み込まず、游ゴシックに 3 段のウェイトを当てて階層を作る。字間は <code>normal</code> のまま触らず、面の色とぼかし 0 のハードシャドウで押し出す。
+    ただし <strong>スタックに Medium が 1 つも無い</strong>ので、<code>font-weight: 500</code> は Regular で描画される。
+  </p>
+
+  <h3 class="mds">Colors</h3>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#1d50a2"></div><div class="swatch-body"><div class="swatch-name">ALSOK ブルー（面）</div><div class="swatch-hex">#1d50a2</div><div class="swatch-use">面 10/6 要素。最も使われる青</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#212c7f"></div><div class="swatch-body"><div class="swatch-name">ネイビー（バッジ）</div><div class="swatch-hex">#212c7f</div><div class="swatch-use">面 5/4 要素。ニュースリリース</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#173d7c"></div><div class="swatch-body"><div class="swatch-name">ダークブルー</div><div class="swatch-hex">#173d7c</div><div class="swatch-use">面 2 ＋ 下層 h1 の文字色</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#0a3290"></div><div class="swatch-body"><div class="swatch-name">ディープブルー</div><div class="swatch-hex">#0a3290</div><div class="swatch-use">面 1 要素。ヘッダー CTA</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#4c98e3"></div><div class="swatch-body"><div class="swatch-name">ライトブルー</div><div class="swatch-hex">#4c98e3</div><div class="swatch-use">面 1 要素。お知らせ</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#feef00"></div><div class="swatch-body"><div class="swatch-name">ALSOK イエロー</div><div class="swatch-hex">#feef00</div><div class="swatch-use">面 5 要素。手順の番号</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#d54200"></div><div class="swatch-body"><div class="swatch-name">オレンジ（CTA）</div><div class="swatch-hex">#d54200</div><div class="swatch-use">面 2 ＋ 文字 2 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#fa6400"></div><div class="swatch-body"><div class="swatch-name">ビビッドオレンジ</div><div class="swatch-hex">#fa6400</div><div class="swatch-use">面 1 要素。フロート</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#bf5c2b"></div><div class="swatch-body"><div class="swatch-name">ブラウン</div><div class="swatch-hex">#bf5c2b</div><div class="swatch-use">面 2 要素。フロート（個人）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#5f718e"></div><div class="swatch-body"><div class="swatch-name">スレート</div><div class="swatch-hex">#5f718e</div><div class="swatch-use">面 2 要素。フロート（法人）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#333333"></div><div class="swatch-body"><div class="swatch-name">本文</div><div class="swatch-hex">#333333</div><div class="swatch-use">文字 147/136 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f1f3f5"></div><div class="swatch-body"><div class="swatch-name">面（薄グレー）</div><div class="swatch-hex">#f1f3f5</div><div class="swatch-use">面 3/4 要素。個人タブ</div></div></div>
+  </div>
+  <p class="note">
+    <strong>青が 5 種類ある。</strong>どれも実装されており、用途も重なっている（面・バッジ・CTA）。実サイトには CSS Custom Properties が 1 つも無く、色は全部が実値で書かれている。再現するときは役割ごとに 2〜3 色に整理するのが正しい。
+  </p>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds">Typography</h2>
+    <div class="type-row"><div class="type-meta"><b>下層 h1</b>45px / 500 / lh 1.3</div><div style="font-size:4.5rem;font-weight:500;line-height:1.3">会社情報</div></div>
+    <div class="type-row"><div class="type-meta"><b>欧文セクション見出し</b>39px / 500 / Arial</div><div class="eyebrow">Pick Up</div></div>
+    <div class="type-row"><div class="type-meta"><b>カード見出し</b>26px / 500 / lh 1.1</div><div style="font-size:2.6rem;font-weight:500;line-height:1.1">ホームセキュリティ</div></div>
+    <div class="type-row"><div class="type-meta"><b>CTA（大）</b>20px / 500 / lh 1.2</div><div style="font-size:2rem;font-weight:500;line-height:1.2">ホームセキュリティのお問合せ・資料請求</div></div>
+    <div class="type-row"><div class="type-meta"><b>誘導カード見出し</b>18px / 500 / lh 1.2</div><div style="font-size:1.8rem;font-weight:500;line-height:1.2">ご自宅の防犯をご検討の方</div></div>
+    <div class="type-row"><div class="type-meta"><b>グローバルナビ</b>17px / 700 / lh 1.6</div><div style="font-size:1.7rem;font-weight:700">個人のお客様</div></div>
+    <div class="type-row"><div class="type-meta"><b>本文・リンク一覧</b>15px / 500 / lh 1.6<br>最多 45 要素</div><div style="font-size:1.5rem;font-weight:500">新築一戸建て・一軒家向けのホームセキュリティをご案内します。ご予算やお住まいの形に合わせてお選びいただけます。</div></div>
+    <div class="type-row"><div class="type-meta"><b>バッジ・日付</b>12px / 700 / lh 1.1</div><div style="font-size:1.2rem;font-weight:700">2026.12.06</div></div>
+    <div class="type-row"><div class="type-meta"><b>フロートボタン</b>10px / 500 / ls −0.6px</div><div style="font-size:1rem;font-weight:500;letter-spacing:-0.6px">24時間365日対応</div></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="mds">ウェイトは 3 段書かれているが、出るのは 2 段</h2>
+  <p class="lead">スタックに <code>"游ゴシック Medium"</code> / <code>"Yu Gothic Medium"</code> が入っていないため、<strong>100〜500 はすべて Regular、600〜900 はすべて Bold</strong> に落ちる（実測・欧文 40px: 595.61px / 627.38px の 2 面）。</p>
+  <div class="demo-grid">
+    <div class="demo-box">
+      <h4>font-weight: 400</h4>
+      <div class="demo-line w400">安全をデザインする Security 2026</div>
+      <p class="demo-cap">実測 595.61px</p>
+    </div>
+    <div class="demo-box">
+      <h4>font-weight: 500（実サイトの body）</h4>
+      <div class="demo-line w500">安全をデザインする Security 2026</div>
+      <p class="demo-cap"><span class="bad">400 と完全に同じ 595.61px。</span>中太にはならない</p>
+    </div>
+    <div class="demo-box">
+      <h4>font-weight: 700</h4>
+      <div class="demo-line w700">安全をデザインする Security 2026</div>
+      <p class="demo-cap"><span class="good">627.38px。ここだけ本当に太くなる</span></p>
+    </div>
+  </div>
+  <p class="note">中間の太さが要るなら、スタックに <code>"游ゴシック Medium", "Yu Gothic Medium"</code> を Regular より<strong>前</strong>に足す。足さないなら 500 は書かず 400 に統一するほうが正直。</p>
+
+  <h3 class="mds">palt は「効くのに使っていない」</h3>
+  <div class="demo-grid">
+    <div class="demo-box">
+      <h4>実サイト（font-feature-settings の宣言 0 件）</h4>
+      <div class="demo-line is-normal">安全の未来を、オンリーワンの技術で。「品質」</div>
+      <p class="demo-cap">実測 1089.69px</p>
+    </div>
+    <div class="demo-box">
+      <h4>"palt" を足した場合</h4>
+      <div class="demo-line is-palt">安全の未来を、オンリーワンの技術で。「品質」</div>
+      <p class="demo-cap"><span class="bad">999.92px（−8.24%）。游ゴシックは palt を持っているので、足すと実サイトと別物になる</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds">Buttons</h2>
+    <div class="btn-grid">
+      <a class="btn btn-primary" href="#">気になるサービスを選んで資料を請求する</a>
+      <a class="btn btn-outline" href="#">一覧を見る</a>
+      <a class="btn btn-blue" href="#">ホームセキュリティ</a>
+      <a class="btn btn-outline is-focus" href="#">フォーカス状態</a>
+    </div>
+    <div class="btn-grid">
+      <a class="btn btn-float" href="#"><span>資料請求する</span></a>
+      <a class="btn btn-float is-corp" href="#"><span>パンフレット一覧</span></a>
+      <a class="btn btn-float is-urgent" href="#"><span>すぐに相談したい</span></a>
+    </div>
+    <p class="note">実サイトはピル型の <code>border-radius</code> を <code>9999px</code> / <code>500px</code> / <code>99px</code> の 3 通りで書いている。ここでは <code>9999px</code> に統一した。</p>
+
+    <h3 class="mds">Badges</h3>
+    <div class="btn-grid">
+      <span class="badge badge-news">ニュースリリース</span>
+      <span class="badge badge-info">お知らせ</span>
+      <span class="badge badge-person">個人</span>
+      <span class="badge badge-corp">法人</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="mds">Cards</h2>
+  <div class="card-grid">
+    <div class="card">
+      <span class="cap">ご自宅の防犯をご検討の方</span>
+      <h4>ホームセキュリティ</h4>
+      <p>外出中も在宅中も、24時間365日の監視でお守りします。</p>
+    </div>
+    <div class="card">
+      <span class="cap">離れて暮らす親御様の見守りを</span>
+      <h4>みまもりサービス</h4>
+      <p>緊急通報装置とタグで、離れていても様子がわかります。</p>
+    </div>
+    <div class="card">
+      <span class="cap">すべてのサービスを確認したい方</span>
+      <h4>サービス一覧</h4>
+      <p>目的や住まいの形から、ぴったりのサービスを探せます。</p>
+    </div>
+  </div>
+  <p class="note">カード外側が <code>border-radius: 10px</code>、内側の見出しが <code>20px</code> で<strong>逆転している</strong>（実サイトのまま）。</p>
+
+  <h3 class="mds">Steps</h3>
+  <div class="steps">
+    <div class="step"><span class="num">1</span><span>お問い合わせ</span></div>
+    <div class="step"><span class="num">2</span><span>ご提案・お見積り</span></div>
+    <div class="step"><span class="num">3</span><span>工事・運用開始</span></div>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds">Depth — 主役は「ぼかし 0」</h2>
+    <div class="sh-grid">
+      <div class="sh-box sh-1"><b>カード</b><br>rgba(0,0,0,.1) 0 3px 0 0<br>11 要素</div>
+      <div class="sh-box sh-2"><b>CTA</b><br>rgba(0,0,0,.2) 3px 6px 0 0<br>3 要素</div>
+      <div class="sh-box sh-3"><b>フロート</b><br>rgba(0,0,0,.1) 0 0 20px 0<br>1 要素・唯一のぼかし影</div>
+    </div>
+    <p class="note">ぼかし半径が 0 なので、影ではなく「ずらした同じ形の面」に見える。やわらかいドロップシャドウに置き換えると質感が変わる。</p>
+  </div>
+</section>
+
+<div class="subnav">
+  <div class="subnav-inner">
+    <a href="#">会社案内</a>
+    <a href="#">トップメッセージ</a>
+    <a href="#">会社概要</a>
+    <a href="#">事業所案内</a>
+    <a href="#">海外事業</a>
+  </div>
+</div>
+
+<section class="section">
+  <h2 class="mds">Do's and Don'ts</h2>
+  <div class="dd">
+    <div class="dd-do">
+      <h3>Do</h3>
+      <ul>
+        <li>Web フォントを読み込まない。游ゴシックのスタックを body に 1 行</li>
+        <li><code>letter-spacing: normal</code> のまま。字間で階層を作らない</li>
+        <li><code>line-height</code> は無単位の <code>1.6</code> を body に書いて継承させる</li>
+        <li>影はぼかし 0 で真下か右下にずらす</li>
+        <li>本文の文字色は <code>#333333</code> の 1 色に寄せる</li>
+        <li><code>html { font-size: 62.5% }</code> で rem を 10px 基準にする</li>
+      </ul>
+    </div>
+    <div class="dd-dont">
+      <h3>Don't</h3>
+      <ul>
+        <li><code>font-weight: 500</code> を「中太」のつもりで書かない（Regular で出る）</li>
+        <li><code>font-feature-settings: "palt"</code> を足さない（−8.24% 詰まる）</li>
+        <li>generic family をスタックの途中に置かない（以降が死ぬ）</li>
+        <li>generic family をクォートしない（<code>"sans-serif"</code> は受け皿にならない）</li>
+        <li>ピル型の radius を 3 通り書かない</li>
+        <li>青を 5 色に増やさない</li>
+        <li>影にぼかしを足さない</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    Design System Preview — ALSOK（綜合警備保障）／実測 2026-12-06 ／ 対象 https://www.alsok.co.jp/, /company/<br>
+    このページは DESIGN.md の値を確認するための再現サンプルで、ALSOK 公式のものではありません。
+  </div>
+</footer>
+
+</body>
+</html>

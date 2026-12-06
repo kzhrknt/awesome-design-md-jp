@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (691 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (694 sites)</a>
 </p>
 
 <table>
@@ -1081,6 +1081,11 @@
 </tr>
 <tr>
 <td align="center"><strong>新光電気工業</strong><br><img src="design-md/shinko-elec/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>ALSOK</strong><br><img src="design-md/alsok/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>アマダ</strong><br><img src="design-md/amada/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>ベネッセスタイルケア</strong><br><img src="design-md/benesse-style/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1833,11 +1838,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [住友金属鉱山 (Sumitomo Metal Mining)](https://www.smm.co.jp/) | 非鉄金属・資源 | [DESIGN.md](design-md/smm/DESIGN.md) | [preview.html](design-md/smm/preview.html) |
 | [住友電工 (Sumitomo Electric Industries)](https://sumitomoelectric.com/jp/) | 電線・電装部品 | [DESIGN.md](design-md/sei/DESIGN.md) | [preview.html](design-md/sei/preview.html) |
 | [新光電気工業 (SHINKO ELECTRIC)](https://www.shinko.co.jp/) | 半導体パッケージ | [DESIGN.md](design-md/shinko-elec/DESIGN.md) | [preview.html](design-md/shinko-elec/preview.html) |
+| [ALSOK (綜合警備保障)](https://www.alsok.co.jp/) | セキュリティ・警備 | [DESIGN.md](design-md/alsok/DESIGN.md) | [preview.html](design-md/alsok/preview.html) |
+| [アマダ (AMADA)](https://www.amada.co.jp/ja/) | 産業機械・金属加工 | [DESIGN.md](design-md/amada/DESIGN.md) | [preview.html](design-md/amada/preview.html) |
+| [ベネッセスタイルケア (Benesse Style Care)](https://www.benesse-style-care.co.jp/) | 介護・保育 | [DESIGN.md](design-md/benesse-style/DESIGN.md) | [preview.html](design-md/benesse-style/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (691 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (694 sites)</a>
 </p>
 
 <table>
@@ -2884,6 +2892,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>新光電気工業</strong><br><img src="design-md/shinko-elec/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>ALSOK</strong><br><img src="design-md/alsok/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>アマダ</strong><br><img src="design-md/amada/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>ベネッセスタイルケア</strong><br><img src="design-md/benesse-style/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

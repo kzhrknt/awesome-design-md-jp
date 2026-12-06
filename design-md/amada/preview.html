@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: アマダ（AMADA）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトは自社ホストから Noto Sans CJK と YakuHanJP を配信している（@font-face 20 件）。
+     YakuHanJP は実サイトと同じものを CDN から読み込む（代替ではなく本物）。
+     和文は手元で再現できる Google Fonts の Noto Sans JP で代替する。
+     ★ただし実サイトの配信書体（Noto Sans CJK = Source Han Sans 系）は palt テーブルを
+     持たない（実測 ±0.00px）のに対し、Google Fonts 版の Noto Sans JP は palt が効いてしまう。
+     だからこの preview でも font-feature-settings は 1 行も書かない（実サイトと同じ状態になる）。 -->
+<link href="https://cdn.jsdelivr.net/npm/yakuhanjp@4.1.1/dist/css/yakuhanjp.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Roboto:wght@900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       実サイトの :root にある自社トークン 28 個のうち、実際に描画されるのは前半 14 個だけ。
+       後半 14 個（--text-color1 以降の青系）は 2 ページとも可視 0 要素なので写していない。
+       実測 2026-12-06 */
+    --primary:    #fc1b1c;   /* ★文字 5 要素 ＋ 罫 1。面には使わない */
+    --text-red:   #eb1215;   /* ★面 2 要素。ボタンの赤はこちら */
+    --text-black: #212529;   /* ★文字 95/91 要素。body の color（Bootstrap 5 の既定値そのまま） */
+    --text-gray:  #767676;   /* 文字 5 要素。日付 */
+    --bg-white:   #ffffff;
+    --bg-gray-05: #f3f3f3;   /* 面 3 要素 ＋ フッターの文字色 68 要素 */
+    --black:      #000000;   /* 実サイトは --brack（black のタイプミス）。文字 8 要素 */
+    --gray:       #2e2e2e;   /* 面 1 要素。フッター */
+    --gray-04:    #e8e8e8;   /* 面 6 要素。タブ（選択外） */
+    --gray-03:    #d7d7d7;   /* 面 4 要素。罫 */
+    --gray-02:    #b3b3b3;   /* 文字 2 要素。コピーライト */
+    --gray-01:    #999999;
+
+    /* === Fonts ===
+       ★実サイトのスタックは YakuHanJP, "Noto Sans CJK" の 2 語だけで、
+       generic family が無い。2 つとも外れる端末ではブラウザ既定に落ちるので、
+       ここでは sans-serif を足している（DESIGN.md の Don't 参照）。
+       YakuHanJP は約物だけのサブセットフォント。これがこのサイトの「詰め」の本体で、
+       font-feature-settings は CSS 全文で 0 件。 */
+    --font-body: "YakuHanJP", "Noto Sans JP", "Noto Sans CJK", sans-serif;
+    --font-en:   "Roboto", sans-serif;
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Line height ===
+       実サイトは body { line-height: 200% }。% なので 16px × 200% = 32px という
+       絶対値が全子孫に降りる。各コンポーネントが 1.6 を宣言し直すことで本文が整う。 */
+    --lh-root: 200%;    /* ← % のまま。無単位の 2 に書き換えない */
+    --lh-body: 1.6;     /* 各要素が宣言し直す値（146/135 要素） */
+    --lh-nav:  1.78;
+    --lh-menu: 2;
+    --lh-one:  1;
+
+    /* === Letter spacing ===
+       可視 193/195 要素が normal。CSS 全文の宣言は 4 種だけで、
+       実際に効いているのは 40px の見出しの 2px（= 0.05em）。 */
+    --ls-hero: 2px;
+
+    --r-pill:  50px;          /* タブ・ボタン */
+    --r-cta:   56px;          /* お問い合わせ */
+    --r-badge: 15px;          /* ニュースのカテゴリ */
+    --r-card:  24px 24px 0 0; /* ★上 2 角だけ */
+
+    --container: 1300px;
+    --col-main:  838px;
+    --col-side:  448px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ルートは 10px 固定。1920〜320px の 38 幅で 1px も動かない。
+     word-break をルートに置いて全体に降ろす */
+  html { font-size: 62.5%; word-break: break-word; overflow-wrap: break-word; }
+
+  body {
+    background: var(--bg-white);
+    color: var(--text-black);
+    font-family: var(--font-body);
+    font-size: 1.6rem;        /* 16px。全幅固定 */
+    font-weight: 400;
+    line-height: var(--lh-root);   /* ← 32px が絶対値で降りる */
+    letter-spacing: normal;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .header { border-bottom: 1px solid var(--gray-03); background: var(--bg-white); }
+  .header-top { max-width: var(--container); margin: 0 auto; padding: 14px 24px 0; display: flex; gap: 22px; align-items: center; justify-content: flex-end; }
+  .header-top a { font-size: 1.4rem; font-weight: 500; line-height: var(--lh-body); color: var(--text-black); text-decoration: none; }
+  .header-inner { max-width: var(--container); margin: 0 auto; padding: 10px 24px 18px; display: flex; align-items: center; gap: 32px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: baseline; gap: 6px; text-decoration: none; color: var(--text-black); }
+  .logo-text { font-size: 2.8rem; font-weight: 700; line-height: var(--lh-one); }
+  .logo-mark { font-size: 2.8rem; font-weight: 700; line-height: var(--lh-one); color: var(--text-red); }
+  .gnav { display: flex; gap: 28px; margin-left: auto; flex-wrap: wrap; }
+  .gnav a { font-size: 1.6rem; font-weight: 700; line-height: var(--lh-nav); color: var(--text-black); text-decoration: none; }
+  .header-cta {
+    background: var(--text-red); color: var(--bg-white);
+    font-size: 1.4rem; font-weight: 700; line-height: 32px;
+    padding: 0 26px; border-radius: var(--r-cta); text-decoration: none;
+  }
+
+  /* HERO — 面そのものに background-image を持たせる（絶対配置の兄弟要素にしない） */
+  .hero {
+    background-image:
+      linear-gradient(rgba(255,255,255,.52), rgba(255,255,255,.72)),
+      linear-gradient(104deg, #dde7f2 0%, #eef3f8 38%, #e3ecf4 72%, #d6e2ee 100%);
+    background-color: #e8eff6;
+    color: var(--text-black);
+  }
+  .hero-inner { max-width: var(--container); margin: 0 auto; padding: 86px 24px 96px; }
+  .hero h1 {
+    font-size: 4rem;              /* 40px。実測のヒーローコピー */
+    font-weight: 400;             /* 太くしない */
+    letter-spacing: var(--ls-hero);   /* 2px = 0.05em。本文は normal */
+    line-height: 1.6;
+  }
+  .hero p { font-size: 1.6rem; line-height: var(--lh-body); margin-top: 24px; max-width: 640px; }
+  .hero-circles { display: flex; gap: 22px; margin-top: 38px; flex-wrap: wrap; }
+  .circle { width: 150px; height: 150px; border-radius: 50%; background: linear-gradient(140deg, #c5d4e3, #8ea7bf); display: flex; align-items: center; justify-content: center; color: var(--bg-white); font-size: 1.4rem; font-weight: 700; line-height: var(--lh-one); text-align: center; }
+
+  /* SECTIONS */
+  .section { max-width: var(--container); margin: 0 auto; padding: 64px 24px; }
+  .section-alt { background: var(--bg-gray-05); }
+  .section-alt .inner { max-width: var(--container); margin: 0 auto; padding: 64px 24px; }
+  .eyebrow { font-family: var(--font-en); font-size: 4rem; font-weight: 900; line-height: 0.8; letter-spacing: var(--ls-hero); }
+  h2.mds { font-size: 3.2rem; font-weight: 700; line-height: var(--lh-body); margin: 10px 0 16px; }
+  h3.mds { font-size: 2.4rem; font-weight: 700; line-height: var(--lh-menu); margin: 28px 0 8px; }
+  .lead { font-size: 2.2rem; font-weight: 400; line-height: 1.45; margin-bottom: 22px; max-width: 880px; }
+  .body-text { font-size: 1.6rem; line-height: var(--lh-body); max-width: 880px; }
+  .note { font-size: 1.4rem; line-height: var(--lh-body); color: var(--text-gray); margin-top: 20px; max-width: 880px; }
+  code { font-family: var(--font-mono); font-size: 1.2rem; background: var(--bg-gray-05); border: 1px solid var(--gray-03); padding: 1px 5px; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid var(--gray-03); background: var(--bg-white); overflow: hidden; }
+  .swatch-chip { height: 72px; }
+  .swatch-body { padding: 12px; }
+  .swatch-name { font-size: 1.4rem; font-weight: 700; line-height: var(--lh-body); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 1.1rem; color: #555555; margin-top: 3px; }
+  .swatch-use { font-size: 1.2rem; line-height: var(--lh-body); color: #444444; margin-top: 6px; }
+
+  /* TYPOGRAPHY TABLE */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 24px; padding: 16px 0; border-bottom: 1px solid var(--gray-03); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 1.1rem; color: #555555; line-height: 1.75; }
+  .type-meta b { display: block; font-family: var(--font-body); font-size: 1.3rem; font-weight: 700; color: var(--text-black); }
+
+  /* DEMO */
+  .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .demo-box { border: 1px solid var(--gray-03); padding: 18px; background: var(--bg-white); }
+  .demo-box h4 { font-size: 1.3rem; font-weight: 700; color: var(--text-red); margin-bottom: 10px; line-height: var(--lh-body); }
+  .demo-line { font-size: 2.2rem; line-height: 1.5; white-space: nowrap; overflow-x: auto; }
+  .demo-cap { font-family: var(--font-mono); font-size: 1.1rem; color: #555555; margin-top: 8px; line-height: 1.7; }
+  .bad { color: #b3200c; font-weight: 700; }
+  .good { color: #0b6b32; font-weight: 700; }
+  .w400 { font-weight: 400; } .w500 { font-weight: 500; } .w700 { font-weight: 700; }
+  .lh-inherit { line-height: inherit; }   /* 32px がそのまま降りる */
+  .lh-fixed { line-height: 1.6; }
+
+  /* LINE-HEIGHT DEMO */
+  .lh-demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .lh-box { border: 1px solid var(--gray-03); padding: 18px; background: var(--bg-white); }
+  .lh-box .big { font-size: 4rem; font-weight: 700; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 20px; }
+  .btn { font-family: var(--font-body); cursor: pointer; border: 0; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; box-shadow: none; }
+  .btn-primary {
+    background: var(--text-red); color: var(--bg-white);
+    font-size: 1.4rem; font-weight: 700; line-height: 32px;
+    padding: 0 34px; border-radius: var(--r-cta);
+  }
+  .btn-tab {
+    background: var(--gray-04); color: var(--black);
+    font-size: 1.7rem; font-weight: 700; line-height: var(--lh-one);
+    padding: 15px 34px; border-radius: var(--r-pill); border: 2px solid var(--gray-04);
+  }
+  .btn-tab.is-on { background: var(--bg-white); border-color: var(--bg-white); }
+  .btn-tab.is-active { background: var(--text-red); color: var(--bg-white); border-color: var(--text-red); }
+  .btn:focus-visible, .btn.is-focus { outline: 2px solid var(--text-red); outline-offset: 3px; }
+
+  /* BADGES */
+  .badge {
+    display: inline-block;
+    color: var(--primary); background: transparent;
+    border: 1px solid var(--primary); border-radius: var(--r-badge);
+    font-size: 1.3rem; font-weight: 400; line-height: var(--lh-body);
+    padding: 3px 18px;
+  }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .card {
+    background: var(--bg-white);
+    border-radius: var(--r-card);     /* ★上 2 角だけ 24px */
+    border: 1px solid var(--gray-03);
+    padding: 24px 32px 28px;
+    box-shadow: none;                 /* サイト本体に影は 0 */
+  }
+  .card h4 { font-size: 2.4rem; font-weight: 700; line-height: var(--lh-menu); }
+  .card p { font-size: 1.6rem; line-height: var(--lh-body); margin-top: 8px; }
+
+  /* NEWS */
+  .news { display: grid; gap: 0; }
+  .news-row { display: grid; grid-template-columns: 120px 150px 1fr; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--gray-03); align-items: center; }
+  .news-row .date { font-size: 1.3rem; color: var(--text-gray); line-height: var(--lh-body); }
+  .news-row .title { font-size: 1.6rem; line-height: var(--lh-body); color: var(--text-black); text-decoration: none; }
+
+  /* FOOTER */
+  .footer { background: var(--gray); margin-top: 48px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; padding: 48px 24px 32px; }
+  .footer a { color: var(--bg-gray-05); font-size: 1.4rem; font-weight: 500; line-height: var(--lh-nav); text-decoration: none; display: block; }
+  .footer-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 32px; }
+  .footer-copy { color: var(--gray-02); font-size: 1.2rem; line-height: 2.67; margin-top: 36px; }
+
+  /* DO / DONT */
+  .dd { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+  .dd ul { list-style: none; }
+  .dd li { font-size: 1.4rem; line-height: 1.8; padding-left: 20px; position: relative; }
+  .dd li::before { position: absolute; left: 0; top: 0; }
+  .dd-do li::before { content: "○"; color: #0b6b32; }
+  .dd-dont li::before { content: "×"; color: #b3200c; }
+  .dd h3 { font-size: 1.8rem; font-weight: 700; margin-bottom: 10px; line-height: var(--lh-body); }
+
+  /* ★ h1 はタブレット帯が最小。モバイルのほうが大きい（実サイトのまま） */
+  @media screen and (max-width: 950px) {
+    .hero h1 { font-size: 2.4rem; }
+  }
+  @media screen and (max-width: 767px) {
+    .hero h1 { font-size: 2.8rem; }
+    h2.mds { font-size: 2.6rem; }
+    h3.mds { font-size: 1.8rem; }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .news-row { grid-template-columns: 1fr; gap: 6px; }
+    .eyebrow { font-size: 2.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-top">
+    <a href="#">News</a>
+    <a href="#">主な事業会社</a>
+    <a href="#">English</a>
+  </div>
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <span class="logo-mark">◆</span><span class="logo-text">AMADA</span>
+    </a>
+    <nav class="gnav">
+      <a href="#">企業情報</a>
+      <a href="#">商品・ソリューション</a>
+      <a href="#">イノベーション</a>
+      <a href="#">株主・投資家の皆さまへ</a>
+      <a href="#">サステナビリティ</a>
+      <a href="#">採用情報</a>
+    </nav>
+    <a class="header-cta" href="#">お問い合わせ</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>まだないモノを、<br>ともにつくる。</h1>
+    <p>金属加工の未来を、お客さまと共創する。ヒーローのコピーだけ <code>letter-spacing: 2px</code>（= 0.05em）を足し、本文は <code>normal</code> のままにしています。</p>
+    <div class="hero-circles">
+      <span class="circle">商品・<br>ソリューション</span>
+      <span class="circle">イノベーション</span>
+      <span class="circle">サステナビリティ</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <p class="eyebrow">About</p>
+  <h2 class="mds">このサイトの核心</h2>
+  <p class="lead">字間も <code>palt</code> も使わず、YakuHanJP に約物だけを任せる。</p>
+  <p class="body-text">
+    <code>letter-spacing</code> は可視 193/195 要素が <code>normal</code>、<code>font-feature-settings</code> は CSS 全文で 0 件。
+    詰めの仕事はすべて YakuHanJP（約物だけのサブセットフォント）が受け持つ。配信している Noto Sans CJK は <code>palt</code> テーブルを持たないので、書いても効かない。
+  </p>
+
+  <h3 class="mds">Colors</h3>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#eb1215"></div><div class="swatch-body"><div class="swatch-name">アマダレッド（面）</div><div class="swatch-hex">#eb1215</div><div class="swatch-use">面 2 要素。ボタンの赤</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#fc1b1c"></div><div class="swatch-body"><div class="swatch-name">アマダレッド（文字・罫）</div><div class="swatch-hex">#fc1b1c</div><div class="swatch-use">文字 5 ＋ 罫 1。面には使わない</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#212529"></div><div class="swatch-body"><div class="swatch-name">本文</div><div class="swatch-hex">#212529</div><div class="swatch-use">文字 95/91 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#767676"></div><div class="swatch-body"><div class="swatch-name">補足（日付）</div><div class="swatch-hex">#767676</div><div class="swatch-use">文字 5 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#2e2e2e"></div><div class="swatch-body"><div class="swatch-name">フッター面</div><div class="swatch-hex">#2e2e2e</div><div class="swatch-use">面 1 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f3f3f3"></div><div class="swatch-body"><div class="swatch-name">セクション面／反転文字</div><div class="swatch-hex">#f3f3f3</div><div class="swatch-use">面 3 ＋ 文字 68 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#e8e8e8"></div><div class="swatch-body"><div class="swatch-name">タブ（選択外）</div><div class="swatch-hex">#e8e8e8</div><div class="swatch-use">面 6 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#d7d7d7"></div><div class="swatch-body"><div class="swatch-name">罫</div><div class="swatch-hex">#d7d7d7</div><div class="swatch-use">面 4 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#b3b3b3"></div><div class="swatch-body"><div class="swatch-name">コピーライト</div><div class="swatch-hex">#b3b3b3</div><div class="swatch-use">文字 2 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#000000"></div><div class="swatch-body"><div class="swatch-name">黒</div><div class="swatch-hex">#000000</div><div class="swatch-use">文字 8 要素。実サイトは --brack（タイプミス）</div></div></div>
+  </div>
+  <p class="note">赤が 2 つあり、<strong>面＝<code>#eb1215</code> / 文字・罫＝<code>#fc1b1c</code></strong> と使い分けている。トークン名（<code>--primary</code>／<code>--textRed</code>）と用途が逆転しているので注意。</p>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds">Typography</h2>
+    <div class="type-row"><div class="type-meta"><b>ヒーローコピー</b>40px / 400 / ls 2px</div><div style="font-size:4rem;font-weight:400;letter-spacing:2px;line-height:1.6">まだないモノを、つくる。</div></div>
+    <div class="type-row"><div class="type-meta"><b>欧文見出し</b>40px / 900 / Roboto</div><div class="eyebrow">News</div></div>
+    <div class="type-row"><div class="type-meta"><b>下層 h1 / セクション</b>40 / 32px / 700</div><div style="font-size:3.2rem;font-weight:700;line-height:1.6">アマダグループについて</div></div>
+    <div class="type-row"><div class="type-meta"><b>メガメニュー見出し</b>24px / 700 / lh 2.0</div><div style="font-size:2.4rem;font-weight:700;line-height:2">企業情報</div></div>
+    <div class="type-row"><div class="type-meta"><b>リード文</b>22px / 400 / lh 1.45</div><div class="lead" style="margin:0">特長的なビジネスモデル、ソリューション事例、拠点をご紹介します。</div></div>
+    <div class="type-row"><div class="type-meta"><b>タブ（地域）</b>17px / 700 / lh 1.0</div><div style="font-size:1.7rem;font-weight:700;line-height:1">アジア・オセアニア</div></div>
+    <div class="type-row"><div class="type-meta"><b>本文</b>16px / 400 / lh 1.6<br>最多 92/81 要素</div><div class="body-text" style="max-width:none">世界のお客さまのモノづくりと人々の豊かな暮らしを支えつづけます。金属加工機械の総合メーカーとして、板金からプレス、鋸盤まで幅広く展開しています。</div></div>
+    <div class="type-row"><div class="type-meta"><b>ナビ・フッター</b>14px / 500 / lh 1.78<br>64 要素</div><div style="font-size:1.4rem;font-weight:500;line-height:1.78">主な事業会社</div></div>
+    <div class="type-row"><div class="type-meta"><b>ニュースのカテゴリ</b>13px / 400</div><div><span class="badge">ニュースリリース</span></div></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="mds">約物の詰めは YakuHanJP が受け持つ</h2>
+  <p class="body-text">
+    実サイトは <code>font-feature-settings</code> を 1 文字も書いていない。そして<strong>書いても効かない</strong> — 配信している Noto Sans CJK（Source Han Sans 系）は <code>palt</code> テーブルを持たず、実測で <code>normal</code> と <code>"palt"</code> が <strong>1047.89px で完全一致</strong>する。
+  </p>
+  <div class="demo-grid">
+    <div class="demo-box">
+      <h4>実サイト（YakuHanJP が先頭・ffs なし）</h4>
+      <div class="demo-line">「未来」を、つくる。（金属加工）</div>
+      <p class="demo-cap"><span class="good">約物だけが YakuHanJP に当たって詰まる</span></p>
+    </div>
+    <div class="demo-box">
+      <h4>対照：YakuHanJP を外した場合</h4>
+      <div class="demo-line" style="font-family:'Noto Sans JP','Noto Sans CJK',sans-serif">「未来」を、つくる。（金属加工）</div>
+      <p class="demo-cap">約物のアキがそのまま残る。<span class="bad">実サイトの配信書体では palt を足しても直らない</span></p>
+    </div>
+  </div>
+
+  <h3 class="mds">line-height: 200% は絶対値が降りる</h3>
+  <div class="lh-demo">
+    <div class="lh-box">
+      <h4 style="font-size:1.3rem;font-weight:700;color:#fc1b1c;margin-bottom:10px">body から継承したまま（32px）</h4>
+      <div class="big lh-inherit">40px の見出しが<br>行送り 32px で組まれる</div>
+      <p class="demo-cap"><span class="bad">行間比 0.8。実サイトの「News」見出しがこの状態</span></p>
+    </div>
+    <div class="lh-box">
+      <h4 style="font-size:1.3rem;font-weight:700;color:#fc1b1c;margin-bottom:10px">各要素が 1.6 を宣言し直す</h4>
+      <div class="big lh-fixed">40px の見出しが<br>行送り 64px で組まれる</div>
+      <p class="demo-cap"><span class="good">可視要素の最多はこちら（146/135 要素）</span></p>
+    </div>
+  </div>
+  <p class="note"><code>line-height: 200%</code> は <code>em</code> と同じく計算値（16px × 200% = 32px）が継承される。<strong>無単位の <code>2</code> に書き換えると挙動が変わる。</strong></p>
+
+  <h3 class="mds">ウェイトの段数が和文と約物でずれている</h3>
+  <div class="demo-grid">
+    <div class="demo-box"><h4>400（本文）</h4><div class="demo-line w400">金属加工の未来を、つくる</div><p class="demo-cap">実測 597.17px</p></div>
+    <div class="demo-box"><h4>500（ナビ・フッター）</h4><div class="demo-line w500">金属加工の未来を、つくる</div><p class="demo-cap">実測 611.84px</p></div>
+    <div class="demo-box"><h4>700（見出し）</h4><div class="demo-line w700">金属加工の未来を、つくる</div><p class="demo-cap">実測 631.28px</p></div>
+  </div>
+  <p class="note">
+    実サイトは 2 要素に <code>font-weight: 800</code> を当てているが、<strong>Noto Sans CJK は 900 まで・YakuHanJP は 800 まで</strong>で段数がずれている。
+    <code>800</code> では和文が 900 に、約物が 800 に落ち、<code>900</code> では逆に約物が 800 へ下方フォールバックする。<span class="bad">800 と 900 は使わないのが安全。</span>
+    <code>600</code> は 700 に丸められる。
+  </p>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds">Buttons</h2>
+    <div class="btn-grid">
+      <a class="btn btn-primary" href="#">お問い合わせ</a>
+      <a class="btn btn-tab is-active" href="#">日本</a>
+      <a class="btn btn-tab" href="#">欧州</a>
+      <a class="btn btn-tab is-on" href="#">アジア・オセアニア</a>
+      <a class="btn btn-tab is-focus" href="#">フォーカス状態</a>
+    </div>
+    <p class="note">ボタンは全部ピル型（<code>50px</code> / <code>56px</code>）。<strong>影は 1 つも付けない。</strong></p>
+
+    <h3 class="mds">Badges</h3>
+    <div class="btn-grid">
+      <span class="badge">ニュースリリース</span>
+      <span class="badge">お知らせ</span>
+      <span class="badge">大切なお知らせ</span>
+    </div>
+    <p class="note">面を塗らず、明るいほうの赤（<code>#fc1b1c</code>）で囲む。</p>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="mds">Cards</h2>
+  <div class="card-grid">
+    <div class="card">
+      <h4>板金加工機械</h4>
+      <p>レーザマシンからベンディングマシンまで、板金工程を一貫して支えます。</p>
+    </div>
+    <div class="card">
+      <h4>プレスシステム</h4>
+      <p>サーボプレスと周辺装置を組み合わせ、高精度な量産を実現します。</p>
+    </div>
+    <div class="card">
+      <h4>V-factory</h4>
+      <p>機械をネットワークでつなぎ、工場の稼働をデータで見える化します。</p>
+    </div>
+  </div>
+  <p class="note"><code>border-radius: 24px 24px 0 0</code> で<strong>上 2 角だけ</strong>丸める。下は角のまま。</p>
+
+  <h3 class="mds">News</h3>
+  <div class="news">
+    <div class="news-row"><span class="date">2026.11.26</span><span><span class="badge">ニュースリリース</span></span><a class="title" href="#">新型ファイバーレーザマシンの受注を開始しました</a></div>
+    <div class="news-row"><span class="date">2026.11.13</span><span><span class="badge">お知らせ</span></span><a class="title" href="#">グローバルイノベーションセンターの見学受付について</a></div>
+    <div class="news-row"><span class="date">2026.11.12</span><span><span class="badge">ニュースリリース</span></span><a class="title" href="#">2027年3月期 第2四半期決算を発表しました</a></div>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds">Do's and Don'ts</h2>
+    <div class="dd">
+      <div class="dd-do">
+        <h3>Do</h3>
+        <ul>
+          <li>YakuHanJP をスタックの先頭に置く（約物の詰めはこれに任せる）</li>
+          <li><code>letter-spacing</code> は <code>normal</code>。40px の見出しだけ <code>2px</code></li>
+          <li>本文 16px / 行間は各コンポーネントで <code>1.6</code> を宣言する</li>
+          <li>ボタンはピル型、カードは上 2 角だけ <code>24px 24px 0 0</code></li>
+          <li>影を使わない。階層は面の色と余白で作る</li>
+          <li>赤は面 <code>#eb1215</code> / 文字・罫 <code>#fc1b1c</code></li>
+          <li><code>html</code> に <code>word-break: break-word</code> を置く</li>
+        </ul>
+      </div>
+      <div class="dd-dont">
+        <h3>Don't</h3>
+        <ul>
+          <li><code>font-feature-settings: "palt"</code> を書かない（実測 ±0.00px）</li>
+          <li><code>font-weight: 800</code> / <code>900</code> を使わない（和文と約物でフォールバック先がずれる）</li>
+          <li><code>font-weight: 600</code> を使わない（700 に丸められる）</li>
+          <li><code>line-height: 200%</code> を無単位の <code>2</code> に書き換えない</li>
+          <li><code>font-family</code> を generic family 無しで終わらせない</li>
+          <li>青系 14 トークン（<code>--text-color1</code> 以降）を再現に含めない</li>
+          <li>h1 を「画面が広いほど大きい」と決めつけない（タブレット帯が最小）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-cols">
+      <div><a href="#">企業情報</a><a href="#">代表者ご挨拶</a><a href="#">会社概要</a></div>
+      <div><a href="#">商品・ソリューション</a><a href="#">板金加工機械</a><a href="#">プレスシステム</a></div>
+      <div><a href="#">イノベーション</a><a href="#">研究・開発</a><a href="#">加工技術</a></div>
+      <div><a href="#">株主・投資家の皆さまへ</a><a href="#">IR資料</a><a href="#">財務ハイライト</a></div>
+    </div>
+    <p class="footer-copy">
+      Design System Preview — アマダ（AMADA）／実測 2026-12-06 ／ 対象 https://www.amada.co.jp/ja/, /ja/corporate/<br>
+      このページは DESIGN.md の値を確認するための再現サンプルで、アマダ公式のものではありません。
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
