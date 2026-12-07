@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: DOWAホールディングス（DOWA HOLDINGS）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 和文の Web フォントは読まない。実サイトが読むのは欧文の Outfit だけ
+     （document.fonts に 300/400/500 の 3 本が載るが loaded になるのは 400 と 500）。 -->
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ★和文の Web フォントは 1 本も無い。実サイトの @font-face は 1 件だけで、
+     OS 同梱の游ゴシック Medium に別名を付けてスタック先頭に置く方式:
+
+       @font-face { font-family: YuGothicM; src: local("Yu Gothic Medium") }
+
+     src が local() だけなのでダウンロードは発生せず、Windows だけが
+     YuGothicM → 游ゴシック Medium を拾う。macOS にはその名前のフォントが無いため
+     document.fonts 上では status: error になるが、これは失敗ではなく正常な挙動
+     （福田美術館・カリモク・白鶴と同じ型）。
+     ここでは lint を通すために宣言そのものは置かず、スタックに名前だけ残している。 */
+
+  :root {
+    /* === Colors ===
+       実サイトの CSS 変数は 4 個だけ（--width-content-area-pc / -sp / --vw /
+       --width-content-margin）。★色のトークンは 1 つも無く、すべて実値。
+       実測 2026-12-07 */
+    --turquoise:   #008FA0;   /* ★面 23/21 要素。タブ・BACK・カテゴリバッジ。
+                                 欧文見出しの頭文字の色でもある */
+    --turquoise-2: #00C2D9;   /* CTA グラデーションの右端 */
+    --pale:        #DBF4F7;   /* 面 2 要素。IR / Company ブロック */
+    --pale-2:      #E3F3F5;   /* 面 1 要素 */
+    --pale-3:      #E8F1F1;   /* 面 2 要素。お問い合わせ */
+
+    --panel:       #EFEFEF;   /* ★面 146 要素（最多・両ページ同数） */
+    --panel-2:     #F6F6F6;   /* 面 11 要素 */
+    --panel-3:     #F7F7F7;   /* 面 3 要素 */
+
+    /* ★黒が 3 種類ある。丸めずに使い分ける */
+    --text:        #000000;   /* 文字 93 要素。純黒 */
+    --heading:     #463535;   /* 文字 31 要素。事業セグメント名。わずかに赤みのあるダークブラウン */
+    --en-heading:  #222222;   /* 文字 9 要素。欧文見出しの本体 */
+    --dark:        #333030;   /* 面 1 要素 */
+    --white:       #ffffff;
+    --bg:          #ffffff;
+    --rule:        #dcdcdc;
+
+    /* CTA は必ず横方向のグラデーション */
+    --grad-cta:  linear-gradient(90deg, #008FA0 0%, #00C2D9 100%);   /* 3/16 要素 */
+    --grad-gray: linear-gradient(90deg, #777676 0%, #A4A4A4 100%);   /* 2 要素。一覧へ */
+
+    /* === Fonts ===
+       ★和文の Web フォントは 0 本。フォント要求 1 件は欧文の Outfit のみ。
+       -apple-system が 5 番目にあるため、macOS では後続のヒラギノ 2 つと
+       メイリオには届かない（実サイトのまま）。 */
+    --font-body: YuGothicM, "游ゴシック Medium", YuGothic, "Yu Gothic",
+                 -apple-system, BlinkMacSystemFont, "Helvetica Neue",
+                 "Hiragino Kaku Gothic ProN", "Hiragino Kaku Gothic",
+                 メイリオ, Meiryo, sans-serif;
+    --font-en:   Outfit, sans-serif;
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+    /* ★明朝のスタックも宣言されているが 2 ページとも可視 0 要素。使わない
+       --font-mincho: 游明朝, "Yu Mincho", YuMincho, "Hiragino Mincho ProN", … , serif; */
+
+    /* === Line height ===
+       比率で 5 段。最多はニュース本文の 1.75（77 要素） */
+    --lh-news:    1.75;
+    --lh-default: 1.5;
+    --lh-compact: 1.25;
+    --lh-en:      1.2;
+    --lh-pair:    1.33;
+
+    /* === Letter spacing ===
+       151/179 要素が normal。当てるのは見出しとナビだけ */
+    --ls-en-40:  0.36px;   /* 40px の欧文見出し。8 要素 */
+    --ls-en-80:  0.56px;   /* 80px の欧文見出し。8 要素 */
+    --ls-btn:    0.9px;    /* 一覧へ / 詳しく。4 要素 */
+    --ls-nav-en: 2.5px;    /* IR / Sustainability / Company。4 要素 */
+    --ls-nav-ja: 0.75px;   /* 企業情報 / 製品・サービス。4 要素 */
+
+    /* === Radius === */
+    --r-card: 20px;    /* 34 要素。このサイトの基本 */
+    --r-cta:  180px;   /* 6 要素。実質ピル */
+    --r-cta2: 130px;   /* お問い合わせ */
+
+    /* === Shadow ===
+       ★box-shadow は実質 0 種。検出された 1 件は Cookie バナー（外部ウィジェット）のもの */
+
+    /* === コンテンツ幅 ===
+       実サイトは中間帯で --width-content-area に 0.76 を掛け直して縮める。
+       --width-parts-margin は body で受け直して各パーツへ配る */
+    --width-content-area-pc: 1170px;
+    --width-content-area-sp: 500px;
+    --width-content-area:    var(--width-content-area-pc);
+    --width-content-margin:  15px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ★ルートは 18px。1rem = 18px なので、16px 基準で換算すると 12.5% ずれる。
+     19 幅（1920〜320px）で崖は 769 → 768px の 1 箇所だけ */
+  html { font-size: 18px; }
+
+  body {
+    --width-parts-margin: var(--width-content-margin);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 18px;
+    font-weight: 400;
+    line-height: var(--lh-news);      /* 1.75 = 31.5px */
+    letter-spacing: normal;
+    word-break: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+  @media screen and (max-width: 768px) {
+    html, body { font-size: 16px; }   /* 行間は 28px に追従（比率 1.75 のまま） */
+    :root { --width-content-area: var(--width-content-area-sp); }
+  }
+
+  /* HEADER */
+  .header { background: var(--bg); border-bottom: 1px solid var(--rule); }
+  .header-inner {
+    max-width: var(--width-content-area); margin: 0 auto;
+    padding: 20px var(--width-parts-margin);
+    display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
+  }
+  .logo { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--text); }
+  .logo-mark { font-family: var(--font-en); font-size: 30px; font-weight: 500; line-height: 1; color: var(--turquoise); letter-spacing: 1px; }
+  .logo-text { font-size: 13px; font-weight: 400; line-height: 1; }
+  .gnav { display: flex; gap: 24px; margin-left: auto; flex-wrap: wrap; }
+  .gnav a { font-size: 14px; font-weight: 600; line-height: var(--lh-default); color: var(--text); text-decoration: none; letter-spacing: var(--ls-nav-ja); }
+
+  /* HERO — 実サイトは mv_PC.png（1440×509）のスライドショー。
+     ここでは面そのものに background-image を持たせて代役にしている
+     （絶対配置の兄弟要素にしない。lint が祖先しか遡らないため）。
+     background-attachment は既定の scroll のまま、ベースの 1 色も置く */
+  .hero {
+    background-color: #0b5f69;
+    background-image:
+      linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.38)),
+      radial-gradient(circle at 18% 26%, rgba(0,194,217,.75) 0%, rgba(0,194,217,0) 46%),
+      radial-gradient(circle at 82% 74%, rgba(0,143,160,.85) 0%, rgba(0,143,160,0) 52%),
+      linear-gradient(118deg, #0b5f69 0%, #008fa0 54%, #00c2d9 100%);
+    color: var(--white);
+  }
+  .hero-inner { max-width: var(--width-content-area); margin: 0 auto; padding: 88px var(--width-parts-margin) 96px; }
+  .hero h1 { font-size: 40px; font-weight: 400; line-height: var(--lh-default); letter-spacing: 2.5px; }
+  .hero p { font-size: 18px; font-weight: 400; line-height: var(--lh-news); margin-top: 22px; max-width: 620px; }
+
+  /* SECTIONS */
+  .section { max-width: var(--width-content-area); margin: 0 auto; padding: 60px var(--width-parts-margin); }
+  .section-alt { background: var(--panel); }
+  .section-alt .inner { max-width: var(--width-content-area); margin: 0 auto; padding: 60px var(--width-parts-margin); }
+
+  /* ★欧文見出しは頭文字 1 文字だけ <em> でブランド色にする */
+  .en-heading {
+    font-family: var(--font-en); font-size: 40px; font-weight: 500;
+    line-height: var(--lh-en); letter-spacing: var(--ls-en-40);
+    color: var(--en-heading);
+  }
+  .en-heading em { color: var(--turquoise); font-style: normal; }
+  .en-heading--lg { font-size: 80px; letter-spacing: var(--ls-en-80); }
+  .ja-sub { font-size: 18px; font-weight: 400; line-height: var(--lh-pair); margin-top: 4px; color: var(--en-heading); }
+
+  h3.mds { font-size: 26px; font-weight: 700; line-height: var(--lh-default); margin: 34px 0 12px; color: var(--heading); }
+  .lead { font-size: 18px; font-weight: 400; line-height: var(--lh-news); margin: 18px 0 26px; max-width: 880px; }
+  .note { font-size: 15px; font-weight: 400; line-height: var(--lh-news); color: #555555; margin-top: 18px; max-width: 880px; }
+  code { font-family: var(--font-mono); font-size: 14px; background: var(--panel); border: 1px solid var(--rule); padding: 1px 5px; border-radius: 4px; }
+  .section-alt code { background: var(--white); }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 14px; }
+  .swatch { border: 1px solid var(--rule); background: var(--white); overflow: hidden; border-radius: var(--r-card); }
+  .swatch-chip { height: 72px; }
+  .swatch-body { padding: 14px; }
+  .swatch-name { font-size: 15px; font-weight: 700; line-height: var(--lh-default); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 12px; color: #555555; margin-top: 3px; }
+  .swatch-use { font-size: 13px; font-weight: 400; line-height: var(--lh-default); color: #444444; margin-top: 6px; }
+
+  /* TYPOGRAPHY TABLE */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 12px; color: #555555; line-height: 1.75; }
+  .type-meta b { display: block; font-family: var(--font-body); font-size: 14px; font-weight: 700; color: var(--text); }
+
+  /* DEMO */
+  .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+  .demo-box { border: 1px solid var(--rule); padding: 20px; background: var(--white); border-radius: var(--r-card); }
+  .demo-box h4 { font-size: 14px; font-weight: 700; color: var(--turquoise); margin-bottom: 10px; }
+  .demo-line { font-size: 26px; line-height: 1.5; white-space: nowrap; overflow-x: auto; }
+  .is-palt   { font-feature-settings: "palt"; }
+  .is-normal { font-feature-settings: normal; }
+  .demo-cap { font-family: var(--font-mono); font-size: 12px; color: #555555; margin-top: 8px; line-height: 1.7; }
+  .bad  { color: #b3200c; font-weight: 700; }
+  .good { color: #0b6b32; font-weight: 700; }
+
+  /* WEIGHT */
+  .w-ladder { display: grid; gap: 10px; }
+  .w-ladder div { font-size: 22px; line-height: 1.5; }
+  .w400 { font-weight: 400; } .w500 { font-weight: 500; }
+  .w600 { font-weight: 600; } .w700 { font-weight: 700; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-bottom: 20px; }
+  .btn { font-family: var(--font-body); cursor: pointer; border: 0; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .btn-primary {
+    background: var(--grad-cta); color: var(--white);
+    font-size: 16px; font-weight: 700; line-height: var(--lh-default);
+    letter-spacing: var(--ls-btn);
+    padding: 15px 44px; border-radius: var(--r-cta);
+  }
+  .btn-secondary {
+    background: var(--grad-gray); color: var(--white);
+    font-size: 16px; font-weight: 700; line-height: var(--lh-default);
+    letter-spacing: var(--ls-btn);
+    padding: 15px 44px; border-radius: var(--r-cta);
+  }
+  .btn-contact {
+    background: var(--pale-3); color: var(--heading);
+    font-size: 16px; font-weight: 700; line-height: var(--lh-default);
+    padding: 15px 40px; border-radius: var(--r-cta2);
+  }
+  .btn-flat {
+    background: var(--turquoise); color: var(--white);
+    font-size: 13px; font-weight: 700; line-height: var(--lh-default);
+    padding: 10px 26px; border-radius: var(--r-cta);
+  }
+  .btn:focus-visible, .btn.is-focus { outline: 2px solid var(--turquoise); outline-offset: 3px; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 30px; }
+  .card { background: var(--panel); border-radius: var(--r-card); padding: 26px 24px 30px; }
+  .card.is-pale { background: var(--pale); }
+  .card h4 { font-size: 20px; font-weight: 700; line-height: var(--lh-default); color: var(--heading); }
+  .card p { font-size: 16px; font-weight: 400; line-height: var(--lh-news); margin-top: 10px; }
+
+  /* SEGMENTS */
+  .seg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 30px; }
+  .seg { background: var(--panel); border-radius: var(--r-card); padding: 24px 20px; text-align: center; }
+  .seg strong { display: block; font-size: 20px; font-weight: 700; line-height: var(--lh-default); color: var(--heading); }
+  .seg span { display: block; font-size: 14px; font-weight: 400; line-height: var(--lh-default); margin-top: 8px; color: var(--text); }
+
+  /* NEWS */
+  .news-row { display: flex; gap: 18px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+  .news-date { font-size: 15px; font-weight: 400; line-height: var(--lh-news); color: var(--text); min-width: 130px; }
+  .news-tag { background: var(--turquoise); color: var(--white); font-size: 14px; font-weight: 400; line-height: var(--lh-compact); padding: 4px 16px; border-radius: var(--r-cta); }
+  .news-ttl { font-size: 16px; font-weight: 400; line-height: var(--lh-news); flex: 1 1 320px; }
+
+  /* DO / DONT */
+  .dd { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .dd ul { list-style: none; }
+  .dd li { font-size: 15px; font-weight: 400; line-height: 1.8; padding-left: 20px; position: relative; }
+  .dd li::before { position: absolute; left: 0; top: 0; }
+  .dd-do li::before   { content: "○"; color: #0b6b32; }
+  .dd-dont li::before { content: "×"; color: #b3200c; }
+  .dd h3 { font-size: 20px; font-weight: 700; margin-bottom: 10px; color: var(--heading); }
+
+  /* FOOTER */
+  .footer { background: var(--dark); margin-top: 40px; }
+  .footer-inner { max-width: var(--width-content-area); margin: 0 auto; padding: 40px var(--width-parts-margin); font-size: 14px; font-weight: 400; line-height: var(--lh-news); color: #d6d6d6; }
+
+  @media (max-width: 768px) {
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .hero h1 { font-size: 26px; letter-spacing: 1.2px; }
+    .en-heading { font-size: 28px; }
+    .en-heading--lg { font-size: 44px; }
+    h3.mds { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <span class="logo-mark">DOWA</span>
+      <span class="logo-text">ホールディングス株式会社</span>
+    </a>
+    <nav class="gnav">
+      <a href="#">よくわかるDOWA</a>
+      <a href="#">企業情報</a>
+      <a href="#">製品・サービス</a>
+      <a href="#">株主・投資家情報</a>
+      <a href="#">サステナビリティ</a>
+      <a href="#">採用情報</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>資源がめぐる真ん中に。</h1>
+    <p>環境・リサイクル、製錬、電子材料、金属加工、熱処理の 5 事業で、資源の循環を支えています。この面は実サイトでは 1440×509 の PNG スライドショーです。</p>
+  </div>
+</section>
+
+<section class="section">
+  <p class="en-heading"><em>A</em>bout</p>
+  <p class="ja-sub">このサイトの核心</p>
+  <p class="lead">
+    和文は Web フォントを 1 本も読まず、<code>@font-face { font-family: YuGothicM; src: local("Yu Gothic Medium") }</code> を
+    スタックの先頭に置く。Web フォントは欧文の Outfit だけ。
+    <strong>ルートが 18px</strong> と大きく、本文も 18px / 行間 1.75。
+    欧文見出しの頭文字 1 文字だけをターコイズに替えて視線を作り、<code>box-shadow</code> は使わない。
+  </p>
+
+  <h3 class="mds">Colors</h3>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#008FA0"></div><div class="swatch-body"><div class="swatch-name">DOWA ターコイズ</div><div class="swatch-hex">#008FA0</div><div class="swatch-use">面 23/21 要素。頭文字の色でもある</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:linear-gradient(90deg,#008FA0,#00C2D9)"></div><div class="swatch-body"><div class="swatch-name">CTA グラデーション</div><div class="swatch-hex">#008FA0 → #00C2D9</div><div class="swatch-use">3/16 要素。詳しく</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:linear-gradient(90deg,#777676,#A4A4A4)"></div><div class="swatch-body"><div class="swatch-name">一覧へグラデーション</div><div class="swatch-hex">#777676 → #A4A4A4</div><div class="swatch-use">2 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#DBF4F7"></div><div class="swatch-body"><div class="swatch-name">淡いターコイズ</div><div class="swatch-hex">#DBF4F7</div><div class="swatch-use">面 2 要素。IR / Company</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#E8F1F1"></div><div class="swatch-body"><div class="swatch-name">面（お問い合わせ）</div><div class="swatch-hex">#E8F1F1</div><div class="swatch-use">面 2 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#EFEFEF"></div><div class="swatch-body"><div class="swatch-name">最多の面</div><div class="swatch-hex">#EFEFEF</div><div class="swatch-use">面 146 要素（両ページ同数）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#000000"></div><div class="swatch-body"><div class="swatch-name">本文</div><div class="swatch-hex">#000000</div><div class="swatch-use">文字 93 要素。純黒</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#463535"></div><div class="swatch-body"><div class="swatch-name">見出し（暖かい黒）</div><div class="swatch-hex">#463535</div><div class="swatch-use">文字 31 要素。事業セグメント名</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#222222"></div><div class="swatch-body"><div class="swatch-name">欧文見出し</div><div class="swatch-hex">#222222</div><div class="swatch-use">文字 9 要素</div></div></div>
+  </div>
+  <p class="note"><strong>黒が 3 種類ある</strong>（<code>#000000</code> 93 要素 / <code>#463535</code> 31 要素 / <code>#222222</code> 9 要素）。丸めずに使い分けること。</p>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <p class="en-heading"><em>H</em>eadings</p>
+    <p class="ja-sub">頭文字 1 文字だけをブランド色にする</p>
+    <p class="lead">欧文見出しの 1 文字目を <code>&lt;em&gt;</code> で囲み、<code>#008FA0</code> にする。残りは <code>#222222</code>。サイズは 40px（セクション）と 80px（大見出し）の 2 段。</p>
+
+    <p class="en-heading"><em>N</em>ews &amp; Topics</p>
+    <p class="ja-sub">ニュース＆トピックス</p>
+    <div style="height:28px"></div>
+    <p class="en-heading"><em>I</em>R News</p>
+    <p class="ja-sub">IRニュース</p>
+    <div style="height:28px"></div>
+    <p class="en-heading en-heading--lg"><em>Q</em>uick <em>G</em>uide</p>
+    <p class="ja-sub">よくわかるDOWA</p>
+    <p class="note">40px は <code>letter-spacing: 0.36px</code>、80px は <code>0.56px</code>。和文の読みは下に 18px / 行間 1.33 で添える。</p>
+  </div>
+</section>
+
+<section class="section">
+  <p class="en-heading"><em>T</em>ypography</p>
+  <p class="ja-sub">タイポグラフィ</p>
+  <p class="lead">ルートが <strong>18px</strong>。<code>1rem = 18px</code> なので、16px 基準で <code>rem</code> を換算すると全部 12.5% ずれる。</p>
+
+  <div class="type-row">
+    <div class="type-meta"><b>欧文の大見出し</b>Outfit / 80px / 500<br>letter-spacing: 0.56px</div>
+    <div class="en-heading en-heading--lg"><em>Q</em>uick Guide</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>欧文のセクション見出し</b>Outfit / 40px / 500<br>letter-spacing: 0.36px</div>
+    <div class="en-heading"><em>N</em>ews &amp; Topics</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>下層 h3</b>26px / 700<br>色: #463535</div>
+    <div style="font-size:26px;font-weight:700;line-height:1.5;color:var(--heading)">資源循環を支える 5 つの事業</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>事業セグメント名</b>20px / 700<br>色: #463535・7 要素</div>
+    <div style="font-size:20px;font-weight:700;line-height:1.5;color:var(--heading)">環境・リサイクル</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>本文・h1・h2</b>18px / 400<br>line-height: 1.75</div>
+    <div style="font-size:18px;font-weight:400;line-height:1.75">廃棄物処理を行う環境・リサイクル部門と、高効率な製錬技術を持つ製錬部門が連携し、資源を循環させています。</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>ニュース見出し（最多）</b>16px / 400<br>52 要素</div>
+    <div style="font-size:16px;font-weight:400;line-height:1.75">タイにおけるDOWAエコシステム子会社の統合について</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>ラベル・カテゴリ</b>14px / 400・700<br>48 要素</div>
+    <div style="font-size:14px;font-weight:400;line-height:1.5">リリース／その他／サステナビリティ</div>
+  </div>
+
+  <h3 class="mds">ウェイトは 2 面しか出ない</h3>
+  <div class="w-ladder">
+    <div class="w400">400 — 本文（143 要素）　Handgloves 2026</div>
+    <div class="w500">500 — 書かれているが Regular で出る（6 要素）　Handgloves 2026</div>
+    <div class="w600">600 — 書かれているが Bold で出る（4 要素）　Handgloves 2026</div>
+    <div class="w700">700 — 見出し（26 要素）　Handgloves 2026</div>
+  </div>
+  <p class="note">実測（欧文 40px）は <code>100〜500 → 456.25px</code> / <code>600〜900 → 480.84px</code> の <strong>2 面だけ</strong>。游ゴシックの Regular と Bold に丸められる。中間の太さは作れない。</p>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <p class="en-heading"><em>O</em>penType</p>
+    <p class="ja-sub">palt は効くのに使っていない</p>
+    <p class="lead"><code>font-feature-settings</code> の宣言は CSS 全文で <strong>0 件</strong>、実測も 0 要素。游ゴシックは <code>palt</code> を持っていて実測 <strong>−8.24%</strong> 効くが、このサイトは 1 行も書いていない。</p>
+    <div class="demo-grid">
+      <div class="demo-box">
+        <h4>font-feature-settings: normal（実サイト）</h4>
+        <div class="demo-line is-normal">資源「循環」、真ん中（中核）へ。</div>
+        <div class="demo-cap"><span class="good">○</span> 約物のアキをそのまま残す。これが実サイトの字面</div>
+      </div>
+      <div class="demo-box">
+        <h4>font-feature-settings: "palt"</h4>
+        <div class="demo-line is-palt">資源「循環」、真ん中（中核）へ。</div>
+        <div class="demo-cap"><span class="bad">×</span> 足すと 8.24% 詰まって別物になる（normal 1089.69px → palt 999.92px）</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <p class="en-heading"><em>C</em>omponents</p>
+  <p class="ja-sub">CTA は必ず横方向のグラデーション</p>
+  <div class="btn-grid" style="margin-top:22px">
+    <a class="btn btn-primary" href="#">詳しく</a>
+    <a class="btn btn-secondary" href="#">一覧へ</a>
+    <a class="btn btn-contact" href="#">お問い合わせ</a>
+    <a class="btn btn-flat" href="#">BACK</a>
+    <a class="btn btn-primary is-focus" href="#">フォーカス状態</a>
+  </div>
+  <p class="note">主 CTA は <code>linear-gradient(90deg, #008FA0, #00C2D9)</code> ＋ <code>border-radius: 180px</code>。角丸は 180 / 160 / 130px と要素ごとに違うが、どれも実質ピル。<strong>単色のベタ面にしない</strong>。</p>
+
+  <h3 class="mds">Cards — 影を使わない</h3>
+  <div class="card-grid">
+    <div class="card">
+      <h4>資源循環</h4>
+      <p>廃棄物処理を行う環境・リサイクル部門と、高効率な製錬技術を持つ製錬部門が連携します。</p>
+    </div>
+    <div class="card is-pale">
+      <h4>優れた素材・技術の提供</h4>
+      <p>電子材料部門、金属加工部門、熱処理部門が、産業を支える素材と加工技術を届けます。</p>
+    </div>
+  </div>
+  <p class="note">カードは <code>#EFEFEF</code>（面 146 要素）の角丸 20px。強調したいブロックだけ <code>#DBF4F7</code>。<code>box-shadow</code> はサイト本体に <strong>0 種</strong>。</p>
+
+  <h3 class="mds">事業セグメント（5 列）</h3>
+  <div class="seg-grid">
+    <div class="seg"><strong>環境・リサイクル</strong><span>廃棄物処理</span></div>
+    <div class="seg"><strong>製錬</strong><span>非鉄金属</span></div>
+    <div class="seg"><strong>電子材料</strong><span>半導体材料</span></div>
+    <div class="seg"><strong>金属加工</strong><span>伸銅品・めっき</span></div>
+    <div class="seg"><strong>熱処理</strong><span>表面処理</span></div>
+  </div>
+
+  <h3 class="mds">News</h3>
+  <div class="news-row">
+    <span class="news-date">2026年12月04日</span>
+    <span class="news-tag">リリース</span>
+    <span class="news-ttl">タイにおけるDOWAエコシステム子会社の統合について</span>
+  </div>
+  <div class="news-row">
+    <span class="news-date">2026年12月01日</span>
+    <span class="news-tag">その他</span>
+    <span class="news-ttl">子育てサポート企業として「プラチナくるみん」認定を取得しました</span>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <p class="en-heading"><em>D</em>o's and Don'ts</p>
+    <p class="ja-sub">守ること・やらないこと</p>
+    <div class="dd" style="margin-top:24px">
+      <div class="dd-do">
+        <h3>Do</h3>
+        <ul>
+          <li>和文は Web フォントを読まず、<code>@font-face { font-family: YuGothicM; src: local("Yu Gothic Medium") }</code> をスタック先頭に置く</li>
+          <li>ルートを 18px にする（769px 以上）。<code>1rem = 18px</code> で設計値を書く</li>
+          <li>欧文見出しの頭文字 1 文字を <code>&lt;em&gt;</code> で囲んで <code>#008FA0</code> にする</li>
+          <li>本文の行間は 1.75（比率で書く）</li>
+          <li>CTA は横方向のグラデーション ＋ <code>border-radius: 180px</code></li>
+          <li>カードは <code>#EFEFEF</code> の角丸 20px</li>
+          <li>見出しは <code>#463535</code>、本文は <code>#000000</code> と使い分ける</li>
+        </ul>
+      </div>
+      <div class="dd-dont">
+        <h3>Don't</h3>
+        <ul>
+          <li><code>font-feature-settings: "palt"</code> を足さない（効くが使っていない。−8.24%）</li>
+          <li><code>rem</code> を 16px 基準で換算しない（ルートは 18px）</li>
+          <li><code>font-weight: 500</code> や <code>600</code> で中間の太さを作ろうとしない（2 面しか出ない）</li>
+          <li>明朝のスタック（游明朝 …）を使わない（2 ページとも可視 0 要素）</li>
+          <li><code>box-shadow</code> を足さない（サイト本体は 0 種）</li>
+          <li>CTA を単色のベタ面にしない</li>
+          <li>Outfit の <code>font-weight: 300</code> を使わない（<code>loaded</code> にならない）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    このページは実測値から組んだデザインシステムのプレビューです。DOWAホールディングスの公式サイトではありません。<br>
+    実測日 2026-12-07 / 対象 https://hd.dowa.co.jp/ja/index.html, /ja/about.html
+  </div>
+</footer>
+
+</body>
+</html>

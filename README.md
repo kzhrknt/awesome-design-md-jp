@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (694 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (697 sites)</a>
 </p>
 
 <table>
@@ -1086,6 +1086,11 @@
 </tr>
 <tr>
 <td align="center"><strong>ベネッセスタイルケア</strong><br><img src="design-md/benesse-style/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>アイカ工業</strong><br><img src="design-md/aica/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>中国塗料</strong><br><img src="design-md/chugoku-paint/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>DOWAホールディングス</strong><br><img src="design-md/dowa/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1841,11 +1846,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [ALSOK (綜合警備保障)](https://www.alsok.co.jp/) | セキュリティ・警備 | [DESIGN.md](design-md/alsok/DESIGN.md) | [preview.html](design-md/alsok/preview.html) |
 | [アマダ (AMADA)](https://www.amada.co.jp/ja/) | 産業機械・金属加工 | [DESIGN.md](design-md/amada/DESIGN.md) | [preview.html](design-md/amada/preview.html) |
 | [ベネッセスタイルケア (Benesse Style Care)](https://www.benesse-style-care.co.jp/) | 介護・保育 | [DESIGN.md](design-md/benesse-style/DESIGN.md) | [preview.html](design-md/benesse-style/preview.html) |
+| [アイカ工業 (AICA KOGYO)](https://www.aica.co.jp/) | 化学・建材 | [DESIGN.md](design-md/aica/DESIGN.md) | [preview.html](design-md/aica/preview.html) |
+| [中国塗料 (CHUGOKU MARINE PAINTS)](https://www.cmp.co.jp/) | 塗料・化学 | [DESIGN.md](design-md/chugoku-paint/DESIGN.md) | [preview.html](design-md/chugoku-paint/preview.html) |
+| [DOWAホールディングス (DOWA HOLDINGS)](https://hd.dowa.co.jp/ja/index.html) | 非鉄金属・環境リサイクル | [DESIGN.md](design-md/dowa/DESIGN.md) | [preview.html](design-md/dowa/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (694 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (697 sites)</a>
 </p>
 
 <table>
@@ -2897,6 +2905,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>ベネッセスタイルケア</strong><br><img src="design-md/benesse-style/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>アイカ工業</strong><br><img src="design-md/aica/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>中国塗料</strong><br><img src="design-md/chugoku-paint/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>DOWAホールディングス</strong><br><img src="design-md/dowa/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

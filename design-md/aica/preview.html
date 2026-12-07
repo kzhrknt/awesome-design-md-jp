@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: アイカ工業（AICA KOGYO）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトと同じ 2 ウェイトだけ。500 より上は読み込まない（実在しないため） -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&family=Poppins:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       実サイトの :root に CSS 変数は 0 個（styleSheetAccess.blocked も 0 なので
+       読み落としではなく本当に無い）。色はすべて実値。以下は実測を変数にまとめたもの。
+       実測 2026-12-07 */
+    --red:        #a50000;   /* ★面 4/3 要素。SEARCH の帯・カートバッジ・下層のパンフレット CTA。
+                                下層では沿革数字の文字色としても 26 要素 */
+    --charcoal:   #222222;   /* ★面 12/10 要素（検索バー・サイドパネル）＋ 本文の文字色 33/35 要素 */
+    --footer:     #303030;   /* 面 5/2 要素。フッターと Instagram ブロック */
+    --input:      #454545;   /* 面 1 要素。検索インプット */
+
+    --panel:      #f6f6f6;   /* ★面 62 要素（最多）。本文ブロックの地 */
+    --table:      #f7f7f7;   /* 下層の会社概要テーブル 3 要素 */
+    --divider:    #efefef;   /* 下層のパンくず 2 要素 */
+
+    --text:       #222222;   /* 文字 33/35 要素 */
+    --text-strong:#000000;   /* 文字 12/8 要素。グローバルナビ */
+    --text-sub:   #888888;   /* 文字 11/3 要素。ニュースのカテゴリ */
+    --placeholder:#a2a2a2;   /* 2 要素 */
+    --lang-off:   #777777;   /* 2 要素。EN / CN */
+    --white:      #ffffff;
+    --bg:         #ffffff;
+    --rule:       #e2e2e2;
+
+    /* 商品カテゴリの 4 色。彩度を落とした中明度で揃えてある */
+    --cat-board:  #5a5999;   /* 不燃化粧板 */
+    --cat-glue:   #8c639e;   /* 接着剤 */
+    --cat-counter:#2874af;   /* カウンター */
+    --cat-house:  #687a15;   /* 住宅向け */
+
+    /* === Fonts ===
+       和文は Google Fonts の Noto Sans JP の 400 と 500 だけ（document.fonts にこの 2 本のみ、
+       フォント要求 33 件）。CSS 全文に @font-face は 0 件で、<link> で読んでいる。
+       ★実サイトのスタックは和文名が 3 つとも綴り違いで死んでいる:
+         "ヒラギノ角 Pro W3"      ← 「ヒラギノ角ゴ Pro W3」のゴ落ち
+         "Hiragino Kaku Pro W3"   ← 「Hiragino Kaku Gothic Pro W3」の Gothic 落ち
+         "MS Pゴシック"           ← 半角始まり。正しくは全角の「ＭＳ Ｐゴシック」
+       ここでは DESIGN.md の Don't に従って正しい綴りで書いている。 */
+    --font-body: "Noto Sans JP", "ヒラギノ角ゴ ProN W3", "Hiragino Kaku Gothic ProN",
+                 メイリオ, Meiryo, "ＭＳ Ｐゴシック", "MS PGothic", sans-serif;
+    /* 欧文ラベル（可視 7/15 要素）。VIEW MORE / PRODUCTS / 沿革数字 */
+    --font-en:   Poppins, sans-serif;
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Line height ===
+       比率で書く。最多は 1.5（87/90 要素）。body の 28px は 16 × 1.75 */
+    --lh-body:    1.5;
+    --lh-label:   1.75;
+    --lh-compact: 1.25;
+
+    /* === Letter spacing ===
+       ★和文は 119 要素すべて normal。字間を当てるのは Poppins の欧文ラベルだけ（5 段） */
+    --ls-en-xl: 3.2px;    /* 64px の PRODUCTS / COMPANY */
+    --ls-en-lg: 2.65px;   /* SEARCH */
+    --ls-en-md: 2.15px;   /* NEWS / CORPORATE DATA */
+    --ls-en-sm: 1.5px;    /* INSTAGRAM / 沿革数字 */
+    --ls-en-xs: 0.7px;    /* VIEW MORE */
+
+    /* === Radius ===
+       実測は 4 種だけ。角丸が出るのは検索バーとログイン・カートとバッジのみ */
+    --r-btn:   5px;
+    --r-badge: 10px;
+
+    /* === Shadow ===
+       ★box-shadow は 0 種。両ページとも 1 要素も無い */
+
+    --container: 1240px;   /* 8/5 要素（最多） */
+    --wide:      1460px;
+    --widest:    1520px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ルートは 10px。1920〜320px の 19 幅すべてで動かない。
+     CSS は 1.4rem（= 14px）のように設計 px の 1/10 を rem で書く */
+  html {
+    font-size: 62.5%;
+    font-family: var(--font-body);
+    font-feature-settings: "palt";   /* ★1 行だけ。723/508 要素へ継承。実測 −8.56% */
+    color: var(--text);
+  }
+
+  body {
+    background: var(--bg);
+    font-size: 1.6rem;              /* 16px */
+    font-weight: 400;
+    line-height: var(--lh-body);
+    letter-spacing: normal;         /* 和文は触らない */
+    -webkit-font-smoothing: antialiased;
+  }
+  /* 動くのは body だけ。768 → 767px で 1 段落ちる */
+  @media screen and (max-width: 767px) {
+    body { font-size: 1.4rem; }
+  }
+
+  /* HEADER */
+  .header { background: var(--bg); border-bottom: 1px solid var(--rule); }
+  .util { background: var(--charcoal); }
+  .util-inner {
+    max-width: var(--widest); margin: 0 auto; padding: 10px 24px;
+    display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+  }
+  .search-input {
+    background: var(--input); color: var(--white); border: 0;
+    font-family: var(--font-body); font-size: 1.4rem; line-height: var(--lh-compact);
+    padding: 9px 16px; border-radius: var(--r-btn) 0 0 var(--r-btn); min-width: 220px;
+  }
+  .search-input::placeholder { color: var(--placeholder); }
+  .search-go {
+    background: var(--red); color: var(--white); border: 0; cursor: pointer;
+    font-family: var(--font-body); font-size: 1.4rem; font-weight: 500;
+    line-height: var(--lh-compact); padding: 9px 20px;
+    border-radius: 0 var(--r-btn) var(--r-btn) 0;
+  }
+  .util a { color: var(--white); font-size: 1.4rem; line-height: var(--lh-label); text-decoration: none; }
+  .util .lang-off { color: var(--lang-off); }
+
+  .header-inner {
+    max-width: var(--widest); margin: 0 auto; padding: 18px 24px;
+    display: flex; align-items: center; gap: 32px; flex-wrap: wrap;
+  }
+  .logo { font-size: 3.2rem; font-weight: 500; line-height: 1; color: var(--red); letter-spacing: 1.5px; font-family: var(--font-en); text-decoration: none; }
+  .gnav { display: flex; gap: 30px; margin-left: auto; flex-wrap: wrap; }
+  .gnav a { font-size: 1.6rem; font-weight: 400; line-height: var(--lh-body); color: var(--text-strong); text-decoration: none; }
+
+  /* HERO — 実サイトは cmkv_2026.jpg（1440×480）に
+     「変幻自在がいいんじゃAICA／夢を広げる／化学×デザイン」を焼き込んだ 1 枚画像。
+     ここでは面そのものに background-image を持たせて代役にしている
+     （絶対配置の兄弟要素にしない。lint が祖先しか遡らないため） */
+  .hero {
+    background-image:
+      linear-gradient(rgba(0,0,0,.30), rgba(0,0,0,.42)),
+      linear-gradient(116deg, #7e0000 0%, #a50000 48%, #d43b2e 100%);
+    background-color: #8d0000;
+    color: var(--white);
+  }
+  .hero-inner { max-width: var(--widest); margin: 0 auto; padding: 68px 24px 76px; }
+  .hero .kicker { font-size: 1.6rem; line-height: var(--lh-body); opacity: .92; }
+  .hero h1 { font-size: 4.4rem; font-weight: 500; line-height: 1.35; margin-top: 12px; }
+  .hero p { font-size: 1.5rem; line-height: var(--lh-body); margin-top: 20px; max-width: 640px; }
+
+  /* SECTIONS */
+  .section { max-width: var(--container); margin: 0 auto; padding: 56px 24px; }
+  .section-alt { background: var(--panel); }
+  .section-alt .inner { max-width: var(--container); margin: 0 auto; padding: 56px 24px; }
+  .eyebrow {
+    font-family: var(--font-en); font-size: 6.4rem; font-weight: 500;
+    line-height: 1; letter-spacing: var(--ls-en-xl); color: var(--text);
+  }
+  h2.mds { font-size: 3rem; font-weight: 400; line-height: var(--lh-body); margin: 10px 0 18px; }
+  h3.mds { font-size: 2rem; font-weight: 500; line-height: var(--lh-body); margin: 28px 0 10px; }
+  .lead { font-size: 1.6rem; line-height: var(--lh-body); margin-bottom: 26px; max-width: 880px; }
+  .note { font-size: 1.4rem; line-height: var(--lh-body); color: var(--text-sub); margin-top: 18px; max-width: 880px; }
+  code { font-family: var(--font-mono); font-size: 1.2rem; background: var(--panel); border: 1px solid var(--rule); padding: 1px 5px; }
+  .section-alt code { background: var(--white); }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid var(--rule); background: var(--white); overflow: hidden; }
+  .swatch-chip { height: 72px; }
+  .swatch-body { padding: 12px; }
+  .swatch-name { font-size: 1.4rem; font-weight: 500; line-height: var(--lh-body); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 1.1rem; color: #555555; margin-top: 3px; }
+  .swatch-use { font-size: 1.2rem; line-height: var(--lh-body); color: #444444; margin-top: 6px; }
+
+  /* TYPOGRAPHY TABLE */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 24px; padding: 16px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 1.1rem; color: #555555; line-height: 1.75; }
+  .type-meta b { display: block; font-family: var(--font-body); font-size: 1.3rem; font-weight: 500; color: var(--text); }
+
+  /* DEMO */
+  .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+  .demo-box { border: 1px solid var(--rule); padding: 18px; background: var(--white); }
+  .demo-box h4 { font-size: 1.3rem; font-weight: 500; color: var(--red); margin-bottom: 10px; }
+  .demo-line { font-size: 2.4rem; line-height: 1.5; white-space: nowrap; overflow-x: auto; }
+  .is-palt   { font-feature-settings: "palt"; }
+  .is-normal { font-feature-settings: normal; }
+  .w400 { font-weight: 400; }
+  .w500 { font-weight: 500; }
+  .w700 { font-weight: 700; }
+  .demo-cap { font-family: var(--font-mono); font-size: 1.1rem; color: #555555; margin-top: 8px; line-height: 1.7; }
+  .bad  { color: #b3200c; font-weight: 500; }
+  .good { color: #0b6b32; font-weight: 500; }
+
+  /* EN LABEL LADDER */
+  .en-ladder { display: grid; gap: 14px; }
+  .en-ladder div { font-family: var(--font-en); font-weight: 500; color: var(--text); }
+  .en-xl { font-size: 6.4rem; letter-spacing: var(--ls-en-xl); line-height: 1; }
+  .en-lg { font-size: 3.2rem; letter-spacing: var(--ls-en-lg); line-height: 1; }
+  .en-md { font-size: 2.4rem; letter-spacing: var(--ls-en-md); line-height: 1; }
+  .en-sm { font-size: 1.8rem; letter-spacing: var(--ls-en-sm); line-height: 1; }
+  .en-xs { font-size: 1.4rem; letter-spacing: var(--ls-en-xs); line-height: 1; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 20px; }
+  .btn { font-family: var(--font-body); cursor: pointer; border: 0; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .btn-primary {
+    background: var(--red); color: var(--white);
+    font-size: 1.6rem; font-weight: 400; line-height: 28px;
+    padding: 14px 40px; border-radius: 0;        /* 角丸なし */
+  }
+  .btn-dark {
+    background: var(--charcoal); color: var(--white);
+    font-size: 1.2rem; font-weight: 400; line-height: 15px;
+    padding: 11px 24px; border-radius: var(--r-btn);
+  }
+  .btn-ghost {
+    background: var(--white); color: var(--text-strong);
+    font-size: 1.6rem; font-weight: 400; line-height: 28px;
+    padding: 13px 36px; border: 1px solid var(--rule); border-radius: 0;
+  }
+  .btn:focus-visible, .btn.is-focus { outline: 2px solid var(--red); outline-offset: 2px; }
+
+  /* BADGE */
+  .badge-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--red); color: var(--white);
+    font-size: 1rem; font-weight: 500; line-height: 10px;
+    min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--r-badge);
+  }
+
+  /* CATEGORY TILES */
+  .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .cat {
+    color: var(--white); padding: 22px 18px;
+    font-size: 1.6rem; font-weight: 500; line-height: var(--lh-body);
+  }
+  .cat small { display: block; font-size: 1.2rem; font-weight: 400; opacity: .9; margin-top: 6px; }
+
+  /* CARDS — 影を使わない。面と余白だけで区切る */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
+  .card { background: var(--panel); padding: 26px 22px 30px; border-radius: 0; }
+  .card.on-alt { background: var(--white); }
+  .card h4 { font-size: 2rem; font-weight: 500; line-height: var(--lh-body); }
+  .card p { font-size: 1.5rem; line-height: var(--lh-body); margin-top: 10px; }
+  .card .meta { font-size: 1.2rem; color: var(--text-sub); line-height: var(--lh-body); margin-top: 14px; }
+
+  /* FACT TABLE（下層の会社概要） */
+  .facts { width: 100%; border-collapse: collapse; }
+  .facts th, .facts td { text-align: left; padding: 14px 18px; font-size: 1.6rem; line-height: var(--lh-body); border-bottom: 1px solid var(--rule); }
+  .facts th { background: var(--table); font-weight: 500; width: 220px; }
+  .facts .num { font-family: var(--font-en); font-size: 3rem; font-weight: 500; letter-spacing: var(--ls-en-sm); color: var(--red); line-height: 1; }
+
+  /* DO / DONT */
+  .dd { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+  .dd ul { list-style: none; }
+  .dd li { font-size: 1.4rem; line-height: 1.8; padding-left: 20px; position: relative; }
+  .dd li::before { position: absolute; left: 0; top: 0; }
+  .dd-do li::before   { content: "○"; color: #0b6b32; }
+  .dd-dont li::before { content: "×"; color: #b3200c; }
+  .dd h3 { font-size: 1.8rem; font-weight: 500; margin-bottom: 10px; }
+
+  /* FOOTER */
+  .footer { background: var(--footer); margin-top: 40px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; padding: 36px 24px; font-size: 1.2rem; line-height: var(--lh-body); color: #cfcfcf; }
+
+  @media (max-width: 767px) {
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .hero h1 { font-size: 2.8rem; }
+    .eyebrow { font-size: 3.2rem; letter-spacing: var(--ls-en-lg); }
+    .en-xl { font-size: 3.2rem; letter-spacing: var(--ls-en-lg); }
+    .facts th { width: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="util">
+    <div class="util-inner">
+      <input class="search-input" type="text" placeholder="商品名・商品番号・色・柄・キーワード">
+      <button class="search-go">検索する</button>
+      <a href="#">株主・投資家の皆さま</a>
+      <a href="#">サステナビリティ</a>
+      <a href="#">採用情報</a>
+      <a href="#" style="margin-left:auto">JP</a>
+      <a class="lang-off" href="#">EN</a>
+      <a class="lang-off" href="#">CN</a>
+    </div>
+  </div>
+  <div class="header-inner">
+    <a class="logo" href="#">AICA</a>
+    <nav class="gnav">
+      <a href="#">商品情報</a>
+      <a href="#">施工事例</a>
+      <a href="#">カタログ</a>
+      <a href="#">ショールーム</a>
+      <a href="#">企業情報</a>
+    </nav>
+    <a class="btn btn-dark" href="#">ログイン</a>
+    <a class="btn btn-dark" href="#">カート <span class="badge-count" style="margin-left:8px">0</span></a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <p class="kicker">変幻自在がいいんじゃAICA</p>
+    <h1>夢を広げる、化学とデザイン。</h1>
+    <p>この面は実サイトでは 1440×480 の JPEG で、コピーも画像に焼き込まれています。再現するときもここを Web フォントで組まないでください。</p>
+  </div>
+</section>
+
+<section class="section">
+  <p class="eyebrow">ABOUT</p>
+  <h2 class="mds">このサイトの核心</h2>
+  <p class="lead">
+    <code>letter-spacing</code> を一切書かず、<code>font-feature-settings: "palt"</code> の 1 行だけで和文を詰める。
+    和文は Noto Sans JP の <strong>400 と 500 の 2 ウェイトだけ</strong>、欧文は Poppins に大きな字空けを当てて対比をつくる。
+    <code>box-shadow</code> は 1 要素も無く、階層は白と <code>#f6f6f6</code> の 2 面で作る。
+  </p>
+
+  <h3 class="mds">Colors</h3>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#a50000"></div><div class="swatch-body"><div class="swatch-name">AICA レッド</div><div class="swatch-hex">#a50000</div><div class="swatch-use">面 4/3 要素。下層では沿革数字の文字色 26 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#222222"></div><div class="swatch-body"><div class="swatch-name">チャコール</div><div class="swatch-hex">#222222</div><div class="swatch-use">面 12/10 要素 ＋ 本文 33/35 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#303030"></div><div class="swatch-body"><div class="swatch-name">ダークグレー</div><div class="swatch-hex">#303030</div><div class="swatch-use">面 5/2 要素。フッター</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#454545"></div><div class="swatch-body"><div class="swatch-name">インプット</div><div class="swatch-hex">#454545</div><div class="swatch-use">面 1 要素。検索欄</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f6f6f6"></div><div class="swatch-body"><div class="swatch-name">セクション面</div><div class="swatch-hex">#f6f6f6</div><div class="swatch-use">面 62 要素（最多）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f7f7f7"></div><div class="swatch-body"><div class="swatch-name">テーブル面</div><div class="swatch-hex">#f7f7f7</div><div class="swatch-use">下層の会社概要 3 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#888888"></div><div class="swatch-body"><div class="swatch-name">補助テキスト</div><div class="swatch-hex">#888888</div><div class="swatch-use">文字 11/3 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#777777"></div><div class="swatch-body"><div class="swatch-name">言語切替（非選択）</div><div class="swatch-hex">#777777</div><div class="swatch-use">EN / CN の 2 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#5a5999"></div><div class="swatch-body"><div class="swatch-name">不燃化粧板</div><div class="swatch-hex">#5a5999</div><div class="swatch-use">商品カテゴリ</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#8c639e"></div><div class="swatch-body"><div class="swatch-name">接着剤</div><div class="swatch-hex">#8c639e</div><div class="swatch-use">商品カテゴリ</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#2874af"></div><div class="swatch-body"><div class="swatch-name">カウンター</div><div class="swatch-hex">#2874af</div><div class="swatch-use">商品カテゴリ</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#687a15"></div><div class="swatch-body"><div class="swatch-name">住宅向け</div><div class="swatch-hex">#687a15</div><div class="swatch-use">商品カテゴリ</div></div></div>
+  </div>
+
+  <h3 class="mds">商品カテゴリの 4 色</h3>
+  <div class="cat-grid">
+    <div class="cat" style="background:var(--cat-board)">不燃化粧板<small>メラミン化粧板・不燃認定</small></div>
+    <div class="cat" style="background:var(--cat-glue)">接着剤<small>建築・木工用</small></div>
+    <div class="cat" style="background:var(--cat-counter)">カウンター<small>人造大理石・ポストフォーム</small></div>
+    <div class="cat" style="background:var(--cat-house)">住宅向け<small>内装材・フロア材</small></div>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds">Typography</h2>
+    <p class="lead">和文は Noto Sans JP、欧文ラベルは Poppins 500。ルートは <code>62.5%</code> ＝ 10px で、CSS は設計 px の 1/10 を <code>rem</code> で書く。</p>
+
+    <div class="type-row">
+      <div class="type-meta"><b>欧文の大見出し</b>Poppins / 64px / 500<br>letter-spacing: 3.2px</div>
+      <div style="font-family:var(--font-en);font-size:6.4rem;font-weight:500;line-height:1;letter-spacing:3.2px">PRODUCTS</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>和文の見出し</b>Noto Sans JP / 30px / 400<br>line-height: 1.5 / ls: normal</div>
+      <div style="font-size:3rem;font-weight:400;line-height:1.5">街で、暮らしで、あらゆるシーンで。</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>リード</b>20px / 500<br>line-height: 1.5</div>
+      <div style="font-size:2rem;font-weight:500;line-height:1.5">化学とデザインの融合から、新たな価値を生み出す。</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>本文</b>16px / 400<br>line-height: 1.5</div>
+      <div style="font-size:1.6rem;line-height:1.5">アイカの技術や製品は、住まいから商業施設まで、暮らしのさまざまな場面で使われています。化粧板・接着剤・建装建材の 3 つの事業で、空間の価値を高めてきました。</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>ナビ・ラベル（最多）</b>14px / 400<br>76/65 要素</div>
+      <div style="font-size:1.4rem;line-height:1.5">株主・投資家の皆さま／サステナビリティ／採用情報</div>
+    </div>
+
+    <h3 class="mds">欧文ラベルの字空け 5 段（和文には 1 つも当てない）</h3>
+    <div class="en-ladder">
+      <div class="en-xl">PRODUCTS</div>
+      <div class="en-lg">SEARCH</div>
+      <div class="en-md">CORPORATE DATA</div>
+      <div class="en-sm">INSTAGRAM</div>
+      <div class="en-xs">VIEW MORE</div>
+    </div>
+    <p class="note">上から <code>3.2px</code> / <code>2.65px</code> / <code>2.15px</code> / <code>1.5px</code> / <code>0.7px</code>。和文 119 要素はすべて <code>letter-spacing: normal</code>。</p>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="mds">詰めるのは <code>palt</code> だけ</h2>
+  <p class="lead"><code>html</code> に 1 行書いて 723 要素（トップ）/ 508（下層）へ継承させている。実測で <strong>−8.56%</strong>（40px・Noto Sans JP）。</p>
+  <div class="demo-grid">
+    <div class="demo-box">
+      <h4>font-feature-settings: "palt"（実サイト）</h4>
+      <div class="demo-line is-palt">化学「デザイン」、未来（創造）へ。</div>
+      <div class="demo-cap"><span class="good">○</span> 約物のアキが詰まる。normal 1090.98px → palt 997.59px</div>
+    </div>
+    <div class="demo-box">
+      <h4>font-feature-settings: normal</h4>
+      <div class="demo-line is-normal">化学「デザイン」、未来（創造）へ。</div>
+      <div class="demo-cap"><span class="bad">×</span> 括弧と読点の前後が空く。この 1 行を落とすと和文が 8.56% 広がる</div>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds">ウェイトは 2 段しか出ない</h2>
+    <p class="lead">Google Fonts から読むのは <code>wght@400;500</code> の 2 本だけ。実測の幅は <code>100〜400 → 461.67px</code> / <code>500〜900 → 473.47px</code> の 2 面で、<strong><code>font-weight: 700</code> を当てても 500 で出る</strong>（合成太字も起きない）。</p>
+    <div class="demo-grid">
+      <div class="demo-box">
+        <h4>font-weight: 400</h4>
+        <div class="demo-line w400">化粧板と接着剤 Quality 2026</div>
+        <div class="demo-cap">本文の既定。94/71 要素</div>
+      </div>
+      <div class="demo-box">
+        <h4>font-weight: 500</h4>
+        <div class="demo-line w500">化粧板と接着剤 Quality 2026</div>
+        <div class="demo-cap">見出し・ラベル。31/66 要素</div>
+      </div>
+      <div class="demo-box">
+        <h4>font-weight: 700（使わない）</h4>
+        <div class="demo-line w700">化粧板と接着剤 Quality 2026</div>
+        <div class="demo-cap"><span class="bad">×</span> 実サイトの環境では 500 と同じ 473.47px になる（Google Fonts が 400/500 しか返さないため）。
+          このプレビューを開いている端末に Noto Sans JP の他ウェイトやヒラギノが入っていると太く出てしまうが、
+          <strong>実サイトでは太くならない</strong>。太さで階層を作らず、サイズで作ること</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="mds">Buttons</h2>
+  <div class="btn-grid">
+    <a class="btn btn-primary" href="#">商品を探す</a>
+    <a class="btn btn-ghost" href="#">カタログを請求する</a>
+    <a class="btn btn-dark" href="#">ログイン</a>
+    <a class="btn btn-primary is-focus" href="#">フォーカス状態</a>
+  </div>
+  <p class="note">主ボタンは <code>#a50000</code> の面に角丸なし。<code>border-radius: 5px</code> が付くのはログイン・カートと検索バーだけ。フォーカスリングは <code>2px solid #a50000</code>（<code>autofocus</code> は使わない）。</p>
+
+  <h3 class="mds">Cards — 影を使わない</h3>
+  <div class="card-grid">
+    <div class="card">
+      <h4>化粧板</h4>
+      <p>メラミン化粧板・ポリ化粧板。不燃認定を取得した内装材を幅広く揃えています。</p>
+      <div class="meta">商品情報</div>
+    </div>
+    <div class="card">
+      <h4>接着剤</h4>
+      <p>建築現場から木工加工まで。用途ごとに硬化時間と接着強度を選べます。</p>
+      <div class="meta">商品情報</div>
+    </div>
+    <div class="card">
+      <h4>建装建材</h4>
+      <p>ジョリパット、塗り床材、防水材。空間の仕上げをまとめて担います。</p>
+      <div class="meta">商品情報</div>
+    </div>
+  </div>
+  <p class="note"><code>box-shadow</code> は両ページとも <strong>0 種</strong>。階層は面の色（白 ↔ <code>#f6f6f6</code>）と文字サイズの差だけで作る。</p>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds">会社概要テーブル（下層）</h2>
+    <table class="facts">
+      <tr><th>設立年月日</th><td><span class="num">1936</span> 年 <span class="num">10</span> 月 <span class="num">20</span> 日</td></tr>
+      <tr><th>本社所在地</th><td>愛知県清須市</td></tr>
+      <tr><th>上場証券取引所</th><td>東京証券取引所 プライム市場・名古屋証券取引所 プレミア市場</td></tr>
+    </table>
+    <p class="note">数字だけ Poppins 500 / 30px / <code>letter-spacing: 1.5px</code> / <code>#a50000</code>。和文のラベルは 24px / 500 で、字間は <code>normal</code>。</p>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="mds">Do's and Don'ts</h2>
+  <div class="dd">
+    <div class="dd-do">
+      <h3>Do</h3>
+      <ul>
+        <li><code>html</code> に <code>font-feature-settings: "palt"</code> を 1 行だけ書いて全体に継承させる</li>
+        <li>和文に <code>letter-spacing</code> を書かない（119 要素すべて <code>normal</code>）</li>
+        <li>字間は Poppins の欧文ラベルにだけ当てる（0.7 / 1.5 / 2.15 / 2.65 / 3.2px）</li>
+        <li><code>html { font-size: 62.5% }</code> ＝ 10px を前提に、設計 px の 1/10 を <code>rem</code> で書く</li>
+        <li>ウェイトは 400 と 500 の 2 段だけで組む</li>
+        <li>本文の行間は 1.5（比率で書く）</li>
+        <li>区切りは <code>#f6f6f6</code> の面で作る</li>
+      </ul>
+    </div>
+    <div class="dd-dont">
+      <h3>Don't</h3>
+      <ul>
+        <li><code>font-weight: 600</code> 以上を当てない（700 を書いても 500 で出る）</li>
+        <li><code>palt</code> を外さない（外すと和文が 8.56% 広がる）</li>
+        <li>和文に <code>0.05em</code> のような字間を足さない</li>
+        <li><code>"ヒラギノ角 Pro W3"</code> <code>"Hiragino Kaku Pro W3"</code> <code>"MS Pゴシック"</code> をそのまま写さない（3 つとも綴り違いで当たらない）</li>
+        <li>ヒーローの大きなコピーを Web フォントで実装しない（実サイトは画像）</li>
+        <li><code>box-shadow</code> を足さない（0 種）</li>
+        <li><code>rem</code> を 16px 基準で換算しない（ルートは 10px）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    このページは実測値から組んだデザインシステムのプレビューです。アイカ工業の公式サイトではありません。<br>
+    実測日 2026-12-07 / 対象 https://www.aica.co.jp/, /company/profile/
+  </div>
+</footer>
+
+</body>
+</html>

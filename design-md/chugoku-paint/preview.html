@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 中国塗料（CHUGOKU MARINE PAINTS）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- ★実サイトの URL は css2?family=Noto+Serif+JP:wght@200..900&Noto+Sans+JP:wght@100..900&family=...
+     と書かれており、2 つ目の Noto+Sans+JP に family= が無いため Noto Sans JP が 1 件も返らない
+     （実際に叩くと Noto Serif JP 124 / Nunito Sans 10 / Zen Maru Gothic 244 件だけ）。
+     ここでは正しく family= を書いている。 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       実サイトの :root には 31 個の CSS 変数があり、すべて自社トークン
+       （プラットフォーム由来 0 / styleSheetAccess.blocked は Google Fonts の 1 枚だけ）。
+       変数名は実サイトのまま使っている。実測 2026-12-07 */
+    --color_txt_base:    #252525;   /* ★本文 78/19 要素。黒ではない */
+    --color_txt_link:    #004EA2;
+    --color_black:       #252525;
+    --color_blue:        #004EA2;   /* ★面 38/17 要素（最多）＋ 文字 33/14 要素 */
+    --color_blue_dark:   #003D7E;   /* 面 3 要素。CTA のホバー面 */
+    --color_red:         #E60012;   /* 面 3 要素。お問い合わせだけに使う */
+    --color_gray:        #6F7D8F;   /* 文字 18 要素。ニュースの日付 */
+    --color_bg_gray:     #F3F4F6;   /* 面 6/2 要素。カテゴリのチップ */
+    --color_bg_blueGray: #E8F4FE;   /* 下層のページヘッダー 1 要素 */
+    --color_border_base: #DADBE2;
+    --color_gray_light:  #f5f5f5;
+    --color_blue_search: #1B4DB3;   /* 面 1 要素。検索ボタンだけ別の青 */
+    --white: #ffffff;
+    --bg:    #ffffff;
+
+    /* === Fonts ===
+       和文は「OS の Noto Sans JP → Google Fonts の Noto Sans JP → sans-serif」の 3 段構え。
+       @font-face は 1 件だけで src: local("Noto Sans JP") の別名。
+       ★実サイトは Google Fonts の URL が壊れていて 2 段目が調達できていない（上の <link> 参照）。
+       document.fonts では Local Noto Sans JP が error だが、裸の "Noto Sans JP" は
+       OS フォントとして解決されるので、入っている端末では Noto Sans JP で描画される。 */
+    --ff_base:      "Local Noto Sans JP", "Noto Sans JP", sans-serif;
+    --ff_nunito:    "Nunito Sans", sans-serif;   /* 可視 27/4 要素。欧文見出し・日付 */
+    /* ★以下 2 つは実サイトに宣言があるが 2 ページとも可視 0 要素。使わない */
+    /* --ff_zenmaru:   "Zen Maru Gothic", sans-serif; */
+    /* --ff_notoSerif: "Noto Serif JP", serif; */
+    --ff_mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === 設計幅 === */
+    --designW:            1360;
+    --designContW:        1160;
+    --contW:              min(calc(1160 / 1360 * 1425 * 1px), calc(1160 * 1px));
+    --contW_max:          calc(1160px + 50px * 2);   /* = 1260px。14/12 要素 */
+    --contW_max__narrow:  calc(1000px + 50px * 2);   /* = 1100px */
+    --contSpace_hor:      50px;
+    --headerH:            114px;
+
+    /* === 見出しの上マージン（4 段） === */
+    --mt_hdgLg: 110px;  --mt_hdgMd: 70px;  --mt_hdgSm: 40px;  --mt_hdgXs: 30px;
+
+    /* === Line height ===
+       比率で 5 段。最多はナビの 1.4（66/21 要素） */
+    --lh_lead:    1.9;
+    --lh_body:    1.8;
+    --lh_news:    1.6;
+    --lh_default: 1.5;
+    --lh_nav:     1.4;
+
+    /* === Radius === */
+    --r_chip: 4px;      /* 24 要素 */
+    --r_card: 8px;      /* 22 要素 */
+    --r_pill: 1000px;   /* 6 要素 */
+
+    /* === Shadow ===
+       ★色が黒ではなく rgba(19, 20, 69, α)（濃い青紫）。3 段 */
+    --sh_card: rgba(19, 20, 69, 0.1)  0 4px 20px 0;   /* 18 要素 */
+    --sh_wide: rgba(19, 20, 69, 0.06) 0 8px 40px 0;   /* 1 要素 */
+    --sh_cta:  rgba(19, 20, 69, 0.24) 0 6px 36px 0;   /* 1 要素 */
+
+    /* === 動き === */
+    --transDur: 0.3s;  --transEasing: ease-in-out;  --opacity_hover: 0.6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ルートは 16px。1920〜320px の 19 幅すべて固定 */
+  html { font-size: 16px; }
+
+  body {
+    background: var(--bg);
+    color: var(--color_txt_base);
+    font-family: var(--ff_base);
+    font-size: 16px;
+    font-weight: 500;                 /* ★既定は 500。400 はむしろ少数（26/19 要素） */
+    line-height: var(--lh_lead);      /* 1.9 = 30.4px */
+    letter-spacing: normal;           /* 207 要素中 200 要素が normal */
+    text-spacing-trim: trim-start;    /* ★このサイトの核心。約物の前のアキを詰める（実測 −2.5%） */
+    word-break: normal;
+    -webkit-font-smoothing: antialiased;
+  }
+  @media screen and (max-width: 767px) {
+    body { font-size: 15px; line-height: 1.8; }
+  }
+
+  /* HEADER */
+  .header { background: var(--bg); border-bottom: 1px solid var(--color_border_base); }
+  .header-inner {
+    max-width: var(--contW_max); margin: 0 auto; padding: 20px 50px;
+    display: flex; align-items: center; gap: 30px; flex-wrap: wrap;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--color_txt_base); }
+  .logo-mark {
+    width: 54px; height: 26px; background: var(--color_blue); color: var(--white);
+    font-family: var(--ff_nunito); font-size: 14px; font-weight: 800; line-height: 26px;
+    text-align: center; border-radius: var(--r_chip);
+  }
+  .logo-text { font-size: 13px; font-weight: 700; line-height: 1; }
+  .gnav { display: flex; gap: 28px; margin-left: auto; flex-wrap: wrap; }
+  .gnav a { font-size: 14px; font-weight: 600; line-height: var(--lh_nav); color: var(--color_txt_base); text-decoration: none; }
+
+  /* HERO — 実サイトは mvArea_img_01.webp 等の webp スライドショー（1435×659）。
+     ここでは面そのものに background-image を持たせて代役にしている
+     （絶対配置の兄弟要素にしない。lint が祖先しか遡らないため）。
+     文字は左寄せにして、グラデーションの明るい側に掛からないようにする */
+  .hero {
+    background-image:
+      linear-gradient(90deg, rgba(0,20,52,.74) 0%, rgba(0,20,52,.44) 58%, rgba(0,20,52,.18) 100%),
+      linear-gradient(124deg, #0a2d5c 0%, #004ea2 52%, #6f9fd0 100%);
+    background-color: #0a2d5c;
+    color: var(--white);
+  }
+  .hero-inner { max-width: var(--contW_max); margin: 0 auto; padding: 84px 50px 92px; }
+  .hero h1 { font-size: 44px; font-weight: 700; line-height: var(--lh_nav); max-width: 640px; }
+  .hero p { font-size: 16px; font-weight: 400; line-height: var(--lh_lead); margin-top: 22px; max-width: 580px; }
+
+  /* SECTIONS */
+  .section { max-width: var(--contW_max); margin: 0 auto; padding: 64px 50px; }
+  .section-alt { background: var(--color_bg_gray); }
+  .section-alt .inner { max-width: var(--contW_max); margin: 0 auto; padding: 64px 50px; }
+  .eyebrow {
+    font-family: var(--ff_nunito); font-size: 15px; font-weight: 800;
+    line-height: 1; color: var(--color_blue); margin-bottom: 10px;
+  }
+  h2.mds { font-size: 34px; font-weight: 700; line-height: var(--lh_default); margin-bottom: 18px; }
+  h3.mds { font-size: 20px; font-weight: 500; line-height: var(--lh_default); margin: var(--mt_hdgXs) 0 12px; }
+  .lead { font-size: 16px; font-weight: 400; line-height: var(--lh_lead); margin-bottom: 26px; max-width: 880px; }
+  .note { font-size: 14px; font-weight: 400; line-height: var(--lh_body); color: var(--color_gray); margin-top: 18px; max-width: 880px; }
+  code { font-family: var(--ff_mono); font-size: 13px; background: var(--color_bg_gray); border: 1px solid var(--color_border_base); padding: 1px 5px; border-radius: 3px; }
+  .section-alt code { background: var(--white); }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid var(--color_border_base); background: var(--white); overflow: hidden; border-radius: var(--r_card); }
+  .swatch-chip { height: 72px; }
+  .swatch-body { padding: 12px; }
+  .swatch-name { font-size: 14px; font-weight: 700; line-height: var(--lh_nav); }
+  .swatch-hex { font-family: var(--ff_mono); font-size: 11px; color: var(--color_gray); margin-top: 3px; }
+  .swatch-use { font-size: 12px; font-weight: 400; line-height: var(--lh_default); color: #444444; margin-top: 6px; }
+
+  /* TYPOGRAPHY TABLE */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 24px; padding: 16px 0; border-bottom: 1px solid var(--color_border_base); align-items: baseline; }
+  .type-meta { font-family: var(--ff_mono); font-size: 11px; color: var(--color_gray); line-height: 1.75; }
+  .type-meta b { display: block; font-family: var(--ff_base); font-size: 13px; font-weight: 700; color: var(--color_txt_base); }
+
+  /* DEMO */
+  .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+  .demo-box { border: 1px solid var(--color_border_base); padding: 18px; background: var(--white); border-radius: var(--r_card); }
+  .demo-box h4 { font-size: 13px; font-weight: 700; color: var(--color_blue); margin-bottom: 10px; }
+  .demo-line { font-size: 24px; font-weight: 500; line-height: 1.6; white-space: nowrap; overflow-x: auto; }
+  .tst-on  { text-spacing-trim: trim-start; }
+  .tst-off { text-spacing-trim: space-all; }
+  .demo-cap { font-family: var(--ff_mono); font-size: 11px; color: var(--color_gray); margin-top: 8px; line-height: 1.7; }
+  .bad  { color: #b3200c; font-weight: 700; }
+  .good { color: #0b6b32; font-weight: 700; }
+
+  /* WEIGHT LADDER */
+  .w-ladder { display: grid; gap: 10px; }
+  .w-ladder div { font-size: 22px; line-height: 1.5; }
+  .w400 { font-weight: 400; } .w500 { font-weight: 500; } .w600 { font-weight: 600; }
+  .w700 { font-weight: 700; } .w800 { font-weight: 800; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 20px; }
+  .btn { font-family: var(--ff_base); cursor: pointer; border: 0; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .btn-primary {
+    background: var(--color_blue); color: var(--white);
+    font-size: 16px; font-weight: 700; line-height: 22.4px;
+    padding: 14px 40px; border-radius: var(--r_pill);
+  }
+  .btn-contact {
+    background: var(--color_red); color: var(--white);
+    font-size: 14px; font-weight: 600; line-height: 19.6px;
+    padding: 12px 30px; border-radius: 100px;
+  }
+  .btn-secondary {
+    background: var(--color_bg_gray); color: var(--color_blue);
+    font-size: 16px; font-weight: 700; line-height: 22.4px;
+    padding: 14px 34px; border-radius: var(--r_card);
+  }
+  .btn-search {
+    background: var(--color_blue_search); color: var(--white);
+    font-size: 16px; font-weight: 700; line-height: 26px;
+    padding: 11px 28px; border-radius: 100px; border: 1px solid var(--color_blue_search);
+  }
+  .btn:hover { background: var(--color_blue_dark); }
+  .btn-secondary:hover { background: var(--color_border_base); }
+  .btn:focus-visible, .btn.is-focus { outline: 2px solid var(--color_blue); outline-offset: 2px; }
+
+  /* CHIPS */
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+  .chip {
+    background: var(--color_bg_gray); color: var(--color_txt_base);
+    font-size: 15px; font-weight: 500; line-height: var(--lh_nav);
+    padding: 8px 20px; border-radius: var(--r_chip); border: 0; cursor: pointer;
+    font-family: var(--ff_base);
+  }
+  .chip.is-on { background: var(--color_blue); color: var(--white); font-weight: 700; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px 36px; }
+  .card { background: var(--white); border-radius: var(--r_card); box-shadow: var(--sh_card); overflow: hidden; }
+  .card-thumb {
+    height: 128px; border-radius: 8px 0 0;
+    background-image: linear-gradient(135deg, #c9cfd7 0%, #e8f4fe 100%);
+  }
+  .card-body { padding: 20px 22px 24px; }
+  .card h4 { font-size: 18px; font-weight: 700; line-height: var(--lh_default); }
+  .card p { font-size: 14px; font-weight: 400; line-height: var(--lh_body); margin-top: 10px; }
+
+  /* NEWS */
+  .news-row { display: flex; gap: 20px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--color_border_base); flex-wrap: wrap; }
+  .news-date { font-family: var(--ff_nunito); font-size: 15px; font-weight: 400; color: var(--color_gray); line-height: var(--lh_news); }
+  .news-tag { background: var(--color_bg_gray); color: var(--color_blue); font-size: 13px; font-weight: 700; line-height: var(--lh_nav); padding: 4px 14px; border-radius: var(--r_chip); }
+  .news-ttl { font-size: 16px; font-weight: 500; line-height: var(--lh_news); flex: 1 1 320px; }
+
+  /* SIDE NAV（縦組み・右端 42px の縦タブ 3 本） */
+  .sidenav-demo { display: flex; gap: 18px; align-items: flex-start; }
+  .sidenav {
+    /* ★実サイトと同じく、コンテナ自体も vertical-rl。
+       vertical-rl では flex の主軸（row）が上から下になるので、3 本は縦に積まれる。
+       ここで flex-direction: column を書くと主軸が「右から左」に倒れて横並びになる。 */
+    display: flex; gap: 6px;
+    writing-mode: vertical-rl;
+  }
+  .sidenav a {
+    width: 42px; background: var(--color_blue); color: var(--white);
+    font-size: 14px; font-weight: 600; line-height: 42px;
+    padding: 24px 0; text-align: center; text-decoration: none;
+    border-radius: 8px 0 0 8px;
+  }
+  .sidenav a.is-red { background: var(--color_red); }
+  .sidenav-note { font-size: 14px; font-weight: 400; line-height: var(--lh_body); color: var(--color_gray); max-width: 620px; }
+
+  /* SHADOW DEMO — 面は白・地はグレーで差を出す */
+  .sh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 28px; }
+  .sh-box { background: var(--white); padding: 22px; font-size: 13px; font-weight: 400; line-height: var(--lh_body); border-radius: var(--r_card); }
+  .sh-1 { box-shadow: var(--sh_card); }
+  .sh-2 { box-shadow: var(--sh_wide); }
+  .sh-3 { box-shadow: var(--sh_cta); }
+
+  /* DO / DONT */
+  .dd { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+  .dd ul { list-style: none; }
+  .dd li { font-size: 14px; font-weight: 400; line-height: 1.8; padding-left: 20px; position: relative; }
+  .dd li::before { position: absolute; left: 0; top: 0; }
+  .dd-do li::before   { content: "○"; color: #0b6b32; }
+  .dd-dont li::before { content: "×"; color: #b3200c; }
+  .dd h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+
+  /* FOOTER */
+  .footer { background: var(--color_txt_base); margin-top: var(--mt_hdgSm); }
+  .footer-inner { max-width: var(--contW_max); margin: 0 auto; padding: 40px 50px; font-size: 13px; font-weight: 400; line-height: var(--lh_body); color: rgba(255,255,255,.72); letter-spacing: 0.52px; }
+
+  @media (max-width: 767px) {
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .header-inner, .hero-inner, .section, .section-alt .inner, .footer-inner { padding-left: 20px; padding-right: 20px; }
+    .hero h1 { font-size: 26px; }
+    h2.mds { font-size: 24px; }
+    .sidenav-demo { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <span class="logo-mark">CMP</span>
+      <span class="logo-text">中国塗料株式会社</span>
+    </a>
+    <nav class="gnav">
+      <a href="#">製品情報</a>
+      <a href="#">ニュースルーム</a>
+      <a href="#">企業情報</a>
+      <a href="#">株主・投資家情報</a>
+      <a href="#">サステナビリティ</a>
+      <a href="#">研究・開発</a>
+      <a href="#">採用情報</a>
+    </nav>
+    <a class="btn btn-contact" href="#">お問い合わせ</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>まもる、いろどる、<br>プラスする</h1>
+    <p>高性能×環境対応。船舶から陸上インフラまで、すべての構造物を塗料でまもります。この面は実サイトでは webp のスライドショーです。</p>
+  </div>
+</section>
+
+<section class="section">
+  <p class="eyebrow">About</p>
+  <h2 class="mds">このサイトの核心</h2>
+  <p class="lead">
+    <code>palt</code> を使わず、<code>body { text-spacing-trim: trim-start }</code> で約物のアキを詰める。
+    和文は OS に入っている Noto Sans JP を優先するハイブリッド（<code>@font-face { src: local("Noto Sans JP") }</code>）で、
+    Web フォントとして実際に落ちてくるのは欧文の Nunito Sans だけ。
+    角丸 8px のカードを <code>rgba(19,20,69,α)</code> の青みがかった影で浮かせる。
+  </p>
+
+  <h3 class="mds">Colors</h3>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#004EA2"></div><div class="swatch-body"><div class="swatch-name">CMP ブルー</div><div class="swatch-hex">#004EA2</div><div class="swatch-use">面 38/17 要素（最多）＋ 文字 33/14 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#003D7E"></div><div class="swatch-body"><div class="swatch-name">ダークブルー</div><div class="swatch-hex">#003D7E</div><div class="swatch-use">面 3 要素。CTA のホバー面</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#E60012"></div><div class="swatch-body"><div class="swatch-name">CMP レッド</div><div class="swatch-hex">#E60012</div><div class="swatch-use">面 3 要素。お問い合わせだけ</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#1B4DB3"></div><div class="swatch-body"><div class="swatch-name">検索ボタン青</div><div class="swatch-hex">#1B4DB3</div><div class="swatch-use">面 1 要素。--color_blue とは別</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#252525"></div><div class="swatch-body"><div class="swatch-name">本文</div><div class="swatch-hex">#252525</div><div class="swatch-use">文字 78/19 要素。黒ではない</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#6F7D8F"></div><div class="swatch-body"><div class="swatch-name">補助テキスト</div><div class="swatch-hex">#6F7D8F</div><div class="swatch-use">文字 18 要素。日付</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#F3F4F6"></div><div class="swatch-body"><div class="swatch-name">面（グレー）</div><div class="swatch-hex">#F3F4F6</div><div class="swatch-use">面 6/2 要素。チップ</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#E8F4FE"></div><div class="swatch-body"><div class="swatch-name">面（ブルーグレー）</div><div class="swatch-hex">#E8F4FE</div><div class="swatch-use">下層のページヘッダー</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#DADBE2"></div><div class="swatch-body"><div class="swatch-name">枠線</div><div class="swatch-hex">#DADBE2</div><div class="swatch-use">--color_border_base</div></div></div>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds">約物を詰めるのは <code>text-spacing-trim</code></h2>
+    <p class="lead">
+      <code>body { text-spacing-trim: trim-start }</code> の 1 行。CSS Text Level 4 のプロパティで、行頭以外の開き括弧の前の全角アキを削る。
+      実測は <code>space-all</code> 799.61px → <code>trim-start</code> <strong>779.61px ＝ −20px（−2.5%）</strong>。
+      <code>font-feature-settings</code> の宣言は <code>initial</code> の 1 種だけで、<strong><code>palt</code> は 1 件も無い</strong>。
+    </p>
+    <div class="demo-grid">
+      <div class="demo-box">
+        <h4>text-spacing-trim: trim-start（実サイト）</h4>
+        <div class="demo-line tst-on">技術革新と「品質」（グローバル展開）を、</div>
+        <div class="demo-cap"><span class="good">○</span> 括弧の前のアキが詰まる</div>
+      </div>
+      <div class="demo-box">
+        <h4>text-spacing-trim: space-all</h4>
+        <div class="demo-line tst-off">技術革新と「品質」（グローバル展開）を、</div>
+        <div class="demo-cap"><span class="bad">×</span> 全角アキがそのまま残る。差は −20px</div>
+      </div>
+    </div>
+    <p class="note">
+      Noto Sans JP は <code>palt</code> を持っていて実測 <strong>−8.56%</strong> 効く。それでもこのサイトは使っていない。
+      再現するときに <code>palt</code> を足すと実サイトより 8.5% 詰まって別物になる。
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="mds">Typography</h2>
+  <p class="lead">本文のウェイトは <strong>500</strong> が既定。400 はむしろ少数（26/19 要素）。</p>
+
+  <div class="type-row">
+    <div class="type-meta"><b>下層 h1</b>48px / 700<br>line-height: 1.5</div>
+    <div style="font-size:48px;font-weight:700;line-height:1.5">社長ご挨拶</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>CTA 見出し</b>44px / 700</div>
+    <div style="font-size:44px;font-weight:700;line-height:1.5">製品情報</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>セクション見出し</b>34px / 700</div>
+    <div style="font-size:34px;font-weight:700;line-height:1.5">中国塗料の技術力</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>欧文見出し</b>Nunito Sans / 15px / 800</div>
+    <div style="font-family:var(--ff_nunito);font-size:15px;font-weight:800;line-height:1;color:var(--color_blue)">News &nbsp; Topics &nbsp; Products</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>本文</b>16px / 400<br>line-height: 1.9</div>
+    <div style="font-size:16px;font-weight:400;line-height:1.9">中国塗料は、技術革新とグローバル展開を通じて、船舶用塗料から一般構造物・重防食用塗料まで、社会のインフラをまもり続けてきました。</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>ナビ（最多）</b>14px / 500〜700<br>77/46 要素・line-height: 1.4</div>
+    <div style="font-size:14px;font-weight:500;line-height:1.4">外航船・内航船用塗料／小型船舶・漁船用塗料／一般構造物・重防食用塗料</div>
+  </div>
+
+  <h3 class="mds">ウェイトは 5 段</h3>
+  <div class="w-ladder">
+    <div class="w400">400 — 本文・説明文（26/19 要素）　Quality 2026</div>
+    <div class="w500">500 — 既定のウェイト（95/41 要素）　Quality 2026</div>
+    <div class="w600">600 — グローバルナビ（10/9 要素）　Quality 2026</div>
+    <div class="w700">700 — 見出し・ボタン（69/25 要素）　Quality 2026</div>
+    <div class="w800">800 — 欧文見出しのみ（7/2 要素）　Quality 2026</div>
+  </div>
+  <p class="note">実測の幅（欧文 40px）は <code>100〜300 → 434.61</code> / <code>400 → 461.67</code> / <code>500 → 473.47</code> / <code>600 → 481.11</code> / <code>700 → 488.73</code> / <code>800〜900 → 496.38px</code> の 6 面に割れる。</p>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds">Buttons &amp; Chips</h2>
+    <div class="btn-grid">
+      <a class="btn btn-primary" href="#">製品情報を見る</a>
+      <a class="btn btn-secondary" href="#">資料をダウンロード</a>
+      <a class="btn btn-contact" href="#">お問い合わせ</a>
+      <a class="btn btn-search" href="#">検索</a>
+      <a class="btn btn-primary is-focus" href="#">フォーカス状態</a>
+    </div>
+    <p class="note">主ボタンは <code>border-radius: 1000px</code> のピル。赤（<code>#E60012</code>）は「お問い合わせ」1 用途に絞られている。</p>
+
+    <h3 class="mds">Chips（角丸 4px）</h3>
+    <div class="chip-row">
+      <button class="chip is-on">すべて</button>
+      <button class="chip">ニュース</button>
+      <button class="chip">IR</button>
+      <button class="chip">サステナビリティ</button>
+      <button class="chip">製品</button>
+    </div>
+    <p class="note">チップは 4px、カードは 8px、ボタンは 1000px。<strong>角丸を 3 段で使い分ける</strong>。</p>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="mds">Cards</h2>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-thumb"></div>
+      <div class="card-body">
+        <h4>CMP バイオクリン PLUS</h4>
+        <p>海洋生物の付着を防ぎ、船底部を長期にわたり良好な状態に保つ防汚塗料。</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-thumb"></div>
+      <div class="card-body">
+        <h4>SEAFLO NEO CF PREMIUM</h4>
+        <p>プロペラ及びラダープレート向け防汚コーティングの効果を高めた製品。</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-thumb"></div>
+      <div class="card-body">
+        <h4>ユメガード SUPER-H</h4>
+        <p>長年の知見をもとに開発したモニタリングおよび解析プログラム対応の重防食用塗料。</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="mds">News</h3>
+  <div class="news-row">
+    <span class="news-date">2026.11.12</span>
+    <span class="news-tag">IR</span>
+    <span class="news-ttl">2027年3月期 半期報告書を掲載しました</span>
+  </div>
+  <div class="news-row">
+    <span class="news-date">2026.11.11</span>
+    <span class="news-tag">ニュース</span>
+    <span class="news-ttl">決算説明会動画を公開しました</span>
+  </div>
+  <p class="note">日付だけ Nunito Sans（<code>--ff_nunito</code>）＋ <code>#6F7D8F</code>。和文は <code>--ff_base</code>。</p>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds">Depth — 影は青紫</h2>
+    <p class="lead">色が黒ではなく <code>rgba(19, 20, 69, α)</code>。α が上がるほど offset とぼかしも変わる 3 段。</p>
+    <div class="sh-grid">
+      <div class="sh-box sh-1"><strong>カード</strong><br>rgba(19,20,69,.1) 0 4px 20px 0<br>18 要素</div>
+      <div class="sh-box sh-2"><strong>広い面</strong><br>rgba(19,20,69,.06) 0 8px 40px 0<br>1 要素</div>
+      <div class="sh-box sh-3"><strong>CTA（強）</strong><br>rgba(19,20,69,.24) 0 6px 36px 0<br>1 要素</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="mds">縦組みは右端のサイドナビだけ</h2>
+  <div class="sidenav-demo">
+    <nav class="sidenav">
+      <a class="is-red" href="#">資料ダウンロード</a>
+      <a href="#">サイト内検索</a>
+      <a href="#">お問い合わせ</a>
+    </nav>
+    <p class="sidenav-note">
+      実サイトの <code>writing-mode: vertical-rl</code> は 4 要素（コンテナ 42×442px ＋ 中の 3 本）だけ。
+      <strong>本文やヒーローに縦組みは無い</strong>。42px 幅の細い縦タブを画面右端に固定する用途に限られる。
+      コンテナ自体も <code>vertical-rl</code> なので flex の主軸が上から下に倒れ、3 本は素の <code>display: flex</code> で縦に積まれる。
+      ここで <code>flex-direction: column</code> を書くと主軸が右から左になり、<strong>横並びに化ける</strong>。
+    </p>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds">Do's and Don'ts</h2>
+    <div class="dd">
+      <div class="dd-do">
+        <h3>Do</h3>
+        <ul>
+          <li><code>body { text-spacing-trim: trim-start }</code> を書く（実測 −2.5%）</li>
+          <li>和文は <code>"Local Noto Sans JP", "Noto Sans JP", sans-serif</code> のハイブリッドで組む</li>
+          <li>色は <code>--color_*</code> のトークン経由で書く（31 個すべて自社トークン）</li>
+          <li>ウェイトは 400 / 500 / 600 / 700 / 800 の 5 段。既定は <strong>500</strong></li>
+          <li>行間は 1.4 / 1.5 / 1.6 / 1.8 / 1.9 を用途で使い分ける</li>
+          <li>影は <code>rgba(19,20,69,α)</code>。黒にしない</li>
+          <li>角丸はチップ 4px / カード 8px / ボタン 1000px</li>
+        </ul>
+      </div>
+      <div class="dd-dont">
+        <h3>Don't</h3>
+        <ul>
+          <li><code>font-feature-settings: "palt"</code> を足さない（意図して使っていない）</li>
+          <li><code>css2?family=A&amp;B&amp;family=C</code> と書かない。<code>family=</code> の無いパラメータは無視される</li>
+          <li><code>--ff_zenmaru</code> / <code>--ff_notoSerif</code> を使わない（2 ページとも可視 0 要素）</li>
+          <li><code>body { font-family: "ＭＳ Ｐゴシック", ... }</code> を写さない（旧テンプレートの残骸）</li>
+          <li>和文に <code>letter-spacing</code> を足さない（200/207 要素が normal）</li>
+          <li><code>--negLeading: calc((1em - 1lh) / 2)</code> を使わない（参照されていない）</li>
+          <li>縦組みを本文に使わない（右端 42px のサイドナビ 4 要素だけ）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    このページは実測値から組んだデザインシステムのプレビューです。中国塗料の公式サイトではありません。<br>
+    実測日 2026-12-07 / 対象 https://www.cmp.co.jp/, /company/top_message.html
+  </div>
+</footer>
+
+</body>
+</html>
