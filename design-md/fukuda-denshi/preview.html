@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: フクダ電子（FUKUDA DENSHI）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       CSS Custom Properties は 0 個（下層に Swiper の 2 個が出るだけ）。
+       以下は computed style と CSS 全文の実測値。2026-12-08 */
+    --blue:        #026eb9;   /* ★フクダブルー。可視 23 要素。CTA・リンク・見出し */
+    --green:       #80c946;   /* グラデーションの始点専用。単色では使わない */
+    --blue-light:  #68a1c1;   /* 検索ボタンの面 */
+    --blue-alt:    #0179c4;   /* フクダ電子販売会社 */
+    --green-alt:   #0db246;   /* フクダライフテック */
+    --orange:      #f4660e;   /* フクダコーリン */
+
+    --text:        #000000;   /* ★本文・ナビ（可視 48 要素）。純黒を使う */
+    --text-base:   #080808;   /* body の宣言値（可視 15 要素） */
+    --text-muted:  #7c7c7c;   /* カテゴリ・補助情報（可視 43 要素） */
+    --text-white:  #ffffff;
+    --border:      #c1c1c1;   /* 「一覧はこちら」の枠 */
+    --surface:     #f4f4f4;   /* タブの非選択面 */
+    --translucent: rgba(255, 255, 255, 0.5);   /* 写真の上のボタン */
+    --bg:          #ffffff;   /* pageBackground.resolved / 根拠 body */
+
+    /* === Gradient ===
+       ページ左右端の 2px 帯も、background-clip: text の見出しも同じ緑→青。 */
+    --grad-v:  linear-gradient(#80c946 0%, #026eb9 52.22%, #80c946 100%);
+    --grad-h:  linear-gradient(to right, #80c946 0%, #026eb9 100%);
+    --grad-d:  linear-gradient(99.3295deg, #80c946 0%, #026eb9 100%);
+    --grad-96: linear-gradient(96deg, #80c946 0%, #026eb9 44%);
+
+    /* === Fonts ===
+       3 ファミリーとも Google Fonts。Barlow Condensed は実サイトが ital,wght で 18 本を
+       宣言しているが、実際に loaded になるのは 500 と 600 の 2 本だけ。 */
+    --font-body:   "Noto Sans JP", "ヒラギノ角ゴ ProN", "Hiragino Kaku Gothic ProN",
+                   "メイリオ", Meiryo, "ＭＳ Ｐゴシック", "MS PGothic", sans-serif;
+    --font-serif:  "Noto Serif JP", serif;
+    --font-cond:   "Barlow Condensed", sans-serif;
+    --font-mono:   SFMono-Regular, Consolas, Menlo, monospace;
+
+    /* === Line height ===
+       body は line-height: 1（無単位。比率が継承される）。
+       大半の要素が宣言し直すが、忘れた要素だけ行間比 1.00 で出る（20 要素）。 */
+    --lh-1:     1;
+    --lh-nav:   1.4;
+    --lh-ui:    1.5;     /* ★既定（可視 99 要素・最多） */
+    --lh-card:  1.58;
+    --lh-body:  1.8;     /* 本文 */
+    --lh-loose: 2;
+
+    /* === Letter spacing: em を要素ごとに当てる 5 段 === */
+    --ls-serif:  0.1em;    /* 明朝の見出し（3.6px @36px） */
+    --ls-wide:   0.05em;
+    --ls:        0.04em;   /* ★既定（0.64px @16px / 0.56px @14px / 0.4px @10px） */
+    --ls-narrow: 0.02em;   /* 0.32px @16px */
+    --ls-tight: -0.02em;   /* 欧文見出し（-0.44px @22px） */
+
+    /* === Radius === */
+    --r-sm: 5px;    /* ボタン */
+    --r-md: 10px;   /* ★カード（可視 14 要素・最多） */
+    --r-pill-s: 11px;
+    --r-pill:   13px;
+
+    --band: 2px;    /* ページ左右の帯。1130px 以上では 5px */
+    --container: 1130px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { font-size: 62.5%; }   /* = 10px。1rem = 10px */
+
+  body {
+    /* ★ページ左右端の 2px グラデーション帯。これがブランドの署名 */
+    background-image: var(--grad-v), var(--grad-v);
+    background-repeat: repeat-y, repeat-y;
+    background-size: var(--band) 800px, var(--band) 800px;
+    background-position: left top, right top;
+    background-color: var(--bg);
+    padding: 0 var(--band);
+
+    color: var(--text-base);
+    font-family: var(--font-body);
+    font-size: 1.6em;        /* = 16px */
+    font-weight: 400;
+    line-height: var(--lh-1);
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    /* font-feature-settings は実サイトで CSS 全文 0 件。
+       Noto Sans JP は palt を持つ（実測 -8.56%）が使っていないので書かない。 */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (min-width: 1130px) {
+    body { --band: 5px; min-width: var(--container); }
+  }
+
+  /* HEADER */
+  .header { border-bottom: 1px solid var(--border); background: var(--bg); }
+  .header-util { display: flex; align-items: center; justify-content: flex-end; gap: 22px; max-width: var(--container); margin: 0 auto; padding: 14px 20px 0; }
+  .header-util a { font-size: 12px; line-height: var(--lh-1); color: var(--text); text-decoration: none; }
+  .lang { display: flex; }
+  .lang span { font-size: 14px; line-height: var(--lh-1); padding: 5px 11px; background: var(--blue); color: var(--text-white); border-radius: var(--r-pill-s) 0 0 var(--r-pill-s); }
+  .lang a { font-size: 14px; line-height: var(--lh-1); padding: 5px 11px; background: var(--bg); color: var(--blue); border: 1px solid var(--blue); border-radius: 0 var(--r-pill-s) var(--r-pill-s) 0; text-decoration: none; }
+  .header-nav { display: flex; align-items: center; gap: 34px; max-width: var(--container); margin: 0 auto; padding: 16px 20px 18px; }
+  .logo { font-family: var(--font-body); font-size: 22px; font-weight: 700; color: var(--blue); letter-spacing: var(--ls); }
+  .header-nav nav { display: flex; gap: 26px; margin-left: auto; flex-wrap: wrap; }
+  .header-nav nav a { font-size: 14px; line-height: var(--lh-ui); letter-spacing: var(--ls); color: var(--text); text-decoration: none; }
+
+  /* SECTIONS */
+  .section { max-width: var(--container); margin: 0 auto; padding: 60px 20px; }
+  .section-alt { background: var(--surface); }
+  .section-alt .section-inner { max-width: var(--container); margin: 0 auto; padding: 60px 20px; }
+  .eyebrow { display: inline-block; font-family: var(--font-cond); font-size: 22px; font-weight: 500; line-height: var(--lh-1); letter-spacing: var(--ls-tight); color: var(--blue); }
+  .section-title { font-size: 28px; font-weight: 700; line-height: var(--lh-nav); letter-spacing: var(--ls); margin: 12px 0 16px; color: var(--text); }
+  .section-lead { font-size: 16px; line-height: var(--lh-body); letter-spacing: var(--ls); color: var(--text-base); max-width: 820px; margin-bottom: 34px; }
+  .note { font-size: 14px; line-height: 1.9; letter-spacing: var(--ls); color: #555; margin-top: 22px; max-width: 860px; }
+  code { font-family: var(--font-mono); font-size: 12px; background: #e9eef2; padding: 1px 6px; border-radius: 3px; }
+
+  /* GRADIENT TEXT */
+  .grad-head { font-family: var(--font-cond); font-size: 60px; font-weight: 600; line-height: var(--lh-1); padding: 0 6px;
+    background-image: var(--grad-d); -webkit-background-clip: text; background-clip: text; color: rgba(0,0,0,0); }
+  .grad-head-h { font-family: var(--font-cond); font-size: 45px; font-weight: 600; line-height: var(--lh-1); padding: 0 6px;
+    background-image: var(--grad-h); -webkit-background-clip: text; background-clip: text; color: rgba(0,0,0,0); }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(206px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; background: var(--bg); }
+  .swatch-chip { height: 76px; }
+  .swatch-body { padding: 12px 14px 14px; }
+  .swatch-name { font-size: 14px; font-weight: 700; line-height: var(--lh-ui); letter-spacing: var(--ls); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+  .swatch-use { font-size: 12px; line-height: 1.6; color: var(--text-muted); margin-top: 6px; }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--border); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); line-height: 1.75; }
+  .type-meta b { display: block; font-family: var(--font-body); font-size: 13px; font-weight: 700; color: var(--text); }
+  .scale-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; align-items: baseline; }
+  .scale-bar span { background: var(--surface); border-radius: var(--r-sm); padding: 8px 14px; line-height: var(--lh-1); }
+
+  /* LS DEMO */
+  .ls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-top: 12px; }
+  .ls-item { border: 1px solid var(--border); border-radius: var(--r-md); padding: 20px 22px; background: var(--bg); }
+  .ls-sample { font-size: 20px; line-height: var(--lh-nav); color: var(--text); }
+  .ls-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 12px; line-height: 1.7; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px 16px; }
+  .card { border-radius: var(--r-md); overflow: hidden; background: var(--bg); text-decoration: none; color: var(--text); display: block; border: 1px solid var(--border); }
+  .card-photo { height: 150px; background-image: linear-gradient(140deg, #cfe3f2 0%, #e4f0da 100%); border-radius: var(--r-md) var(--r-md) 0 0; }
+  .card-band { background-image: var(--grad-96); color: var(--text-white); font-family: var(--font-cond); font-size: 22px; font-weight: 500; line-height: var(--lh-nav); letter-spacing: var(--ls-tight); padding: 8px 16px; border-radius: 0 0 0 var(--r-md); }
+  .card-body { padding: 14px 16px 18px; }
+  .card-cat { font-size: 14px; line-height: var(--lh-ui); letter-spacing: var(--ls); color: var(--text-muted); }
+  .card-title { font-size: 18px; font-weight: 400; line-height: var(--lh-card); letter-spacing: var(--ls-narrow); margin-top: 8px; }
+
+  /* NEWS LIST */
+  .news { border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
+  .news-item { display: flex; gap: 20px; align-items: baseline; padding: 16px 20px; border-top: 1px solid var(--border); }
+  .news-item:first-child { border-top: none; }
+  .news-date { font-family: var(--font-cond); font-size: 16px; font-weight: 500; line-height: var(--lh-ui); color: var(--text-muted); flex-shrink: 0; width: 110px; }
+  .news-tag { font-size: 10px; font-weight: 500; line-height: var(--lh-1); letter-spacing: var(--ls); color: var(--blue); border: 1px solid var(--blue); border-radius: var(--r-pill); padding: 3px 14px 5px; flex-shrink: 0; }
+  .news-title { font-size: 16px; line-height: var(--lh-ui); letter-spacing: var(--ls-narrow); color: var(--text); }
+
+  /* STATS */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; text-align: center; }
+  .stat { border: 1px solid var(--border); border-radius: var(--r-md); padding: 26px 20px; }
+  .stat-label { font-size: 15px; font-weight: 700; line-height: var(--lh-nav); letter-spacing: var(--ls); color: var(--text); }
+  .stat-num { font-family: var(--font-cond); font-size: 80px; font-weight: 600; line-height: var(--lh-1); color: var(--blue); margin-top: 10px; }
+  .stat-unit { font-size: 20px; font-weight: 500; line-height: var(--lh-nav); letter-spacing: var(--ls); color: var(--text); margin-top: 6px; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 22px; }
+  .btn { font-family: var(--font-body); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .btn-primary { background: var(--blue); color: var(--text-white); border: none; border-radius: var(--r-sm); padding: 7px 32px 8px 12px; font-size: 16px; font-weight: 500; line-height: var(--lh-ui); letter-spacing: var(--ls); }
+  .btn-outline { background: transparent; color: var(--blue); border: 1px solid var(--blue); border-radius: var(--r-sm); padding: 2px 26px 4px 11px; font-size: 14px; font-weight: 400; line-height: var(--lh-ui); letter-spacing: var(--ls); }
+  .btn-ghost { background: var(--translucent); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 3px 15px 4px; font-size: 14px; line-height: var(--lh-ui); }
+  .btn-search { background: var(--blue-light); color: #f4f4f4; border: none; border-radius: var(--r-md); padding: 14px 28px; font-size: 20px; font-weight: 500; line-height: var(--lh-ui); letter-spacing: var(--ls-wide); }
+  .badge { display: inline-block; background: var(--bg); color: var(--blue); border: 1px solid var(--blue); border-radius: var(--r-pill); padding: 3px 22px 5px; font-size: 10px; font-weight: 500; line-height: var(--lh-nav); letter-spacing: var(--ls); }
+
+  /* GROUP */
+  .group-row { display: flex; gap: 30px; flex-wrap: wrap; margin-top: 10px; }
+  .group-item { font-size: 16px; font-weight: 700; line-height: var(--lh-nav); letter-spacing: var(--ls); }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .field label { display: block; font-size: 14px; font-weight: 700; line-height: var(--lh-ui); letter-spacing: var(--ls); margin-bottom: 8px; }
+  .field input, .field select {
+    width: 100%; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: var(--r-sm);
+    padding: 11px 14px; height: 46px; font-size: 16px; line-height: var(--lh-ui);
+    font-family: var(--font-body);
+  }
+  .field.is-focus input { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .field.is-error input { border-color: var(--orange); }
+  .field-msg { font-size: 12px; line-height: 1.6; color: var(--text-muted); margin-top: 7px; }
+  .field.is-error .field-msg { color: var(--orange); }
+
+  /* TABS */
+  .tabs { display: flex; gap: 2px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab { background: var(--surface); color: var(--text); border: none; border-radius: var(--r-md) var(--r-md) 0 0; padding: 12px 24px; font-size: 16px; font-weight: 500; line-height: var(--lh-ui); letter-spacing: var(--ls); cursor: pointer; font-family: var(--font-body); }
+  .tab.is-active { background: var(--bg); box-shadow: var(--blue) 0 0 0 0 inset; border-bottom: 3px solid var(--blue); color: var(--blue); }
+
+  /* ELEVATION */
+  .elev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 26px; }
+  .elev { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); padding: 26px; text-align: center; }
+  .elev.e1 { box-shadow: var(--blue) 0 0 0 0 inset; border-bottom: 3px solid var(--blue); }
+  .elev-name { font-size: 16px; font-weight: 700; line-height: var(--lh-ui); letter-spacing: var(--ls); }
+  .elev-val { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 8px; line-height: 1.7; }
+
+  /* LAYOUT */
+  .layout-demo { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .layout-bar { background: var(--surface); border-radius: var(--r-sm); height: 36px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; color: #555; }
+  .radius-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 28px; justify-content: center; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 104px; height: 66px; background: #dfe8ef; border: 1px solid #9fb4c4; }
+  .radius-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 7px; }
+
+  /* SERIF */
+  .serif-block { text-align: center; padding: 10px 0 0; }
+  .serif-head { font-family: var(--font-serif); font-size: 36px; font-weight: 500; line-height: 1.4; letter-spacing: var(--ls-serif); color: var(--text); }
+  .serif-sub { font-size: 16px; line-height: var(--lh-body); letter-spacing: var(--ls); color: var(--text-base); margin-top: 20px; }
+
+  /* FOOTER */
+  .footer { background: var(--surface); padding: 36px 20px 30px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-cols { display: flex; gap: 46px; flex-wrap: wrap; }
+  .footer-col a { display: block; font-size: 14px; line-height: 1.9; letter-spacing: var(--ls); color: var(--text-base); text-decoration: none; }
+  .footer-copy { font-size: 10px; line-height: 1.2; letter-spacing: var(--ls); color: var(--text-muted); margin-top: 26px; }
+
+  @media (max-width: 768px) {
+    .section, .section-alt .section-inner { padding: 40px 16px; }
+    .section-title { font-size: 22px; }
+    .grad-head { font-size: 36px; }
+    .header-nav nav a { font-size: 16px; }   /* ★モバイルでナビだけ大きくなる */
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .stat-num { font-size: 56px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-util">
+    <a href="#">ニュース</a>
+    <a href="#">拠点一覧</a>
+    <a href="#">お問い合わせ</a>
+    <div class="lang"><span>JP</span><a href="#">EN</a></div>
+  </div>
+  <div class="header-nav">
+    <div class="logo">フクダ電子</div>
+    <nav>
+      <a href="#">医療関係者の皆さま</a>
+      <a href="#">療養者・ご家族の皆さま</a>
+      <a href="#">AEDはフクダ電子</a>
+      <a href="#">会社情報</a>
+      <a href="#">サステナビリティ</a>
+      <a href="#">IR情報</a>
+      <a href="#">採用情報</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section" id="signature">
+  <div class="grad-head">PICK UP</div>
+  <h2 class="section-title">ページの左右に 2px の帯が走っている</h2>
+  <p class="section-lead">このページの左端と右端を見てほしい。<code>body</code> の <code>background-image</code> として、緑 <code>#80c946</code> → 青 <code>#026eb9</code> → 緑のグラデーションを <code>background-size: 2px 800px</code> で <code>repeat-y</code> し、左右に 1 本ずつ置いている。<b>画面幅 1130px 以上では 5px に太る。</b></p>
+<pre style="background:#f4f4f4;border-radius:10px;padding:18px 20px;overflow-x:auto;font-family:var(--font-mono);font-size:12px;line-height:1.9;color:#333">body {
+  background-image:
+    linear-gradient(#80c946 0%, #026eb9 52.22%, #80c946 100%),
+    linear-gradient(#80c946 0%, #026eb9 52.22%, #80c946 100%);
+  background-repeat: repeat-y, repeat-y;
+  background-size: 2px 800px, 2px 800px;
+  background-position: left top, right top;
+  background-color: #fff;
+  padding: 0 2px;
+}</pre>
+  <p class="note"><b><code>52.22%</code> という中間点は丸めずそのまま写す。</b> 高さ 800px で繰り返すので、長いページでは緑→青→緑が何度も現れる。<code>padding</code> を帯と同じ幅にしてコンテンツが乗らないようにしている。</p>
+</section>
+
+<section class="section-alt" id="colors">
+  <div class="section-inner">
+    <span class="eyebrow">COLOR PALETTE</span>
+    <h2 class="section-title">青 1 色。緑は必ず青とのグラデーションで</h2>
+    <p class="section-lead">単色の面として使うのはフクダブルー <code>#026eb9</code> だけ。緑 <code>#80c946</code> はグラデーションの始点専用で、単独では現れない。</p>
+    <div class="color-grid">
+      <div class="swatch"><div class="swatch-chip" style="background:#026eb9"></div><div class="swatch-body"><div class="swatch-name">Fukuda Blue</div><div class="swatch-hex">#026eb9</div><div class="swatch-use">★CTA・リンク・見出し（可視 23 要素）</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#80c946"></div><div class="swatch-body"><div class="swatch-name">Fukuda Green</div><div class="swatch-hex">#80c946</div><div class="swatch-use">グラデーションの始点専用。単色の面は作らない</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background-image:linear-gradient(to right,#80c946,#026eb9)"></div><div class="swatch-body"><div class="swatch-name">Gradient</div><div class="swatch-hex">to right / 96deg / 99.3295deg</div><div class="swatch-use">左右の帯・見出しの文字・カードの帯</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#68a1c1"></div><div class="swatch-body"><div class="swatch-name">Blue Light</div><div class="swatch-hex">#68a1c1</div><div class="swatch-use">検索ボタンの面</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#000000"></div><div class="swatch-body"><div class="swatch-name">Text Primary</div><div class="swatch-hex">#000000</div><div class="swatch-use">ナビ・見出し（可視 48 要素）。純黒を使う</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#7c7c7c"></div><div class="swatch-body"><div class="swatch-name">Text Muted</div><div class="swatch-hex">#7c7c7c</div><div class="swatch-use">カテゴリ・補助情報（可視 43 要素）</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#c1c1c1"></div><div class="swatch-body"><div class="swatch-name">Border</div><div class="swatch-hex">#c1c1c1</div><div class="swatch-use">「一覧はこちら」の枠</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#f4f4f4"></div><div class="swatch-body"><div class="swatch-name">Surface</div><div class="swatch-hex">#f4f4f4</div><div class="swatch-use">タブの非選択面</div></div></div>
+    </div>
+    <h3 class="section-title" style="font-size:20px;margin-top:38px">グループ会社の色</h3>
+    <div class="group-row">
+      <span class="group-item" style="color:#0179c4">フクダ電子販売会社 #0179c4</span>
+      <span class="group-item" style="color:#0db246">フクダライフテック #0db246</span>
+      <span class="group-item" style="color:#f4660e">フクダコーリン #f4660e</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="typography">
+  <span class="eyebrow">TYPOGRAPHY</span>
+  <h2 class="section-title">書体 3 本。明朝は見出し 2 箇所だけ</h2>
+  <p class="section-lead">和文ゴシックが Noto Sans JP（可視 130 要素）、英字と数字の大見出しが Barlow Condensed（可視 10 要素）、そして <b>Noto Serif JP は可視 2 要素</b>だけ。</p>
+
+  <div class="scale-bar">
+    <span style="font-size:10px">10px</span>
+    <span style="font-size:12px">12px</span>
+    <span style="font-size:14px">14px</span>
+    <span style="font-size:15px">15px</span>
+    <span style="font-size:16px">16px</span>
+    <span style="font-size:18px">18px</span>
+    <span style="font-size:20px">20px</span>
+    <span style="font-size:22px">22px</span>
+    <span style="font-size:36px">36px</span>
+  </div>
+
+  <div class="type-row">
+    <div class="type-meta"><b>Display (EN)</b>Barlow Condensed<br>60px / 600 / グラデ文字</div>
+    <div><span class="grad-head" style="display:inline-block">ABOUT FUKUDA</span></div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>Serif Headline</b>Noto Serif JP<br>36px / 500 / lh 1.40<br>ls 0.1em（3.6px）</div>
+    <div style="font-family:var(--font-serif);font-size:36px;font-weight:500;line-height:1.4;letter-spacing:.1em">医療機器で明日を創る</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>Card Heading (EN)</b>Barlow Condensed<br>22px / 500 / ls -0.02em<br>★唯一の負の字間</div>
+    <div style="font-family:var(--font-cond);font-size:22px;font-weight:500;letter-spacing:-.02em;line-height:1.4">Medical Workers ／ Patient &amp; Family ／ Company</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>Sub Heading</b>18px / 500 / lh 1.10–1.75<br>ls 0.04em（0.72px）</div>
+    <div style="font-size:18px;font-weight:500;line-height:1.4;letter-spacing:.04em">トップメッセージ ／ 会社概要 ／ 拠点一覧</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>Body</b>16px / 400 / <b style="display:inline;font-size:11px">lh 1.80</b></div>
+    <div style="font-size:16px;line-height:1.8;letter-spacing:.04em">常に医療の現場の声を聞き、患者様の真のニーズに心をはせる。創業以来、わたしたちは医療機器の開発・製造・販売を通じて医療の進歩に貢献してきました。</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>Nav / Label</b>14px / 400–500 / lh 1.50<br>ls 0.04em（0.56px）</div>
+    <div style="font-size:14px;line-height:1.5;letter-spacing:.04em">医療関係者の皆さま ／ 療養者・ご家族の皆さま ／ 会社情報</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>Caption</b>12px / 400 / <b style="display:inline;font-size:11px">lh 1.00</b><br>body の宣言漏れがここに出る</div>
+    <div style="font-size:12px;line-height:1">ニュース ／ 拠点一覧 ／ お問い合わせ</div>
+  </div>
+
+  <h3 class="section-title" style="font-size:20px;margin-top:40px">字間は <code>em</code> を要素ごとに当てる 5 段</h3>
+  <div class="ls-grid">
+    <div class="ls-item"><div class="ls-sample" style="letter-spacing:.1em">医療機器で明日を創る</div><div class="ls-label">0.1em — 明朝の見出し（3.6px @36px）</div></div>
+    <div class="ls-item"><div class="ls-sample" style="letter-spacing:.04em">医療機器で明日を創る</div><div class="ls-label">0.04em — ★既定（0.64px @16px）</div></div>
+    <div class="ls-item"><div class="ls-sample" style="letter-spacing:.02em">医療機器で明日を創る</div><div class="ls-label">0.02em — ニュース見出し（0.32px @16px）</div></div>
+    <div class="ls-item"><div class="ls-sample" style="font-family:var(--font-cond);letter-spacing:-.02em">Medical Workers 2026</div><div class="ls-label">-0.02em — 欧文見出しだけ負（-0.44px @22px）</div></div>
+  </div>
+  <p class="note"><b>サイズに比例して px が変わるので <code>em</code> 宣言型。</b> 36px→3.6px / 16px→0.64px / 14px→0.56px / 10px→0.4px がすべて 0.04em（明朝だけ 0.1em）。px に読み替えない。<br>
+  行送りは <code>line-height: calc(26 / 14)</code> のように<b>デザインの px 指定をそのまま除算で残す</b>流儀。比率に丸めない。<br>
+  <b><code>font-feature-settings</code> は CSS 全文で 0 件。</b> Noto Sans JP は <code>palt</code> を持つ（実測 −8.56%）が使っていない。</p>
+</section>
+
+<section class="section-alt" id="serif">
+  <div class="section-inner">
+    <div class="serif-block">
+      <div class="serif-head">医療機器で明日を創る</div>
+      <div class="serif-sub">明朝はこのスローガンと「全国220拠点を超える信頼のネットワーク」の 2 箇所だけ。<br>ファーストビューの同じ文言は実テキストではなく画像（<code>mainvisual-01-pc.webp</code> 1430×383・<code>alt</code> 付き）で、<b>同じ言葉がページの上と下で画像と実テキストの 2 通りに存在する。</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="cards">
+  <span class="eyebrow">COMPONENTS</span>
+  <h2 class="section-title">カードは角丸 10px・影なし</h2>
+  <p class="section-lead">写真の下のキャプション帯は <code>linear-gradient(96deg, #80c946 0%, #026eb9 44%)</code>。左下だけ角丸にする。</p>
+  <div class="card-grid">
+    <a class="card" href="#">
+      <div class="card-photo"></div>
+      <div class="card-band">Medical Workers</div>
+      <div class="card-body"><div class="card-cat">医療関係者の皆さま</div><div class="card-title">心電計・生体情報モニタ・超音波画像診断装置</div></div>
+    </a>
+    <a class="card" href="#">
+      <div class="card-photo"></div>
+      <div class="card-band">Patient &amp; Family</div>
+      <div class="card-body"><div class="card-cat">療養者・ご家族の皆さま</div><div class="card-title">在宅医療のご紹介となるほどペースメーカー</div></div>
+    </a>
+    <a class="card" href="#">
+      <div class="card-photo"></div>
+      <div class="card-band">Company</div>
+      <div class="card-body"><div class="card-cat">会社情報</div><div class="card-title">トップメッセージ・会社概要・沿革</div></div>
+    </a>
+  </div>
+
+  <h3 class="section-title" style="font-size:20px;margin-top:44px">ニュース一覧</h3>
+  <div class="news">
+    <div class="news-item"><span class="news-date">2026.10.13</span><span class="news-tag">IR資料</span><span class="news-title">第80期中間報告書（2026.09）を掲載しました</span></div>
+    <div class="news-item"><span class="news-date">2026.09.08</span><span class="news-tag">適時開示</span><span class="news-title">フクダライフテック関東株式会社 埼玉西部営業所開設のお知らせ</span></div>
+    <div class="news-item"><span class="news-date">2026.06.08</span><span class="news-tag">お知らせ</span><span class="news-title">本社体外診断用医薬品　受注FAX復旧のお知らせ</span></div>
+  </div>
+</section>
+
+<section class="section-alt" id="stats">
+  <div class="section-inner">
+    <div class="grad-head-h">FUKUDA BEAT</div>
+    <h2 class="section-title">数字は Barlow Condensed</h2>
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-label">創業</div><div class="stat-num">1939</div><div class="stat-unit">年</div></div>
+      <div class="stat"><div class="stat-label">連結売上高</div><div class="stat-num">1396</div><div class="stat-unit">億円</div></div>
+      <div class="stat"><div class="stat-label">拠点数</div><div class="stat-num">224</div><div class="stat-unit">拠点</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="buttons">
+  <span class="eyebrow">BUTTONS</span>
+  <h2 class="section-title">角丸 5px。右に矢印のぶんの余白</h2>
+  <p class="section-lead">主要 CTA は <code>padding: 7px 32px 8px 12px</code> と<b>左右非対称</b>にして、右に矢印を置く余白を作っている。</p>
+  <div class="btn-grid">
+    <a class="btn btn-primary" href="#">医療関係者の皆さまTOP</a>
+    <a class="btn btn-outline" href="#">資料ダウンロード</a>
+    <a class="btn btn-ghost" href="#">一覧はこちら</a>
+    <button class="btn btn-search">検索</button>
+  </div>
+  <div class="btn-grid">
+    <span class="badge">IR資料</span>
+    <span class="badge">適時開示</span>
+    <span class="badge">お知らせ</span>
+  </div>
+  <h3 class="section-title" style="font-size:20px;margin-top:38px">タブ</h3>
+  <div class="tabs">
+    <button class="tab is-active">役員一覧</button>
+    <button class="tab">沿革</button>
+    <button class="tab">拠点一覧</button>
+  </div>
+</section>
+
+<section class="section-alt" id="forms">
+  <div class="section-inner">
+    <span class="eyebrow">FORMS</span>
+    <h2 class="section-title">入力欄は白地に 1px の枠</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label for="f1">お問い合わせ区分</label>
+        <select id="f1"><option>製品について</option><option>保守・サポート</option><option>採用について</option></select>
+        <div class="field-msg">該当する区分を選択してください</div>
+      </div>
+      <div class="field is-focus">
+        <label for="f2">メールアドレス（フォーカス）</label>
+        <input id="f2" type="email" value="info@example.jp">
+        <div class="field-msg">ご回答はこちらのアドレスへお送りします</div>
+      </div>
+      <div class="field is-error">
+        <label for="f3">電話番号（エラー）</label>
+        <input id="f3" type="tel" value="03-">
+        <div class="field-msg">電話番号はハイフンを含めて入力してください</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="elevation">
+  <span class="eyebrow">DEPTH &amp; ELEVATION</span>
+  <h2 class="section-title">影を使わないサイト</h2>
+  <p class="section-lead">トップページの <code>box-shadow</code> は <b>0 種</b>。下層に 1 種だけ出るが、ぼかし 0 の <code>inset</code> で実質は下線。面の区切りは角丸 10px とグレーの地色で作る。</p>
+  <div class="elev-grid">
+    <div class="elev"><div class="elev-name">Level 0</div><div class="elev-val">none<br>ほぼ全部の面</div></div>
+    <div class="elev e1"><div class="elev-name">Level 1（下層のタブ）</div><div class="elev-val">#026eb9 0 0 0 0 inset<br>ぼかし 0 の inset ＝ 実質は枠線</div></div>
+  </div>
+</section>
+
+<section class="section-alt" id="layout">
+  <div class="section-inner">
+    <span class="eyebrow">LAYOUT</span>
+    <h2 class="section-title">max-width ではなく min-width で押さえる</h2>
+    <div class="layout-demo">
+      <div class="layout-bar" style="width:100%">body min-width: 1130px（帯が 5px に太る帯域）</div>
+      <div class="layout-bar" style="width:68%">コンテンツ</div>
+      <div class="layout-bar" style="width:34%">カード 2 列</div>
+    </div>
+    <div class="radius-row">
+      <div class="radius-item"><div class="radius-box" style="border-radius:5px"></div><div class="radius-label">5px / ボタン</div></div>
+      <div class="radius-item"><div class="radius-box" style="border-radius:10px"></div><div class="radius-label">10px / カード（最多）</div></div>
+      <div class="radius-item"><div class="radius-box" style="border-radius:10px 10px 0 0"></div><div class="radius-label">10px 10px 0 0</div></div>
+      <div class="radius-item"><div class="radius-box" style="border-radius:0 0 0 10px"></div><div class="radius-label">0 0 0 10px</div></div>
+      <div class="radius-item"><div class="radius-box" style="border-radius:13px"></div><div class="radius-label">13px / バッジ</div></div>
+    </div>
+    <p class="note">ルートは <code>html { font-size: 62.5% }</code>（= 10px）＋ <code>body { font-size: 1.6em }</code>（= 16px）で<b>完全固定</b>。1920px から 320px まで 21 幅を測って 1px も動かない。流体は 1 箇所も無く、<b>崖は 768 / 767px の 1 箇所だけ</b>（<code>h2</code> 60 → 36px、<code>a</code> 12 → <b>16px</b> とナビだけ大きくなる）。</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-cols">
+      <div class="footer-col"><a href="#">医療関係者の皆さま</a><a href="#">療養者・ご家族の皆さま</a><a href="#">AEDはフクダ電子</a></div>
+      <div class="footer-col"><a href="#">会社情報</a><a href="#">サステナビリティ</a><a href="#">IR情報</a></div>
+      <div class="footer-col"><a href="#">プライバシーポリシー</a><a href="#">サイトのご利用にあたって</a><a href="#">特定商取引法</a></div>
+    </div>
+    <div class="footer-copy">本ページはデザイン仕様の確認用に再構成したものです。</div>
+  </div>
+</footer>
+
+</body>
+</html>

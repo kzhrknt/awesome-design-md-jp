@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (697 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (700 sites)</a>
 </p>
 
 <table>
@@ -1091,6 +1091,11 @@
 </tr>
 <tr>
 <td align="center"><strong>DOWAホールディングス</strong><br><img src="design-md/dowa/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>Ｊリーグ</strong><br><img src="design-md/jleague/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>フクダ電子</strong><br><img src="design-md/fukuda-denshi/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>グローバルキッズ</strong><br><img src="design-md/global-kids/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1849,11 +1854,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [アイカ工業 (AICA KOGYO)](https://www.aica.co.jp/) | 化学・建材 | [DESIGN.md](design-md/aica/DESIGN.md) | [preview.html](design-md/aica/preview.html) |
 | [中国塗料 (CHUGOKU MARINE PAINTS)](https://www.cmp.co.jp/) | 塗料・化学 | [DESIGN.md](design-md/chugoku-paint/DESIGN.md) | [preview.html](design-md/chugoku-paint/preview.html) |
 | [DOWAホールディングス (DOWA HOLDINGS)](https://hd.dowa.co.jp/ja/index.html) | 非鉄金属・環境リサイクル | [DESIGN.md](design-md/dowa/DESIGN.md) | [preview.html](design-md/dowa/preview.html) |
+| [Ｊリーグ (J.LEAGUE)](https://www.jleague.jp/) | プロサッカーリーグ・スポーツ | [DESIGN.md](design-md/jleague/DESIGN.md) | [preview.html](design-md/jleague/preview.html) |
+| [フクダ電子 (FUKUDA DENSHI)](https://www.fukuda.co.jp/) | 医療機器メーカー | [DESIGN.md](design-md/fukuda-denshi/DESIGN.md) | [preview.html](design-md/fukuda-denshi/preview.html) |
+| [グローバルキッズ (Global Kids)](https://www.gkids.co.jp/) | 保育・学童 | [DESIGN.md](design-md/global-kids/DESIGN.md) | [preview.html](design-md/global-kids/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (697 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (700 sites)</a>
 </p>
 
 <table>
@@ -2910,6 +2918,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>DOWAホールディングス</strong><br><img src="design-md/dowa/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>Ｊリーグ</strong><br><img src="design-md/jleague/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>フクダ電子</strong><br><img src="design-md/fukuda-denshi/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>グローバルキッズ</strong><br><img src="design-md/global-kids/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

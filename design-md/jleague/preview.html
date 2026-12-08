@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: Ｊリーグ（J.LEAGUE）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Noto+Sans+JP:wght@400;500;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Surface ===
+       Radix Themes を dark 固定（data-accent-color="indigo" / data-gray-color="slate"）で
+       使っているため CSS 変数は 1069 個あるが、919 個は Radix Colors の既定値で
+       配色には 1 つも使われていない。以下は自社トークンの実測値。2026-12-08 */
+    --primary:    #0f1214;   /* ★ページ背景（pageBackground.resolved / 根拠 body・可視 16 要素） */
+    --secondary:  #1b1f21;   /* ヘッダー・1段沈めた面（可視 28 要素） */
+    --tertiary:   #272a2e;   /* ★カード・ボタンの面（可視 195 要素・最多） */
+    --border:     #4c4c4c;   /* カードの 1px 枠（可視 24 要素） */
+
+    /* === Brand === */
+    --brand-blue:  #008be8;
+    --brand-green: #00b07b;
+    --brand-red:   #ff441b;
+    --brand-gold:  #dcb75a;
+
+    /* === 大会 === */
+    --levain-primary: #bf000f;  --levain-action: #e00013;
+    --acl-elite-primary: #230037; --acl-elite-action: #7d5fb8;
+    --acl-two-primary: #000039;   --acl-two-action: #3944e7;
+    --medal-gold: #c9a633; --medal-silver: #9e9e9e; --medal-bronze: #a97142;
+
+    /* === クラブカラー（実サイトは 60 クラブ × primary/secondary = 119 トークン） === */
+    --kashima-primary:  #b7274c;  --kashima-secondary:  #081f2c;
+    --urawa-primary:    #ed1a3b;  --urawa-secondary:    #ffffff;
+    --kashiwa-primary:  #fff200;  --kashiwa-secondary:  #000000;
+    --ftokyo-primary:   #22296c;  --ftokyo-secondary:   #ed1c24;
+    --kawasaki-primary: #33a3dc;  --kawasaki-secondary: #000000;
+    --yokohamafm-primary: #034ea2; --yokohamafm-secondary: #ffffff;
+    --kobe-primary:     #a30134;  --kobe-secondary:     #000000;
+    --hiroshima-primary:#583f99;  --hiroshima-secondary:#ffffff;
+    --nagoya-primary:   #da2128;  --nagoya-secondary:   #fcaf17;
+    --gosaka-primary:   #004b8c;  --gosaka-secondary:   #130c0e;
+    --cosaka-primary:   #db0962;  --cosaka-secondary:   #303188;
+    --machida-primary:  #0061af;  --machida-secondary:  #08296c;
+
+    /* === Text === */
+    --text:        #f5f5f5;   /* ★本文・見出し（可視 275 要素）。純白は使わない */
+    --text-white:  #ffffff;   /* ピル・タブの上（可視 56 要素） */
+    --text-num:    #d8d8d8;   /* 順位表の数字（可視 90 要素） */
+    --text-muted:  #b2b2b2;   /* 節名・日時（可視 34 要素） */
+    --text-muted2: #cbcbcb;   /* 記事の抜粋（可視 13 要素） */
+    --text-dim:    #989898;
+    --text-on-light: #0f1214; /* 白いボタンの上（可視 32 要素）＝地色をそのまま文字色に */
+
+    /* === Fonts ===
+       自社書体 jLeagueSansFont（Medium 500 / Heavy 800 の 2 ウェイトのみ）はドメイン配信なので
+       ローカルでは表示できず、字幅の近い Archivo（500/800）で代替する。
+       実サイトは @font-face に size-adjust: 108.333% を付けて和文と字面を揃えている。
+       和文は Noto Sans JP（可変・next/font で自社ホストから配信）。
+       記事本文の欧文は InterLatinScaled → Inter で代替。 */
+    --font-default: "Archivo", "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
+    --font-ja:      "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
+    --font-prose:   "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Inter", sans-serif;
+    --font-mono:    SFMono-Regular, Consolas, Menlo, monospace;
+
+    /* === Size scale: .a-typography--fs-* の rem ユーティリティ（ルート 16px・1px 刻み） === */
+    --fs-3xs:      .625rem;    /* 10px — パートナー見出し（8 要素） */
+    --fs-semi-2xs: .6875rem;   /* 11px — クラブ名・ポジション */
+    --fs-2xs:      .75rem;     /* 12px — 試合時刻（92 要素） */
+    --fs-xs:       .8125rem;   /* 13px — 大会タブ（124 要素） */
+    --fs-sm:       .875rem;    /* 14px — ★既定の本文（165 要素・最多） */
+    --fs-md:       1rem;       /* 16px — ボタン */
+    --fs-lg:       1.125rem;   /* 18px — 表彰カード */
+
+    /* === Line height === */
+    --lh-1:     1;      /* ナビ・タブ（1.00 が 305 要素で最多） */
+    --lh-tight: 1.3;    /* 記事タイトル（89 要素） */
+    --lh-mid:   1.4;    /* セクション見出し */
+    --lh-ui:    1.5;    /* CTA */
+    --lh-card:  1.6;    /* カードタイトル（112 要素） */
+    --lh-prose: 2;      /* 記事本文だけ */
+
+    /* === Letter spacing: normal が 550 要素中 522。配らない === */
+    --ls:        normal;
+    --ls-name:  -0.03em;  /* 選手名のローマ字（-0.539999px @18px）・背番号（-0.959999px @32px） */
+    --ls-label:  0.02em;  /* パートナー見出し（0.2px @10px） */
+
+    /* === Radius === */
+    --r-sm:   6px;
+    --r-md:   8px;
+    --r-lg:   10px;
+    --r-xl:   12px;    /* ★カード（可視 71 要素・最多） */
+    --r-2xl:  16px;
+    --r-full: 9999px;  /* ピル・タブ（可視 50 要素） */
+
+    /* === Shadow === */
+    --sh-1: rgba(0, 0, 0, 0.25) 0 2px 8px;
+    --sh-2: rgba(0, 0, 0, 0.30) 0 4px 12px;
+    --sh-3: rgba(0, 0, 0, 0.25) 0 7.19px 14.39px;
+
+    --container: 1184px;
+    --max: 1440px;
+    --gap: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--primary);
+    color: var(--text);
+    font-family: var(--font-default);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    line-height: var(--lh-card);
+    letter-spacing: var(--ls);
+    /* font-feature-settings は実サイトで CSS 全文 0 件。
+       Noto Sans JP は palt を持つ（実測 -8.35%）が使っていないので書かない。 */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .header { background: var(--secondary); box-shadow: var(--sh-2); }
+  .header-top { display: flex; justify-content: center; gap: 2px; padding: 8px 20px 0; }
+  .comp-tab { font-size: var(--fs-sm); font-weight: 500; line-height: var(--lh-1); color: var(--text-white); background: transparent; border: none; border-radius: var(--r-full); padding: 10px 16px; cursor: pointer; font-family: var(--font-default); }
+  .comp-tab.is-active { background: #ffffff; color: var(--text-on-light); font-weight: 800; }
+  .header-nav { display: flex; align-items: center; gap: 4px; max-width: var(--max); margin: 0 auto; padding: 10px 20px 14px; }
+  .logo { width: 40px; height: 40px; border-radius: var(--r-full); background: #ffffff; color: var(--text-on-light); display: flex; align-items: center; justify-content: center; font-family: var(--font-default); font-weight: 800; font-size: 18px; flex-shrink: 0; }
+  .nav-pills { display: flex; gap: 2px; margin-left: 12px; flex-wrap: wrap; }
+  .nav-pills a { font-size: var(--fs-md); font-weight: 500; line-height: var(--lh-ui); color: var(--text-white); text-decoration: none; border-radius: var(--r-full); padding: 12px 16px; }
+  .nav-pills a.is-active { background: #000000; }
+
+  /* SECTIONS */
+  .section { max-width: var(--container); margin: 0 auto; padding: 56px 20px; }
+  .section-alt { background: var(--secondary); }
+  .section-alt .section-inner { max-width: var(--container); margin: 0 auto; padding: 56px 20px; }
+  .eyebrow { display: inline-block; font-family: var(--font-default); font-size: var(--fs-3xs); font-weight: 800; line-height: var(--lh-card); letter-spacing: var(--ls-label); color: var(--text-muted2); }
+  .section-title { font-family: var(--font-default); font-size: 32px; font-weight: 800; line-height: var(--lh-tight); margin: 10px 0 14px; }
+  .section-lead { font-size: var(--fs-md); line-height: var(--lh-ui); color: var(--text-muted); max-width: 820px; margin-bottom: 32px; }
+  .note { font-size: var(--fs-sm); line-height: 1.9; color: var(--text-muted); margin-top: 22px; max-width: 860px; }
+  code { font-family: var(--font-mono); font-size: 12px; background: var(--tertiary); color: var(--text); padding: 1px 6px; border-radius: 4px; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(206px, 1fr)); gap: 12px; }
+  .swatch { background: var(--tertiary); border: 1px solid var(--border); border-radius: var(--r-xl); overflow: hidden; }
+  .swatch-chip { height: 76px; }
+  .swatch-body { padding: 12px 14px 14px; }
+  .swatch-name { font-size: var(--fs-sm); font-weight: 800; line-height: var(--lh-ui); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+  .swatch-use { font-size: 12px; line-height: 1.6; color: var(--text-muted); margin-top: 6px; }
+
+  /* CLUB COLORS */
+  .club-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .club { background: var(--tertiary); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+  .club-swatch { width: 26px; height: 26px; border-radius: var(--r-full); flex-shrink: 0; }
+  .club-name { font-size: var(--fs-2xs); font-weight: 800; line-height: var(--lh-1); }
+  .club-hex { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+  .colors-bar { height: 4px; margin: 26px 0 0; border-radius: 2px;
+    background-image: linear-gradient(90deg,
+      #b7274c 0%, #ed1a3b 8.33%, #fff200 16.67%, #22296c 25%, #33a3dc 33.33%,
+      #034ea2 41.67%, #a30134 50%, #583f99 58.33%, #da2128 66.67%, #004b8c 75%,
+      #db0962 83.33%, #0061af 91.67%, #006b35 100%); }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--border); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); line-height: 1.75; }
+  .type-meta b { display: block; font-family: var(--font-default); font-size: 13px; font-weight: 800; color: var(--text); }
+  .scale-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; align-items: baseline; }
+  .scale-bar span { background: var(--tertiary); border-radius: var(--r-sm); padding: 8px 14px; line-height: var(--lh-1); }
+
+  /* WEIGHT DEMO */
+  .wt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 10px; }
+  .wt { background: var(--tertiary); border: 1px solid var(--border); border-radius: var(--r-xl); padding: 18px 20px; }
+  .wt-sample { font-family: var(--font-default); font-size: 26px; line-height: var(--lh-1); }
+  .wt-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 12px; line-height: 1.7; }
+
+  /* MATCH CARD */
+  .match-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: var(--gap); }
+  .match { border-radius: var(--r-xl); box-shadow: var(--sh-1); overflow: hidden; }
+  .match-body { background: var(--tertiary); border-radius: var(--r-xl) var(--r-xl) 0 0; padding: 16px 12px; }
+  .match-time { font-size: var(--fs-2xs); font-weight: 500; line-height: var(--lh-1); color: var(--text-muted); }
+  .match-team { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .match-badge { width: 20px; height: 20px; border-radius: var(--r-full); flex-shrink: 0; }
+  .match-team span { font-size: var(--fs-2xs); font-weight: 500; line-height: var(--lh-card); }
+  .match-cta { display: block; background: var(--tertiary); border-top: 1px solid var(--border); border-radius: 0 0 var(--r-xl) var(--r-xl); padding: 12px; text-align: center; font-size: var(--fs-2xs); font-weight: 800; line-height: var(--lh-1); color: var(--text-muted); text-decoration: none; }
+
+  /* NEWS CARD */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: var(--gap); }
+  .card { background: var(--tertiary); border: 1px solid var(--border); border-radius: var(--r-xl); overflow: hidden; text-decoration: none; color: var(--text); display: block; }
+  .card-thumb { height: 128px; position: relative; background-image:
+      linear-gradient(rgba(15,18,20,0) 0%, rgba(15,18,20,.6) 100%),
+      linear-gradient(135deg, #1f3b4d 0%, #2d5f74 60%, #3f7a52 100%); }
+  .card-club { position: absolute; left: 12px; top: 12px; width: 8px; height: 26px; border-radius: 2px; }
+  .card-body { padding: 14px 14px 16px; }
+  .card-cat { font-size: var(--fs-3xs); font-weight: 800; line-height: var(--lh-1); letter-spacing: var(--ls-label); color: var(--brand-blue); }
+  .card-title { font-size: var(--fs-sm); font-weight: 500; line-height: var(--lh-card); margin-top: 10px; }
+  .card-date { font-size: var(--fs-2xs); line-height: var(--lh-ui); color: var(--text-muted); margin-top: 12px; }
+
+  /* STANDINGS */
+  .table-wrap { background: var(--tertiary); border: 1px solid var(--border); border-radius: var(--r-xl); overflow: hidden; }
+  table.standings { width: 100%; border-collapse: collapse; }
+  table.standings th { background: var(--secondary); font-size: var(--fs-2xs); font-weight: 800; line-height: var(--lh-1); color: var(--text-muted); text-align: right; padding: 12px; }
+  table.standings th:nth-child(-n+2) { text-align: left; }
+  table.standings td { font-size: var(--fs-sm); font-weight: 500; line-height: var(--lh-1); color: var(--text-num); text-align: right; padding: 14px 12px; border-top: 1px solid var(--border); }
+  table.standings td:nth-child(-n+2) { text-align: left; }
+  .rank { font-family: var(--font-default); font-size: var(--fs-md); font-weight: 800; color: var(--text); }
+  .club-cell { display: flex; align-items: center; gap: 9px; }
+  .club-cell i { width: 6px; height: 22px; border-radius: 2px; display: block; }
+
+  /* STAT BAR */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--gap); }
+  .stat { border-radius: var(--r-2xl); padding: 18px 20px; box-shadow: var(--sh-3); }
+  .stat.kashima { background-image: linear-gradient(90deg, rgba(184,25,63,.6) 0%, rgba(131,0,23,.6) 100%); }
+  .stat.urawa   { background-image: linear-gradient(90deg, rgba(237,26,59,.6) 0%, rgba(182,0,6,.6) 100%); }
+  .stat.nagoya  { background-image: linear-gradient(90deg, rgba(216,12,24,.6) 0%, rgba(248,181,0,.6) 100%); }
+  .stat-cat { font-size: var(--fs-2xs); font-weight: 800; line-height: var(--lh-1); color: var(--text-white); }
+  .stat-num { font-family: var(--font-default); font-size: 32px; font-weight: 800; line-height: var(--lh-1); letter-spacing: var(--ls-name); color: var(--text-white); margin-top: 10px; }
+  .stat-player-en { font-family: var(--font-default); font-size: var(--fs-lg); font-weight: 800; line-height: .95; letter-spacing: var(--ls-name); color: var(--text-white); margin-top: 14px; }
+  .stat-player-ja { font-family: var(--font-ja); font-size: 25px; font-weight: 800; line-height: .85; color: var(--text-white); margin-top: 6px; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 24px; }
+  .btn { font-family: var(--font-default); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; border: none; }
+  .btn-primary { background: #ffffff; color: var(--text-on-light); border-radius: var(--r-full); padding: 12px 20px; font-size: var(--fs-md); font-weight: 800; line-height: var(--lh-ui); }
+  .btn-tab { background: #000000; color: var(--text-white); border-radius: var(--r-full); padding: 12px 16px; font-size: var(--fs-md); font-weight: 500; line-height: var(--lh-ui); }
+  .btn-surface { background: var(--tertiary); color: var(--text-white); border-radius: var(--r-md); padding: 12px 18px; font-size: var(--fs-sm); font-weight: 800; line-height: var(--lh-1); }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: var(--r-md); padding: 11px 18px; font-size: var(--fs-sm); font-weight: 800; line-height: var(--lh-1); }
+  .btn-ghost { background: transparent; color: var(--text-muted); border: none; border-radius: var(--r-md); padding: 11px 14px; font-size: var(--fs-sm); font-weight: 500; line-height: var(--lh-1); }
+  .pill { display: inline-block; border-radius: var(--r-full); padding: 6px 14px; font-size: var(--fs-2xs); font-weight: 800; line-height: var(--lh-card); color: var(--text-white); }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .field label { display: block; font-size: var(--fs-sm); font-weight: 800; line-height: var(--lh-ui); margin-bottom: 8px; }
+  .field input, .field select {
+    width: 100%; background: var(--secondary); color: var(--text);
+    border: 1px solid var(--border); border-radius: var(--r-md);
+    padding: 12px 14px; height: 48px; font-size: var(--fs-md); line-height: var(--lh-ui);
+    font-family: var(--font-default);
+  }
+  .field.is-focus input { outline: 2px solid var(--brand-blue); outline-offset: 1px; }
+  .field.is-error input { border-color: var(--brand-red); }
+  .field-msg { font-size: var(--fs-2xs); line-height: 1.6; color: var(--text-muted); margin-top: 7px; }
+  .field.is-error .field-msg { color: var(--brand-red); }
+
+  /* ELEVATION */
+  .elev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 26px; }
+  .elev { background: var(--tertiary); border: 1px solid var(--border); border-radius: var(--r-xl); padding: 26px; text-align: center; }
+  .elev.e1 { box-shadow: var(--sh-1); }
+  .elev.e2 { box-shadow: var(--sh-2); }
+  .elev.e3 { box-shadow: var(--sh-3); }
+  .elev-name { font-size: var(--fs-md); font-weight: 800; line-height: var(--lh-ui); }
+  .elev-val { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 8px; line-height: 1.7; }
+
+  /* LAYOUT */
+  .layout-demo { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .layout-bar { background: var(--tertiary); border: 1px solid var(--border); border-radius: var(--r-md); height: 36px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+  .radius-row { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 28px; justify-content: center; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 104px; height: 66px; background: #3c4248; border: 1px solid #6a7076; }
+  .radius-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 7px; }
+
+  /* PROSE */
+  .prose { font-family: var(--font-prose); font-size: var(--fs-lg); line-height: var(--lh-prose); color: var(--text); max-width: 760px; }
+  .prose h3 { font-family: var(--font-default); font-size: 32px; font-weight: 800; line-height: var(--lh-tight); margin-bottom: 22px; }
+
+  /* PARTNERS */
+  .partner-row { display: flex; gap: 26px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .partner { font-family: var(--font-default); font-size: var(--fs-3xs); font-weight: 800; line-height: var(--lh-card); letter-spacing: var(--ls-label); color: var(--text-muted2); }
+
+  /* FOOTER */
+  .footer { background: var(--secondary); padding: 0 0 40px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; padding: 34px 20px 0; }
+  .footer-title { font-family: var(--font-default); font-size: var(--fs-xs); font-weight: 800; line-height: var(--lh-card); color: var(--text-num); }
+  .footer-cols { display: flex; gap: 48px; margin-top: 18px; flex-wrap: wrap; }
+  .footer-col a { display: block; font-size: var(--fs-xs); line-height: 2; color: var(--text-num); text-decoration: none; }
+  .footer-copy { font-size: var(--fs-2xs); line-height: var(--lh-ui); color: var(--text-muted); margin-top: 28px; }
+
+  @media (max-width: 767px) {
+    .section, .section-alt .section-inner { padding: 40px 16px; }
+    .section-title { font-size: 24px; }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .header-nav { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-top">
+    <button class="comp-tab is-active">Ｊ１</button>
+    <button class="comp-tab">Ｊ２</button>
+    <button class="comp-tab">Ｊ３</button>
+    <button class="comp-tab">ルヴァンカップ</button>
+    <button class="comp-tab">ACL Elite</button>
+    <button class="comp-tab">ACL Two</button>
+    <button class="comp-tab">U-21</button>
+  </div>
+  <div class="header-nav">
+    <div class="logo">Ｊ</div>
+    <nav class="nav-pills">
+      <a href="#" class="is-active">ホーム</a>
+      <a href="#">試合速報</a>
+      <a href="#">チケット</a>
+      <a href="#">日程・結果</a>
+      <a href="#">順位表</a>
+      <a href="#">クラブ</a>
+      <a href="#">ニュース</a>
+      <a href="#">スタッツ</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section" id="colors">
+  <span class="eyebrow">COLOR PALETTE</span>
+  <h2 class="section-title">ダーク 3 段と、60 クラブの名簿</h2>
+  <p class="section-lead">ページ背景・沈めた面・カードの 3 段の黒で画面の 9 割が決まる。CSS 変数は 1069 個あるが 919 個は Radix Colors の既定値で、配色には 1 つも使われていない。自社トークン 147 個のうち <b>119 個が 60 クラブのチームカラー</b>。</p>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#0f1214"></div><div class="swatch-body"><div class="swatch-name">Page Background</div><div class="swatch-hex">--primary / #0f1214</div><div class="swatch-use">ページ背景。明るい面の上では文字色としても使う（可視 32 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#1b1f21"></div><div class="swatch-body"><div class="swatch-name">Surface</div><div class="swatch-hex">--secondary / #1b1f21</div><div class="swatch-use">ヘッダー・1 段沈めた面（可視 28 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#272a2e"></div><div class="swatch-body"><div class="swatch-name">Card</div><div class="swatch-hex">--tertiary / #272a2e</div><div class="swatch-use">★カード・ボタンの面。可視 195 要素で最多</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#4c4c4c"></div><div class="swatch-body"><div class="swatch-name">Border</div><div class="swatch-hex">#4c4c4c</div><div class="swatch-use">カードの 1px 枠（可視 24 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#008be8"></div><div class="swatch-body"><div class="swatch-name">Brand Blue</div><div class="swatch-hex">--brand-blue / #008be8</div><div class="swatch-use">リンク・アクティブ状態</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#00b07b"></div><div class="swatch-body"><div class="swatch-name">Brand Green</div><div class="swatch-hex">--brand-green / #00b07b</div><div class="swatch-use">ライブ中・勝利</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#ff441b"></div><div class="swatch-body"><div class="swatch-name">Brand Red</div><div class="swatch-hex">--brand-red / #ff441b</div><div class="swatch-use">速報・注意</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#dcb75a"></div><div class="swatch-body"><div class="swatch-name">Brand Gold</div><div class="swatch-hex">--brand-gold / #dcb75a</div><div class="swatch-use">優勝・表彰</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f5f5f5"></div><div class="swatch-body"><div class="swatch-name">Text Primary</div><div class="swatch-hex">#f5f5f5</div><div class="swatch-use">本文・見出し（可視 275 要素）。純白は使わない</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#b2b2b2"></div><div class="swatch-body"><div class="swatch-name">Text Muted</div><div class="swatch-hex">#b2b2b2</div><div class="swatch-use">節名・日時・補助導線（可視 34 要素）</div></div></div>
+  </div>
+
+  <h3 class="section-title" style="font-size:24px;margin-top:44px">クラブカラー（60 クラブ × primary / secondary）</h3>
+  <div class="club-grid">
+    <div class="club"><span class="club-swatch" style="background:#b7274c"></span><div><div class="club-name">鹿島</div><div class="club-hex">--kashima-primary</div></div></div>
+    <div class="club"><span class="club-swatch" style="background:#ed1a3b"></span><div><div class="club-name">浦和</div><div class="club-hex">--urawa-primary</div></div></div>
+    <div class="club"><span class="club-swatch" style="background:#fff200"></span><div><div class="club-name">柏</div><div class="club-hex">--kashiwa-primary</div></div></div>
+    <div class="club"><span class="club-swatch" style="background:#22296c"></span><div><div class="club-name">ＦＣ東京</div><div class="club-hex">--fc-tokyo-primary</div></div></div>
+    <div class="club"><span class="club-swatch" style="background:#33a3dc"></span><div><div class="club-name">川崎Ｆ</div><div class="club-hex">--kawasaki-primary</div></div></div>
+    <div class="club"><span class="club-swatch" style="background:#034ea2"></span><div><div class="club-name">横浜ＦＭ</div><div class="club-hex">--yokohama-fm-primary</div></div></div>
+    <div class="club"><span class="club-swatch" style="background:#a30134"></span><div><div class="club-name">神戸</div><div class="club-hex">--kobe-primary</div></div></div>
+    <div class="club"><span class="club-swatch" style="background:#583f99"></span><div><div class="club-name">広島</div><div class="club-hex">--hiroshima-primary</div></div></div>
+    <div class="club"><span class="club-swatch" style="background:#da2128"></span><div><div class="club-name">名古屋</div><div class="club-hex">--nagoya-primary</div></div></div>
+    <div class="club"><span class="club-swatch" style="background:#004b8c"></span><div><div class="club-name">Ｇ大阪</div><div class="club-hex">--g-osaka-primary</div></div></div>
+    <div class="club"><span class="club-swatch" style="background:#db0962"></span><div><div class="club-name">Ｃ大阪</div><div class="club-hex">--c-osaka-primary</div></div></div>
+    <div class="club"><span class="club-swatch" style="background:#0061af"></span><div><div class="club-name">町田</div><div class="club-hex">--machida-primary</div></div></div>
+  </div>
+  <div class="colors-bar"></div>
+  <p class="note">実サイトはフッターの上端に <code>.o-footer__colors-bar</code>（4320 × 4px）を敷き、60 クラブの色を <b>1.67%（= 100 ÷ 60）刻み</b>のグラデーションで並べて <code>--anim-duration: 10s</code> で横に流す。ハードストップではないので境目は溶ける。上の帯はその縮小版（13 色）。</p>
+</section>
+
+<section class="section-alt" id="typography">
+  <div class="section-inner">
+    <span class="eyebrow">TYPOGRAPHY</span>
+    <h2 class="section-title">自社欧文書体と、字間ゼロ</h2>
+    <p class="section-lead">欧文は自社書体 <code>jLeagueSansFont</code>、和文は Noto Sans JP。スタック先頭に欧文を置き、和文グリフだけ落とす設計。<b><code>letter-spacing: normal</code> が可視 550 要素中 522 要素</b>で、字間は配らない。</p>
+
+    <div class="scale-bar">
+      <span style="font-size:.625rem">10px / 3xs</span>
+      <span style="font-size:.6875rem">11px / semi-2xs</span>
+      <span style="font-size:.75rem">12px / 2xs</span>
+      <span style="font-size:.8125rem">13px / xs</span>
+      <span style="font-size:.875rem">14px / sm</span>
+      <span style="font-size:1rem">16px / md</span>
+      <span style="font-size:1.125rem">18px / lg</span>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta"><b>Hero Headline</b>48px / 800 / lh 1.30<br>ls normal</div>
+      <div style="font-size:48px;font-weight:800;line-height:1.3">遠藤が決勝弾！柏が2位キープ！</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>Article Title</b>32px / 800 / lh 1.30<br>ls normal</div>
+      <div style="font-size:32px;font-weight:800;line-height:1.3">多摩川クラシコはFC東京に軍配！</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>Section Heading</b>24px / 800 / lh 1.40</div>
+      <div style="font-size:24px;font-weight:800;line-height:1.4">モーメント</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>Card Title</b>14px / 500 / lh 1.60<br>可視 112 要素</div>
+      <div style="font-size:14px;font-weight:500;line-height:1.6">ＭＦグスタフソンがハンマルビーIFへ完全移籍【浦和レッズ】</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>Nav / Tab</b>13–14px / 500 / <b style="display:inline;font-size:11px">lh 1.00</b></div>
+      <div style="font-size:14px;font-weight:500;line-height:1">ルヴァンカップ ／ 日程・結果 ／ 順位表</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>Partner Label</b>10px / 800 / lh 1.60<br>ls 0.02em（0.2px）</div>
+      <div style="font-size:10px;font-weight:800;line-height:1.6;letter-spacing:.02em">J.LEAGUE TITLE PARTNER ／ J.LEAGUE OFFICIAL BROADCASTING PARTNER</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>Article Body</b>18px / 400 / <b style="display:inline;font-size:11px">lh 2.00</b><br>記事本文だけ行間 2.0</div>
+      <div style="font-family:var(--font-prose);font-size:18px;font-weight:400;line-height:2">明治安田Ｊ１リーグは6日に第18節の4試合が行われた。柏は後半アディショナルタイムに遠藤が決勝弾を奪い、2位をキープした。</div>
+    </div>
+
+    <h3 class="section-title" style="font-size:24px;margin-top:44px">ウェイトは 2 面しかない</h3>
+    <p class="section-lead">自社書体の <code>@font-face</code> は <b>Medium (500) と Heavy (800) の 2 ウェイトだけ</b>。CSS は <code>font-weight: 900</code> を 204 要素に当てているが、実測は <code>100〜500 → 762.80px</code> / <code>600〜900 → 788.66px</code> の 2 面で、<b>900 は 800 として出る</b>。合成太字も起きない。</p>
+    <div class="wt-grid">
+      <div class="wt"><div class="wt-sample" style="font-weight:500">Handgloves 2026</div><div class="wt-label">font-weight: 100〜500<br>→ Medium (500)<br>実測 762.80px</div></div>
+      <div class="wt"><div class="wt-sample" style="font-weight:800">Handgloves 2026</div><div class="wt-label">font-weight: 600〜900<br>→ Heavy (800)<br>実測 788.66px</div></div>
+      <div class="wt"><div class="wt-sample" style="font-family:var(--font-ja);font-weight:500">試合速報 2026</div><div class="wt-label">和文 Noto Sans JP / 500<br>可視 239 要素（最多）</div></div>
+      <div class="wt"><div class="wt-sample" style="font-family:var(--font-ja);font-weight:800">試合速報 2026</div><div class="wt-label">和文 Noto Sans JP / 800<br>CSS は 900 と書くが 800 で出る</div></div>
+    </div>
+    <p class="note">実サイトは <code>@font-face</code> に <b><code>size-adjust: 108.333%</code></b> を付け、欧文書体の字面を和文（Noto Sans JP）に揃えている。これを外すと和欧が揃わない。<br>
+    <b><code>font-feature-settings</code> は CSS 全文で 0 件。</b> Noto Sans JP は <code>palt</code> を持っており実測で <code>normal 1118.25px → "palt" 1024.86px</code>（−8.35%）効くが、使っていない。足すと字間ゼロで組んだレイアウトが別物になる。</p>
+  </div>
+</section>
+
+<section class="section" id="match">
+  <span class="eyebrow">COMPONENTS — MATCH</span>
+  <h2 class="section-title">試合カードは上下で角丸を分ける</h2>
+  <p class="section-lead">試合情報が <code>border-radius: 12px 12px 0 0</code>、チケット購入が <code>0 0 12px 12px</code>。クラブ色は左端のバッジに差す。</p>
+  <div class="match-grid">
+    <div class="match">
+      <div class="match-body">
+        <div class="match-time">18:00</div>
+        <div class="match-team"><span class="match-badge" style="background:#004b8c"></span><span>Ｇ大阪</span></div>
+        <div class="match-team"><span class="match-badge" style="background:#ed1a3b"></span><span>浦和</span></div>
+      </div>
+      <a class="match-cta" href="#">チケット購入</a>
+    </div>
+    <div class="match">
+      <div class="match-body">
+        <div class="match-time">18:30</div>
+        <div class="match-team"><span class="match-badge" style="background:#0061af"></span><span>町田</span></div>
+        <div class="match-team"><span class="match-badge" style="background:#006b35"></span><span>東京Ｖ</span></div>
+      </div>
+      <a class="match-cta" href="#">チケット購入</a>
+    </div>
+    <div class="match">
+      <div class="match-body">
+        <div class="match-time">19:00</div>
+        <div class="match-team"><span class="match-badge" style="background:#b7274c"></span><span>鹿島</span></div>
+        <div class="match-team"><span class="match-badge" style="background:#db0962"></span><span>Ｃ大阪</span></div>
+      </div>
+      <a class="match-cta" href="#">チケット購入</a>
+    </div>
+    <div class="match">
+      <div class="match-body">
+        <div class="match-time">19:00</div>
+        <div class="match-team"><span class="match-badge" style="background:#fff200"></span><span>柏</span></div>
+        <div class="match-team"><span class="match-badge" style="background:#b10342"></span><span>岡山</span></div>
+      </div>
+      <a class="match-cta" href="#">チケット購入</a>
+    </div>
+    <div class="match">
+      <div class="match-body">
+        <div class="match-time">19:00</div>
+        <div class="match-team"><span class="match-badge" style="background:#33a3dc"></span><span>川崎Ｆ</span></div>
+        <div class="match-team"><span class="match-badge" style="background:#034ea2"></span><span>横浜ＦＭ</span></div>
+      </div>
+      <a class="match-cta" href="#">チケット購入</a>
+    </div>
+    <div class="match">
+      <div class="match-body">
+        <div class="match-time">19:00</div>
+        <div class="match-team"><span class="match-badge" style="background:#a30134"></span><span>神戸</span></div>
+        <div class="match-team"><span class="match-badge" style="background:#f6871f"></span><span>清水</span></div>
+      </div>
+      <a class="match-cta" href="#">チケット購入</a>
+    </div>
+  </div>
+
+  <h3 class="section-title" style="font-size:24px;margin-top:46px">順位表 — 数字は #d8d8d8</h3>
+  <div class="table-wrap">
+    <table class="standings">
+      <thead><tr><th>順位</th><th>クラブ</th><th>勝点</th><th>試合</th><th>得失点</th></tr></thead>
+      <tbody>
+        <tr><td><span class="rank">1</span></td><td><div class="club-cell"><i style="background:#22296c"></i>ＦＣ東京</div></td><td>41</td><td>18</td><td>29</td></tr>
+        <tr><td><span class="rank">2</span></td><td><div class="club-cell"><i style="background:#fff200"></i>柏レイソル</div></td><td>37</td><td>17</td><td>13</td></tr>
+        <tr><td><span class="rank">3</span></td><td><div class="club-cell"><i style="background:#0061af"></i>ＦＣ町田ゼルビア</div></td><td>34</td><td>17</td><td>23</td></tr>
+        <tr><td><span class="rank">4</span></td><td><div class="club-cell"><i style="background:#a30134"></i>ヴィッセル神戸</div></td><td>33</td><td>17</td><td>11</td></tr>
+        <tr><td><span class="rank">5</span></td><td><div class="club-cell"><i style="background:#583f99"></i>サンフレッチェ広島</div></td><td>32</td><td>18</td><td>19</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section-alt" id="stats">
+  <div class="section-inner">
+    <span class="eyebrow">COMPONENTS — STATS</span>
+    <h2 class="section-title">スタッツの面はクラブ色から黒へ流す</h2>
+    <p class="section-lead">選手名はローマ字 <code>letter-spacing: -0.03em / line-height: 0.95</code>、和名は <code>line-height: 0.85</code>。<b>行間が 1 未満</b>なのはこの 2 箇所だけ（可視 16 要素）。</p>
+    <div class="stat-grid">
+      <div class="stat kashima">
+        <div class="stat-cat">ゴール</div>
+        <div class="stat-num">13</div>
+        <div class="stat-player-en">LEO CEARA</div>
+        <div class="stat-player-ja">レオ セアラ</div>
+      </div>
+      <div class="stat urawa">
+        <div class="stat-cat">アシスト</div>
+        <div class="stat-num">7</div>
+        <div class="stat-player-en">KANEKO Takuro</div>
+        <div class="stat-player-ja">金子 拓郎</div>
+      </div>
+      <div class="stat nagoya">
+        <div class="stat-cat">デュエル勝利</div>
+        <div class="stat-num">511</div>
+        <div class="stat-player-en">INAGAKI Sho</div>
+        <div class="stat-player-ja">稲垣 祥</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="cards">
+  <span class="eyebrow">COMPONENTS — CARD</span>
+  <h2 class="section-title">サムネイルは地色へ溶かす</h2>
+  <p class="section-lead">写真の上に文字を置くときは <code>linear-gradient(rgba(15,18,20,0) 0%, rgba(15,18,20,.6) 100%)</code> を重ねる。ヒーロー下端は 15% から <code>#0f1214</code> へ。</p>
+  <div class="card-grid">
+    <a class="card" href="#">
+      <div class="card-thumb"><span class="card-club" style="background:#fff200"></span></div>
+      <div class="card-body">
+        <div class="card-cat">Ｊ１ NEWS</div>
+        <div class="card-title">遠藤が決勝弾！柏が2位キープ！町田はGK谷の起死回生の同点弾で岡山とドロー</div>
+        <div class="card-date">2026/12/7 (月) 18:10</div>
+      </div>
+    </a>
+    <a class="card" href="#">
+      <div class="card-thumb"><span class="card-club" style="background:#ed1a3b"></span></div>
+      <div class="card-body">
+        <div class="card-cat">TRANSFER</div>
+        <div class="card-title">ＭＦグスタフソンがハンマルビーIFへ完全移籍【浦和レッズ】</div>
+        <div class="card-date">2026/12/7 (月) 15:40</div>
+      </div>
+    </a>
+    <a class="card" href="#">
+      <div class="card-thumb"><span class="card-club" style="background:#33a3dc"></span></div>
+      <div class="card-body">
+        <div class="card-cat">COLUMN</div>
+        <div class="card-title">サッカーにおけるインテンシティとは？　データで読み解く強度の正体</div>
+        <div class="card-date">2026/12/6 (日) 9:00</div>
+      </div>
+    </a>
+    <a class="card" href="#">
+      <div class="card-thumb"><span class="card-club" style="background:#b7274c"></span></div>
+      <div class="card-body">
+        <div class="card-cat">REPORT</div>
+        <div class="card-title">Ｊリーグオールスターレポート 〜60クラブのカラーが集った日〜</div>
+        <div class="card-date">2026/12/5 (土) 20:30</div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<section class="section-alt" id="buttons">
+  <div class="section-inner">
+    <span class="eyebrow">BUTTONS</span>
+    <h2 class="section-title">白いピルと、面のボタン</h2>
+    <p class="section-lead">主要 CTA は白地に <code>#0f1214</code>（地色をそのまま文字色に使う）。ピルは <code>border-radius: 9999px</code>、面のボタンは <code>8px</code>。</p>
+    <div class="btn-grid">
+      <a class="btn btn-primary" href="#">サマリーはこちら</a>
+      <button class="btn btn-tab">ホーム</button>
+      <button class="btn btn-surface">対戦データ</button>
+      <button class="btn btn-outline">一覧に戻る</button>
+      <button class="btn btn-ghost">もっと見る</button>
+    </div>
+    <div class="btn-grid">
+      <span class="pill" style="background:var(--brand-green)">ライブ中</span>
+      <span class="pill" style="background:var(--brand-red)">速報</span>
+      <span class="pill" style="background:var(--levain-action)">ルヴァンカップ</span>
+      <span class="pill" style="background:var(--acl-elite-action)">ACL Elite</span>
+      <span class="pill" style="background:var(--acl-two-action)">ACL Two</span>
+      <span class="pill" style="background:var(--medal-gold);color:#0f1214">優勝</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="forms">
+  <span class="eyebrow">FORMS</span>
+  <h2 class="section-title">入力欄は沈めた面に 1px の枠</h2>
+  <div class="form-grid">
+    <div class="field">
+      <label for="f1">クラブ</label>
+      <select id="f1"><option>ＦＣ東京</option><option>柏レイソル</option><option>ヴィッセル神戸</option></select>
+      <div class="field-msg">応援するクラブを選択してください</div>
+    </div>
+    <div class="field is-focus">
+      <label for="f2">メールアドレス（フォーカス）</label>
+      <input id="f2" type="email" value="supporter@example.jp">
+      <div class="field-msg">チケット購入の通知に使います</div>
+    </div>
+    <div class="field is-error">
+      <label for="f3">会員番号（エラー）</label>
+      <input id="f3" type="text" value="J-00">
+      <div class="field-msg">会員番号は 8 桁で入力してください</div>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt" id="elevation">
+  <div class="section-inner">
+    <span class="eyebrow">DEPTH &amp; ELEVATION</span>
+    <h2 class="section-title">ダーク地の影は黒の濃さで作る</h2>
+    <div class="elev-grid">
+      <div class="elev"><div class="elev-name">Level 0</div><div class="elev-val">none<br>大半の面</div></div>
+      <div class="elev e1"><div class="elev-name">Level 1</div><div class="elev-val">rgba(0,0,0,.25) 0 2px 8px<br>試合カード（18 要素）</div></div>
+      <div class="elev e2"><div class="elev-name">Level 2</div><div class="elev-val">rgba(0,0,0,.30) 0 4px 12px<br>ヘッダー（8 要素）</div></div>
+      <div class="elev e3"><div class="elev-name">Level 3</div><div class="elev-val">rgba(0,0,0,.25) 0 7.19px 14.39px<br>スタッツカード（6 要素）</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="layout">
+  <span class="eyebrow">LAYOUT</span>
+  <h2 class="section-title">コンテナ 1184px / 最大 1440px</h2>
+  <div class="layout-demo">
+    <div class="layout-bar" style="width:100%">max 1440px</div>
+    <div class="layout-bar" style="width:82%">container 1184px</div>
+    <div class="layout-bar" style="width:34%">card 480px</div>
+    <div class="layout-bar" style="width:28%">modal 400px</div>
+  </div>
+  <div class="radius-row">
+    <div class="radius-item"><div class="radius-box" style="border-radius:6px"></div><div class="radius-label">6px / sm</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:8px"></div><div class="radius-label">8px / md</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:10px"></div><div class="radius-label">10px / lg</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:12px"></div><div class="radius-label">12px / xl（最多）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:16px"></div><div class="radius-label">16px / 2xl</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:9999px"></div><div class="radius-label">9999px / full</div></div>
+  </div>
+  <p class="note">gap は <b>16px が 53 要素で最多</b>。4 の倍数（4 / 8 / 12 / 16 / 24 / 32 / 64px）で積む。<br>
+  ルートは <code>html { font-size: min(16px, 3.72093vw) }</code> を 3 帯（<code>1.11111vw</code>＝設計幅 1440px ／ <code>2.08333vw</code>＝768px ／ <code>3.72093vw</code>＝430px）で書き分ける。<b>上限が 3 帯とも 16px なので切り替わりに段差が出ない。</b> 実測では 1920〜480px まで 16px 固定で、動くのは 429px 以下だけ（375px で 13.95px / 320px で 11.91px）。</p>
+</section>
+
+<section class="section-alt" id="prose">
+  <div class="section-inner">
+    <span class="eyebrow">ARTICLE</span>
+    <h2 class="section-title">記事本文だけ行間 2.0</h2>
+    <div class="prose">
+      <h3>遠藤が決勝弾！柏が2位キープ！</h3>
+      <p>明治安田Ｊ１リーグは6日に第18節の4試合が行われた。柏は後半アディショナルタイムに遠藤が決勝弾を奪い、勝ち点を37に伸ばして2位をキープ。町田はＧＫ谷の起死回生の同点弾で岡山と引き分けた。</p>
+    </div>
+    <div class="partner-row" style="margin-top:36px">
+      <span class="partner">J.LEAGUE TITLE PARTNER</span>
+      <span class="partner">J.LEAGUE OFFICIAL BROADCASTING PARTNER</span>
+      <span class="partner">J.LEAGUE PLATINUM PARTNER</span>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="colors-bar" style="margin:0;border-radius:0"></div>
+  <div class="footer-inner">
+    <div class="footer-title">Ｊリーグ公式サービス</div>
+    <div class="footer-cols">
+      <div class="footer-col"><a href="#">Ｊリーグチケット</a><a href="#">Ｊリーグ公式アプリ</a><a href="#">Ｊリーグオンラインストア</a></div>
+      <div class="footer-col"><a href="#">運営組織・活動紹介</a><a href="#">クラブ一覧</a><a href="#">スタジアム検索</a></div>
+      <div class="footer-col"><a href="#">プライバシーポリシー</a><a href="#">利用規約</a><a href="#">お問い合わせ</a></div>
+    </div>
+    <div class="footer-copy">本サイト（Ｊリーグ［日本プロサッカーリーグ］公式サイト）の内容はデザイン仕様の確認用に再構成したものです。</div>
+  </div>
+</footer>
+
+</body>
+</html>

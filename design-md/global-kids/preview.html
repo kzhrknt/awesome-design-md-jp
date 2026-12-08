@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: グローバルキッズ（Global Kids）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       CSS Custom Properties は 0 個。色もサイズも実値で書かれている。
+       以下は computed style と CSS 全文の実測値。2026-12-08 */
+    --yellow-text:    #fcb714;   /* ★ヒーローの「未来」の 2 文字だけ（可視 1 要素） */
+    --yellow-surface: #f6ab00;   /* ★カテゴリバッジの面（可視 6 要素） */
+    --yellow-accent:  #f7ab00;   /* 帯・ページネーションの現在位置 */
+
+    --text:       #333333;   /* ★本文・見出し（可視 88 要素）。body の宣言値 */
+    --text-hero:  #32312c;   /* ヒーローの大見出しだけ（可視 2 要素）。1 段暖かい炭色 */
+    --muted:      #999999;   /* 日付・コピーライト・タグ（可視 33 要素） */
+    --muted2:     #aaaaaa;   /* ニュースの日付 */
+    --muted3:     #bbbbbb;   /* パンくず */
+    --white:      #ffffff;
+    --surface:    #f5f5f5;   /* セクションの地 */
+    --surface-gray:  #eeeeee;   /* 「プレスリリース」ラベル */
+    --surface-gray2: #efefef;   /* ページネーションの非選択 */
+    --bg:         #ffffff;   /* pageBackground.resolved / 根拠 html */
+
+    /* === Fonts ===
+       和文 Noto Sans JP（400 / 700 の 2 ウェイト）、欧文 Lexend（400 / 600）。
+       実サイトは @import で読んでいるため CSS を grep しても @font-face は 0 件になる。
+       実サイトのスタックは 'Noto Sans JP', sans-serif の 2 語だけ。
+       ここでは実サイトのままにしつつ、受け皿を補った形も併記する。 */
+    --font-body: 'Noto Sans JP', sans-serif;
+    --font-body-safe: 'Noto Sans JP', "ヒラギノ角ゴ ProN", "Hiragino Kaku Gothic ProN", "游ゴシック Medium", "Yu Gothic Medium", メイリオ, Meiryo, sans-serif;
+    --font-en:   'Lexend', sans-serif;
+    --font-mix:  'Lexend', 'Noto Sans JP', sans-serif;
+    --font-mono: SFMono-Regular, Consolas, Menlo, monospace;
+
+    /* === Line height === */
+    --lh-1:     1;      /* ナビの <a>（可視 84 要素・最多） */
+    --lh-card:  1.1;    /* ブログカード */
+    --lh-ui:    1.15;   /* フッター・ラベル */
+    --lh-hero:  1.3;    /* ヒーローの大見出し */
+    --lh-head:  1.4;    /* セクション見出し・リード */
+    --lh-body:  1.7;    /* ★本文 */
+    --lh-loose: 2;      /* 理念の長文 */
+
+    /* === Letter spacing: em を要素ごとに当てる 10 段 === */
+    --ls-tight: -0.05em;
+    --ls-02:     0.02em;
+    --ls-03:     0.03em;
+    --ls-05:     0.05em;   /* ★最も多い。見出し・リード・ナビ */
+    --ls-08:     0.08em;   /* ヒーローの大見出し */
+    --ls-10:     0.1em;
+    --ls-15:     0.15em;   /* 下層の小見出し */
+    --ls-20:     0.2em;    /* ナビのピル・採用バナー */
+    --ls-30:     0.3em;
+    --ls-50:     0.5em;
+
+    /* === Radius: 1〜4px かピル。中間が無い === */
+    --r-xs:   1px;   /* バッジ */
+    --r-sm:   2px;   /* ★ボタン */
+    --r-md:   4px;   /* カード */
+    --r-pill: 50px;
+    --r-pill-l: 60px;
+
+    --container: 1040px;   /* ★コンテンツ幅（可視 9 要素・最多） */
+    --wide:      1200px;
+    --widest:    1400px;
+    --narrow:    900px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { font-size: 10px; min-height: 100vh; background: #fff; }   /* 1rem = 10px */
+
+  body {
+    /* ★実サイトは body に font-size も line-height も宣言していない（10px / 11.5px が降りる）。
+       ここでは Don't に書いたとおり明示する。 */
+    font-size: 1.5rem;          /* = 15px */
+    line-height: var(--lh-body);
+    font-family: var(--font-body);
+    color: var(--text);
+    background: var(--bg);
+    min-width: 320px;
+    /* font-feature-settings は実サイトで CSS 全文 0 件。
+       Noto Sans JP は palt を持つ（実測 -8.56%）が、0.08em / 0.2em の字空けと方向が逆なので書かない。 */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .header { border-bottom: 1px solid #eee; background: var(--bg); }
+  .header-inner { display: flex; align-items: center; gap: 28px; max-width: var(--widest); margin: 0 auto; padding: 18px 24px; }
+  .logo { font-family: var(--font-en); font-size: 24px; font-weight: 700; line-height: var(--lh-1); color: var(--text); letter-spacing: var(--ls-02); }
+  .logo b { color: var(--yellow-text); }
+  .header-nav { display: flex; gap: 26px; margin-left: auto; flex-wrap: wrap; }
+  .header-nav a { font-size: 18px; font-weight: 700; line-height: var(--lh-1); letter-spacing: var(--ls-05); color: var(--text); text-decoration: none; }
+  .menu-btn { font-family: var(--font-en); font-size: 13px; font-weight: 400; line-height: var(--lh-ui); color: var(--text); }
+
+  /* HERO */
+  .hero { position: relative; max-width: var(--widest); margin: 0 auto; padding: 72px 24px 64px;
+    background-image: linear-gradient(120deg, #fffaf0 0%, #fdf4e3 48%, #f7f3ea 100%); }
+  .hero-copy { font-size: 4vw; font-weight: 700; line-height: var(--lh-hero); letter-spacing: var(--ls-08); color: var(--text-hero); }
+  .hero-copy span { color: var(--yellow-text); }
+  .hero-sub { font-family: var(--font-en); font-size: 1.6vw; font-weight: 700; line-height: var(--lh-ui); letter-spacing: var(--ls-05); color: var(--text-hero); margin-top: 20px; }
+  .hero-note { font-family: var(--font-mono); font-size: 11px; line-height: 1.8; color: var(--muted); margin-top: 24px; }
+  @media (max-width: 1000px) { .hero-copy { font-size: 40px; } .hero-sub { font-size: 16px; } }
+  @media (max-width: 575px)  { .hero-copy { font-size: 33px; } .hero-sub { font-size: 14px; } }
+
+  /* SECTIONS */
+  .section { max-width: var(--container); margin: 0 auto; padding: 64px 24px; }
+  .section-alt { background: var(--surface); }
+  .section-alt .section-inner { max-width: var(--container); margin: 0 auto; padding: 64px 24px; }
+  .eyebrow { display: inline-block; font-family: var(--font-en); font-size: 22px; font-weight: 700; line-height: var(--lh-ui); letter-spacing: var(--ls-05); color: var(--text); }
+  .section-title { font-size: 32px; font-weight: 700; line-height: var(--lh-head); letter-spacing: var(--ls-05); margin: 12px 0 16px; color: var(--text); }
+  .section-lead { font-size: 16px; font-weight: 400; line-height: var(--lh-head); letter-spacing: var(--ls-05); color: var(--text); max-width: 800px; margin-bottom: 32px; }
+  .note { font-size: 14px; line-height: 1.9; color: #666; margin-top: 22px; max-width: 840px; }
+  code { font-family: var(--font-mono); font-size: 12px; background: var(--surface-gray); padding: 1px 6px; border-radius: var(--r-xs); }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(206px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid #e3e3e3; border-radius: var(--r-md); overflow: hidden; background: var(--bg); }
+  .swatch-chip { height: 76px; }
+  .swatch-body { padding: 12px 14px 14px; }
+  .swatch-name { font-size: 14px; font-weight: 700; line-height: var(--lh-head); letter-spacing: var(--ls-05); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .swatch-use { font-size: 12px; line-height: 1.6; color: #666; margin-top: 6px; }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 240px 1fr; gap: 24px; padding: 20px 0; border-bottom: 1px solid #e3e3e3; align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  .type-meta b { display: block; font-family: var(--font-body); font-size: 13px; font-weight: 700; color: var(--text); }
+  .scale-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; align-items: baseline; }
+  .scale-bar span { background: var(--surface-gray); border-radius: var(--r-sm); padding: 8px 14px; line-height: var(--lh-1); }
+
+  /* LS DEMO */
+  .ls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin-top: 12px; }
+  .ls-item { border: 1px solid #e3e3e3; border-radius: var(--r-md); padding: 18px 20px; background: var(--bg); }
+  .ls-sample { font-size: 20px; font-weight: 700; line-height: var(--lh-head); color: var(--text); }
+  .ls-label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 12px; line-height: 1.7; }
+
+  /* RADICAL WARNING */
+  .warn { border: 2px solid var(--yellow-surface); border-radius: var(--r-md); padding: 22px 24px; background: #fffdf5; margin-top: 10px; }
+  .warn-title { font-size: 16px; font-weight: 700; line-height: var(--lh-head); letter-spacing: var(--ls-05); color: var(--text); }
+  .warn-row { display: grid; grid-template-columns: 110px 1fr; gap: 14px; margin-top: 16px; align-items: baseline; }
+  .warn-ng { font-size: 26px; line-height: 1.5; color: #c0392b; }
+  .warn-ok { font-size: 26px; line-height: 1.5; color: var(--text); }
+  .warn-meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.8; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 24px 20px; }
+  .card { text-decoration: none; color: var(--text); display: block; }
+  .card-photo { height: 150px; border-radius: var(--r-md); background-image: linear-gradient(135deg, #f7e6c4 0%, #e7efd9 55%, #d8e8f0 100%); }
+  .card-meta { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+  .card-date { font-family: var(--font-en); font-size: 11px; font-weight: 600; line-height: var(--lh-ui); color: var(--muted); }
+  .badge { display: inline-block; background: var(--yellow-surface); color: var(--white); font-size: 11px; line-height: var(--lh-ui); border-radius: var(--r-xs); padding: 4px 10px; }
+  .badge-gray { display: inline-block; background: var(--surface-gray); color: var(--text); font-size: 11px; line-height: var(--lh-ui); border-radius: var(--r-xs); padding: 3px 10px; }
+  .card-title { font-size: 14px; font-weight: 400; line-height: var(--lh-card); margin-top: 10px; }
+  .card-tags { font-size: 11px; line-height: var(--lh-ui); color: var(--muted); margin-top: 10px; }
+
+  /* NEWS */
+  .news-item { display: flex; gap: 18px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid #e3e3e3; }
+  .news-date { font-family: var(--font-en); font-size: 11px; font-weight: 600; line-height: var(--lh-ui); color: var(--muted2); width: 90px; flex-shrink: 0; }
+  .news-title { font-size: 13px; line-height: 1.3; color: var(--text); }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 22px; }
+  .btn { font-family: var(--font-body); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .btn-primary { background: var(--text); color: var(--white); border: 2px solid var(--text); border-radius: var(--r-sm); padding: 11px 30px 12px; font-size: 14px; font-weight: 400; line-height: var(--lh-head); }
+  .btn-pill { background: var(--text); color: var(--white); border: none; border-radius: var(--r-pill); padding: 15px 30px; font-size: 17px; font-weight: 400; line-height: var(--lh-1); letter-spacing: var(--ls-20); }
+  .btn-en { font-family: var(--font-en); background: transparent; color: var(--text); border: 1px solid var(--text); border-radius: var(--r-sm); padding: 10px 26px; font-size: 14px; font-weight: 400; line-height: var(--lh-head); letter-spacing: var(--ls-05); }
+
+  /* PAGINATION */
+  .pager { display: flex; gap: 6px; margin-top: 12px; }
+  .pager span, .pager a { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-en); font-size: 10px; border-radius: 0; text-decoration: none; }
+  .pager .is-current { background: var(--yellow-accent); color: var(--text); }
+  .pager a { background: var(--surface-gray2); color: #000; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .field label { display: block; font-size: 14px; font-weight: 700; line-height: var(--lh-head); letter-spacing: var(--ls-05); margin-bottom: 8px; }
+  .field input, .field select {
+    width: 100%; background: var(--bg); color: var(--text);
+    border: 1px solid #ccc; border-radius: var(--r-sm);
+    padding: 11px 14px; height: 46px; font-size: 16px; line-height: var(--lh-head);
+    font-family: var(--font-body);
+  }
+  .field.is-focus input { outline: 2px solid var(--yellow-surface); outline-offset: 1px; }
+  .field.is-error input { border-color: #c0392b; }
+  .field-msg { font-size: 12px; line-height: 1.6; color: var(--muted); margin-top: 7px; }
+  .field.is-error .field-msg { color: #c0392b; }
+
+  /* ELEVATION */
+  .elev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 26px; }
+  .elev { background: var(--bg); border: 1px solid #e3e3e3; border-radius: var(--r-md); padding: 26px; text-align: center; }
+  .elev.e0 { box-shadow: rgba(0, 0, 0, 0) 0 0 0 0; }
+  .elev-name { font-size: 16px; font-weight: 700; line-height: var(--lh-head); letter-spacing: var(--ls-05); }
+  .elev-val { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.7; }
+
+  /* LAYOUT */
+  .layout-demo { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .layout-bar { background: var(--surface-gray); border-radius: var(--r-sm); height: 36px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; color: #666; }
+  .radius-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 28px; justify-content: center; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 104px; height: 66px; background: #e9e2cf; border: 1px solid #b9ab86; }
+  .radius-label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 7px; }
+
+  /* PROSE */
+  .prose { max-width: var(--narrow); }
+  .prose h3 { font-size: 20px; font-weight: 700; line-height: var(--lh-head); letter-spacing: var(--ls-15); margin-bottom: 14px; }
+  .prose p { font-size: 15px; line-height: var(--lh-body); margin-bottom: 20px; }
+  .prose p.loose { line-height: var(--lh-loose); }
+
+  /* FOOTER */
+  .footer { border-top: 1px solid #e3e3e3; padding: 36px 24px 30px; background: var(--bg); }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-cols { display: flex; gap: 46px; flex-wrap: wrap; }
+  .footer-col a { display: block; font-size: 11px; line-height: 2.1; color: var(--text); text-decoration: none; }
+  .footer-copy { font-family: var(--font-en); font-size: 10px; line-height: var(--lh-ui); color: var(--muted); margin-top: 26px; }
+
+  @media (max-width: 900px) {
+    .section, .section-alt .section-inner { padding: 44px 18px; }
+    .section-title { font-size: 22px; }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+  }
+  @media (max-width: 768px) {
+    .header-nav a { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">Global<b>Kids</b></div>
+    <nav class="header-nav">
+      <a href="#">保育園</a>
+      <a href="#">学童保育</a>
+      <a href="#">施設紹介</a>
+      <a href="#">GK BLOG</a>
+      <a href="#">NEWS</a>
+      <a href="#">私たちについて</a>
+      <span class="menu-btn">menu</span>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-copy">すべては、<br>子ども達の<br><span>未来</span>のために</div>
+  <div class="hero-sub">All for the future of children</div>
+  <div class="hero-note">font-size: 4vw（下限 40px / ≤575px で 33px）／ line-height: 1.3 ／ letter-spacing: 0.08em<br>ルート（10px）も body も 1920〜320px で 1px も動かない。<b>流体はここだけ。</b></div>
+</section>
+
+<section class="section" id="colors">
+  <span class="eyebrow">COLOR PALETTE</span>
+  <h2 class="section-title">色は山吹 1 色だけ</h2>
+  <p class="section-lead">ブランドの青のようなものは無く、アクセントは山吹 1 色。CTA の面は文字色と同じ <code>#333333</code> を使う。CSS Custom Properties は <b>0 個</b>で、色もサイズもすべて実値で書かれている。</p>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#fcb714"></div><div class="swatch-body"><div class="swatch-name">Yellow (Text)</div><div class="swatch-hex">#fcb714</div><div class="swatch-use">★ヒーローの「未来」の 2 文字だけ（可視 1 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f6ab00"></div><div class="swatch-body"><div class="swatch-name">Yellow (Surface)</div><div class="swatch-hex">#f6ab00</div><div class="swatch-use">★カテゴリバッジの面（可視 6 要素）。白文字を乗せる</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f7ab00"></div><div class="swatch-body"><div class="swatch-name">Yellow (Accent)</div><div class="swatch-hex">#f7ab00</div><div class="swatch-use">帯・ページネーションの現在位置。#f6ab00 と RGB が 1 しか違わない</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#333333"></div><div class="swatch-body"><div class="swatch-name">Text / Surface Dark</div><div class="swatch-hex">#333333</div><div class="swatch-use">本文・見出し（可視 88 要素）かつ CTA の面（可視 18 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#32312c"></div><div class="swatch-body"><div class="swatch-name">Text Hero</div><div class="swatch-hex">#32312c</div><div class="swatch-use">ヒーローの大見出しだけ。#333333 より 1 段暖かい炭色</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#999999"></div><div class="swatch-body"><div class="swatch-name">Text Muted</div><div class="swatch-hex">#999999</div><div class="swatch-use">日付・コピーライト・タグ（可視 33 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#eeeeee"></div><div class="swatch-body"><div class="swatch-name">Surface Gray</div><div class="swatch-hex">#eeeeee</div><div class="swatch-use">「プレスリリース」「お知らせ」のラベル</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f5f5f5"></div><div class="swatch-body"><div class="swatch-name">Surface</div><div class="swatch-hex">#f5f5f5</div><div class="swatch-use">セクションの地</div></div></div>
+  </div>
+</section>
+
+<section class="section-alt" id="typography">
+  <div class="section-inner">
+    <span class="eyebrow">TYPOGRAPHY</span>
+    <h2 class="section-title">body に font-size も line-height も無い</h2>
+    <p class="section-lead">実サイトの <code>body</code> は <code>font-family</code> / <code>color</code> / <code>min-width</code> の 3 つだけ。<b>その結果 body は <code>html</code> の 10px を継承し、行送りは normalize.css の <code>html { line-height: 1.15 }</code> ＝ 11.5px がそのまま降りる。</b> 大半の要素が自分で宣言し直すので実害は出ていないが、忘れた要素だけ 10px で出る。</p>
+<pre style="background:#fff;border:1px solid #e3e3e3;border-radius:4px;padding:18px 20px;overflow-x:auto;font-family:var(--font-mono);font-size:12px;line-height:1.9;color:#333">html { min-height: 100vh; font-size: 10px; background: #fff; }
+
+body {
+  font-display: swap;                      /* ← 無効。@font-face の記述子でプロパティではない */
+  font-family: 'Noto Sans JP', sans-serif;
+  color: #333;
+  min-width: 320px;
+  /* font-size も line-height も無い */
+}</pre>
+    <p class="note"><b><code>font-display</code> は CSS プロパティではなく <code>@font-face</code> の記述子。</b> <code>body</code> に書いてもエラーも警告も出ずに完全に無視される。実サイトは Google Fonts の URL 側に <code>&amp;display=swap</code> も付けているので実害は出ていないが、<b>真似しないこと。</b></p>
+
+    <div class="scale-bar">
+      <span style="font-size:10px">10px</span>
+      <span style="font-size:11px">11px（最多・39 要素）</span>
+      <span style="font-size:13px">13px</span>
+      <span style="font-size:14px">14px</span>
+      <span style="font-size:15px">15px</span>
+      <span style="font-size:16px">16px</span>
+      <span style="font-size:18px">18px</span>
+      <span style="font-size:20px">20px</span>
+      <span style="font-size:32px">32px</span>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta"><b>Hero Copy</b>4vw（1440px で 57.6px）<br>700 / lh 1.30 / ls 0.08em</div>
+      <div style="font-size:40px;font-weight:700;line-height:1.3;letter-spacing:.08em;color:var(--text-hero)">すべては、子ども達の<span style="color:var(--yellow-text)">未来</span>のために</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>Hero Sub (EN)</b>Lexend 1.6vw（23.04px）<br>700 / lh 1.15 / ls 0.05em</div>
+      <div style="font-family:var(--font-en);font-size:23px;font-weight:700;line-height:1.15;letter-spacing:.05em;color:var(--text-hero)">All for the future of children</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>Section Heading</b>32px / 700 / lh 1.40<br>ls normal または 0.05em</div>
+      <div style="font-size:32px;font-weight:700;line-height:1.4;letter-spacing:.05em">子ども達の育ちと学びの社会インフラへ</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>Section Label (EN)</b>Lexend 22px / 700<br>lh 1.15 / ls 0.05em</div>
+      <div style="font-family:var(--font-en);font-size:22px;font-weight:700;line-height:1.15;letter-spacing:.05em">Special Feature</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>Nav Link</b>18px / 700 / <b style="display:inline;font-size:11px">lh 1.00</b><br>ls 0.05em（0.9px）</div>
+      <div style="font-size:18px;font-weight:700;line-height:1;letter-spacing:.05em">保育園 ／ 学童保育 ／ 施設紹介 ／ 私たちについて</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>Sub Heading</b>20px / 700 / lh 1.40<br>ls 0.15em（3px）</div>
+      <div style="font-size:20px;font-weight:700;line-height:1.4;letter-spacing:.15em">人として尊ぶ</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>Body</b>15px / 400 / <b style="display:inline;font-size:11px">lh 1.70</b><br>ls normal</div>
+      <div style="font-size:15px;line-height:1.7">未来に向かって育っていく子どもたちは、一人の人として尊重されるべき存在です。見る、触る、嗅ぐ、聞く、味わうなどの感覚を働かせながら、自分のまわりの世界を知っていきます。</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>Card Title</b>14px / 400 / lh 1.10<br>可視 31 要素</div>
+      <div style="font-size:14px;line-height:1.1">食を楽しみ、心と体を育む「えんごはん」</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>Small</b>11px / 400 / lh 1.15<br>★最多（39 要素）</div>
+      <div style="font-size:11px;line-height:1.15">個人情報保護方針 ／ カスタマーハラスメント防止基本方針</div>
+    </div>
+
+    <h3 class="section-title" style="font-size:20px;margin-top:40px">字間は <code>em</code> を要素ごとに当てる 10 段</h3>
+    <div class="ls-grid">
+      <div class="ls-item"><div class="ls-sample" style="letter-spacing:normal">すべては子ども達の未来のために</div><div class="ls-label">normal — ★既定（可視 147 要素中 108 要素）</div></div>
+      <div class="ls-item"><div class="ls-sample" style="letter-spacing:.05em">すべては子ども達の未来のために</div><div class="ls-label">0.05em — ★最も多い。見出し・リード・ナビ</div></div>
+      <div class="ls-item"><div class="ls-sample" style="letter-spacing:.08em">すべては子ども達の未来のために</div><div class="ls-label">0.08em — ヒーローの大見出し（4.608px @57.6px）</div></div>
+      <div class="ls-item"><div class="ls-sample" style="letter-spacing:.15em">すべては子ども達の未来のために</div><div class="ls-label">0.15em — 下層の小見出し（3px @20px）</div></div>
+      <div class="ls-item"><div class="ls-sample" style="letter-spacing:.2em">すべては子ども達の未来のために</div><div class="ls-label">0.2em — ナビのピル（3.4px @17px）・採用バナー</div></div>
+      <div class="ls-item"><div class="ls-sample" style="letter-spacing:-.05em">すべては子ども達の未来のために</div><div class="ls-label">-0.05em — 詰める箇所</div></div>
+    </div>
+    <p class="note"><b>大きい見出しほど広く空ける</b>（32px→0.05em、57.6px→0.08em、17px のピル→0.2em）。サイズに比例して px が変わるので <code>em</code> 宣言型。px に読み替えると流体のヒーローで崩れる。<br>
+    <b><code>font-feature-settings</code> は CSS 全文で 0 件。</b> Noto Sans JP は <code>palt</code> を持つ（実測 −8.56%）が、0.08em / 0.2em の字空けと方向が逆なので足さない。</p>
+  </div>
+</section>
+
+<section class="section" id="radical">
+  <span class="eyebrow">CHARACTER HYGIENE</span>
+  <h2 class="section-title">本文と 32px の見出しに康熙部首が混ざっている</h2>
+  <p class="section-lead">実サイトには <b>3 種・4 文字</b>の康熙部首（U+2F00–U+2FDF）が混入している。字形はほぼ同じなので目では気づけないが、<b>検索・コピー・読み上げが壊れる。</b> InDesign / Illustrator からのコピー事故の典型。</p>
+  <div class="warn">
+    <div class="warn-title">実サイトに実在する 3 文字</div>
+    <div class="warn-row">
+      <div class="warn-meta">NG<br>U+2F0A</div>
+      <div><span class="warn-ng">⼊園説明会</span><div class="warn-meta">康熙部首「⼊」。14px のリンク</div></div>
+    </div>
+    <div class="warn-row">
+      <div class="warn-meta">OK<br>U+5165</div>
+      <div><span class="warn-ok">入園説明会</span><div class="warn-meta">通常の漢字「入」</div></div>
+    </div>
+    <div class="warn-row">
+      <div class="warn-meta">NG<br>U+2F26 / U+2F3C</div>
+      <div><span class="warn-ng" style="font-size:20px">⼦ども達にとって⼼やすらぐ第２の「家」でありたい</span><div class="warn-meta">康熙部首「⼦」「⼼」。<b>32px の h2 見出し</b>に入っている</div></div>
+    </div>
+    <div class="warn-row">
+      <div class="warn-meta">OK<br>U+5B50 / U+5FC3</div>
+      <div><span class="warn-ok" style="font-size:20px">子ども達にとって心やすらぐ第２の「家」でありたい</span><div class="warn-meta">通常の漢字「子」「心」</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt" id="cards">
+  <div class="section-inner">
+    <span class="eyebrow">COMPONENTS</span>
+    <h2 class="section-title">バッジは山吹、角丸 1px</h2>
+    <div class="card-grid">
+      <a class="card" href="#">
+        <div class="card-photo"></div>
+        <div class="card-meta"><span class="card-date">2026.12.07</span><span class="badge">施設の活動</span></div>
+        <div class="card-title">かーせんせいのこそだてコラム【2歳児の成長①】</div>
+        <div class="card-tags">#保育の日常 #2歳児 #グローバルキッズ愛住町園</div>
+      </a>
+      <a class="card" href="#">
+        <div class="card-photo"></div>
+        <div class="card-meta"><span class="card-date">2026.12.07</span><span class="badge">施設の活動</span></div>
+        <div class="card-title">〜クッキー作り〜</div>
+        <div class="card-tags">#手作り #行事 #グローバルキッズ蒲田第二保育園</div>
+      </a>
+      <a class="card" href="#">
+        <div class="card-photo"></div>
+        <div class="card-meta"><span class="card-date">2026.12.05</span><span class="badge">施設の活動</span></div>
+        <div class="card-title">秋のおもいで特集　〜『わかばHalloween』〜</div>
+        <div class="card-tags">#地域交流 #異年齢保育 #グローバルキッズ若葉園</div>
+      </a>
+      <a class="card" href="#">
+        <div class="card-photo"></div>
+        <div class="card-meta"><span class="card-date">2026.12.02</span><span class="badge-gray">プレスリリース</span></div>
+        <div class="card-title">国内初となるイエナプラン教育「研究推進園」にグループ11施設が認定</div>
+        <div class="card-tags">#保育 #採用</div>
+      </a>
+    </div>
+
+    <h3 class="section-title" style="font-size:20px;margin-top:44px">ニュース</h3>
+    <div class="news-item"><span class="news-date">2026.12.02</span><span class="badge-gray">プレスリリース</span><span class="news-title">イエナプラン教育「研究推進園」にグループ11施設が認定されました</span></div>
+    <div class="news-item"><span class="news-date">2026.11.25</span><span class="badge-gray">お知らせ</span><span class="news-title">「こども誰でも通園制度」の実施について</span></div>
+    <div class="news-item"><span class="news-date">2026.03.13</span><span class="badge-gray">プレスリリース</span><span class="news-title">行動倫理宣言／行動規範を改定しました</span></div>
+    <div class="pager"><span class="is-current">1</span><a href="#">2</a><a href="#">3</a><a href="#">4</a></div>
+  </div>
+</section>
+
+<section class="section" id="buttons">
+  <span class="eyebrow">BUTTONS</span>
+  <h2 class="section-title">角丸は 1〜2px かピル。中間が無い</h2>
+  <p class="section-lead">CTA の面は文字色と同じ <code>#333333</code>。ナビのピルだけ <code>border-radius: 50px</code> ＋ <code>letter-spacing: 0.2em</code> と大きく飛ぶ。</p>
+  <div class="btn-grid">
+    <a class="btn btn-primary" href="#">詳細はこちら</a>
+    <a class="btn btn-pill" href="#">保育園</a>
+    <a class="btn btn-pill" href="#">学童保育</a>
+    <a class="btn btn-en" href="#">View More</a>
+  </div>
+  <div class="btn-grid">
+    <span class="badge">施設の活動</span>
+    <span class="badge-gray">プレスリリース</span>
+    <span class="badge-gray">お知らせ</span>
+  </div>
+</section>
+
+<section class="section-alt" id="forms">
+  <div class="section-inner">
+    <span class="eyebrow">FORMS</span>
+    <h2 class="section-title">入力欄は白地に 1px・角丸 2px</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label for="f1">お問い合わせ区分</label>
+        <select id="f1"><option>入園について</option><option>採用について</option><option>その他</option></select>
+        <div class="field-msg">該当する区分を選択してください</div>
+      </div>
+      <div class="field is-focus">
+        <label for="f2">メールアドレス（フォーカス）</label>
+        <input id="f2" type="email" value="hello@example.jp">
+        <div class="field-msg">ご連絡はこちらのアドレスへお送りします</div>
+      </div>
+      <div class="field is-error">
+        <label for="f3">お子様の年齢（エラー）</label>
+        <input id="f3" type="text" value="">
+        <div class="field-msg">お子様の年齢を入力してください</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="elevation">
+  <span class="eyebrow">DEPTH &amp; ELEVATION</span>
+  <h2 class="section-title">影は「宣言はあるが alpha が 0」</h2>
+  <p class="section-lead"><code>box-shadow</code> の宣言は 8 要素にあるが、値が <code>rgba(0, 0, 0, 0) 0 0 0 0</code> ＝ <b>完全に透明</b>。ホバー時に色を入れるための土台で、静止状態では 1 つも影が見えない。</p>
+  <div class="elev-grid">
+    <div class="elev"><div class="elev-name">Level 0</div><div class="elev-val">none<br>すべての面</div></div>
+    <div class="elev e0"><div class="elev-name">宣言されているが無効</div><div class="elev-val">rgba(0, 0, 0, 0) 0 0 0 0<br>alpha が 0 なので描画されない</div></div>
+  </div>
+</section>
+
+<section class="section-alt" id="layout">
+  <div class="section-inner">
+    <span class="eyebrow">LAYOUT</span>
+    <h2 class="section-title">コンテンツ幅 1040px</h2>
+    <div class="layout-demo">
+      <div class="layout-bar" style="width:100%">1400px（最外）</div>
+      <div class="layout-bar" style="width:86%">1200px（セクション）</div>
+      <div class="layout-bar" style="width:74%">1040px（★コンテンツ・可視 9 要素）</div>
+      <div class="layout-bar" style="width:64%">900px（下層の本文）</div>
+      <div class="layout-bar" style="width:24%">340px（カード）</div>
+    </div>
+    <div class="radius-row">
+      <div class="radius-item"><div class="radius-box" style="border-radius:1px"></div><div class="radius-label">1px / バッジ</div></div>
+      <div class="radius-item"><div class="radius-box" style="border-radius:2px"></div><div class="radius-label">2px / ボタン</div></div>
+      <div class="radius-item"><div class="radius-box" style="border-radius:4px"></div><div class="radius-label">4px / カード</div></div>
+      <div class="radius-item"><div class="radius-box" style="border-radius:50px"></div><div class="radius-label">50px / ピル</div></div>
+      <div class="radius-item"><div class="radius-box" style="border-radius:60px"></div><div class="radius-label">60px</div></div>
+    </div>
+    <p class="note">ルート（<code>html { font-size: 10px }</code>）も <code>body</code> も <b>1920px から 320px まで 21 幅で 1px も動かない</b>。流体はヒーローの <code>4vw</code> だけ。<br>
+    サイズの切り替わりは <b>1025/1024・901/900・769/768・576/575 の 4 箇所に分散</b>していて、要素ごとに違うブレークポイントで変わる（<code>h2</code> は 1024px で 32→22px、<code>p</code> は 900px で 13→10px、<code>a</code> は 768px で 18→14px）。1 つの幅だけ測ると取りこぼす。</p>
+  </div>
+</section>
+
+<section class="section" id="prose">
+  <span class="eyebrow">PROSE</span>
+  <h2 class="section-title">本文は 15px / 行間 1.70</h2>
+  <div class="prose">
+    <h3>人として尊ぶ</h3>
+    <p>未来に向かって育っていく子どもたちは、一人の人として尊重されるべき存在です。わたしたちは子ども一人ひとりの個性と育ちのリズムを大切にし、安心して過ごせる環境をつくります。</p>
+    <h3>心の育ち</h3>
+    <p class="loose">子ども達が日々の生活をとおして、『自分を大切にし、他者を思いやる心』を育んでいけるように。笑ったり、泣いたり、驚いたり、怒ったり、不思議に思ったり——そのすべてが心の育ちにつながっていきます。</p>
+    <p style="font-family:var(--font-mono);font-size:11px;color:var(--muted);line-height:1.8">上の段落は line-height: 2.00（理念の長文だけ）。<br>本文の既定は 1.70、リードは 1.40、カードは 1.10、ナビは 1.00。</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-cols">
+      <div class="footer-col"><a href="#">保育園</a><a href="#">学童保育</a><a href="#">施設紹介</a></div>
+      <div class="footer-col"><a href="#">私たちについて</a><a href="#">理念</a><a href="#">行動倫理宣言</a><a href="#">クレド</a></div>
+      <div class="footer-col"><a href="#">手続きのご案内</a><a href="#">お問い合わせ</a></div>
+      <div class="footer-col"><a href="#">個人情報保護方針</a><a href="#">カスタマーハラスメント防止基本方針</a></div>
+    </div>
+    <div class="footer-copy">copyright © Global Kids — このページはデザイン仕様の確認用に再構成したものです。</div>
+  </div>
+</footer>
+
+</body>
+</html>
