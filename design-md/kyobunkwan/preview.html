@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 教文館（KYOBUNKWAN）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトは Google Fonts に 7 ファミリーを並べているが、可視要素に出るのは下の 3 つだけ。
+     Zen Kaku Gothic New / Ysabeau SC / Sawarabi Gothic / Josefin Sans は可視 0 要素なので読み込まない。 -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@300;400&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors === 実サイトの :root にある 66 個のうち、可視要素に当たっているものだけ。2026-12-09 */
+    --green:      #005a4f;   /* ★--color-green-base。タグ・主ボタン（可視 11 要素） */
+    --bg-base:    #ede8da;   /* --color-background-base。ページ下地 */
+    --bg-beige:   #cecaba;   /* --color-background-beige。副ボタン・分類タグ */
+    --beige-acc:  #dcd3b7;   /* --color-beige-accent。チップ */
+    --hero-deco:  #dfd9c6;   /* ヒーローの装飾面（div::before・587,328 px²） */
+    --line:       #d2cbb3;   /* --color-border-line */
+    --text-entry: #3d3826;   /* ★--color-text-entry。本文（可視 98 要素） */
+    --text:       #4c483a;   /* --color-text。UI（可視 21 要素 / 下層 88 要素） */
+    --brown:      #888373;   /* --color-light-brown。補助ラベル（可視 20 要素） */
+    --white:      #ffffff;
+    --bg:         #ffffff;   /* pageBackground.resolved / 根拠 html */
+
+    /* === Fonts === Web フォント 1 本 ＋ generic family の 2 語だけ。OS フォント名を並べない */
+    --font-base:    "Noto Sans JP", sans-serif;          /* --font-base / --font-notosan */
+    --font-heading: "Shippori Mincho B1", serif;          /* --font-heading / --font-shippori */
+    --font-en:      Cormorant, serif;                     /* --font-cormorant */
+    --font-mono:    SFMono-Regular, Consolas, Menlo, monospace;
+
+    /* === Line height === 本文 1.88 / UI 1.70 / セクション見出し 2.00 の三層 */
+    --lh-body:    1.88;   /* 本文（可視 86 要素で最多） */
+    --lh-ui:      1.70;   /* body の line-height: 27.2px = 16px × 1.7（可視 57 要素） */
+    --lh-heading: 2.00;   /* セクション見出し。本文より広い */
+    --lh-vert:    1.35;   /* 縦組み（40px / 54px） */
+
+    /* === Letter spacing === body には書かず、要素ごとに em を当てる */
+    --ls-base:  0.05em;   /* 本文・一覧・タグ（16→0.8px / 14→0.7px / 12→0.6px） */
+    --ls-tight: 0.03em;   /* カード本文・ナビ・縦タブ（16→0.48px / 18→0.54px） */
+    --ls-vert:  0.23em;   /* ★縦組み（40→9.2px / 30→6.9px）。横組みの 4.6 倍 */
+
+    --r-tag: 20px;        /* ★角丸はタグの 1 種類だけ（実測 22 要素）。他は 0px */
+
+    --container: 1440px;
+    --read:      840px;   /* 記事カラム */
+    --narrow:    656px;
+    --aside:     19rem;   /* 304px（--width-side-container） */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-base);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: var(--lh-ui);
+    /* letter-spacing は body に書かない（実サイトも normal）。要素ごとに em で当てる */
+    -webkit-font-smoothing: antialiased;
+    /* font-feature-settings は実サイトで 1 要素も使われていない（実測 0 件） */
+  }
+  code { font-family: var(--font-mono); font-size: .9em; background: var(--beige-acc); padding: 1px 5px; }
+  b { font-weight: 700; }
+
+  /* ===== HERO ===== */
+  .hero { position: relative; background: var(--bg-base); overflow: hidden; }
+  .hero-inner { position: relative; max-width: var(--container); margin: 0 auto; min-height: 520px; display: grid; grid-template-columns: 1fr 180px 32px; }
+  .hero-photo {
+    /* 写真の代役は要素自身の background-image に持たせる（兄弟の絶対配置にすると lint が面を見失う）。
+       ロゴも絶対配置の兄弟にせず、この面の子として置く。 */
+    display: flex; flex-direction: column; align-items: center; padding-top: 28px;
+    margin: 48px 0 48px 230px;
+    background-image: linear-gradient(rgba(61,56,38,.18), rgba(61,56,38,.30)),
+                      linear-gradient(145deg, #8a9b86 0%, #6f8470 38%, #4e6355 72%, #3b4c42 100%);
+    background-color: #4e6355;
+  }
+  .hero-deco { background: var(--hero-deco); }
+  .hero-copy { grid-column: 2; display: flex; align-items: center; justify-content: center; background: var(--hero-deco); }
+  /* ★縦組み。この要素にだけ writing-mode を当てる（子へは伝播させない） */
+  .hero-catch {
+    writing-mode: vertical-rl;
+    font-family: var(--font-heading);
+    font-size: 40px;
+    font-weight: 500;
+    line-height: var(--lh-vert);
+    letter-spacing: var(--ls-vert);
+    color: var(--text-entry);
+    height: 344px;
+  }
+  .hero-since { font-family: var(--font-en); font-size: 26px; letter-spacing: .08em; color: var(--white); }
+  .hero-logo { font-family: var(--font-heading); font-size: 44px; font-weight: 600; letter-spacing: .34em; color: var(--white); margin-top: 4px; }
+  /* ★右端の縦タブ。コンテナが vertical-rl のときは素の flex で上→下に積まれる */
+  .vnav { writing-mode: vertical-rl; display: flex; gap: 40px; background: var(--beige-acc); padding: 28px 0; justify-content: flex-start; }
+  .vnav a { font-family: var(--font-heading); font-size: 13px; line-height: var(--lh-ui); letter-spacing: var(--ls-tight); color: var(--text); text-decoration: none; }
+
+  /* ===== SIDE NAV（左の縦リスト） ===== */
+  .sidenav { position: absolute; top: 56px; left: 40px; display: flex; flex-direction: column; gap: 22px; z-index: 2; }
+  .sidenav a { font-family: var(--font-heading); font-size: 18px; font-weight: 700; line-height: var(--lh-ui); letter-spacing: var(--ls-tight); color: var(--text); text-decoration: none; }
+
+  /* ===== SECTIONS ===== */
+  .section { max-width: var(--container); margin: 0 auto; padding: 96px 56px; }
+  .section-alt { background: var(--bg-base); }
+  .section-alt .section { padding: 96px 56px; }
+  .section-inner { max-width: var(--container); margin: 0 auto; padding: 96px 56px; }
+  .section-label { font-family: var(--font-en); font-size: 13px; letter-spacing: .18em; color: var(--brown); margin-bottom: 10px; }
+  .eyebrow { font-family: var(--font-en); font-size: 15px; letter-spacing: .16em; color: var(--green); margin-bottom: 6px; }
+  .section-title { font-family: var(--font-heading); font-size: 30px; font-weight: 500; line-height: var(--lh-heading); letter-spacing: var(--ls-base); color: var(--text-entry); margin-bottom: 18px; }
+  .section-lead { font-size: 16px; line-height: var(--lh-body); letter-spacing: var(--ls-base); color: var(--text-entry); max-width: var(--read); margin-bottom: 36px; }
+  .note { font-size: 14px; line-height: var(--lh-ui); letter-spacing: var(--ls-base); color: var(--text); background: var(--beige-acc); padding: 16px 20px; margin-top: 22px; max-width: var(--read); }
+
+  /* ===== 透かしの欧文見出し ===== */
+  .watermark-wrap { position: relative; background-image: linear-gradient(rgba(61,56,38,.42), rgba(61,56,38,.52)), linear-gradient(120deg, #6f7f74 0%, #51635a 60%, #3c4a43 100%); background-color: #51635a; padding: 112px 40px 60px; margin-bottom: 40px; overflow: hidden; }
+  /* ★実サイトの実測どおり 160px / line-height: 0.09。行ボックスが 14.4px しかないので
+       文字は上下にはみ出す。親の padding-top で受けて中央に見せる。 */
+  .watermark { font-family: var(--font-en); font-size: 160px; line-height: .09; color: rgba(255,255,255,.25); display: block; }
+  .watermark-sub { font-family: var(--font-heading); font-size: 30px; font-weight: 500; line-height: 1.4; letter-spacing: var(--ls-base); color: var(--white); margin-top: 26px; }
+
+  /* ===== COLOR ===== */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .swatch { border: 1px solid var(--line); }
+  .swatch-chip { height: 72px; }
+  .swatch-body { padding: 12px 14px; background: var(--white); }
+  .swatch-name { font-size: 14px; font-weight: 500; line-height: var(--lh-ui); letter-spacing: var(--ls-base); color: var(--text-entry); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 12px; color: var(--brown); margin-top: 2px; }
+  .swatch-use { font-size: 12px; line-height: 1.7; letter-spacing: var(--ls-base); color: var(--text); margin-top: 6px; }
+
+  /* ===== TYPE ===== */
+  .scale-bar { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; padding: 18px 0 26px; border-bottom: 1px solid var(--line); color: var(--text-entry); }
+  .type-row { display: grid; grid-template-columns: 220px 1fr; gap: 28px; padding: 20px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .type-meta { font-size: 12px; line-height: 1.8; letter-spacing: var(--ls-base); color: var(--brown); }
+  .type-meta b { display: block; color: var(--text-entry); font-weight: 500; }
+
+  /* ===== BUTTONS / TAGS ===== */
+  .btn { display: inline-block; font-family: var(--font-base); font-size: 16px; font-weight: 500; line-height: 64px; text-decoration: none; border: none; cursor: pointer; border-radius: 0; }
+  .btn-primary { background: var(--green); color: var(--white); padding: 0 32px; }
+  .btn-secondary { background: var(--bg-beige); color: var(--text); padding: 0 32px; }
+  .btn:focus-visible, .is-focus { outline: none; box-shadow: 0 0 0 .25rem rgba(0, 97, 209, .4); }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 500; line-height: 22px; letter-spacing: var(--ls-base); border-radius: var(--r-tag); padding: 0 14px; }
+  .tag-outlined { background: rgba(255,255,255,.5); color: var(--green); border: 1px solid var(--green); }
+  .tag-filled   { background: var(--green); color: var(--white); border: 1px solid var(--green); }
+  .tag-category { background: var(--bg-beige); color: var(--text-entry); }
+  .tag-ghost    { background: transparent; color: var(--text-entry); border: 1px solid var(--text-entry); }
+  .chip { display: inline-block; font-size: 12px; font-weight: 400; line-height: 24px; letter-spacing: var(--ls-base); background: var(--beige-acc); color: var(--text-entry); padding: 0 8px; border-radius: 0; }
+
+  /* ===== CARDS ===== */
+  .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 32px; }
+  .card-photo {
+    display: block; text-decoration: none; padding: 30px 31.2px; min-height: 230px;
+    border: 1px solid var(--white); background-color: #4e6355;
+    background-image: linear-gradient(rgba(0,0,0,.16), rgba(0,0,0,.34)),
+                      linear-gradient(160deg, #7f9280 0%, #5c7064 55%, #42534a 100%);
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .card-photo .t { font-family: var(--font-heading); font-size: 24px; font-weight: 600; line-height: 1.5; letter-spacing: var(--ls-tight); color: var(--white); }
+  .card-photo .d { font-size: 16px; font-weight: 500; line-height: 1.46; letter-spacing: var(--ls-tight); color: var(--white); margin-top: 10px; }
+  .card-photo .c { margin-top: 12px; }
+
+  /* ===== NEWS LIST ===== */
+  .news { border-top: 1px solid var(--line); }
+  .news-item { display: grid; grid-template-columns: 150px 120px 1fr; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--line); align-items: center; }
+  .news-from { font-size: 12px; line-height: 1.7; letter-spacing: var(--ls-base); color: var(--brown); }
+  .news-date { font-size: 14px; font-weight: 500; line-height: var(--lh-ui); letter-spacing: var(--ls-base); color: var(--text); }
+  .news-title { font-size: 14px; font-weight: 500; line-height: var(--lh-ui); letter-spacing: var(--ls-base); color: var(--text-entry); text-decoration: none; }
+
+  /* ===== ARTICLE ===== */
+  .article { max-width: var(--read); margin: 0 auto; }
+  .article h3 { font-family: var(--font-heading); font-size: 30px; font-weight: 500; line-height: 1.5; color: var(--text-entry); margin-bottom: 20px; }
+  .article p { font-size: 16px; line-height: var(--lh-body); letter-spacing: var(--ls-base); color: var(--text-entry); margin-bottom: 26px; }
+
+  /* ===== FOOTER ===== */
+  .footer { background: var(--bg-beige); padding: 56px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-nav { display: flex; gap: 40px; flex-wrap: wrap; }
+  /* ★実サイトはここに letter-spacing: 5% と書いている。Chrome では 0.05em と同値（実測 264.61px）だが、
+       % は実装差が出る値なので em で書く。 */
+  .footer-nav a { font-size: 18px; font-weight: 500; line-height: var(--lh-ui); letter-spacing: var(--ls-base); color: var(--text); text-decoration: none; }
+  .copyright { font-size: 12.8px; letter-spacing: var(--ls-tight); color: var(--text); margin-top: 32px; }
+
+  @media (max-width: 767px) {
+    .hero-inner { grid-template-columns: 1fr 120px 32px; min-height: 420px; }
+    .hero-catch { font-size: 24px; letter-spacing: .25em; line-height: 1.6; height: 240px; }  /* ★モバイルも縦組みのまま */
+    .section, .section-inner, .section-alt .section { padding: 56px 20px; }
+    .card-grid { grid-template-columns: 1fr; }
+    .type-row { grid-template-columns: 1fr; gap: 10px; }
+    .news-item { grid-template-columns: 1fr; gap: 6px; }
+    .sidenav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="sidenav">
+      <a href="#">総合案内</a><a href="#">売場のご案内</a><a href="#">催事情報</a>
+      <a href="#">お知らせ</a><a href="#">教文館について</a><a href="#">洋書部のご案内</a><a href="#">出版部のご案内</a>
+    </nav>
+    <div class="hero-photo">
+      <div class="hero-since">since 1885</div>
+      <div class="hero-logo">教文館</div>
+    </div>
+    <div class="hero-copy">
+      <h1 class="hero-catch">時代を超えて　本を届ける</h1>
+    </div>
+    <nav class="vnav">
+      <a href="#">よくある質問・お問い合わせ</a>
+      <a href="#">イベントカレンダー</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ===== 01 COLOR ===== -->
+<section class="section" id="color">
+  <div class="section-label">01 / Color</div>
+  <div class="eyebrow">Color Palette</div>
+  <h2 class="section-title">ベージュの明度差と、深緑ひとつ</h2>
+  <p class="section-lead">彩度をほとんど動かさず、<b>明度だけで階層をつくる</b>。アクセントは <code>#005a4f</code> の深緑で、可視 11 要素しか使わない。本文の黒は <code>#000000</code> ではなく<b>墨に黄を混ぜた焦茶 <code>#3d3826</code></b>。</p>
+
+  <div class="swatches">
+    <div class="swatch"><div class="swatch-chip" style="background:#005a4f"></div><div class="swatch-body"><div class="swatch-name">Green</div><div class="swatch-hex">#005a4f</div><div class="swatch-use">★--color-green-base。タグ・主ボタン（可視 11 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#3d3826"></div><div class="swatch-body"><div class="swatch-name">Text Entry</div><div class="swatch-hex">#3d3826</div><div class="swatch-use">★本文・縦組みコピー（可視 98 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#4c483a"></div><div class="swatch-body"><div class="swatch-name">Text</div><div class="swatch-hex">#4c483a</div><div class="swatch-use">ナビ・ラベル（可視 21 要素 / 下層 88 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#888373"></div><div class="swatch-body"><div class="swatch-name">Light Brown</div><div class="swatch-hex">#888373</div><div class="swatch-use">お知らせの発信元ラベル（可視 20 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#ede8da"></div><div class="swatch-body"><div class="swatch-name">Background Base</div><div class="swatch-hex">#ede8da</div><div class="swatch-use">ページ下地のベージュ</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#dfd9c6"></div><div class="swatch-body"><div class="swatch-name">Hero Decoration</div><div class="swatch-hex">#dfd9c6</div><div class="swatch-use">ヒーローの装飾面（疑似要素・587,328 px²）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#dcd3b7"></div><div class="swatch-body"><div class="swatch-name">Beige Accent</div><div class="swatch-hex">#dcd3b7</div><div class="swatch-use">チップ（売場名）の面</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#cecaba"></div><div class="swatch-body"><div class="swatch-name">Background Beige</div><div class="swatch-hex">#cecaba</div><div class="swatch-use">副ボタン・分類タグの面</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#d2cbb3"></div><div class="swatch-body"><div class="swatch-name">Border Line</div><div class="swatch-hex">#d2cbb3</div><div class="swatch-use">罫線</div></div></div>
+  </div>
+
+  <p class="note"><b>本文に <code>#000000</code> を使わない。</b>このサイトの黒は <code>#3d3826</code> で、ベージュの地に対して温度を揃えている。純黒を混ぜると浮く。<br><b>宣言はあるが使われていない色</b>：<code>--color-text-primary</code> / <code>--color-text-secondary</code> は<b>値が空文字</b>。<code>--color-focus</code> <code>--color-error</code> <code>--color-text-sunday</code> <code>--color-text-saturday</code> は a-blog cms の既定値で可視 0 要素。</p>
+</section>
+
+<!-- ===== 02 TYPOGRAPHY ===== -->
+<div class="section-alt">
+<section class="section-inner" id="typography">
+  <div class="section-label">02 / Typography</div>
+  <div class="eyebrow">Typography</div>
+  <h2 class="section-title">7 ファミリー宣言して、使うのは 3 つ</h2>
+  <p class="section-lead">実サイトの Google Fonts の URL には <b>Cormorant / Josefin Sans / Noto Sans JP / Sawarabi Gothic / Shippori Mincho B1 / Ysabeau SC / Zen Kaku Gothic New</b> が並ぶ。可視要素に出るのは <b>Noto Sans JP 174 / Shippori Mincho B1 43 / Cormorant 5</b> の 3 つだけで、残り 4 つは全ウェイト <code>unloaded</code>・<b>可視 0 要素</b>。</p>
+
+  <div class="scale-bar">
+    <span style="font-size:12px">12</span><span style="font-size:12.8px">12.8</span><span style="font-size:13px">13</span>
+    <span style="font-size:14px">14</span><span style="font-size:16px">16</span><span style="font-size:18px">18</span>
+    <span style="font-size:24px">24</span><span style="font-size:30px;font-family:var(--font-heading);font-weight:500">30</span>
+    <span style="font-size:40px;font-family:var(--font-heading);font-weight:500">40</span>
+  </div>
+
+  <div class="type-row"><div class="type-meta"><b>Hero Catch ★縦組み</b>Shippori Mincho B1 / 40px / 500<br>lh 1.35 / <b style="display:inline">ls 0.23em</b></div><div><span style="writing-mode:vertical-rl;display:inline-block;height:300px;font-family:var(--font-heading);font-size:40px;font-weight:500;line-height:1.35;letter-spacing:.23em;color:var(--text-entry)">時代を超えて　本を届ける</span></div></div>
+  <div class="type-row"><div class="type-meta"><b>Page Title</b>Shippori Mincho B1 / 40px / 500<br>lh 1.50 / ls normal</div><div style="font-family:var(--font-heading);font-size:40px;font-weight:500;line-height:1.5;color:var(--text-entry)">教文館物語</div></div>
+  <div class="type-row"><div class="type-meta"><b>Section Heading</b>Shippori Mincho B1 / 30px / 500<br>lh <b style="display:inline">2.00</b> / ls 0.05em</div><div style="font-family:var(--font-heading);font-size:30px;font-weight:500;line-height:2;letter-spacing:.05em;color:var(--text-entry)">売場のご案内</div></div>
+  <div class="type-row"><div class="type-meta"><b>Card Heading</b>Shippori Mincho B1 / 24px / 600<br>lh 1.50 / ls 0.03em</div><div style="font-family:var(--font-heading);font-size:24px;font-weight:600;line-height:1.5;letter-spacing:.03em;color:var(--text-entry)">洋書部のご案内</div></div>
+  <div class="type-row"><div class="type-meta"><b>Nav Item</b>Shippori Mincho B1 / 18px / 700<br>lh 1.70 / ls 0.03em</div><div style="font-family:var(--font-heading);font-size:18px;font-weight:700;line-height:1.7;letter-spacing:.03em;color:var(--text)">教文館について</div></div>
+  <div class="type-row"><div class="type-meta"><b>Body ★</b>Noto Sans JP / 16px / 400<br>lh <b style="display:inline">1.88</b> / ls 0.05em</div><div style="font-size:16px;line-height:1.88;letter-spacing:.05em;color:var(--text-entry)">1885年（明治18年）、教文館は日本におけるキリスト教出版の草分けとして歩みはじめました。銀座の一角で、信仰や思想にかかわる本を届けつづけています。</div></div>
+  <div class="type-row"><div class="type-meta"><b>Card Body</b>Noto Sans JP / 16px / 500<br>lh 1.46 / ls 0.03em</div><div style="font-size:16px;font-weight:500;line-height:1.46;letter-spacing:.03em;color:var(--text-entry)">１F・２F　一般雑誌・書籍</div></div>
+  <div class="type-row"><div class="type-meta"><b>List Item</b>Noto Sans JP / 14px / 500<br>lh 1.70 / ls 0.05em</div><div style="font-size:14px;font-weight:500;line-height:1.7;letter-spacing:.05em;color:var(--text-entry)">片柳弘史神父新刊刊行記念トークイベント</div></div>
+  <div class="type-row"><div class="type-meta"><b>Vertical Nav ★</b>Shippori Mincho B1 / 13px<br>lh 1.70 / ls 0.03em / 幅 32px</div><div><span style="writing-mode:vertical-rl;display:inline-block;height:166px;font-family:var(--font-heading);font-size:13px;line-height:1.7;letter-spacing:.03em;color:var(--text)">イベントカレンダー</span></div></div>
+  <div class="type-row"><div class="type-meta"><b>Tag</b>Noto Sans JP / 12px / 500<br>lh 1.83 / ls 0.05em</div><div><span class="tag tag-outlined">予告</span> <span class="tag tag-filled">開催中</span> <span class="tag tag-category">イベント</span> <span class="tag tag-ghost">ギャラリー</span></div></div>
+  <div class="type-row"><div class="type-meta"><b>Chip</b>Noto Sans JP / 12px / 400<br>lh 2.00 / ls 0.05em</div><div><span class="chip">１F・２F</span> <span class="chip">３F</span> <span class="chip">６F</span></div></div>
+
+  <p class="note"><b>字間は <code>body</code> に書かない。</b>各要素が <code>0.05em</code>（本文・一覧・タグ）か <code>0.03em</code>（カード・ナビ・縦タブ）を持つ。サイズに比例して px が変わるので、<code>body</code> に継承させると px 固定になって破綻する。<br>16px→0.8px ／ 14px→0.7px ／ 12px→0.6px ／ 30px→1.5px はすべて <b>0.05em</b>。16px→0.48px ／ 18px→0.54px ／ 13px→0.39px はすべて <b>0.03em</b>。</p>
+
+  <p class="note"><b>Shippori Mincho B1 のウェイトは 4 段しかない。</b>実測（欧文 40px）は <code>400 → 499.53px</code> / <code>500 → 509.38px</code> / <code>600 → 518.84px</code> / <b><code>700</code> と <code>900</code> がどちらも 528.64px</b>。URL が <code>wght@400;500;600;700</code> なので <b>900 を指定しても 700 で出る</b>。</p>
+
+  <p class="note"><b><code>font-feature-settings</code> は 1 要素も使っていない</b>（実測 0 件・2 ページとも）。<b><code>palt</code> を足さないこと。</b>縦組みの 0.23em は素の字送りを前提に決められた値で、<code>palt</code> を足すと行長が合わなくなる。</p>
+</section>
+</div>
+
+<!-- ===== 03 VERTICAL ===== -->
+<section class="section" id="vertical">
+  <div class="section-label">03 / Vertical Writing</div>
+  <div class="eyebrow">Vertical</div>
+  <h2 class="section-title">縦組みは装飾ではなく構造</h2>
+  <p class="section-lead">実測 <code>vertical-rl</code> 7 要素。ヒーローの h1（40px・108×344px）と、ビューポート右端に固定された<b>幅 32px のグローバルナビ</b>が縦組み。<b>375px のモバイルでも縦組みのまま</b>（24px / 字間 0.25em / 行間 1.6）。</p>
+
+  <div class="watermark-wrap">
+    <span class="watermark">ABOUT US</span>
+    <div class="watermark-sub">読む、考える、　語らう、過ごす</div>
+  </div>
+
+  <p class="note"><b>欧文の透かし見出しは Cormorant 160px / <code>line-height: 0.09</code> / <code>rgba(255,255,255,.25)</code>。</b>可視 5 要素（<code>ABOUT US</code> <code>SALES FLOOR</code> <code>NEWS</code> ほか）。行送りを極端に詰めて、写真の上に薄く敷く。</p>
+
+  <p class="note"><b>縦組みのコンテナの中で <code>flex-direction: column</code> を書かない。</b>コンテナが <code>vertical-rl</code> のとき flex の主軸（既定の <code>row</code>）は上→下になるので、縦に積むなら<b>素の <code>display: flex</code></b>。<code>column</code> を書くと主軸が右→左に倒れて横並びに化ける。<br><b>改行を自動折り返しに任せない。</b>実サイトは全角スペースと <code>&lt;br&gt;</code> で位置を決めている。</p>
+</section>
+
+<!-- ===== 04 COMPONENTS ===== -->
+<div class="section-alt">
+<section class="section-inner" id="components">
+  <div class="section-label">04 / Components</div>
+  <div class="eyebrow">Components</div>
+  <h2 class="section-title">角丸はタグの 20px だけ、影は 0 種</h2>
+  <p class="section-lead"><code>border-radius</code> は<b>タグの 20px が 1 種類だけ</b>（実測 22 要素）。ボタン・カード・チップは全部 <code>0px</code>。<code>box-shadow</code> は <b>0 種</b>——<code>--box-shadow</code> が <code>:root</code> に宣言されているが可視要素に 1 つも当たっていない。</p>
+
+  <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:30px">
+    <a href="#" class="btn btn-primary">詳しく読む</a>
+    <a href="#" class="btn btn-secondary">一覧を見る</a>
+    <a href="#" class="btn btn-primary is-focus">フォーカス時</a>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:34px">
+    <span class="tag tag-outlined">予告</span><span class="tag tag-filled">開催中</span><span class="tag tag-category">イベント</span><span class="tag tag-category">ギャラリー</span><span class="tag tag-ghost">子どものためのおはなし会</span>
+    <span class="chip">１F・２F</span><span class="chip">３F</span>
+  </div>
+
+  <div class="card-grid">
+    <a href="#" class="card-photo"><div class="t">一般雑誌・書籍</div><div class="d">１F・２F</div><div class="c"><span class="tag tag-filled">開催中</span></div></a>
+    <a href="#" class="card-photo"><div class="t">キリスト教書</div><div class="d">３F</div><div class="c"><span class="tag tag-outlined">予告</span></div></a>
+    <a href="#" class="card-photo"><div class="t">子どもの本のみせ　ナルニア国</div><div class="d">６F</div><div class="c"><span class="tag tag-category">ギャラリー</span></div></a>
+  </div>
+
+  <p class="note"><b>階層はベージュの明度差と 1px の罫線でつくる。</b><code>#ede8da</code> → <code>#dfd9c6</code> → <code>#dcd3b7</code> → <code>#cecaba</code> の 4 段と <code>#d2cbb3</code> の罫線。<b>影を足さない。</b></p>
+</section>
+</div>
+
+<!-- ===== 05 NEWS ===== -->
+<section class="section" id="news">
+  <div class="section-label">05 / News</div>
+  <div class="eyebrow">News</div>
+  <h2 class="section-title">お知らせ一覧</h2>
+  <p class="section-lead">発信元ラベルは <code>#888373</code>（可視 20 要素）、日付と件名は <code>#3d3826</code>。罫線だけで区切る。</p>
+
+  <div class="news">
+    <div class="news-item"><div class="news-from">教文館<br>からのお知らせ</div><div class="news-date">2026.12.4</div><a href="#" class="news-title">年末年始の営業時間のお知らせ</a></div>
+    <div class="news-item"><div class="news-from">ナルニア国の<br>催事情報</div><div class="news-date">2026.12.1</div><a href="#" class="news-title">1月の子どものためのおはなし会</a></div>
+    <div class="news-item"><div class="news-from">キリスト教書の<br>催事情報</div><div class="news-date">2026.11.28</div><a href="#" class="news-title">片柳弘史神父新刊刊行記念トークイベント「小さなことに、大きな愛をこめて」</a></div>
+    <div class="news-item"><div class="news-from">エインカレムの<br>催事情報</div><div class="news-date">2026.11.20</div><a href="#" class="news-title">世界中に笑顔を広げるアーティストRIE　画家活動15周年記念展</a></div>
+  </div>
+
+  <div style="margin-top:30px"><a href="#" class="btn btn-secondary">お知らせ一覧を見る</a></div>
+</section>
+
+<!-- ===== 06 ARTICLE ===== -->
+<div class="section-alt">
+<section class="section-inner" id="article">
+  <div class="section-label">06 / Article</div>
+  <div class="eyebrow">Article</div>
+  <h2 class="section-title">読み物は 840px / 行間 1.88</h2>
+  <div class="article">
+    <h3>教文館事始め</h3>
+    <p>1885（明治18）年、アメリカから派遣されたメソヂスト監督教会の宣教師たちが、東京・築地に印刷所を構えたところから教文館の歴史は始まります。キリスト教の信仰書や伝道用の小冊子を、自分たちの手で刷り、自分たちの手で届ける——その素朴な仕組みが、のちの出版部と書店へと育っていきました。</p>
+    <p>教文館を生み出したのは、アメリカから日本宣教のために渡ってきた人びとと、それを受けとめた日本の読者でした。銀座に店を構えてからの百年あまり、扱う本の幅は広がりつづけ、いまでは一般雑誌から子どもの本まで、各階にそれぞれの売場があります。</p>
+  </div>
+
+  <p class="note"><b>本文の行間は 1.88、UI は 1.70、セクション見出しは 2.00。</b>このサイトは<b>見出しのほうが本文より行間が広い</b>。記事カラムは 840px、狭い段は 656px、サイドバーは 304px（19rem）。</p>
+</section>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="footer-inner">
+    <nav class="footer-nav">
+      <a href="#">よくあるご質問・お問い合わせ</a>
+      <a href="#">イベントカレンダー</a>
+      <a href="#">イーショップ教文館</a>
+      <a href="#">THE CROSS BY KYOBUNKWAN</a>
+    </nav>
+    <p class="copyright">©Kyobunkwan All Rights Reserved.</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 西日本新聞me（NISHINIPPON SHIMBUN me）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトは Next.js の next/font で Noto Sans JP をセルフホスト配信している。
+     Adobe Fonts の kozuka-gothic-pro は loaded まで行っているが描画 0 要素なので読み込まない。
+     bebas-neue-pro（可視 2 要素）はドメインライセンスのため Oswald で代替する。 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700&family=Oswald:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors === 自社トークンは実質 3 個（記事ページの 34 個のうち 31 個は共同通信の動画プレーヤー由来）。
+       以下は computed style の実測値。2026-12-09 */
+    --tag-blue:    #0078c4;   /* ★記事タグの文字（可視 54 要素） */
+    --action-blue: #105de1;   /* ★会員・課金の面（可視 32 要素 / 面 9 要素） */
+    --navy:        #012262;   /* ヘッダーの「試し読み」「購読申込」 */
+    --navy-deep:   #031a7c;   /* グローバルナビ帯 */
+    --red:         #c80000;   /* 「1ヵ月間無料」（radius 36px） */
+    --coral:       #ff7e5f;   /* 記事ページの補助 CTA */
+    --pale-blue:   #dfeffe;   /* ランキング 4 位以下（可視 21〜28 要素） */
+    --rank1:       #fcdc52;   /* 金 */
+    --rank2:       #d6d6d6;   /* 銀 */
+    --rank3:       #edbc7a;   /* 銅 */
+    --highlight:   #ffff00;   /* 記事ページの訴求マーカー */
+    --text:        #1b1c21;   /* ★見出し・一覧（可視 176 要素）。青を含んだ黒 */
+    --text-body:   #2e2e2e;   /* ★記事本文専用 */
+    --text-muted:  #757575;   /* 反応ラベル（可視 85 要素） */
+    --text-dim:    #b8b8b8;   /* 配信時刻（可視 65 要素） */
+    --divider:     #e6ecf0;   /* ★区切り線。box-shadow で引く */
+    --border:      #e5e7eb;   /* Tailwind 既定。ゴーストボタンの枠 */
+    --white:       #ffffff;
+    --bg:          #ffffff;   /* 実サイトは html/body ともに宣言が無く UA 既定のキャンバス。ここでは明示する */
+
+    /* === Fonts === Web フォント 1 本 ＋ sans-serif。OS フォント名を並べない */
+    --font-base: "Noto Sans JP", sans-serif;
+    --font-en:   Oswald, sans-serif;   /* 代替: bebas-neue-pro（MLB コーナーの可視 2 要素） */
+    --font-mono: SFMono-Regular, Consolas, Menlo, monospace;
+
+    /* === Line height === */
+    --lh-article: 1.90;   /* 記事本文 18px / 34.2px */
+    --lh-head:    1.40;   /* 一覧の見出し（可視 89 要素） */
+    --lh-ui:      1.50;   /* 既定（99 要素） */
+    --lh-tag:     1.25;   /* タグ・バッジ（124 要素） */
+    --lh-flat:    1.00;   /* ★ボタン・バッジ・順位（159 要素）。高さは padding で決める */
+
+    /* === Letter spacing === normal が 478/489 要素。例外はナビの 1.6px だけ === */
+    --ls:      normal;
+    --ls-nav:  1.6px;     /* 14px に対して 0.114em */
+
+    --container: 1100px;  /* --breadcrumb-container-width */
+    --article:   752px;
+    --aside:     300px;   /* --global-aside-width */
+    --sp-side:   1.25rem; /* 20px。--sp-side */
+
+    --divider-shadow: 0 1px 0 0 #e6ecf0;
+    --card-shadow: 0 0 6px 0 rgba(131,138,144,.25), 0 10px 10px 0 rgba(131,138,145,.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-base);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: var(--lh-ui);
+    letter-spacing: var(--ls);
+    -webkit-font-smoothing: antialiased;
+    /* ★font-feature-settings は書かない。実サイトは html と body に "pnka" を書いて 2,575 要素へ
+       継承させているが、pnka は登録タグではなく（正しくは pkna）、しかも綴りを直しても
+       Google Fonts の Noto Sans JP は pkna テーブルを持たないので 1px も効かない。
+       実測: normal 1090.98px = "pnka" 1090.98px = "pkna" 1090.98px / "palt" 997.59px（−8.6%） */
+  }
+  code { font-family: var(--font-mono); font-size: .9em; background: #f2f5f8; padding: 1px 5px; }
+  b { font-weight: 700; }
+
+  /* ===== HEADER ===== */
+  .header { background: var(--white); }
+  .header-inner { max-width: var(--container); margin: 0 auto; display: flex; align-items: center; gap: 24px; padding: 14px 20px; }
+  .brand { font-size: 26px; font-weight: 700; color: var(--text); letter-spacing: .04em; }
+  .brand .me { display: inline-block; background: var(--action-blue); color: var(--white); border-radius: 9999px; font-size: 13px; padding: 4px 10px; margin-left: 6px; vertical-align: 5px; }
+  .brand-date { font-size: 12px; line-height: 1.33; color: var(--text); margin-top: 4px; }
+  .header-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+  .gnav { background: var(--navy-deep); }
+  .gnav-inner { max-width: var(--container); margin: 0 auto; display: flex; padding: 0 20px; }
+  /* ★唯一の字間（14px に 1.6px = 0.114em） */
+  .gnav a { flex: 1; text-align: center; padding: 12px 6px; font-size: 14px; line-height: var(--lh-flat); letter-spacing: var(--ls-nav); color: var(--white); text-decoration: none; }
+  .gnav a.is-active { background: rgba(255,255,255,.14); }
+
+  /* ===== LAYOUT ===== */
+  .cols { max-width: var(--container); margin: 0 auto; display: grid; grid-template-columns: 1fr var(--aside); gap: 28px; padding: 24px 20px; }
+
+  /* ===== SECTIONS ===== */
+  .section { max-width: var(--container); margin: 0 auto; padding: 56px 20px; }
+  .section-alt { background: #f5f8fa; }
+  .section-label { font-family: var(--font-en); font-size: 12px; letter-spacing: .18em; color: var(--text-muted); margin-bottom: 8px; }
+  .eyebrow { font-size: 13px; color: var(--tag-blue); margin-bottom: 6px; }
+  .section-title { font-size: 32px; font-weight: 700; line-height: var(--lh-head); color: var(--text); margin-bottom: 14px; }
+  .section-lead { font-size: 18px; line-height: var(--lh-article); color: var(--text-body); max-width: var(--article); margin-bottom: 30px; }
+  .note { font-size: 14px; line-height: var(--lh-ui); color: var(--text-body); background: #f5f8fa; padding: 14px 18px; margin-top: 20px; max-width: var(--article); border-radius: 6px; }
+
+  /* ===== COLOR ===== */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .swatch { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--white); }
+  .swatch-chip { height: 64px; }
+  .swatch-body { padding: 10px 12px; }
+  .swatch-name { font-size: 14px; line-height: var(--lh-ui); color: var(--text); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .swatch-use { font-size: 12px; line-height: 1.6; color: var(--text-muted); margin-top: 5px; }
+
+  /* ===== TYPE ===== */
+  .scale-bar { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 16px 0 22px; box-shadow: var(--divider-shadow); margin-bottom: 4px; }
+  .type-row { display: grid; grid-template-columns: 210px 1fr; gap: 24px; padding: 18px 0; box-shadow: var(--divider-shadow); align-items: baseline; }
+  .type-meta { font-size: 12px; line-height: 1.7; color: var(--text-muted); }
+  .type-meta b { display: block; color: var(--text); }
+
+  /* ===== BUTTONS ===== */
+  .btn { display: inline-block; font-family: var(--font-base); text-decoration: none; cursor: pointer; border: none; line-height: var(--lh-flat); }
+  .btn-primary   { background: var(--action-blue); color: var(--white); border-radius: 6px; font-size: 16px; font-weight: 700; padding: 24px 36px; }
+  .btn-primary-s { background: var(--action-blue); color: var(--white); border-radius: 6px; font-size: 12px; font-weight: 700; padding: 6px 12px; }
+  .btn-primary-m { background: var(--action-blue); color: var(--white); border-radius: 8px; font-size: 16px; padding: 20px 28px; }
+  .btn-pill      { background: var(--action-blue); color: var(--white); border-radius: 9999px; font-size: 16px; font-weight: 700; padding: 10px 24px; }
+  .btn-accent    { background: var(--red); color: var(--white); border-radius: 36px; font-size: 16px; line-height: 24px; padding: 8px 24px; }
+  .btn-navy      { background: var(--navy); color: var(--white); border-radius: 0; font-size: 12px; padding: 8px 14px; }
+  .btn-outline   { background: transparent; color: var(--action-blue); border: 1px solid var(--action-blue); border-radius: 9999px; font-size: 14px; padding: 10px 16px; }
+  .btn-ghost     { background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 24px; font-size: 12px; font-weight: 700; line-height: 18px; padding: 6px 16px; }
+  .btn-secondary { background: var(--white); color: var(--action-blue); border: 1px solid var(--action-blue); border-radius: 2px; font-size: 16px; padding: 10px 20px; }
+  .btn:focus-visible, .is-focus { outline: 2px solid var(--action-blue); outline-offset: 2px; }
+
+  .tag-pill { display: inline-block; color: var(--tag-blue); border-radius: 9999px; font-size: 12px; line-height: var(--lh-tag); text-decoration: none; }
+  .tag-pill-outline { display: inline-block; color: var(--action-blue); border: 1px solid var(--action-blue); border-radius: 9999px; font-size: 12px; line-height: var(--lh-tag); padding: 5px 12px; text-decoration: none; }
+  .badge-new { display: inline-block; background: #0ca0f3; color: var(--white); border-radius: 9999px; font-size: 10px; line-height: var(--lh-flat); padding: 4px 8px; }
+
+  /* ===== LIST ===== */
+  .lead-item { display: grid; grid-template-columns: 330px 1fr; gap: 22px; padding-bottom: 22px; box-shadow: var(--divider-shadow); margin-bottom: 22px; }
+  .thumb { height: 195px; border-radius: 4px; background-color: #6b7a86;
+           background-image: linear-gradient(rgba(0,0,0,.12), rgba(0,0,0,.30)), linear-gradient(135deg, #93a3ad 0%, #6b7a86 55%, #4b5862 100%); }
+  .thumb-s { height: 110px; }
+  .lead-title { font-size: 24px; font-weight: 700; line-height: var(--lh-head); color: var(--text); text-decoration: none; display: block; }
+  .lead-sum { font-size: 15px; line-height: 1.7; color: var(--text-body); margin-top: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .item { display: grid; grid-template-columns: 130px 1fr; gap: 14px; padding-bottom: 16px; box-shadow: var(--divider-shadow); }
+  /* ★一覧の見出しは 18px / weight 600（実測 74 要素） */
+  .item-title { font-size: 18px; font-weight: 600; line-height: var(--lh-head); color: var(--text); text-decoration: none; }
+  .item-meta { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  .time { font-size: 11px; line-height: var(--lh-flat); color: var(--text-dim); }
+
+  /* ===== ASIDE ===== */
+  .aside-box { border-radius: 12px; box-shadow: var(--card-shadow); background: var(--white); padding: 16px; margin-bottom: 20px; }
+  .aside-title { font-size: 20px; font-weight: 600; line-height: var(--lh-tag); color: var(--text); margin-bottom: 12px; }
+  .tabs { display: flex; gap: 2px; margin-bottom: 12px; }
+  .tab { background: var(--white); border: none; border-radius: 4px 4px 0 0; box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1); font-family: var(--font-base); font-size: 12px; line-height: var(--lh-tag); padding: 8px 14px; color: var(--text-muted); cursor: pointer; }
+  .tab.is-active { color: var(--text); font-weight: 700; }
+  .rank { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 10px 0; box-shadow: var(--divider-shadow); }
+  .rank-no { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; font-size: 18px; font-weight: 600; line-height: var(--lh-flat); color: var(--text); border-radius: 0; }
+  .rank-title { font-size: 13px; line-height: var(--lh-ui); color: var(--text); text-decoration: none; }
+
+  /* ===== ARTICLE ===== */
+  .article { max-width: var(--article); }
+  .article h3 { font-size: 32px; font-weight: 700; line-height: var(--lh-head); color: var(--text); margin-bottom: 14px; }
+  .article .by { font-size: 12px; line-height: var(--lh-ui); color: var(--text-muted); margin-bottom: 20px; }
+  .article p { font-size: 18px; line-height: var(--lh-article); color: var(--text-body); margin-bottom: 22px; }
+  .mark { background: var(--highlight); font-weight: 700; }
+
+  /* ===== FOOTER ===== */
+  .footer { background: #f5f8fa; padding: 40px 20px; margin-top: 40px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-nav { display: flex; gap: 24px; flex-wrap: wrap; }
+  .footer-nav a { font-size: 14px; line-height: 1.8; color: rgba(0,0,0,.8); text-decoration: none; }
+  .copyright { font-size: 12px; line-height: var(--lh-ui); letter-spacing: 1px; color: var(--text-muted); margin-top: 24px; }
+
+  @media (max-width: 1024px) {
+    .cols { grid-template-columns: 1fr; }
+    .lead-item { grid-template-columns: 1fr; }
+    .grid2 { grid-template-columns: 1fr; }
+    .section { padding: 40px var(--sp-side); }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .gnav-inner { overflow-x: auto; }
+    .gnav a { flex: 0 0 auto; padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <div class="brand">西日本新聞<span class="me">me</span></div>
+      <div class="brand-date">2026年12月9日(水)</div>
+    </div>
+    <div class="header-actions">
+      <a href="#" class="btn btn-navy">試し読み</a>
+      <a href="#" class="btn btn-navy">購読申込</a>
+      <a href="#" class="btn btn-accent">1ヵ月間無料</a>
+      <a href="#" class="btn btn-secondary">ログイン</a>
+    </div>
+  </div>
+</header>
+
+<nav class="gnav">
+  <div class="gnav-inner">
+    <a href="#" class="is-active">トップ</a><a href="#">福岡</a><a href="#">九州</a><a href="#">速報</a>
+    <a href="#">経済</a><a href="#">地場企業</a><a href="#">コラム・社説</a><a href="#">社会</a><a href="#">くらし</a><a href="#">ホークス</a>
+  </div>
+</nav>
+
+<!-- ===== 01 COLOR ===== -->
+<section class="section" id="color">
+  <div class="section-label">01 / Color</div>
+  <div class="eyebrow">Color Palette</div>
+  <h2 class="section-title">青が 2 系統。役割で分かれている</h2>
+  <p class="section-lead"><code>#0078c4</code> は「記事の分類」、<code>#105de1</code> は「会員になる／課金する」。<b>面に使われるのは後者だけ</b>で、前者は文字と枠にしか出ない。見出しの黒は純黒ではなく、青を含んだ <code>#1b1c21</code>。</p>
+
+  <div class="swatches">
+    <div class="swatch"><div class="swatch-chip" style="background:#0078c4"></div><div class="swatch-body"><div class="swatch-name">Tag Blue</div><div class="swatch-hex">#0078c4</div><div class="swatch-use">★記事タグの文字（可視 54 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#105de1"></div><div class="swatch-body"><div class="swatch-name">Action Blue</div><div class="swatch-hex">#105de1</div><div class="swatch-use">★会員・課金の面（可視 32 要素 / 面 9 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#012262"></div><div class="swatch-body"><div class="swatch-name">Navy</div><div class="swatch-hex">#012262</div><div class="swatch-use">ヘッダーの「試し読み」「購読申込」</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#c80000"></div><div class="swatch-body"><div class="swatch-name">Red</div><div class="swatch-hex">#c80000</div><div class="swatch-use">「1ヵ月間無料」（radius 36px）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#dfeffe"></div><div class="swatch-body"><div class="swatch-name">Pale Blue</div><div class="swatch-hex">#dfeffe</div><div class="swatch-use">ランキング 4 位以下（可視 21〜28 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#1b1c21"></div><div class="swatch-body"><div class="swatch-name">Text Primary</div><div class="swatch-hex">#1b1c21</div><div class="swatch-use">★見出し・一覧（可視 176 要素）。青を含んだ黒</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#2e2e2e"></div><div class="swatch-body"><div class="swatch-name">Text Body</div><div class="swatch-hex">#2e2e2e</div><div class="swatch-use">★記事本文専用（18px / 行間 1.90）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#757575"></div><div class="swatch-body"><div class="swatch-name">Text Muted</div><div class="swatch-hex">#757575</div><div class="swatch-use">反応ラベル（可視 85 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#b8b8b8"></div><div class="swatch-body"><div class="swatch-name">Text Dim</div><div class="swatch-hex">#b8b8b8</div><div class="swatch-use">配信時刻（可視 65 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#e6ecf0"></div><div class="swatch-body"><div class="swatch-name">Divider</div><div class="swatch-hex">#e6ecf0</div><div class="swatch-use">★区切り線。box-shadow で引く（24 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#fcdc52"></div><div class="swatch-body"><div class="swatch-name">Rank 1</div><div class="swatch-hex">#fcdc52</div><div class="swatch-use">ランキング 1 位（金）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#edbc7a"></div><div class="swatch-body"><div class="swatch-name">Rank 3</div><div class="swatch-hex">#edbc7a</div><div class="swatch-use">3 位（銅）。2 位は #d6d6d6</div></div></div>
+  </div>
+
+  <p class="note"><b><code>html</code> にも <code>body</code> にも背景色の宣言が無い</b>（<code>pageBackground</code> の根拠が <code>ua-default-canvas</code>）。再現時は <code>body { background: #fff }</code> を明示する。<br><b><code>--cm-video-*</code> を自社トークンとして扱わない。</b>記事ページの CSS 変数 34 個のうち <b>31 個は共同通信の動画プレーヤー由来</b>。</p>
+</section>
+
+<!-- ===== 02 TYPOGRAPHY ===== -->
+<div class="section-alt">
+<section class="section" id="typography">
+  <div class="section-label">02 / Typography</div>
+  <div class="eyebrow">Typography</div>
+  <h2 class="section-title">Noto Sans JP 一本、字間はゼロ</h2>
+  <p class="section-lead"><code>letter-spacing</code> は <b><code>normal</code> が 478/489 要素</b>。例外はグローバルナビの <code>1.6px</code>（10 要素）とコピーライトの <code>1px</code> だけ。ウェイトは <b>400 / 600 / 700 の 3 段</b>。</p>
+
+  <div class="scale-bar">
+    <span style="font-size:10px">10</span><span style="font-size:11px">11</span><span style="font-size:12px">12</span>
+    <span style="font-size:13px">13</span><span style="font-size:14px">14</span><span style="font-size:16px">16</span>
+    <span style="font-size:18px">18</span><span style="font-size:20px">20</span><span style="font-size:32px;font-weight:700">32</span>
+  </div>
+
+  <div class="type-row"><div class="type-meta"><b>Article Title ★</b>32px / 700<br>lh 1.40 (44.8px) / ls normal</div><div style="font-size:32px;font-weight:700;line-height:1.4">麻生コンクリートの不正生コン「天神ビッグバンでも使用」　関係者証言</div></div>
+  <div class="type-row"><div class="type-meta"><b>Section Heading</b>20px / 600〜700<br>lh 1.25</div><div style="font-size:20px;font-weight:600;line-height:1.25">事件・事故</div></div>
+  <div class="type-row"><div class="type-meta"><b>Article Body ★</b>18px / 400<br>lh <b style="display:inline">1.90</b> / 色 #2e2e2e</div><div style="font-size:18px;line-height:1.9;color:#2e2e2e">麻生グループの麻生コンクリート工業（福岡県粕屋町）が異なる種類のセメントを混ぜた不正な生コンクリートを製造・出荷し、日本産業規格（ＪＩＳ）認証を取り消された問題を巡り…</div></div>
+  <div class="type-row"><div class="type-meta"><b>Headline（一覧）★</b>18px / 600<br>lh 1.40（実測 74 要素）</div><div style="font-size:18px;font-weight:600;line-height:1.4">「一体どこまで拡大するのか」関係者ら困惑　麻生不正生コン問題、福岡市の再開発にも波及</div></div>
+  <div class="type-row"><div class="type-meta"><b>Body / Nav</b>16px / 400<br>lh 1.50 (24px)</div><div style="font-size:16px;line-height:1.5">福岡のニュースなら西日本新聞me</div></div>
+  <div class="type-row"><div class="type-meta"><b>Nav Item ★唯一の字間</b>14px / 400<br>lh 1.00 / <b style="display:inline">ls 1.6px（0.114em）</b></div><div style="font-size:14px;line-height:1;letter-spacing:1.6px">トップ　福岡　九州　速報　経済</div></div>
+  <div class="type-row"><div class="type-meta"><b>Sub Nav</b>13px / 400<br>lh 1.50</div><div style="font-size:13px;line-height:1.5">マイページ　朝刊・夕刊　セレクト　おでかけ・特典</div></div>
+  <div class="type-row"><div class="type-meta"><b>Tag</b>12px / 400〜700<br>lh 1.25 / 色 #0078c4</div><div><a href="#" class="tag-pill">#西日本シティ銀行</a>　<a href="#" class="tag-pill">#福岡市長選</a>　<a href="#" class="tag-pill-outline">#企業人事</a></div></div>
+  <div class="type-row"><div class="type-meta"><b>Timestamp ★</b>11px / 400<br>lh 1.00 / 色 #b8b8b8（162 要素）</div><div><span class="time">2026/12/09 06:00</span></div></div>
+  <div class="type-row"><div class="type-meta"><b>Micro Label</b>10px / 400〜700<br>lh 1.00</div><div><span class="badge-new">New</span> <span style="font-size:10px;line-height:1;color:#757575">カテゴリ一覧</span></div></div>
+
+  <p class="note"><b><code>font-feature-settings: "pnka"</code> を書かない。</b>実サイトは <code>html</code> と <code>body</code> の両方に書いて <b>2,390〜2,575 要素</b>へ継承させているが、<b>1px も効いていない</b>。</p>
+
+  <div style="max-width:752px;background:#fff;border-radius:6px;padding:16px 18px;margin-top:14px;box-shadow:var(--card-shadow)">
+    <div style="font-size:14px;line-height:1.5;color:#757575;margin-bottom:10px">実スタック・40px・約物入りの実文で測った幅（<code>医療の未来を、オンリーワンの技術で。「品質」Quality 2026</code>）</div>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;line-height:1.6">
+      <tr style="box-shadow:var(--divider-shadow)"><td style="padding:7px 0;width:46%"><code>normal</code></td><td style="padding:7px 0">1090.98px</td><td style="padding:7px 0;color:#757575">—</td></tr>
+      <tr style="box-shadow:var(--divider-shadow)"><td style="padding:7px 0"><b><code>"pnka"</code>（実サイト）</b></td><td style="padding:7px 0"><b>1090.98px</b></td><td style="padding:7px 0;color:#757575"><b>±0.00</b></td></tr>
+      <tr style="box-shadow:var(--divider-shadow)"><td style="padding:7px 0"><b><code>"pkna"</code>（正しい綴り）</b></td><td style="padding:7px 0"><b>1090.98px</b></td><td style="padding:7px 0;color:#757575"><b>±0.00</b></td></tr>
+      <tr style="box-shadow:var(--divider-shadow)"><td style="padding:7px 0"><code>"palt"</code></td><td style="padding:7px 0">997.59px</td><td style="padding:7px 0;color:#757575">−8.6%</td></tr>
+      <tr><td style="padding:7px 0"><code>"halt"</code></td><td style="padding:7px 0">1030.98px</td><td style="padding:7px 0;color:#757575">−5.5%</td></tr>
+    </table>
+  </div>
+
+  <p class="note"><b>二重に効かない。</b>① <code>pnka</code> は登録された OpenType タグではない（プロポーショナル仮名は <code>pkna</code>）。② 綴りを直しても、Google Fonts 配信の Noto Sans JP は <code>pkna</code> テーブルを持たない。<b>エラーも警告も出ない。</b>実サイトの描画を再現するなら <code>font-feature-settings</code> を<b>書かない</b>のが正解——詰めたいなら <code>palt</code> だが、その瞬間に実サイトより 8.6% 詰まって別物になる。</p>
+
+  <p class="note"><b>読み込んで使っていない Web フォントが 2 つある。</b><code>kozuka-gothic-pro</code>（小塚ゴシック Pr6N・Adobe Fonts）は <code>document.fonts</code> で <b><code>loaded</code>・実ファイルも配信されているのに可視 0 要素</b>。<code>Noto Serif JP</code> は <code>@font-face</code> 4 本すべて <code>unloaded</code>・可視 0。<b>どちらも再現時は外す。</b><br><code>"Noto Sans JP Fallback"</code> は Next.js の <code>next/font</code> が生成するメトリクス調整用のローカル別名で、<code>unloaded</code> が正常。</p>
+</section>
+</div>
+
+<!-- ===== 03 LIST ===== -->
+<section class="section" id="list">
+  <div class="section-label">03 / Article List</div>
+  <div class="eyebrow">List</div>
+  <h2 class="section-title">ページ幅 1100px ＋ サイドバー 300px</h2>
+  <p class="section-lead">一覧の見出しは 18px / weight 600 / 行間 1.40。配信時刻は 11px の <code>#b8b8b8</code> で、<b>1 画面に 121〜162 個並ぶ</b>。</p>
+
+  <div class="cols">
+    <div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px">
+        <a href="#" class="tag-pill-outline">#【調査報道】福岡県庁・県議会</a>
+        <a href="#" class="tag-pill-outline">#福岡市長選</a>
+        <a href="#" class="tag-pill-outline">#企業人事</a>
+        <a href="#" class="tag-pill-outline">#おくやみ</a>
+      </div>
+
+      <div class="lead-item">
+        <div class="thumb"></div>
+        <div>
+          <a href="#" class="lead-title">麻生コンクリートの不正生コン「天神ビッグバンでも使用」　関係者証言</a>
+          <p class="lead-sum">麻生グループの麻生コンクリート工業（福岡県粕屋町）が異なる種類のセメントを混ぜた不正な生コンクリートを製造・出荷し、日本産業規格（ＪＩＳ）認証を取り消された問題を巡り、麻生グループ関係者が本紙取材…</p>
+          <div class="item-meta"><span class="time">2026/12/09 06:00</span><a href="#" class="tag-pill">#西日本シティ銀行</a></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="item">
+          <div class="thumb thumb-s"></div>
+          <div>
+            <a href="#" class="item-title">「一体どこまで拡大するのか」関係者ら困惑　麻生不正生コン問題、福岡市の再開発にも波及</a>
+            <div class="item-meta"><span class="time">2026/12/09 06:00</span><span class="badge-new">New</span></div>
+          </div>
+        </div>
+        <div class="item">
+          <div class="thumb thumb-s"></div>
+          <div>
+            <a href="#" class="item-title">福岡県議会ハワイ訪問団、全員の宿泊費を安価に改ざん　航空券代に500万円水増し</a>
+            <div class="item-meta"><span class="time">2026/12/09 06:00</span></div>
+          </div>
+        </div>
+        <div class="item">
+          <div class="thumb thumb-s"></div>
+          <div>
+            <a href="#" class="item-title">福岡県議会事務局の元法務監、虚偽文書への関与認める　海外活動5件、航空券代水増し依頼</a>
+            <div class="item-meta"><span class="time">2026/12/09 06:00</span></div>
+          </div>
+        </div>
+        <div class="item">
+          <div class="thumb thumb-s"></div>
+          <div>
+            <a href="#" class="item-title">暖冬九州、アイスクリーム売り上げ増　冬物衣料品は苦戦　冬野菜の生育にも懸念</a>
+            <div class="item-meta"><span class="time">2026/12/08 20:43</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="aside-box">
+        <div class="aside-title">アクセスランキング</div>
+        <div class="tabs"><button class="tab is-active">1日</button><button class="tab">1週間</button><button class="tab">1ヶ月</button></div>
+        <div class="rank"><span class="rank-no" style="background:#fcdc52">1</span><a href="#" class="rank-title">福岡市・二日市温泉の旅館「大観荘」、新日本ホテルズが買収　改装しブランド再構築</a></div>
+        <div class="rank"><span class="rank-no" style="background:#d6d6d6">2</span><a href="#" class="rank-title">福岡市・大名のガールズバーを無許可営業、風営法違反の疑いで夫婦を逮捕</a></div>
+        <div class="rank"><span class="rank-no" style="background:#edbc7a">3</span><a href="#" class="rank-title">北九州市の武内和久市長が再選出馬表明　2027年1月末投開票</a></div>
+        <div class="rank"><span class="rank-no" style="background:#dfeffe">4</span><a href="#" class="rank-title">暖冬九州、アイスクリーム売り上げ増　冬物衣料品は苦戦</a></div>
+        <div class="rank"><span class="rank-no" style="background:#dfeffe">5</span><a href="#" class="rank-title">つのだじろうさん死去、90歳　漫画家「恐怖新聞」</a></div>
+      </div>
+      <div class="aside-box">
+        <div class="aside-title">紙面購読</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a href="#" class="btn btn-primary-s">試し読み</a><a href="#" class="btn btn-primary-s">購読申込</a></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ===== 04 COMPONENTS ===== -->
+<div class="section-alt">
+<section class="section" id="components">
+  <div class="section-label">04 / Components</div>
+  <div class="eyebrow">Components</div>
+  <h2 class="section-title">区切り線を影で引く</h2>
+  <p class="section-lead"><code>box-shadow: 0 1px 0 0 #e6ecf0</code> が記事ページで <b>24 要素</b>。ぼかし 0・オフセット 1px の影は視覚上 <code>border-bottom</code> と同じだが、<b>レイアウトの高さを動かさない</b>。カードの影は<b>近い層と遠い層の 2 枚重ね</b>。</p>
+
+  <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:24px">
+    <a href="#" class="btn btn-primary">登録して続きを読む</a>
+    <a href="#" class="btn btn-primary-m">契約はこちら</a>
+    <a href="#" class="btn btn-pill">今すぐ読む</a>
+    <a href="#" class="btn btn-accent">1ヵ月間無料</a>
+  </div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:24px">
+    <a href="#" class="btn btn-navy">試し読み</a>
+    <a href="#" class="btn btn-outline">詳しく見る</a>
+    <a href="#" class="btn btn-ghost">フォロー</a>
+    <a href="#" class="btn btn-secondary">ログイン</a>
+    <a href="#" class="btn btn-pill is-focus">フォーカス時</a>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:30px">
+    <a href="#" class="tag-pill">#西日本シティ銀行</a><a href="#" class="tag-pill-outline">#福岡市長選</a><span class="badge-new">New</span>
+    <span class="rank-no" style="background:#fcdc52">1</span><span class="rank-no" style="background:#d6d6d6">2</span><span class="rank-no" style="background:#edbc7a">3</span><span class="rank-no" style="background:#dfeffe">4</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+    <div style="border-radius:12px;box-shadow:var(--card-shadow);background:#fff;padding:18px"><div style="font-size:18px;font-weight:600;line-height:1.4">「あな特」へ寄せられている調査依頼</div><div style="font-size:14px;line-height:1.5;color:#757575;margin-top:8px">調べてほしい、教えてほしいことを募集しています</div></div>
+    <div style="border-radius:12px;box-shadow:var(--card-shadow);background:#fff;padding:18px"><div style="font-size:18px;font-weight:600;line-height:1.4">朝刊・夕刊</div><div style="font-size:14px;line-height:1.5;color:#757575;margin-top:8px">紙面をそのまま読む</div></div>
+    <div style="border-radius:12px;box-shadow:var(--card-shadow);background:#fff;padding:18px"><div style="font-size:18px;font-weight:600;line-height:1.4">セレクト</div><div style="font-size:14px;line-height:1.5;color:#757575;margin-top:8px">編集部おすすめの読み物</div></div>
+  </div>
+
+  <p class="note"><b>角丸は用途ごとにバラバラ。</b>2 / 4 / 6 / 8 / 9999 / 12 / 24 / 36px ＋ <code>4px 4px 0px 0px</code>（タブの上だけ）。<b>統一スケールは無い。</b><br><b>カードの影は 2 枚の色の RGB が 1 違う</b>（<code>131,138,144</code> と <code>131,138,145</code>）。揃えても見た目は変わらないが、実サイトはこうなっている。</p>
+
+  <p class="note"><b>ボタン・バッジは <code>line-height: 1</code>（実測 159 要素）にして、高さを <code>padding</code> で決める。</b><code>gap</code> は <code>8px 20px</code>（67 件）／<code>15px 20px</code>（25 件）／<code>15px</code>（24 件）など。<b>15px があるので 8 の倍数に丸めない。</b></p>
+</section>
+</div>
+
+<!-- ===== 05 ARTICLE ===== -->
+<section class="section" id="article">
+  <div class="section-label">05 / Article</div>
+  <div class="eyebrow">Article</div>
+  <h2 class="section-title">記事本文は 752px / 18px / 行間 1.90</h2>
+  <div class="article">
+    <h3>麻生コンクリートの不正生コン「天神ビッグバンでも使用」　関係者証言</h3>
+    <p class="by">2026/12/9 09:00 更新　木村 知寛</p>
+    <p>麻生グループの麻生コンクリート工業（福岡県粕屋町）が異なる種類のセメントを混ぜた不正な生コンクリートを製造・出荷し、日本産業規格（ＪＩＳ）認証を取り消された問題を巡り、麻生グループ関係者が本紙取材に証言した。</p>
+    <p>九州北部を6日に見舞った大雨の影響で、有明海のノリ養殖にも影響が出ている。関係者は「<span class="mark">一体どこまで拡大するのか</span>」と困惑を隠さない。</p>
+  </div>
+
+  <p class="note"><b>記事本文の色は <code>#2e2e2e</code>、見出しは <code>#1b1c21</code>。</b>どちらも純黒ではない。本文幅 752px に 18px / 行間 1.90 で 1 行約 41 文字。</p>
+</section>
+
+<!-- ===== 06 RESPONSIVE ===== -->
+<div class="section-alt">
+<section class="section" id="responsive">
+  <div class="section-label">06 / Responsive</div>
+  <div class="eyebrow">Responsive</div>
+  <h2 class="section-title">すべて固定。崖も流体も無い</h2>
+  <p class="section-lead"><code>html</code> / <code>body</code> / <code>h1</code> / <code>p</code> を <b>1920px 〜 320px の 18 幅</b>で測ったが、<b>全幅で <code>16px / 16px / 16px / 14px</code> から 1px も動かない</b>。<code>vw</code> も <code>clamp()</code> も使っていない。</p>
+
+  <p class="note"><b>ブレークポイントは 1024px が主</b>（<code>only screen and (max-width: 1024px)</code> が 25 件）。モバイルの左右余白は <code>--sp-side: 1.25rem</code>（20px）。<br>11px の配信時刻が 121〜162 要素並ぶ密な一覧なので、<b>リンクの当たり判定は見出し（18px）側にとる</b>。ボタンは <code>padding: 10px 16px</code> 以上。</p>
+</section>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="footer-inner">
+    <nav class="footer-nav">
+      <a href="#">新聞購読申込</a><a href="#">記事・写真の利用案内</a><a href="#">ネット書店</a><a href="#">西日本新聞meとは？</a><a href="#">法人契約プラン</a>
+    </nav>
+    <p class="copyright">Copyright The Nishinippon Shimbun Co., Ltd.</p>
+  </div>
+</footer>
+
+</body>
+</html>

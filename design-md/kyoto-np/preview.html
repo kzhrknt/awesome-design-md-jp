@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 京都新聞デジタル（The Kyoto Shimbun）</title>
+<!-- ★実サイトは Web フォントを 1 本も読み込まない（フォントファイルのリクエスト 0 件）。
+     ここでも Google Fonts へのリンクを張らない。和文は OS ローカルの游ゴシック／ヒラギノで描画される。 -->
+<style>
+  :root {
+    /* === Colors === 自社 CSS が CORS で読めないため :root の変数は取得できない（total 0 / blocked 2）。
+       以下は computed style の実測値。2026-12-09 */
+    --enji:       #88002c;   /* ★臙脂。面と文字（文字 71 要素 / 面 7 要素） */
+    --enji-text:  #87002c;   /* ★臙脂（文字専用・可視 126 要素）。RGB が 1 だけ違う */
+    --enji-light: #d7abb9;   /* セクション見出しの地（可視 16 要素） */
+    --enji-pale:  #e7ccd5;   /* 連載コーナーの地（可視 5 要素） */
+    --gold:       #857b31;   /* 地域タグの文字（可視 12 要素） */
+    --gold-fill:  #b1a441;   /* ジャンルタグの面（radius 20px） */
+    --text:       #000000;   /* ★本文・見出し（可視 278 要素）。純黒 */
+    --muted:      #666666;   /* 更新時刻（可視 15 要素） */
+    --dim:        #b0b0b0;   /* 補助日付（可視 8 要素） */
+    --nav-icon:   #6e6c75;   /* ハンバーガー・検索のラベル */
+    --gray-btn:   #8d8c92;   /* ログインボタンの面 */
+    --surface:    #e8e8e8;   /* タブ・チップの面（可視 9 要素） */
+    --surface-2:  #e5e5e5;   /* 地域タブの面（可視 11 要素） */
+    --surface-3:  #dddddd;   /* 関連サイトのロゴ枠（可視 11 要素） */
+    --surface-4:  #f4f4f4;   /* 「一覧で見る」の面 */
+    --border:     #707070;
+    --white:      #ffffff;
+    --bg:         #fdfdfd;   /* ★pageBackground.resolved / 根拠 body。純白ではない */
+
+    /* === Font === Web フォントなし。游ゴシックの Windows 対策をスタック順で解く。
+       "Yu Gothic M" は @font-face が無いので一生当たらない死んだ別名だが、直後が本物なので実害は出ない。 */
+    --font-base: YuGothic, "Yu Gothic M", "Yu Gothic Medium",
+                 "Hiragino Kaku Gothic ProN", "Hiragino Kaku Gothic Pro",
+                 Meiryo, sans-serif;
+    --font-en:   "Helvetica Neue", Arial, sans-serif;   /* 天気ウィジェットのみ（可視 6 要素） */
+    --font-mono: SFMono-Regular, Consolas, Menlo, monospace;
+
+    /* === Line height === body に宣言が無く、要素ごとに書く。書かないと UA 既定（≒1.17）で詰まる */
+    --lh-article: 1.80;   /* 記事本文（可視 82 要素） */
+    --lh-list:    1.50;   /* リスト（59 要素） */
+    --lh-headline:1.40;   /* 見出し（37 要素） */
+    --lh-nav:     1.30;   /* ナビ（55 要素・最多） */
+
+    /* === Letter spacing === body は normal。要素ごとに em を当てる */
+    --ls-base:  0.05em;   /* ★既定（14→0.7px が 230 要素） */
+    --ls-tight: 0.03em;   /* 一覧の見出しだけ（16→0.48px） */
+    --ls-wide:  0.1em;    /* 記事要約だけ（13→1.3px） */
+
+    --container: 1100px;
+    --aside:     300px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { font-size: 62.5%; }   /* ★= 10px。1920〜320px の 17 幅すべてで固定。ただし rem は使わず px 直書き */
+
+  body {
+    /* ★実サイトは body に font-size も line-height も宣言していない（html の 10px を継承）。
+       ここでは読めるように 14px を置くが、実サイトを再現するなら要素ごとの px 直書きが前提。 */
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-base);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: var(--lh-nav);
+    -webkit-font-smoothing: antialiased;
+    /* font-feature-settings は実サイトで 1 要素も使われていない（実測 0 件）。
+       游ゴシックは palt を持っていて実測 −8.2% 詰まるが、意図して使っていない。 */
+  }
+  code { font-family: var(--font-mono); font-size: .9em; background: var(--surface); padding: 1px 5px; }
+  b { font-weight: 700; }
+
+  /* ===== HEADER ===== */
+  .header { background: var(--white); border-bottom: 1px solid var(--surface-3); }
+  .header-inner { max-width: var(--container); margin: 0 auto; display: flex; align-items: center; gap: 20px; padding: 12px 16px; }
+  .burger { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--nav-icon); font-size: 9px; letter-spacing: -0.9px; }
+  .burger i { display: block; width: 24px; height: 2px; background: var(--text); }
+  .burger span { font-size: 9px; line-height: 1.2; }
+  .header-date { font-size: 15px; line-height: 1.55; letter-spacing: var(--ls-base); color: var(--text); }
+  .header-links { display: flex; gap: 14px; margin-top: 4px; }
+  .header-links a { font-size: 15px; line-height: 1.55; letter-spacing: 0.01em; color: var(--enji); text-decoration: none; }
+  .brand { font-size: 28px; font-weight: 700; letter-spacing: .12em; color: var(--text); margin: 0 auto; }
+  .brand small { display: block; font-family: var(--font-en); font-size: 12px; letter-spacing: .3em; text-align: center; font-weight: 400; margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+
+  /* ===== GLOBAL NAV ===== */
+  .gnav { background: var(--enji); }
+  .gnav-inner { max-width: var(--container); margin: 0 auto; display: flex; }
+  .gnav a { flex: 1; text-align: center; white-space: nowrap; padding: 11px 4px; font-size: 14px; line-height: var(--lh-nav); letter-spacing: var(--ls-base); color: var(--white); text-decoration: none; }
+  .gnav a.is-active { background: var(--enji-light); color: var(--enji); }
+  .gnav a.is-sub { background: #a6446a; }
+
+  /* ===== LAYOUT ===== */
+  .wrap { max-width: var(--container); margin: 0 auto; padding: 0 16px; }
+  .cols { display: grid; grid-template-columns: 1fr var(--aside); gap: 28px; padding: 24px 0; }
+
+  /* ===== SECTIONS ===== */
+  .section { max-width: var(--container); margin: 0 auto; padding: 56px 16px; }
+  .section-alt { background: var(--surface-4); }
+  .section-label { font-family: var(--font-en); font-size: 12px; letter-spacing: .18em; color: var(--muted); margin-bottom: 8px; }
+  .eyebrow { font-size: 13px; letter-spacing: var(--ls-base); color: var(--enji-text); margin-bottom: 6px; }
+  .section-title { font-size: 24px; font-weight: 700; line-height: var(--lh-headline); letter-spacing: var(--ls-base); color: var(--text); margin-bottom: 14px; }
+  .section-lead { font-size: 16px; line-height: var(--lh-article); color: var(--text); max-width: 760px; margin-bottom: 30px; }
+  .note { font-size: 14px; line-height: var(--lh-list); letter-spacing: var(--ls-base); color: var(--text); background: var(--surface); padding: 14px 18px; margin-top: 20px; max-width: 760px; }
+
+  /* ===== COLOR ===== */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .swatch { border: 1px solid var(--surface-3); background: var(--white); }
+  .swatch-chip { height: 64px; }
+  .swatch-body { padding: 10px 12px; }
+  .swatch-name { font-size: 14px; line-height: var(--lh-list); letter-spacing: var(--ls-base); color: var(--text); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .swatch-use { font-size: 12px; line-height: 1.6; color: var(--muted); margin-top: 5px; }
+
+  /* ===== TYPE ===== */
+  .scale-bar { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 16px 0 22px; border-bottom: 1px solid var(--surface-3); }
+  .type-row { display: grid; grid-template-columns: 210px 1fr; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--surface-3); align-items: baseline; }
+  .type-meta { font-size: 12px; line-height: 1.7; color: var(--muted); }
+  .type-meta b { display: block; color: var(--text); }
+
+  /* ===== BUTTONS ===== */
+  .btn { display: inline-block; font-family: var(--font-base); text-decoration: none; cursor: pointer; border: none; }
+  .btn-primary { background: var(--enji); color: var(--white); border-radius: 5px; font-size: 12px; line-height: 14.4px; letter-spacing: .1em; padding: 9px 16px; }
+  .btn-gray    { background: var(--gray-btn); color: var(--white); border-radius: 5px; font-size: 13px; line-height: 15.6px; padding: 9px 16px; }
+  .btn-outline { background: var(--white); color: var(--enji); border: 2px solid var(--enji); border-radius: 5px; font-size: 11px; line-height: 13.2px; letter-spacing: var(--ls-base); padding: 8px 12px; }
+  .btn-ghost   { background: transparent; color: var(--enji-text); border: 1px solid var(--enji-text); border-radius: 4px; font-size: 14px; line-height: 14px; letter-spacing: var(--ls-base); padding: 9px 18px; }
+  .btn-tab     { background: var(--surface); color: var(--text); border-radius: 5px; font-size: 14px; letter-spacing: var(--ls-base); padding: 8px 16px; }
+  .btn:focus-visible, .is-focus { outline: 2px solid var(--enji); outline-offset: 2px; }
+
+  .badge { display: inline-block; background: var(--enji); color: var(--white); border-radius: 3px; font-size: 12px; line-height: 1.3; padding: 3px 10px; }
+  .chip-genre { display: inline-block; background: var(--gold-fill); color: var(--white); border-radius: 20px; font-size: 14px; line-height: 14px; padding: 7px 16px; }
+  .chip-area  { display: inline-block; background: var(--surface-2); color: var(--gold); border-radius: 0; font-size: 12px; line-height: 1.5; padding: 3px 10px; }
+
+  /* ===== ARTICLE LIST ===== */
+  .sec-head { background: var(--enji-light); color: var(--enji); font-size: 14px; line-height: 18.2px; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .sec-head a { color: var(--enji); text-decoration: none; font-size: 14px; }
+  .list { border-bottom: 1px solid var(--surface-3); }
+  .list-item { display: grid; grid-template-columns: 250px 1fr; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--surface-3); }
+  .thumb { height: 167px; background-color: #6b7a86;
+           background-image: linear-gradient(rgba(0,0,0,.12), rgba(0,0,0,.28)), linear-gradient(135deg, #8d9aa4 0%, #6b7a86 55%, #4d5a64 100%); }
+  /* ★一覧の見出しだけ字間が 0.03em（他は 0.05em） */
+  .list-title { font-size: 24px; font-weight: 400; line-height: 1.33; letter-spacing: var(--ls-tight); color: var(--text); text-decoration: none; display: block; }
+  /* ★記事要約だけ字間が 0.1em（既定の 2 倍） */
+  .list-summary { font-size: 13px; line-height: 1.54; letter-spacing: var(--ls-wide); color: var(--text); margin-top: 10px; }
+  .list-meta { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+  .list-time { font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+  /* ===== ASIDE ===== */
+  .aside-box { border: 1px solid var(--surface-3); background: var(--white); padding: 14px; margin-bottom: 18px; }
+  .aside-title { background: var(--enji-pale); color: var(--enji); font-size: 14px; line-height: 18.2px; padding: 7px 12px; margin: -14px -14px 12px; }
+  .rank-item { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--surface-3); }
+  .rank-no { background: var(--gold-fill); color: var(--white); width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .rank-title { font-size: 13px; line-height: 1.54; letter-spacing: var(--ls-base); color: var(--text); text-decoration: none; }
+
+  /* ===== ARTICLE BODY ===== */
+  .article { max-width: 760px; }
+  .article h3 { font-size: 24px; font-weight: 700; line-height: var(--lh-headline); letter-spacing: var(--ls-base); color: var(--text); margin-bottom: 14px; }
+  .article .by { font-size: 12px; line-height: 1.5; color: var(--muted); margin-bottom: 22px; }
+  .article p { font-size: 16px; line-height: var(--lh-article); color: var(--text); margin-bottom: 22px; }
+
+  /* ===== FOOTER ===== */
+  .footer { background: var(--surface-4); padding: 40px 16px; margin-top: 40px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-nav { display: flex; gap: 24px; flex-wrap: wrap; }
+  .footer-nav a { font-size: 14px; line-height: 1.8; letter-spacing: var(--ls-base); color: var(--enji-text); text-decoration: none; }
+  .copyright { font-size: 11px; line-height: 1.5; letter-spacing: var(--ls-base); color: var(--muted); margin-top: 24px; }
+
+  @media (max-width: 767px) {
+    .cols { grid-template-columns: 1fr; }
+    .list-item { grid-template-columns: 1fr; }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .gnav-inner { overflow-x: auto; }
+    .gnav a { flex: 0 0 auto; padding: 11px 14px; }
+    .section { padding: 40px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="header">
+  <div class="header-inner">
+    <div class="burger"><i></i><i></i><i></i><span>メニュー</span></div>
+    <div>
+      <div class="header-date">2026年12月9日(水)</div>
+      <div class="header-links"><a href="#">天気</a><a href="#">社説</a><a href="#">凡語</a></div>
+    </div>
+    <div class="brand">京都新聞<small>DIGITAL</small></div>
+    <div class="header-actions">
+      <a href="#" class="btn btn-primary">申し込み</a>
+      <a href="#" class="btn btn-outline">紙面ビューア</a>
+      <a href="#" class="btn btn-gray">ログイン</a>
+    </div>
+  </div>
+</header>
+
+<nav class="gnav">
+  <div class="gnav-inner">
+    <a href="#" class="is-active">ホーム</a><a href="#">京都</a><a href="#">滋賀</a><a href="#">マイニュース</a>
+    <a href="#">観光</a><a href="#">社会</a><a href="#">文化</a><a href="#">スポーツ</a><a href="#">経済</a>
+    <a href="#">特集</a><a href="#">プレミアム</a><a href="#" class="is-sub">京都新聞から</a>
+  </div>
+</nav>
+
+<!-- ===== 01 COLOR ===== -->
+<section class="section" id="color">
+  <div class="section-label">01 / Color</div>
+  <div class="eyebrow">Color Palette</div>
+  <h2 class="section-title">臙脂ひとつと、グレーの階段</h2>
+  <p class="section-lead">装飾は臙脂 1 色と罫線だけ。<b>本文は純黒 <code>#000000</code>（可視 278 要素）</b>、背景は純白ではなく <code>#fdfdfd</code>。</p>
+
+  <div class="swatches">
+    <div class="swatch"><div class="swatch-chip" style="background:#88002c"></div><div class="swatch-body"><div class="swatch-name">Enji（面と文字）</div><div class="swatch-hex">#88002c</div><div class="swatch-use">★ナビ帯・速報バッジ・申し込み（文字 71 / 面 7 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#87002c"></div><div class="swatch-body"><div class="swatch-name">Enji（文字）</div><div class="swatch-hex">#87002c</div><div class="swatch-use">★可視 126 要素。#88002c と R が 1 だけ違う</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#d7abb9"></div><div class="swatch-body"><div class="swatch-name">Enji Light</div><div class="swatch-hex">#d7abb9</div><div class="swatch-use">セクション見出しの地（可視 16 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#e7ccd5"></div><div class="swatch-body"><div class="swatch-name">Enji Pale</div><div class="swatch-hex">#e7ccd5</div><div class="swatch-use">連載コーナーの地（可視 5 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#857b31"></div><div class="swatch-body"><div class="swatch-name">Gold</div><div class="swatch-hex">#857b31</div><div class="swatch-use">地域タグの文字（可視 12 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#b1a441"></div><div class="swatch-body"><div class="swatch-name">Gold Fill</div><div class="swatch-hex">#b1a441</div><div class="swatch-use">ジャンルタグの面（radius 20px）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#000000"></div><div class="swatch-body"><div class="swatch-name">Text</div><div class="swatch-hex">#000000</div><div class="swatch-use">★本文・見出し（可視 278 要素）。純黒</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#666666"></div><div class="swatch-body"><div class="swatch-name">Muted</div><div class="swatch-hex">#666666</div><div class="swatch-use">更新時刻（可視 15 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#b0b0b0"></div><div class="swatch-body"><div class="swatch-name">Dim</div><div class="swatch-hex">#b0b0b0</div><div class="swatch-use">補助日付（可視 8 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#e8e8e8"></div><div class="swatch-body"><div class="swatch-name">Surface</div><div class="swatch-hex">#e8e8e8</div><div class="swatch-use">タブ・チップの面（可視 9 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#fdfdfd;border-bottom:1px solid #dddddd"></div><div class="swatch-body"><div class="swatch-name">Background</div><div class="swatch-hex">#fdfdfd</div><div class="swatch-use">★ページ背景。純白ではない</div></div></div>
+  </div>
+
+  <p class="note"><b>臙脂が 2 つあるのは実装の実態。</b><code>#87002c</code>（RGB 135,0,44）と <code>#88002c</code>（136,0,44）は R が 1 だけ違う。前者は文字、後者は文字と面の両方。<b>新規実装では <code>#88002c</code> に寄せてよいが、既存ページと並べるときは 2 色あることを前提にする。</b></p>
+</section>
+
+<!-- ===== 02 TYPOGRAPHY ===== -->
+<div class="section-alt">
+<section class="section" id="typography">
+  <div class="section-label">02 / Typography</div>
+  <div class="eyebrow">Typography</div>
+  <h2 class="section-title">Web フォントを 1 本も読まない</h2>
+  <p class="section-lead"><code>document.fonts</code> に載るのはカルーセルのアイコン（<code>slick</code>）1 件だけで、それも <code>unloaded</code>。<b>フォントファイルのリクエストは 0 件。</b>和文はすべて OS ローカルの游ゴシックかヒラギノで描画される。</p>
+
+  <div class="scale-bar">
+    <span style="font-size:11px">11</span><span style="font-size:12px">12</span><span style="font-size:13px">13</span>
+    <span style="font-size:14px">14</span><span style="font-size:15px">15</span><span style="font-size:16px">16</span>
+    <span style="font-size:17px">17</span><span style="font-size:24px;font-weight:700">24</span>
+  </div>
+
+  <div class="type-row"><div class="type-meta"><b>Article Title ★</b>24px / 700<br>lh 1.40 / ls 0.05em</div><div style="font-size:24px;font-weight:700;line-height:1.4;letter-spacing:.05em">社説：ＡＩ兵器の規制　軍事利用に歯止めが急務だ</div></div>
+  <div class="type-row"><div class="type-meta"><b>Top Headline</b>24px / 400<br>lh 1.33 / ls 0.05em</div><div style="font-size:24px;line-height:1.33;letter-spacing:.05em">【独自】京都府警察学校の柔道練習で女性警官が負傷</div></div>
+  <div class="type-row"><div class="type-meta"><b>Headline（一覧）★</b>16px / 400<br>lh 1.33 / <b style="display:inline">ls 0.03em</b></div><div style="font-size:16px;line-height:1.33;letter-spacing:.03em">京都市西京区に残された「7万平米」希少なエリア、道の駅に？オフィスに？　注目も「足踏み」のワケ</div></div>
+  <div class="type-row"><div class="type-meta"><b>Article Body ★</b>16px / 400<br>lh <b style="display:inline">1.80</b> / ls normal</div><div style="font-size:16px;line-height:1.8">人工知能（ＡＩ）で自動的に標的を識別、攻撃する自律型致死兵器システムをめぐり、国際的な規制の枠組みづくりが足踏みしている。議論の継続は確認されたものの、法的拘束力のある規制の道筋は見えないままだ。</div></div>
+  <div class="type-row"><div class="type-meta"><b>Date / Meta</b>15px / 400<br>lh 1.55 / ls 0.05em</div><div style="font-size:15px;line-height:1.55;letter-spacing:.05em">2026年12月9日(水)</div></div>
+  <div class="type-row"><div class="type-meta"><b>Nav Item ★最多</b>14px / 400<br>lh 1.30 / ls 0.05em（230 要素）</div><div style="font-size:14px;line-height:1.3;letter-spacing:.05em">京都　滋賀　マイニュース　観光　社会　文化</div></div>
+  <div class="type-row"><div class="type-meta"><b>Summary ★</b>13px / 400<br>lh 1.54 / <b style="display:inline">ls 0.1em</b></div><div style="font-size:13px;line-height:1.54;letter-spacing:.1em">２０２４年に京都府警察学校（京都市伏見区）で初任科生が負傷していたことが分かった。</div></div>
+  <div class="type-row"><div class="type-meta"><b>Caption / Time</b>12px / 400<br>lh 1.50 / ls normal</div><div style="font-size:12px;line-height:1.5;color:#666666">4:50</div></div>
+  <div class="type-row"><div class="type-meta"><b>Badge</b>12px / 400<br>lh 1.20 / ls 0.1em</div><div><span class="badge">速報</span> <span class="badge">お知らせ</span></div></div>
+  <div class="type-row"><div class="type-meta"><b>Small Label</b>11px / 400<br>lh 1.20 / ls 0.05em</div><div><a href="#" class="btn btn-outline">紙面ビューア</a></div></div>
+
+  <p class="note"><b>字間は <code>0.05em</code> が既定。</b>14px→0.7px（230 要素）／15px→0.75px／13px→0.65px／12px→0.6px／24px→1.2px と<b>すべて 0.0500 で揃う</b>。例外は<b>一覧の見出しの 0.03em</b> と<b>記事要約の 0.1em</b> の 2 つだけ。<code>body</code> には書かない。</p>
+
+  <p class="note"><b>游ゴシックの Windows 対策を <code>@font-face</code> ではなくスタック順で解いている。</b><code>YuGothic</code>（空白なし）は macOS のファミリー名なので Windows では外れ、<code>"Yu Gothic Medium"</code> に当たって Medium で出る。<b>結果として macOS（Regular）と Windows（Medium）で太さが揃わない。</b><br><b><code>"Yu Gothic M"</code> は死んだ別名。</b>このサイトには <code>@font-face</code> が 1 件も無いので一生当たらないが、直後が本物なので実害は出ていない。</p>
+
+  <p class="note"><b>ウェイトは 400 と 700 の 2 段だけ</b>（実測 400 が 475 要素、700 が 71 要素。500 / 600 は 1 要素も無い）。游ゴシックの実効ウェイトも実測で <b>100〜500 → 1089.69px / 600〜900 → 1101.17px の 2 面</b>しかない。</p>
+
+  <p class="note"><b><code>font-feature-settings</code> は 1 要素も使っていない</b>（実測 0 件）。ただし<b>游ゴシックは <code>palt</code> を持っている</b>——同じスタック・40px の実測で <code>normal</code> 1089.69px → <code>"palt"</code> 999.92px ＝ <b>−8.2%</b>。<b>「効かない」のではなく「効くのに使っていない」。</b>足すと約物の多い見出しが実サイトより 1 割近く詰まる。</p>
+</section>
+</div>
+
+<!-- ===== 03 LIST ===== -->
+<section class="section" id="list">
+  <div class="section-label">03 / Article List</div>
+  <div class="eyebrow">List</div>
+  <h2 class="section-title">本文 1 カラム ＋ 300px のサイドバー</h2>
+  <p class="section-lead">見出し・要約・時刻の 3 層。<b>見出しだけ 0.03em、要約だけ 0.1em</b> と字間が切り替わる。</p>
+
+  <div class="cols">
+    <div>
+      <div class="sec-head"><span>◆ 京都・滋賀の最新記事</span><a href="#">›</a></div>
+      <div class="list">
+        <div class="list-item">
+          <div class="thumb"></div>
+          <div>
+            <a href="#" class="list-title">京都市西京区に残された「7万平米」希少なエリア、道の駅に？オフィスに？　注目も「足踏み」のワケ</a>
+            <p class="list-summary">放置されている。洛西ニュータウンのすぐ近く、京都市西京区の京都市立芸術大学の跡地を訪れると、そんな言葉が真っ先に頭に浮かんだ。</p>
+            <div class="list-meta"><span class="list-time">4:50</span><span class="chip-area">市内</span></div>
+          </div>
+        </div>
+        <div class="list-item">
+          <div class="thumb"></div>
+          <div>
+            <a href="#" class="list-title">【独自】京都府警察学校の柔道練習で女性警官が負傷、公表されず　府警は「指導の範囲内」</a>
+            <p class="list-summary">２０２４年に京都府警察学校（京都市伏見区）で初任科生が負傷していたことが分かった。府警は公表していない。</p>
+            <div class="list-meta"><span class="list-time">4:45</span><span class="chip-area">地域</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:22px;align-items:center;flex-wrap:wrap">
+        <span class="badge">速報</span>
+        <a href="#" class="btn btn-tab">紅葉ガイド</a>
+        <a href="#" class="btn btn-tab">開店・閉店</a>
+        <span class="chip-genre">プレミアム</span>
+        <a href="#" class="btn btn-ghost">一覧で見る</a>
+        <a href="#" class="btn btn-ghost is-focus">フォーカス時</a>
+      </div>
+    </div>
+
+    <aside>
+      <div class="aside-box">
+        <div class="aside-title">アクセスランキング</div>
+        <div class="rank-item"><span class="rank-no">1</span><a href="#" class="rank-title">京都市上京区の高級ホテルが「営業終了」　全館改修へ</a></div>
+        <div class="rank-item"><span class="rank-no">2</span><a href="#" class="rank-title">牛肉商品を「近江牛」と不適正に表示　焼き肉店も運営</a></div>
+        <div class="rank-item"><span class="rank-no">3</span><a href="#" class="rank-title">滋賀県出身、ノーベル賞受賞の坂口志文さん　母校で講演</a></div>
+      </div>
+      <div class="aside-box">
+        <div class="aside-title">新聞宅配についてはこちら</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a href="#" class="btn btn-primary">定期購読 ご案内</a><a href="#" class="btn btn-gray">購読者様サポート</a></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ===== 04 COMPONENTS ===== -->
+<div class="section-alt">
+<section class="section" id="components">
+  <div class="section-label">04 / Components</div>
+  <div class="eyebrow">Components</div>
+  <h2 class="section-title">角丸は用途ごとに 7 種類</h2>
+  <p class="section-lead">2 / 3 / 4 / 5 / 8 / 20 / 50% の 7 種。<b>統一スケールは無く、役割ごとに値が違う。</b>影は 2 種類だけで、一覧カードには付けない。</p>
+
+  <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:26px">
+    <a href="#" class="btn btn-primary">申し込み</a>
+    <a href="#" class="btn btn-gray">ログイン</a>
+    <a href="#" class="btn btn-outline">紙面ビューア</a>
+    <a href="#" class="btn btn-ghost">一覧で見る</a>
+    <a href="#" class="btn btn-tab">紅葉ガイド</a>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:26px">
+    <span class="badge">速報</span><span class="chip-genre">プレミアム</span><span class="chip-area">市内</span><span class="chip-area">地域</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+    <div style="background:#f4f4f4;border-radius:8px;padding:16px"><div style="font-size:14px;line-height:1.5;letter-spacing:.05em">大学解剖</div><div style="font-size:12px;color:#b0b0b0;margin-top:6px">2026.12.3更新</div></div>
+    <div style="background:#f4f4f4;border-radius:8px;padding:16px"><div style="font-size:14px;line-height:1.5;letter-spacing:.05em">高校教育の現在地</div><div style="font-size:12px;color:#b0b0b0;margin-top:6px">2026.12.4更新</div></div>
+    <div style="background:#f4f4f4;border-radius:8px;padding:16px"><div style="font-size:14px;line-height:1.5;letter-spacing:.05em">沿線研究</div><div style="font-size:12px;color:#b0b0b0;margin-top:6px">2026.11.4更新</div></div>
+  </div>
+
+  <p class="note"><b>影は 2 種類だけ。</b><code>rgba(0,0,0,.4) 0 0 8px</code>（ドロワー・3 要素）と <code>rgba(0,0,0,.16) 0 3px 6px</code>（ログインボタン・1 要素）。<b>一覧カードには影を付けず、罫線と面の明度差で区切る。</b></p>
+</section>
+</div>
+
+<!-- ===== 05 ARTICLE ===== -->
+<section class="section" id="article">
+  <div class="section-label">05 / Article</div>
+  <div class="eyebrow">Article</div>
+  <h2 class="section-title">記事本文は 16px / 行間 1.80</h2>
+  <div class="article">
+    <h3>社説：ＡＩ兵器の規制　軍事利用に歯止めが急務だ</h3>
+    <p class="by">2026年12月8日 16:00</p>
+    <p>「殺人ロボット兵器」を野放しにすることは許されない。人工知能（ＡＩ）で自動的に標的を識別し、攻撃する自律型致死兵器システムをめぐり、国連での議論が続いている。</p>
+    <p>米国やロシアが規制に抵抗したためだ。議論の継続は確認されたものの、法的拘束力のある枠組みの道筋は見えないままである。軍事利用の技術は日進月歩で、規制が追いついていない。</p>
+  </div>
+
+  <p class="note"><b><code>line-height</code> を省略しない。</b>実サイトは <code>body</code> に <code>line-height</code> の宣言が無く、書かない要素は UA 既定（約 1.17）で詰まって出る。実際に <code>line-height: normal</code> の要素が <b>169 個</b>ある。記事本文には必ず 1.80 を指定する。</p>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="footer-inner">
+    <nav class="footer-nav">
+      <a href="#">京都新聞から</a><a href="#">問い合わせ一覧</a><a href="#">グループ概要</a><a href="#">天気予報</a><a href="#">京都新聞Podcast</a>
+    </nav>
+    <p class="copyright">(c) 1996-2026 The Kyoto Shimbun</p>
+  </div>
+</footer>
+
+</body>
+</html>

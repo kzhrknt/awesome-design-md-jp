@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (700 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (703 sites)</a>
 </p>
 
 <table>
@@ -1096,6 +1096,11 @@
 </tr>
 <tr>
 <td align="center"><strong>グローバルキッズ</strong><br><img src="design-md/global-kids/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>教文館</strong><br><img src="design-md/kyobunkwan/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>京都新聞デジタル</strong><br><img src="design-md/kyoto-np/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>西日本新聞me</strong><br><img src="design-md/nishinippon/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1857,11 +1862,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [Ｊリーグ (J.LEAGUE)](https://www.jleague.jp/) | プロサッカーリーグ・スポーツ | [DESIGN.md](design-md/jleague/DESIGN.md) | [preview.html](design-md/jleague/preview.html) |
 | [フクダ電子 (FUKUDA DENSHI)](https://www.fukuda.co.jp/) | 医療機器メーカー | [DESIGN.md](design-md/fukuda-denshi/DESIGN.md) | [preview.html](design-md/fukuda-denshi/preview.html) |
 | [グローバルキッズ (Global Kids)](https://www.gkids.co.jp/) | 保育・学童 | [DESIGN.md](design-md/global-kids/DESIGN.md) | [preview.html](design-md/global-kids/preview.html) |
+| [教文館 (KYOBUNKWAN)](https://www.kyobunkwan.co.jp/) | Bookstore / Publishing | [DESIGN.md](design-md/kyobunkwan/DESIGN.md) | [preview.html](design-md/kyobunkwan/preview.html) |
+| [京都新聞デジタル (The Kyoto Shimbun)](https://www.kyoto-np.co.jp/) | News / Local Newspaper | [DESIGN.md](design-md/kyoto-np/DESIGN.md) | [preview.html](design-md/kyoto-np/preview.html) |
+| [西日本新聞me (NISHINIPPON SHIMBUN me)](https://www.nishinippon.co.jp/) | News / Local Newspaper | [DESIGN.md](design-md/nishinippon/DESIGN.md) | [preview.html](design-md/nishinippon/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (700 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (703 sites)</a>
 </p>
 
 <table>
@@ -2923,6 +2931,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>グローバルキッズ</strong><br><img src="design-md/global-kids/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>教文館</strong><br><img src="design-md/kyobunkwan/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>京都新聞デジタル</strong><br><img src="design-md/kyoto-np/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>西日本新聞me</strong><br><img src="design-md/nishinippon/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
