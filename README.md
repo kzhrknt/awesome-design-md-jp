@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (703 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (706 sites)</a>
 </p>
 
 <table>
@@ -1101,6 +1101,11 @@
 </tr>
 <tr>
 <td align="center"><strong>西日本新聞me</strong><br><img src="design-md/nishinippon/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>ポピンズ</strong><br><img src="design-md/poppins/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>小川電機</strong><br><img src="design-md/ogawa-denki/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>セゾン文化財団</strong><br><img src="design-md/saison-art/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1865,11 +1870,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [教文館 (KYOBUNKWAN)](https://www.kyobunkwan.co.jp/) | Bookstore / Publishing | [DESIGN.md](design-md/kyobunkwan/DESIGN.md) | [preview.html](design-md/kyobunkwan/preview.html) |
 | [京都新聞デジタル (The Kyoto Shimbun)](https://www.kyoto-np.co.jp/) | News / Local Newspaper | [DESIGN.md](design-md/kyoto-np/DESIGN.md) | [preview.html](design-md/kyoto-np/preview.html) |
 | [西日本新聞me (NISHINIPPON SHIMBUN me)](https://www.nishinippon.co.jp/) | News / Local Newspaper | [DESIGN.md](design-md/nishinippon/DESIGN.md) | [preview.html](design-md/nishinippon/preview.html) |
+| [ポピンズ (Poppins)](https://www.poppins.co.jp/) | Childcare / Nursing Services | [DESIGN.md](design-md/poppins/DESIGN.md) | [preview.html](design-md/poppins/preview.html) |
+| [小川電機 (OGAWA DENKI)](https://www.ogawa.co.jp/) | Electrical Equipment / Trading | [DESIGN.md](design-md/ogawa-denki/DESIGN.md) | [preview.html](design-md/ogawa-denki/preview.html) |
+| [セゾン文化財団 (The Saison Foundation)](https://www.saison.or.jp/) | Arts Foundation / Grants | [DESIGN.md](design-md/saison-art/DESIGN.md) | [preview.html](design-md/saison-art/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (703 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (706 sites)</a>
 </p>
 
 <table>
@@ -2936,6 +2944,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>西日本新聞me</strong><br><img src="design-md/nishinippon/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>ポピンズ</strong><br><img src="design-md/poppins/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>小川電機</strong><br><img src="design-md/ogawa-denki/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>セゾン文化財団</strong><br><img src="design-md/saison-art/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

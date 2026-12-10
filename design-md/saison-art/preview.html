@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: セゾン文化財団（The Saison Foundation）</title>
+<!-- ★このサイトは Web フォントを 1 本も読み込まない。
+     @font-face は CSS 全文で 1 件（slick のアイコン）だけ、フォントファイルのリクエストは 0 件。
+     ここでも <link> は 1 本も置かない。これ自体が設計。 -->
+<style>
+  :root {
+    /* === Colors ===
+       ★実サイトの :root には 60 個の CSS 変数があるが、全部 WordPress / Gutenberg の既定値で
+       自社トークンは 0 個。色も書体も hex と文字列の直書き。実測 2026-12-10 */
+
+    /* カテゴリ別のラベル色（このサイトの色設計の本体） */
+    --c-news:   #005EAD;   /* お知らせ・助成。面 11 要素。★下層では本文の文字色 132 要素 */
+    --c-studio: #13AE67;   /* 森下スタジオ。面 30 要素（最多） */
+    --c-event:  #F5A200;   /* イベント。面 23 要素 */
+    --c-air:    #F0908A;   /* セゾン AIR。面 23 要素 */
+    --c-open:   #6BC8F2;   /* 公募。面 12 要素 */
+    --c-closed: #C8C9CA;   /* 終了・無効。面 52 要素 */
+    --c-link:   #E60018;   /* 誘導リンクの赤。文字 9 要素 */
+    --c-green:  #009A44;   /* 強調の緑。文字 1 要素 */
+
+    /* 文字色 —— ★3 系統あり、2 つは印刷由来の値 */
+    --c-text-ui:    #333333;   /* 219/66 要素 */
+    --c-text-body:  #231815;   /* 45/115 要素。body の宣言値。CMYK の 4 色黒相当 */
+    --c-text-sub:   #595757;   /* 14/7 要素。同じく印刷由来のグレー */
+    --c-text-mute:  #727171;   /* 2 要素 */
+    --c-surface:    #E6E6E6;   /* フッターの面 1 要素 */
+    --c-white:      #FFFFFF;
+    --bg:           #FFFFFF;
+
+    /* === Radius === */
+    --r-card: 8px;          /* 56 要素 */
+    --r-thumb: 8px 8px 0 0; /* 52 要素。上だけ角丸 */
+    --r-btn: 5px;           /* 3 要素 */
+
+    --ff-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ★html に font-size の宣言は 1 件も無い（UA 既定の 16px）。1920〜320px の 22 幅すべて固定 */
+
+  body {
+    background: var(--bg);
+    /* ★実サイトのスタックは 12 個並ぶが 2 番目が sans-serif なので 3 番目以降の 10 個が全部死ぬ。
+       実測で実スタックの幅は helvetica 単独と完全一致（どちらも 1094.48px）。
+       CDP では欧文が Helvetica、和文が Hiragino Kaku Gothic ProN ——
+       ヒラギノに当たるのは 7 番目の指定が効いたからではなく、2 番目の sans-serif が
+       macOS でそう解決されるから。Windows では別の書体になる。
+       実サイト:
+         helvetica, sans-serif, "Yu Gothic", 游ゴシック, YuGothic, 游ゴシック体,
+         "Hiragino Kaku Gothic ProN", "MS Gothic", futura, "myriad pro", arial, movement, sans-serif
+       ↓ ここでは「正しく書くとこうなる」版を使う */
+    font-family: Helvetica, "Hiragino Kaku Gothic ProN", "Yu Gothic Medium", "Yu Gothic", Meiryo, sans-serif;
+    color: var(--c-text-body);
+    font-size: 0.8rem;                  /* = 12.8px */
+    line-height: 160%;                  /* ★20.48px という絶対値が全子孫に降りる */
+    font-feature-settings: "palt";      /* ★1 行で 989 要素に配る。OS のヒラギノで実測 −8.0% */
+    overflow-wrap: break-word;
+    text-align: center;                 /* ★body 全体が中央揃え */
+    text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  code { font-family: var(--ff-mono); font-size: .92em; background: #F0F2F5; padding: 1px 5px; border-radius: 3px; letter-spacing: normal; }
+  strong { font-weight: 700; }
+
+  /* ---------- HEADER ---------- */
+  .header { border-bottom: 1px solid #DDDDDD; background: var(--bg); }
+  .header-inner { max-width: 1120px; margin: 0 auto; padding: 18px 24px; }
+  .sitename { font-size: 200%; font-weight: 700; color: var(--c-text-ui); line-height: 160%; }  /* 25.6px / 行間比 0.80 */
+  .tagline { font-size: 100%; color: var(--c-news); margin-top: 8px; }                           /* 12.8px / 行間 20.48px */
+  .gnav { display: flex; justify-content: center; gap: 0; margin-top: 22px; flex-wrap: wrap; }
+  .gnav a {
+    flex: 1 1 180px; min-width: 160px;
+    border-top: 4px solid var(--c-news);
+    padding: 12px 10px 4px;
+    font-size: 96.25%;              /* 12.32px */
+    font-weight: 700;
+    letter-spacing: 2px;            /* ★px 直書き。12.8px に対して 0.156em */
+    color: var(--c-text-ui);
+    text-decoration: none;
+    line-height: 145%;
+  }
+  .gnav a:nth-child(2) { border-top-color: var(--c-open); }
+  .gnav a:nth-child(3) { border-top-color: var(--c-studio); }
+  .gnav a:nth-child(4) { border-top-color: var(--c-event); }
+
+  /* ---------- Layout ---------- */
+  .section { max-width: 1120px; margin: 0 auto; padding: 48px 24px; text-align: left; }
+  .section-alt { background: #F7F7F6; }
+  .section-alt .inner { max-width: 1120px; margin: 0 auto; padding: 48px 24px; text-align: left; }
+
+  h2.mds {
+    font-size: 150%;                 /* 19.2px */
+    font-weight: 700;
+    color: var(--c-text-ui);
+    letter-spacing: 1px;
+    border-bottom: 2px solid var(--c-news);
+    padding-bottom: 8px;
+    margin-bottom: 18px;
+    line-height: 140%;
+  }
+  h3.sub { font-size: 120%; font-weight: 700; color: var(--c-text-ui); margin: 32px 0 12px; line-height: 140%; }
+  .lead { font-size: 100%; line-height: 160%; }         /* 12.8px / 20.48px */
+  .note { font-size: 87.5%; color: var(--c-text-sub); margin-top: 14px; line-height: 160%; }
+
+  /* ---------- Colors ---------- */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 16px; }
+  .swatch { border: 1px solid #DDDDDD; border-radius: var(--r-card); overflow: hidden; background: var(--c-white); }
+  .swatch-chip { height: 58px; }
+  .swatch-body { padding: 10px 12px; }
+  .swatch-name { font-size: 100%; font-weight: 700; color: var(--c-text-ui); }
+  .swatch-hex { font-family: var(--ff-mono); font-size: 87.5%; color: var(--c-text-sub); margin-top: 2px; }
+  .swatch-use { font-size: 87.5%; color: var(--c-text-sub); margin-top: 5px; line-height: 140%; }
+
+  /* ---------- デモ ---------- */
+  .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  .demo-box { border: 1px solid #CCCCCC; border-radius: var(--r-card); padding: 16px; background: var(--c-white); }
+  .demo-box h4 { font-family: var(--ff-mono); font-size: 87.5%; font-weight: 700; color: var(--c-text-ui); margin-bottom: 10px; letter-spacing: normal; }
+  .demo-line { font-size: 175%; font-weight: 700; color: var(--c-text-body); }   /* 22.4px */
+  .ffs-palt { font-feature-settings: "palt"; }
+  .ffs-none { font-feature-settings: normal; }
+  .demo-cap { font-size: 87.5%; color: var(--c-text-sub); margin-top: 9px; line-height: 150%; }
+  .good { color: #11713F; font-weight: 700; }
+  .bad  { color: #A51327; font-weight: 700; }
+
+  /* 行送りの比較（160% が絶対値で降りることを見せる） */
+  .lh-demo { border: 1px solid #CCCCCC; border-radius: var(--r-card); padding: 16px; background: var(--c-white); }
+  .lh-demo .inherit { line-height: inherit; }     /* 20.48px が降りてくる */
+  .lh-demo .ratio   { line-height: 1.6; }         /* 各要素が自分のサイズで再計算する */
+  .lh-demo .s11 { font-size: 87.5%; }   /* 11.2px */
+  .lh-demo .s16 { font-size: 125%; }    /* 16px   */
+  .lh-demo .s25 { font-size: 200%; }    /* 25.6px */
+  .lh-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .lh-row > div { border: 1px solid #CCCCCC; border-radius: var(--r-card); padding: 16px; background: var(--c-white); }
+
+  /* ---------- Typography ladder ---------- */
+  .type-row { display: grid; grid-template-columns: 210px 1fr; gap: 20px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid #E4E4E4; }
+  .type-meta { font-family: var(--ff-mono); font-size: 87.5%; color: var(--c-text-sub); line-height: 150%; letter-spacing: normal; }
+  .type-meta b { display: block; font-family: inherit; font-size: 100%; color: var(--c-text-ui); }
+
+  /* ---------- Badges ---------- */
+  .badge {
+    display: inline-block;
+    background: var(--c-news); color: var(--c-white);
+    font-size: 87.5%;                 /* 11.2px */
+    font-weight: 400;
+    letter-spacing: 1px;              /* ★px 直書き */
+    line-height: 15.68px;             /* 継承（20.48px）ではなく個別宣言 */
+    padding: 3px 10px;
+  }
+  .badge--studio { background: var(--c-studio); }
+  .badge--event  { background: var(--c-event); }
+  .badge--air    { background: var(--c-air); }
+  .badge--open   { background: var(--c-open); color: var(--c-text-body); }
+  .badge--closed { background: var(--c-closed); color: var(--c-text-body); }
+  .badge-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+
+  /* ---------- Cards ---------- */
+  .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 18px; }
+  .card { border: 1px solid #DDDDDD; border-radius: var(--r-card); overflow: hidden; background: var(--c-white); box-shadow: none; }
+  .card-thumb { height: 108px; border-radius: var(--r-thumb); }
+  .card-body { padding: 14px; }
+  .card-meta { display: flex; gap: 8px; align-items: center; font-size: 87.5%; color: var(--c-text-sub); margin-bottom: 8px; flex-wrap: wrap; }
+  .card h4 { font-size: 100%; font-weight: 700; color: var(--c-text-body); line-height: 130%; }
+  .card p { font-size: 87.5%; color: var(--c-text-sub); margin-top: 7px; line-height: 160%; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 40px; padding: 9px 20px;
+    background: var(--c-text-mute); color: var(--c-white);
+    border-radius: var(--r-btn);
+    font-size: 87.5%; letter-spacing: 1px; text-decoration: none; line-height: 180%;
+    box-shadow: none;
+  }
+  .btn--news { background: var(--c-news); }
+  .btn--surface { background: var(--c-surface); color: var(--c-text-ui); }
+  .btn.is-focus { outline: 3px solid var(--c-news); outline-offset: 3px; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+
+  /* ---------- Links ---------- */
+  .arrow-link { color: var(--c-link); font-size: 100%; text-decoration: underline; }
+
+  /* ---------- Table ---------- */
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #E4E4E4; font-size: 87.5%; line-height: 160%; }
+  th { font-weight: 700; background: #F2F2F1; color: var(--c-text-ui); }
+
+  /* ---------- FOOTER ---------- */
+  .footer { background: var(--c-surface); margin-top: 48px; }
+  .footer-inner { max-width: 1120px; margin: 0 auto; padding: 28px 24px; text-align: left; }
+  .footer a { color: var(--c-text-ui); font-size: 87.5%; letter-spacing: 1px; text-decoration: none; margin-right: 20px; line-height: 180%; }
+  .footer .copy { font-size: 72.9%; color: var(--c-text-sub); margin-top: 10px; line-height: 219%; }
+
+  @media only screen and (max-width: 767px) {
+    .card-grid, .demo-grid, .lh-row { grid-template-columns: 1fr; }
+    .type-row { grid-template-columns: 1fr; gap: 6px; }
+    .gnav a { flex: 1 1 46%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="sitename">公益財団法人 セゾン文化財団</div>
+    <div class="tagline">日本の現代演劇・舞踊の振興、およびその国際交流の促進に寄与するため、助成活動を行っています。</div>
+    <nav class="gnav">
+      <a href="#">セゾン文化財団について</a>
+      <a href="#">助成を受ける</a>
+      <a href="#">森下スタジオ</a>
+      <a href="#">ライブラリー</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section">
+  <h2 class="mds">このサイトの核心</h2>
+  <p class="lead">
+    <strong>Web フォントを 1 本も読み込まない。</strong>
+    <code>@font-face</code> は CSS 全文で 1 件（カルーセルのアイコン）だけ、フォントファイルのリクエストは <strong>0 件</strong>。
+    和文は OS の書体に任せ、<code>body</code> に <code>font-feature-settings: "palt"</code> を 1 行書いて 989 要素に詰めを配る。
+    行送りは <code>line-height: 160%</code>、つまり <strong>20.48px という絶対値</strong>が全子孫に降りる。
+  </p>
+
+  <h3 class="sub">Colors — カテゴリ別のラベル色が設計の本体</h3>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#005EAD"></div><div class="swatch-body"><div class="swatch-name">お知らせ / 助成</div><div class="swatch-hex">#005EAD</div><div class="swatch-use">面 11 要素。★下層では本文の文字色 132 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#13AE67"></div><div class="swatch-body"><div class="swatch-name">森下スタジオ</div><div class="swatch-hex">#13AE67</div><div class="swatch-use">面 30 要素（最多）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#F5A200"></div><div class="swatch-body"><div class="swatch-name">イベント</div><div class="swatch-hex">#F5A200</div><div class="swatch-use">面 23 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#F0908A"></div><div class="swatch-body"><div class="swatch-name">セゾン AIR</div><div class="swatch-hex">#F0908A</div><div class="swatch-use">面 23 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#6BC8F2"></div><div class="swatch-body"><div class="swatch-name">公募</div><div class="swatch-hex">#6BC8F2</div><div class="swatch-use">面 12 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#C8C9CA"></div><div class="swatch-body"><div class="swatch-name">終了・無効</div><div class="swatch-hex">#C8C9CA</div><div class="swatch-use">面 52 要素。「= 終了 =」</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#231815"></div><div class="swatch-body"><div class="swatch-name">本文（記事）</div><div class="swatch-hex">#231815</div><div class="swatch-use">★CMYK の 4 色黒相当。45/115 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#333333"></div><div class="swatch-body"><div class="swatch-name">本文（UI）</div><div class="swatch-hex">#333333</div><div class="swatch-use">219/66 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#595757"></div><div class="swatch-body"><div class="swatch-name">補助テキスト</div><div class="swatch-hex">#595757</div><div class="swatch-use">★同じく印刷由来のグレー。14/7 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#E60018"></div><div class="swatch-body"><div class="swatch-name">誘導リンク（赤）</div><div class="swatch-hex">#E60018</div><div class="swatch-use">文字 9 要素</div></div></div>
+  </div>
+  <p class="note">
+    <code>#231815</code> / <code>#595757</code> / <code>#727171</code> はいずれも<strong>印刷の色見本にある値</strong>。
+    Web の <code>#333333</code> と混ざって 2 系統になっているが、<strong>どちらも丸めずに写すこと</strong>。
+    CSS 変数は 60 個あるが<strong>全部 WordPress の既定値で、自社トークンは 0 個</strong>。
+  </p>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds"><code>line-height: 160%</code> は「比率」ではなく「絶対値」</h2>
+    <p class="lead">
+      <code>body { font-size: 0.8rem; line-height: 160% }</code> ——
+      <code>%</code> 宣言は <code>em</code> と同じく、<strong>その要素で計算した px（12.8 × 1.6 = <strong>20.48px</strong>）が子へ降りる</strong>。
+      そのため本文 11.2px では行間比 <strong>1.83</strong>、見出し 25.6px では <strong>0.80</strong> になり、
+      <strong>大きい文字ほど行が詰まる</strong>。
+    </p>
+    <div class="lh-row">
+      <div>
+        <h4 style="font-family:var(--ff-mono);font-size:87.5%;font-weight:700;margin-bottom:10px;letter-spacing:normal">line-height: 160%（実サイト・20.48px が降りる）</h4>
+        <div class="lh-demo" style="border:0;padding:0">
+          <div class="s11 inherit">11.2px の本文。行送りは 20.48px のまま降りてくるので、行間比は 1.83 になります。リスト項目や記事本文はこの状態で組まれています。</div>
+          <div class="s16 inherit" style="margin-top:12px">16px だと行間比 1.28。</div>
+          <div class="s25 inherit" style="margin-top:12px">25.6px だと 0.80</div>
+        </div>
+      </div>
+      <div>
+        <h4 style="font-family:var(--ff-mono);font-size:87.5%;font-weight:700;margin-bottom:10px;letter-spacing:normal">line-height: 1.6（無単位・各要素が再計算）</h4>
+        <div class="lh-demo" style="border:0;padding:0">
+          <div class="s11 ratio">11.2px の本文。無単位にすると 17.92px で再計算されるため、実サイトより <strong>2.56px 詰まります</strong>。これが「書き換えると別物になる」という意味です。</div>
+          <div class="s16 ratio" style="margin-top:12px">16px だと 25.6px。</div>
+          <div class="s25 ratio" style="margin-top:12px">25.6px だと 40.96px</div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><span class="bad">×</span> <code>160%</code> を <code>1.6</code> に書き換えないこと。右の列が実サイトとの差。</p>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="mds">Web フォント 0 本でも <code>palt</code> は効く</h2>
+  <p class="lead">
+    <code>body { font-feature-settings: "palt" }</code> の 1 行を <strong>989 要素（下層 648）</strong>に継承させる。
+    OS のヒラギノ角ゴ ProN が <code>palt</code> テーブルを持っているので、Web フォントが無くてもちゃんと詰まる。
+  </p>
+  <div class="demo-grid">
+    <div class="demo-box">
+      <h4>font-feature-settings: "palt"（実サイト）</h4>
+      <div class="demo-line ffs-palt">現代演劇・舞踊の振興、「国際交流」（助成）。</div>
+      <div class="demo-cap"><span class="good">○</span> 実測 <strong>1006.81px</strong></div>
+    </div>
+    <div class="demo-box">
+      <h4>font-feature-settings: normal</h4>
+      <div class="demo-line ffs-none">現代演劇・舞踊の振興、「国際交流」（助成）。</div>
+      <div class="demo-cap">実測 <strong>1094.48px</strong>。差は <strong>−8.0%</strong></div>
+    </div>
+  </div>
+  <p class="note">参考値（同じ条件）: <code>"halt"</code> 1034.48px（−5.5%）／ <code>"pkna"</code> 1066.73px（−2.5%）／ <code>"liga"</code> 1094.48px（±0.00）。</p>
+
+  <h3 class="sub">font-family スタックは 2 番目で打ち切られている</h3>
+  <table>
+    <tr><th>#</th><th>実サイトの指定</th><th>到達するか</th></tr>
+    <tr><td>1</td><td><code>helvetica</code></td><td class="good">○ 欧文はこれ（CDP で Helvetica を確認）</td></tr>
+    <tr><td>2</td><td><code>sans-serif</code></td><td class="good">○ 和文はここで解決（macOS → ヒラギノ角ゴ ProN）</td></tr>
+    <tr><td>3〜12</td><td><code>"Yu Gothic"</code> / <code>游ゴシック</code> / <code>YuGothic</code> / <code>游ゴシック体</code> / <code>"Hiragino Kaku Gothic ProN"</code> / <code>"MS Gothic"</code> / <code>futura</code> / <code>"myriad pro"</code> / <code>arial</code> / <code>movement</code></td><td class="bad">× <strong>1 つも到達しない</strong></td></tr>
+  </table>
+  <p class="note">
+    generic family（<code>sans-serif</code>）は<strong>どんな文字にも必ずマッチする</strong>ので、それ以降は 1 度も使われない。
+    実測でも実スタックの幅が <code>helvetica</code> 単独と<strong>完全一致（どちらも 1094.48px）</strong>。
+    <code>movement</code> は実在しない書体名。macOS では偶然ヒラギノに当たるが、<strong>Windows では意図した游ゴシックに一生当たらない</strong>。
+    正しくは <code>Helvetica, "Hiragino Kaku Gothic ProN", "Yu Gothic Medium", "Yu Gothic", Meiryo, sans-serif</code>（このプレビューはこちらを使っている）。
+  </p>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds">Typography — サイズは <code>%</code> で積む</h2>
+    <p class="lead">
+      <code>html</code> に <code>font-size</code> の宣言は <strong>0 件</strong>（UA 既定 16px）。<code>body { font-size: 0.8rem }</code> = 12.8px。
+      その上に <code>font-size: %</code> が <strong>126 箇所</strong>（px 直書きは 8 箇所）で積み上がる。
+    </p>
+    <div class="type-row">
+      <div class="type-meta"><b>サイト名</b>200% = 25.6px / 700<br>行間比 0.80</div>
+      <div style="font-size:200%;font-weight:700;color:var(--c-text-ui)">公益財団法人 セゾン文化財団</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>大見出し</b>150% = 19.2px / 400</div>
+      <div style="font-size:150%">アーカイブ</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>中見出し</b>120% = 15.36px / 400<br>下層 7 要素</div>
+      <div style="font-size:120%">セゾン文化財団とは</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>グローバルナビ</b>96.25% = 12.32px / 700<br>letter-spacing: 2px</div>
+      <div style="font-size:96.25%;font-weight:700;letter-spacing:2px;color:var(--c-text-ui)">セゾン文化財団について　助成を受ける　森下スタジオ</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>本文（body と同じ）</b>100% = 12.8px / 400<br>83/255 要素</div>
+      <div style="font-size:100%">公益財団法人セゾン文化財団は、堤清二氏によって設立され、日本の現代演劇・舞踊の振興とその国際交流の促進に寄与する助成活動を行っています。</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>本文・リスト（最多）</b>87.5% = 11.2px / 400<br>289/43 要素・letter-spacing: 1px</div>
+      <div style="font-size:87.5%;letter-spacing:1px">【ニュースレター】「viewpoint」最新号発行　特集 ◉ オリジナル・ミュージカルの新動向 — 小劇場から広がる新たな表現と、支援のプラットフォーム</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>注記</b>80% / 75% = 10.24 / 9.6px</div>
+      <div style="font-size:80%">「viewpoint」は公益財団法人セゾン文化財団が発行するニュースレターです。</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><b>コピーライト</b>72.9% = 9.33333px</div>
+      <div style="font-size:72.9%">Copyright © 2026 The Saison Foundation</div>
+    </div>
+    <p class="note">
+      ウェイトは <strong>400 / 700 / 900 の 3 段</strong>。900 は 11 要素だけで、Web フォントが無いので<strong>合成太字</strong>になる。
+      字間は <strong>px 直書き</strong>（本文 <code>normal</code> 276/316 要素 ／ リスト <code>1px</code> 113 要素 ／ ナビ <code>2px</code> 4/11 要素）。
+      11.2px の <code>1px</code> は 0.089em、12.8px の <code>2px</code> は 0.156em で<strong>比率はバラバラ</strong>。em に読み替えないこと。
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="mds">Badges / Cards</h2>
+  <div class="badge-row">
+    <span class="badge">お知らせ</span>
+    <span class="badge badge--studio">森下スタジオ</span>
+    <span class="badge badge--event">イベント</span>
+    <span class="badge badge--air">セゾンAIR</span>
+    <span class="badge badge--open">公　募</span>
+    <span class="badge badge--closed">= 終了 =</span>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-thumb" style="background:#005EAD"></div>
+      <div class="card-body">
+        <div class="card-meta"><span class="badge">お知らせ</span><span>2026/12/04</span></div>
+        <h4>【ニュースレター】「viewpoint」最新号発行</h4>
+        <p>viewpoint No.111　特集 ◉ オリジナル・ミュージカルの新動向。小劇場から広がる新たな表現と、支援のプラットフォームを取り上げます。</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-thumb" style="background:#13AE67"></div>
+      <div class="card-body">
+        <div class="card-meta"><span class="badge badge--studio">森下スタジオ</span><span>2026/11/18</span></div>
+        <h4>アーティスト・イン・レジデンス 2027年度 募集</h4>
+        <p>海外の芸術関係者を招聘し、滞在制作とリサーチの機会を提供します。申請手順は募集要項をご確認ください。</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-thumb" style="background:#F5A200"></div>
+      <div class="card-body">
+        <div class="card-meta"><span class="badge badge--event">イベント</span><span class="badge badge--closed">= 終了 =</span></div>
+        <h4>「海外リサーチ活動支援」助成対象事業報告会</h4>
+        <p>2026年度の助成対象者によるリサーチ成果を共有する報告会を開催します。</p>
+      </div>
+    </div>
+  </div>
+  <p class="note">
+    カードは <code>border-radius: 8px</code>（56 要素）、サムネイルは <code>8px 8px 0 0</code>（52 要素）。
+    <strong><code>box-shadow</code> は 2 ページとも 0 種。</strong>
+  </p>
+
+  <h3 class="sub">Buttons &amp; Links</h3>
+  <div class="btn-row">
+    <a class="btn" href="#">TOPICS一覧</a>
+    <a class="btn btn--news" href="#">助成対象者向け書類ダウンロード</a>
+    <a class="btn btn--surface" href="#">Mail News登録</a>
+    <a class="btn btn--news is-focus" href="#">フォーカス状態</a>
+    <a class="arrow-link" href="#">→ viewpoint（ニュースレター）</a>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="inner">
+    <h2 class="mds">Responsive</h2>
+    <table>
+      <tr><th></th><th>1920px</th><th>1024px</th><th>768px</th><th>375px</th><th>320px</th></tr>
+      <tr><td><code>html</code></td><td><strong>16px</strong></td><td>16px</td><td>16px</td><td>16px</td><td>16px</td></tr>
+      <tr><td><code>body</code></td><td><strong>12.8px</strong></td><td>12.8px</td><td>12.8px</td><td>12.8px</td><td>12.8px</td></tr>
+      <tr><td><code>h1</code></td><td>25.6px</td><td>25.6px</td><td>25.6px</td><td>25.6px</td><td>25.6px</td></tr>
+      <tr><td><code>p</code></td><td>11.2px</td><td>11.2px</td><td>11.2px</td><td>11.2px</td><td>11.2px</td></tr>
+    </table>
+    <p class="note">
+      <strong>1920〜320px の 22 幅すべてで 1px も動かない。</strong> 流体も崖も無い。
+      モバイルで変わるのはレイアウトだけ（<code>only screen and (max-width: 767px)</code> が 56 件）。
+      <span class="bad">×</span> ただし本文 11.2px はタッチ端末には小さい。モバイル版を作るなら<strong>本文を 14px 以上に上げる</strong>こと（実サイトは上げていない）。
+    </p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <a href="#">アクセス</a><a href="#">寄付のお願い</a><a href="#">お問い合わせ</a>
+    <div class="copy">Copyright © 2026 The Saison Foundation</div>
+  </div>
+</footer>
+
+</body>
+</html>
