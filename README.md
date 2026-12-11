@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (706 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (709 sites)</a>
 </p>
 
 <table>
@@ -1106,6 +1106,11 @@
 </tr>
 <tr>
 <td align="center"><strong>セゾン文化財団</strong><br><img src="design-md/saison-art/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>セコム</strong><br><img src="design-md/secom/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>トプコン</strong><br><img src="design-md/topcon/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>スタンレー電気</strong><br><img src="design-md/stanley/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1873,11 +1878,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [ポピンズ (Poppins)](https://www.poppins.co.jp/) | Childcare / Nursing Services | [DESIGN.md](design-md/poppins/DESIGN.md) | [preview.html](design-md/poppins/preview.html) |
 | [小川電機 (OGAWA DENKI)](https://www.ogawa.co.jp/) | Electrical Equipment / Trading | [DESIGN.md](design-md/ogawa-denki/DESIGN.md) | [preview.html](design-md/ogawa-denki/preview.html) |
 | [セゾン文化財団 (The Saison Foundation)](https://www.saison.or.jp/) | Arts Foundation / Grants | [DESIGN.md](design-md/saison-art/DESIGN.md) | [preview.html](design-md/saison-art/preview.html) |
+| [セコム (SECOM)](https://www.secom.co.jp/) | セキュリティ・警備 | [DESIGN.md](design-md/secom/DESIGN.md) | [preview.html](design-md/secom/preview.html) |
+| [トプコン (TOPCON)](https://www.topcon.co.jp/) | 測量・医療・精密機器 | [DESIGN.md](design-md/topcon/DESIGN.md) | [preview.html](design-md/topcon/preview.html) |
+| [スタンレー電気 (STANLEY ELECTRIC)](https://www.stanley-electric.com/jp/) | 自動車照明・電気機器 | [DESIGN.md](design-md/stanley/DESIGN.md) | [preview.html](design-md/stanley/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (706 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (709 sites)</a>
 </p>
 
 <table>
@@ -2949,6 +2957,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>セゾン文化財団</strong><br><img src="design-md/saison-art/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>セコム</strong><br><img src="design-md/secom/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>トプコン</strong><br><img src="design-md/topcon/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>スタンレー電気</strong><br><img src="design-md/stanley/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

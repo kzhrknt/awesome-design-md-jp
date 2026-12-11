@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: トプコン（TOPCON）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトは Adobe Fonts（Typekit kit: fiv4shl）の fieldwork 400/600/700 と montserrat 400。
+     fieldwork はドメインライセンスのためローカルでは出ないので、
+     骨格の近いジオメトリックサンセリフ Poppins で代替する。
+     ★どちらも欧文専用で CJK を持たないので、和文が sans-serif に落ちる挙動まで再現される。 -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       ★実サイトの CSS Custom Properties は 60 個だが、自社トークンは 0 個
+       （WordPress / Gutenberg 49・WordPress admin 11）。色は hex の直書き。実測 2026-12-11 */
+    --c-grad:      linear-gradient(to right, #00A0E9 0%, #0874DC 100%);  /* ★面 24 要素 */
+    --c-blue:      #0874DC;   /* ★文字 10/16 要素・アウトラインの枠 2px */
+    --c-cyan:      #00A0E9;   /* グラデーションの左端 */
+    --c-blue-pale: #EBF4FC;   /* ★下層のサイドナビの面 39 要素 */
+    --c-blue-pale2:#EBF5FF;
+    --c-text:      #121A1D;   /* ★body の color。黒ではなく濃い青黒 */
+    --c-black:     #000000;   /* ★見出し・ナビ 16/52 要素。本文の #121A1D と同居する */
+    --c-gray:      #A0A3A5;   /* ★日付・カテゴリ 50/29 要素 */
+    --c-white:     #FFFFFF;
+    --c-dark:      #121A1D;   /* フッター・タブの面 */
+    --c-veil:      rgba(0, 65, 107, .6);   /* ヒーローの覆い */
+    --bg:          #FFFFFF;
+
+    /* === Fonts === */
+    --ff-main: Poppins, sans-serif;        /* ★実サイトは fieldwork, sans-serif（欧文専用） */
+    --ff-date: Montserrat, sans-serif;     /* ★実サイトも montserrat。日付だけ */
+    --ff-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Shadow ===
+       ★4 種とも「青い影」。黒の rgba(0,0,0,α) は 1 つも無い */
+    --sh-card:  rgba(10, 54, 197, .08) 0 0 20px 0;    /* 5 要素 */
+    --sh-esg:   rgba(10, 54, 197, .08) 0 20px 20px 0; /* 3 要素 */
+    --sh-list:  rgba(10, 54, 197, .08) 0 18px 49px 0; /* 2 要素 */
+    --sh-main:  rgba(12, 33, 195, .20) 0 8px 29px 0;  /* 6 要素 */
+
+    /* === Radius ===
+       ★ボタンもカードも角丸なし。丸めるのはページャ（50%）と言語切替（40px）だけ */
+    --r-none: 0;
+    --r-pill: 40px;
+    --r-circ: 50%;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ★html 16px / body 14px が 1920〜320px の 21 幅すべてで固定。高さを振っても動かない */
+  html { font-size: 16px; }
+
+  body {
+    background: var(--bg);
+    color: var(--c-text);
+    font-family: var(--ff-main);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 14px;        /* ★normalize の line-height: 1 が 14px の絶対値で全子孫に降りる。
+                                  各コンポーネントが宣言し直すので、書き忘れた要素だけ行が潰れる */
+    word-break: break-word;
+    -webkit-font-smoothing: antialiased;
+    /* ★font-feature-settings の宣言は CSS 全文に 0 件 */
+  }
+
+  code { font-family: var(--ff-mono); font-size: .92em; background: #F1F4F7; padding: 1px 5px; border-radius: 3px; line-height: 1.6; }
+  strong { font-weight: 700; }
+
+  /* ---------- HEADER ---------- */
+  .header { background: var(--c-white); border-bottom: 1px solid #E4E8EB; }
+  .header-inner { max-width: 1440px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; gap: 28px; flex-wrap: wrap; line-height: 2; }
+  .logo { font-size: 22px; font-weight: 700; letter-spacing: 2px; color: var(--c-black); text-decoration: none; line-height: 1.2; }
+  .gnav { display: flex; gap: 26px; margin-left: auto; flex-wrap: wrap; }
+  .gnav a { font-size: 12px; font-weight: 700; color: var(--c-black); text-decoration: none; letter-spacing: 1px; line-height: 2; }
+  .btn-lang { border: 2px solid var(--c-blue); border-radius: var(--r-pill); color: var(--c-blue); font-size: 14px; font-weight: 600; padding: 6px 20px; text-decoration: none; line-height: 1.8; }
+
+  /* ---------- HERO ---------- */
+  /* 実サイトは写真の上に rgba(0,65,107,.6) を重ねる。background-attachment は既定の scroll */
+  .hero {
+    background-color: #0C3F63;
+    background-image:
+      linear-gradient(var(--c-veil), var(--c-veil)),
+      radial-gradient(130% 110% at 30% 20%, #2E7FB4 0%, #13537F 52%, #06253C 100%);
+    color: var(--c-white);
+    padding: 96px 24px 104px;
+  }
+  .hero-inner { max-width: 1200px; margin: 0 auto; }
+  .hero .tagline { font-size: 28px; font-weight: 600; font-style: italic; line-height: 1.4; letter-spacing: 1px; }
+  .hero h1 { font-size: 56px; font-weight: 700; line-height: 1.6; letter-spacing: 1px; margin-top: 18px; }
+  .hero .lead { font-size: 18.6667px; font-weight: 500; line-height: 2; letter-spacing: .5px; margin-top: 22px; max-width: 48em; }
+  .scroll { display: inline-block; background: var(--c-grad); color: var(--c-white); font-size: 13px; font-weight: 600; letter-spacing: 1px; padding: 8px 22px; margin-top: 32px; line-height: 1.6; }
+
+  /* ---------- SECTION ---------- */
+  .section { max-width: 1200px; margin: 0 auto; padding: 68px 24px; }
+  .section-alt { background: #F7FAFD; }
+  .section-alt .inner { max-width: 1200px; margin: 0 auto; padding: 68px 24px; }
+  .h2 { font-size: 32px; font-weight: 700; line-height: 1.4; letter-spacing: 1px; margin-bottom: 8px; }
+  /* 見出しの下線はグラデーションの帯。文字は掛けない */
+  .h2-bar { display: block; width: 72px; height: 4px; background: var(--c-grad); margin: 14px 0 22px; }
+  .h3 { font-size: 22px; font-weight: 700; line-height: 1.4; letter-spacing: 2px; margin: 38px 0 12px; }
+  .lead { font-size: 16px; font-weight: 400; line-height: 1.6; letter-spacing: 1px; max-width: 56em; }
+  .note { font-size: 15px; line-height: 1.6; letter-spacing: 1px; color: #3A464B; margin-top: 14px; max-width: 60em; }
+  .label { font-size: 10px; font-weight: 700; letter-spacing: .5px; color: var(--c-gray); line-height: 2; }
+
+  /* ---------- Colors ---------- */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 16px; margin-top: 18px; }
+  .swatch { border: 1px solid #D9E1E8; overflow: hidden; background: var(--c-white); }
+  .swatch-chip { height: 62px; }
+  .swatch-body { padding: 12px 14px; }
+  .swatch-name { font-size: 14px; font-weight: 700; line-height: 1.5; }
+  .swatch-hex { font-family: var(--ff-mono); font-size: 13px; color: #4A565B; margin-top: 2px; line-height: 1.5; letter-spacing: 0; }
+  .swatch-use { font-size: 12px; color: #46525A; margin-top: 6px; line-height: 1.5; }
+
+  /* ---------- デモ ---------- */
+  .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; }
+  .demo-box { border: 1px solid #C9D6E2; padding: 18px; background: var(--c-white); }
+  .demo-box h4 { font-family: var(--ff-mono); font-size: 12px; font-weight: 700; color: #3A4850; margin-bottom: 12px; line-height: 1.6; letter-spacing: 0; }
+  .demo-line { font-size: 28px; font-weight: 700; line-height: 1.6; }
+  .ffs-none { font-feature-settings: normal; }
+  .ffs-palt { font-feature-settings: "palt"; }
+  .lh-abs { line-height: 14px; }
+  .lh-ratio { line-height: 1.6; }
+  .demo-cap { font-size: 13px; color: #3A464B; margin-top: 10px; line-height: 1.5; }
+  .good { color: #0B6B33; font-weight: 700; }
+  .bad { color: #A20D1F; font-weight: 700; }
+  .ls-demo > div { line-height: 1.6; margin-bottom: 8px; }
+
+  /* ---------- Typography ---------- */
+  .type-row { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid #E4E8EB; }
+  .type-meta { font-family: var(--ff-mono); font-size: 12px; color: #4A565B; line-height: 1.6; letter-spacing: 0; }
+  .type-meta b { display: block; font-family: var(--ff-main); font-size: 13px; color: var(--c-text); letter-spacing: 1px; }
+  .w-ladder > div { padding: 9px 0; font-size: 20px; line-height: 1.6; letter-spacing: 1px; }
+  .w400 { font-weight: 400; } .w500 { font-weight: 500; } .w600 { font-weight: 600; } .w700 { font-weight: 700; }
+
+  /* ---------- Buttons ---------- */
+  .btn-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
+  .btn { display: inline-flex; align-items: center; text-decoration: none; font-family: var(--ff-main); font-weight: 700; line-height: 1.6; }
+  /* ★右に矢印を置くための非対称な padding */
+  .btn-outline { background: var(--c-white); color: var(--c-blue); border: 2px solid var(--c-blue); border-radius: var(--r-none); font-size: 16px; letter-spacing: .5px; padding: 19px 72px 19px 26px; position: relative; }
+  .btn-outline::after { content: "→"; position: absolute; right: 26px; }
+  .btn-solid { background: var(--c-blue); color: var(--c-white); border: 2px solid var(--c-blue); border-radius: var(--r-none); font-size: 14px; letter-spacing: .5px; padding: 12px 20px; }
+  .btn-grad { background: var(--c-grad); color: var(--c-white); border: 0; border-radius: var(--r-none); font-size: 13px; font-weight: 600; letter-spacing: 1px; padding: 12px 24px; }
+  .btn-pill { background: var(--c-white); color: var(--c-blue); border: 2px solid var(--c-blue); border-radius: var(--r-pill); font-size: 14px; font-weight: 600; padding: 8px 24px; }
+  .btn.is-focus { outline: 3px solid var(--c-cyan); outline-offset: 3px; }
+
+  /* ---------- Cards ---------- */
+  .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 22px; }
+  .card { background: var(--c-white); border-radius: var(--r-none); padding: 28px 24px; box-shadow: var(--sh-card); }
+  .card .en { font-family: var(--ff-date); font-size: 12px; font-weight: 600; letter-spacing: 1px; color: var(--c-blue); line-height: 2; }
+  .card h4 { font-size: 24px; font-weight: 700; line-height: 1.4; letter-spacing: 1px; margin: 6px 0 10px; }
+  .card p { font-size: 15px; line-height: 1.6; letter-spacing: 1px; }
+  .card-esg { box-shadow: var(--sh-esg); }
+  .card-main { box-shadow: var(--sh-main); }
+
+  /* 下層のサイドナビ */
+  .sidenav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 20px; max-width: 880px; }
+  .sidenav a { background: var(--c-blue-pale); color: var(--c-black); font-size: 15px; font-weight: 700; letter-spacing: 1px; line-height: 1.6; padding: 12px 40px 12px 16px; text-decoration: none; position: relative; }
+  .sidenav a::after { content: "›"; position: absolute; right: 18px; color: var(--c-blue); }
+
+  /* ニュース行 */
+  .news { max-width: 880px; margin-top: 20px; }
+  .news-row { display: grid; grid-template-columns: 120px 1fr; gap: 20px; padding: 16px 0; border-bottom: 1px solid #E4E8EB; align-items: baseline; }
+  .news-date { font-family: var(--ff-date); font-size: 14px; color: var(--c-gray); line-height: 1.4; letter-spacing: 0; }
+  .news-ttl { font-size: 16px; font-weight: 400; line-height: 1.6; letter-spacing: 1px; }
+
+  .pager { display: flex; gap: 10px; margin-top: 20px; }
+  .pager span { width: 34px; height: 34px; border-radius: var(--r-circ); display: grid; place-items: center; color: var(--c-white); font-size: 13px; font-weight: 700; line-height: 1; }
+  .pager .on { background: var(--c-cyan); }
+  .pager .off { background: var(--c-gray); }
+
+  /* ---------- Table ---------- */
+  table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid #E4E8EB; font-size: 14px; line-height: 1.6; letter-spacing: 1px; }
+  th { font-weight: 700; background: var(--c-blue-pale); }
+  td code { letter-spacing: 0; }
+
+  /* ---------- FOOTER ---------- */
+  .footer { background: var(--c-dark); color: #C2C9CC; margin-top: 64px; }
+  .footer-inner { max-width: 1200px; margin: 0 auto; padding: 44px 24px; }
+  .footer a { color: #C2C9CC; text-decoration: none; font-size: 14px; line-height: 2; letter-spacing: 1px; }
+  .footer .links { display: flex; gap: 26px; flex-wrap: wrap; }
+
+  @media (max-width: 1023px) { .h2 { font-size: 20px; } }
+  @media (max-width: 767px) {
+    .demo-grid, .card-grid, .sidenav { grid-template-columns: 1fr; }
+    .type-row, .news-row { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 30px; }
+    .section, .section-alt .inner, .header-inner, .footer-inner { padding-left: 16px; padding-right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#">TOPCON</a>
+    <nav class="gnav">
+      <a href="#">企業情報</a><a href="#">製品情報</a><a href="#">サステナビリティ</a>
+      <a href="#">採用情報</a><a href="#">ニュースルーム</a><a href="#">お問い合わせ</a>
+    </nav>
+    <a class="btn-lang" href="#">English</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="tagline">Topcon for Human Life</div>
+    <h1>尖ったDXで、世界を丸く。</h1>
+    <p class="lead">トプコンは最先端のDXソリューションで、医(ヘルスケア)、食(農業)、住(建設)の社会的課題を解決し、世界の人々の豊かな生活を実現するために挑戦し続けます。</p>
+    <span class="scroll">SCROLL</span>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="h2">1. 和文は Web フォントで出ていない</h2>
+  <span class="h2-bar"></span>
+  <p class="lead">
+    <code>body { font-family: fieldwork, sans-serif }</code> が 138 要素（下層 137）＝ほぼ全要素に当たるが、
+    <strong>fieldwork は Adobe Fonts の欧文専用書体で CJK グリフを 1 文字も持たない</strong>。
+  </p>
+  <p class="note">
+    CDP の <code>CSS.getPlatformFontsForNode</code> でヒーローの <code>尖ったDXで、世界を丸く。</code>（56px）を見ると
+    <code>Hiragino Kaku Gothic ProN:11</code> ＋ <code>Fieldwork 06 Geo Bold:2</code>。
+    <strong>「DX」の 2 文字だけが fieldwork で、残りの和文は <code>sans-serif</code></strong>（macOS ならヒラギノ、Windows なら別の書体）。
+    1 つの見出しの中で和文と欧文が別書体に割れ、しかも和文は OS ごとに変わる。
+    このプレビューも同じ構造（Poppins で代替）なので、上のヒーローで実際にそうなっている。
+  </p>
+
+  <h3 class="h3">2. Noto Sans JP を 3 本 preload して、どこからも使っていない</h3>
+  <p class="note">
+    HTML に <code>&lt;link rel="preload" as="font" href="…/noto-sans-jp-v25-japanese-{regular,500,700}.woff2" crossorigin&gt;</code> が 3 行あり、
+    実際にリクエストも発生する。ところが <strong>CSS 全文（572,437 文字）に <code>@font-face</code> も
+    <code>font-family: "Noto Sans JP"</code> も 1 件も無い</strong>。<code>document.fonts</code> にも載らない。
+    <span class="bad">和文書体を調達する意図はあったが、呼び出し側が 1 行も書かれていない。</span>
+  </p>
+</section>
+
+<section class="section-alt"><div class="inner">
+  <h2 class="h2">3. 字間は px の直書き</h2>
+  <span class="h2-bar"></span>
+  <p class="lead">
+    宣言は 10 種（0.5 / 1 / 1.5 / 2 / 4 / 5 / 8 / 18px）。実測は <code>1px</code> が 90/60 要素、
+    <code>0.5px</code> が 61/36 要素、<code>2px</code> が 3/5 要素。
+  </p>
+  <div class="demo-grid">
+    <div class="demo-box">
+      <h4>実サイト：letter-spacing を px で固定</h4>
+      <div class="ls-demo">
+        <div style="font-size:56px;font-weight:700;letter-spacing:1px">世界を丸く</div>
+        <div style="font-size:24px;font-weight:700;letter-spacing:1px">世界を丸く</div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:1px">世界を丸く</div>
+      </div>
+      <p class="demo-cap">同じ <code>1px</code> でも、56px では <strong>0.018em</strong>、12px では <strong>0.083em</strong>。
+        <span class="bad">サイズを変えても字間は変わらないので、小さい文字ほど間延びする。</span></p>
+    </div>
+    <div class="demo-box">
+      <h4>em に読み替えた場合（実サイトではない）</h4>
+      <div class="ls-demo">
+        <div style="font-size:56px;font-weight:700;letter-spacing:.083em">世界を丸く</div>
+        <div style="font-size:24px;font-weight:700;letter-spacing:.083em">世界を丸く</div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:.083em">世界を丸く</div>
+      </div>
+      <p class="demo-cap">比率が揃う代わりに、大見出しの字間が実サイトより 4.6 倍広がる。
+        <span class="bad">px 固定が設計なので、em に読み替えない。</span></p>
+    </div>
+  </div>
+
+  <h3 class="h3">4. body の line-height は 14px という絶対値</h3>
+  <div class="demo-grid">
+    <div class="demo-box">
+      <h4>宣言し直した要素（実サイトの大半）</h4>
+      <p class="lh-ratio" style="font-size:16px">トプコンは「医（ヘルスケア）」「食（農業）」「住（建設）」の 3 分野で社会課題の解決に取り組んでいます。測る技術を軸に、現場のしくみそのものを変えていきます。</p>
+      <p class="demo-cap"><span class="good">OK</span> 本文は <code>line-height: 1.6</code>、ナビ・補助は <code>2.0</code>。</p>
+    </div>
+    <div class="demo-box">
+      <h4>宣言を忘れた要素（14px が降りる）</h4>
+      <p class="lh-abs" style="font-size:16px">トプコンは「医（ヘルスケア）」「食（農業）」「住（建設）」の 3 分野で社会課題の解決に取り組んでいます。測る技術を軸に、現場のしくみそのものを変えていきます。</p>
+      <p class="demo-cap"><span class="bad">NG</span> 16px の文字が 14px の行で組まれ、行間比 1.00 を下回って行がぶつかる。</p>
+    </div>
+  </div>
+
+  <h3 class="h3">5. palt は足さない（宣言 0 件）</h3>
+  <div class="demo-grid">
+    <div class="demo-box">
+      <h4>実サイト（font-feature-settings なし）</h4>
+      <div class="demo-line ffs-none">「医」「食」「住」の課題へ。（2026年）</div>
+      <p class="demo-cap"><span class="good">OK</span> 約物のアキがそのまま残る。</p>
+    </div>
+    <div class="demo-box">
+      <h4>palt を足した場合</h4>
+      <div class="demo-line ffs-palt">「医」「食」「住」の課題へ。（2026年）</div>
+      <p class="demo-cap"><span class="bad">NG</span> 和文が落ちる先（ヒラギノ角ゴ ProN）は <code>palt</code> を持っているので <strong>8.8%</strong> 詰まる。実サイトは使っていない。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="section">
+  <h2 class="h2">Color</h2>
+  <span class="h2-bar"></span>
+  <p class="note">CSS Custom Properties は 60 個あるが、<strong>自社トークンは 0 個</strong>。ブランドの青も書体も 1 つも変数に入っていない。</p>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:linear-gradient(to right,#00A0E9 0%,#0874DC 100%)"></div><div class="swatch-body"><div class="swatch-name">トプコングラデーション</div><div class="swatch-hex">#00A0E9 → #0874DC</div><div class="swatch-use">面 24 要素。見出しの下線、CTA の帯、SCROLL</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#0874DC"></div><div class="swatch-body"><div class="swatch-name">トプコンブルー</div><div class="swatch-hex">#0874DC</div><div class="swatch-use">文字 10/16 要素。アウトラインの枠 2px</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#00A0E9"></div><div class="swatch-body"><div class="swatch-name">ライトブルー</div><div class="swatch-hex">#00A0E9</div><div class="swatch-use">グラデーションの左端。ページャの現在位置</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#EBF4FC"></div><div class="swatch-body"><div class="swatch-name">面（うすい青）</div><div class="swatch-hex">#EBF4FC</div><div class="swatch-use">下層のサイドナビ 39 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#121A1D"></div><div class="swatch-body"><div class="swatch-name">本文</div><div class="swatch-hex">#121A1D</div><div class="swatch-use">body の color。濃い青黒</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#000000"></div><div class="swatch-body"><div class="swatch-name">見出し・ナビ</div><div class="swatch-hex">#000000</div><div class="swatch-use">16/52 要素。本文の #121A1D と同居する</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#A0A3A5"></div><div class="swatch-body"><div class="swatch-name">日付・補助</div><div class="swatch-hex">#A0A3A5</div><div class="swatch-use">50/29 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:rgba(0,65,107,.6)"></div><div class="swatch-body"><div class="swatch-name">ヒーローの覆い</div><div class="swatch-hex">rgba(0,65,107,.6)</div><div class="swatch-use">写真の上に青を重ねて白文字を載せる</div></div></div>
+  </div>
+</section>
+
+<section class="section-alt"><div class="inner">
+  <h2 class="h2">Typography</h2>
+  <span class="h2-bar"></span>
+  <div class="type-row">
+    <div class="type-meta"><b>ヒーローコピー</b>56px / 700 / lh 1.6<br>ls 1px (0.018em)</div>
+    <div style="font-size:56px;font-weight:700;line-height:1.6;letter-spacing:1px">世界を丸く。</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>セクション見出し</b>32px / 700 / lh 1.0<br>ls 1px</div>
+    <div style="font-size:32px;font-weight:700;line-height:1;letter-spacing:1px">トプコンを深掘りする</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>導入文</b>28px / 700 / lh 1.6<br>ls 0.5px</div>
+    <div style="font-size:28px;font-weight:700;line-height:1.6;letter-spacing:.5px">社会課題に挑む先端技術</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>小見出し</b>24px / 700 / lh 1.4〜1.6<br>ls 1px または 2px</div>
+    <div style="font-size:24px;font-weight:700;line-height:1.4;letter-spacing:1px">お知らせ</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>見出し（下層）</b>22px / 700 / lh 1.4<br>ls 2px (0.09em)</div>
+    <div style="font-size:22px;font-weight:700;line-height:1.4;letter-spacing:2px">環境 - ENVIRONMENT</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>リード（ヒーロー）</b>18.6667px / <strong>500</strong> / lh 2.0<br>ls 0.5px</div>
+    <div style="font-size:18.6667px;font-weight:500;line-height:2;letter-spacing:.5px">医・食・住の社会的課題を解決する</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>本文</b>16px / 400・700 / lh 1.6<br>ls 1px</div>
+    <div style="font-size:16px;line-height:1.6;letter-spacing:1px">はかる技術で、未来を育てる</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>本文（下層）</b>15px / 700 / lh 1.6<br>ls 1px</div>
+    <div style="font-size:15px;font-weight:700;line-height:1.6;letter-spacing:1px">トプコンのマテリアリティとSDGs目標</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>補助</b>14px / 400 / lh 2.0<br>ls 1px（最多 40/65 要素）</div>
+    <div style="font-size:14px;line-height:2;letter-spacing:1px">グレーダーブレードを自動制御し、中小規模現場の施工を支援します</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>ナビ</b>12px / 700 / lh 2.0<br>ls 1px</div>
+    <div style="font-size:12px;font-weight:700;line-height:2;letter-spacing:1px">サステナビリティ</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>ラベル</b>10px / 700<br>ls 0.5px (0.05em)</div>
+    <div class="label">トピックス</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>日付</b>Montserrat 14px / 400<br>色 #A0A3A5</div>
+    <div class="news-date" style="font-size:14px">2026.12.11</div>
+  </div>
+
+  <h3 class="h3">Weight</h3>
+  <div class="w-ladder">
+    <div class="w400">400 — 本文・補助（63/49 要素）</div>
+    <div class="w500">500 — ヒーローのリード（1/32 要素）</div>
+    <div class="w600">600 — 言語切替・SCROLL（5/3 要素）</div>
+    <div class="w700">700 — 見出し・ナビ（97/58 要素・最多）</div>
+  </div>
+</div></section>
+
+<section class="section">
+  <h2 class="h2">Buttons</h2>
+  <span class="h2-bar"></span>
+  <div class="btn-row">
+    <a class="btn btn-outline" href="#">ニュース・リリース一覧</a>
+    <a class="btn btn-solid" href="#">検索する</a>
+    <a class="btn btn-grad" href="#">トプコンを知る</a>
+    <a class="btn btn-pill" href="#">English</a>
+    <a class="btn btn-solid is-focus" href="#">フォーカス時</a>
+  </div>
+  <p class="note">
+    Primary は <strong>角丸なし（<code>border-radius: 0</code>）＋ <code>2px solid #0874DC</code></strong>。
+    <code>padding: 19px 72px 19px 26px</code> と右だけ厚く取って矢印を置く。
+  </p>
+
+  <h3 class="h3">Cards</h3>
+  <div class="card-grid">
+    <div class="card card-main"><span class="en">HEALTHCARE</span><h4>医（ヘルスケア）</h4><p>より多くの人に、健康で快適な日常生活を。眼科医療機器で世界の医療現場を支えます。</p></div>
+    <div class="card"><span class="en">AGRICULTURE</span><h4>食（農業）</h4><p>誰もが、豊かな恵みを受けられる食生活を。スマート農業で生産現場を変えます。</p></div>
+    <div class="card card-esg"><span class="en">CONSTRUCTION</span><h4>住（建設）</h4><p>世界中に、安心して生活できる社会基盤を。測量とICT施工で現場を自動化します。</p></div>
+  </div>
+
+  <h3 class="h3">Side Navigation（下層）</h3>
+  <div class="sidenav">
+    <a href="#">トプコンのマテリアリティとSDGs目標</a>
+    <a href="#">環境に対する取り組み</a>
+    <a href="#">社会貢献活動</a>
+    <a href="#">トプコンレポート（統合報告書）</a>
+  </div>
+
+  <h3 class="h3">News</h3>
+  <div class="news">
+    <div class="news-row"><span class="news-date">2026.12.04</span><span class="news-ttl">コンパクトトラックローダーに装着可能なマシンコントロールシステムを発売</span></div>
+    <div class="news-row"><span class="news-date">2026.10.27</span><span class="news-ttl">トプコン本社2号館リノベーションプロジェクトが建築賞を受賞</span></div>
+    <div class="news-row"><span class="news-date">2026.10.20</span><span class="news-ttl">はかる技術で、未来を育てる 〜トプコンの次世代育成プログラム</span></div>
+  </div>
+  <div class="pager"><span class="on">1</span><span class="off">2</span><span class="off">3</span></div>
+</section>
+
+<section class="section-alt"><div class="inner">
+  <h2 class="h2">まとめ</h2>
+  <span class="h2-bar"></span>
+  <table>
+    <tr><th>項目</th><th>値</th><th>実測</th></tr>
+    <tr><td>ルート</td><td><code>html 16px</code> / <code>body 14px</code></td><td>1920〜320px の 21 幅・高さ 1440〜600px すべて固定</td></tr>
+    <tr><td>書体</td><td><code>fieldwork, sans-serif</code></td><td>欧文専用。和文は <code>sans-serif</code> に落ちる（138/137 要素）</td></tr>
+    <tr><td>日付</td><td><code>montserrat, sans-serif</code></td><td>21 要素（トップのみ）</td></tr>
+    <tr><td>行間</td><td><code>body { line-height: 14px }</code></td><td>分布は 2.00 が 69 要素・1.60 が 84 要素（下層）</td></tr>
+    <tr><td>字間</td><td>px 直書き 10 種</td><td><code>1px</code> 90/60・<code>0.5px</code> 61/36・<code>2px</code> 3/5 要素</td></tr>
+    <tr><td>禁則</td><td><code>word-break: break-word</code></td><td>日本語の禁則は保つ</td></tr>
+    <tr><td>OpenType</td><td>宣言なし</td><td><code>palt</code> を足すと −8.8%。書かない</td></tr>
+    <tr><td>角丸</td><td>0（ボタン・カード） / 40px（ピル） / 50%（ページャ）</td><td>8〜10 / 1 / 2 要素</td></tr>
+    <tr><td>影</td><td>すべて<strong>青い影</strong></td><td><code>rgba(10,54,197,.08)</code> 3 種・<code>rgba(12,33,195,.2)</code> 1 種</td></tr>
+    <tr><td>コンテナ</td><td>1200px（読み物 880px）</td><td>5/15 要素・2/3 要素</td></tr>
+    <tr><td>CSS 変数</td><td>60 個 / <strong>自社 0 個</strong></td><td>WordPress / Gutenberg 49・WordPress admin 11</td></tr>
+  </table>
+</div></section>
+
+<footer class="footer"><div class="footer-inner">
+  <div class="links">
+    <a href="#">サイトのご利用にあたって</a><a href="#">個人情報保護方針</a><a href="#">ソーシャルメディアポリシー</a><a href="#">お問い合わせ</a>
+  </div>
+</div></footer>
+
+</body>
+</html>

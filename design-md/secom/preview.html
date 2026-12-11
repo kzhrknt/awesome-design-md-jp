@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: セコム（SECOM）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトは Noto Sans JP 400/700/900 と Oswald 400/600 を自社ホストから
+     woff / ttf の 2 形式だけで配信している（woff2 の宣言が無い）。
+     ローカルでは同じ書体を Google Fonts から読む。 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       ★実サイトの CSS Custom Properties は :root にも body にも 0 個。色は hex の直書き。
+       ここでは読みやすさのために変数化しているが、実装では直書きが正。実測 2026-12-11 */
+    --c-red:       #E80012;   /* ★セコムレッド。面 11 要素（最多）＋ 電話番号の文字色 */
+    --c-blue:      #004697;   /* ★セコムブルー。検索ボタンの面／下層ではリンクの文字色 18 要素 */
+    --c-blue2:     #074697;   /* ★#004697 と R が 7 違うだけの別の青が 1 要素だけ同居する */
+    --c-teal:      #009FA7;   /* 「無料」バッジ 1 要素 */
+    --c-salmon:    #EC6D65;   /* カードの面 1 要素 */
+    --c-text:      #000000;   /* ★本文 175/192 要素。純黒を本文に使う */
+    --c-white:     #FFFFFF;
+    --c-gray-a:    #EFEFEF;   /* 面 6 要素 */
+    --c-gray-b:    #F0F0F0;   /* 面 5 要素。★1 違いのグレーが 2 種類ある */
+    --c-pink-pale: #FEF7F4;   /* 「個人のお客さま」タブ */
+    --c-blue-pale: #F0F7FF;   /* 「法人のお客さま」タブ */
+    --c-veil:      rgba(17, 17, 17, .6);   /* ヒーロー動画の覆い。黒ではなく 17 */
+    --bg:          #FFFFFF;
+
+    /* === Fonts === */
+    --ff-jp: "Noto Sans JP", 游ゴシック体, YuGothic, 游ゴシック, "Yu Gothic", メイリオ, sans-serif;
+    --ff-en: Oswald, sans-serif;             /* ★コンデンス。電話番号・欧文見出し 60 要素 */
+    --ff-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+    /* ★実サイトの下層（/corporate/）には旧テンプレートのスタックが同居する:
+       "Noto Sans Japanese", "ヒラギノ角ゴ Pro W3", "Hiragino Kaku Gothic Pro", メイリオ, Meiryo
+       Google Fonts の旧名だが自社ホストの @font-face として loaded。57 要素 */
+
+    /* === 字間 ===
+       ★CSS 全文で正の字間の宣言は 0.1em ただ 1 つ。本文は normal（188/192 要素） */
+    --ls-wide: 0.1em;
+
+    /* === Radius === */
+    --r-btn:  8px;     /* 14 要素 */
+    --r-tag:  4px;     /* 6 要素 */
+    --r-tab:  5px 0 0 5px;   /* 左上・左下だけ丸める 2 要素 */
+    --r-circ: 50%;
+
+    /* === Shadow ===
+       ★4 種とも offset 0 か対角 3px。下に落ちる影が 1 つも無い */
+    --sh-card:  rgba(0, 0, 0, .30) 0 0 30px 0;   /* 6 要素 */
+    --sh-panel: rgba(0, 0, 0, .10) 0 0 20px 0;   /* 6 要素 */
+    --sh-btn:   rgba(0, 0, 0, .25) 0 0 10px 0;   /* 2 要素 */
+    --sh-hard:  rgba(0, 0, 0, .29) 3px 3px 0 0;  /* ★ぼかし 0 のオフセット影 2 要素 */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ★ルートは 10px。1920〜320px の 21 幅すべて固定（html { font-size: 100% } を後勝ちで上書き）。
+     1rem = 10px なので、rem を 16px 基準で読むと全部ずれる */
+  html { font-size: 100%; }
+  html { font-size: 10px; }
+
+  body {
+    background: var(--bg);
+    color: var(--c-text);
+    font-family: var(--ff-jp);
+    font-size: 1.6rem;          /* = 16px */
+    font-weight: 400;
+    line-height: 1.5;           /* ★無単位。子は自分のサイズで再計算する */
+    word-break: break-all;      /* ★禁則を外して行末を揃える */
+    -webkit-font-smoothing: antialiased;
+    /* ★font-feature-settings の宣言は CSS 全文に 0 件 */
+  }
+  /* 実サイトは body { min-width: 1280px } でデスクトップを固定幅に据える。
+     プレビューでは読みやすさのため外してある */
+
+  code { font-family: var(--ff-mono); font-size: .92em; background: #F1F1F1; padding: 1px 5px; border-radius: var(--r-tag); word-break: normal; }
+  strong { font-weight: 700; }
+
+  /* ---------- HEADER ---------- */
+  .header { border-bottom: 1px solid #E2E2E2; background: var(--c-white); }
+  .header-inner { max-width: 1600px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: baseline; gap: 12px; text-decoration: none; color: var(--c-blue); }
+  .logo-mark { font-family: var(--ff-en); font-size: 30px; font-weight: 700; letter-spacing: 2px; color: var(--c-blue); }
+  .logo-tag { font-size: 13px; font-weight: 400; color: var(--c-text); letter-spacing: var(--ls-wide); }
+  .util { margin-left: auto; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .util a { font-size: 13px; color: var(--c-text); text-decoration: none; letter-spacing: var(--ls-wide); }
+  .btn-support {
+    background: var(--c-red); color: var(--c-white); text-decoration: none;
+    font-size: 14px; font-weight: 700; padding: 14px 22px; border-radius: 0; line-height: 3;
+  }
+  .gnav { background: var(--c-white); border-bottom: 1px solid #E2E2E2; }
+  .gnav-inner { max-width: 1600px; margin: 0 auto; display: flex; }
+  .gnav a { flex: 1; text-align: center; padding: 16px 8px; font-size: 18px; font-weight: 700; line-height: 1; color: var(--c-text); text-decoration: none; border-left: 1px solid #E2E2E2; }
+  .gnav a:last-child { border-right: 1px solid #E2E2E2; }
+
+  /* ---------- HERO ---------- */
+  /* 実サイトは 1600x900 の <video> 4 本の上に rgba(17,17,17,.6) を重ねる。
+     ここでは動画の代わりに面で再現する。background-attachment は既定の scroll のまま */
+  .hero {
+    background-color: #35404A;
+    background-image:
+      linear-gradient(var(--c-veil), var(--c-veil)),
+      radial-gradient(120% 90% at 22% 18%, #7E8B96 0%, #4A5560 48%, #2C343C 100%);
+    color: var(--c-white);
+    padding: 110px 24px 90px;
+    text-align: center;
+  }
+  /* ★実サイトのヒーロー見出しの font-family は
+       Arial, Helvetica, serif、sans-serif、cursive、fantasy、monospace
+     区切りが読点（U+3001）なので serif 以降が 1 つの不正な名前になり、
+     和文は Noto Sans JP に当たらず OS 既定のゴシックで出る。
+     プレビューでは「実サイトの挙動」をそのまま再現する（下に正しい版を並べて比較できる） */
+  .hero h1 {
+    font-family: Arial, Helvetica, serif、sans-serif、cursive、fantasy、monospace;
+    font-size: 60px; font-weight: 700; line-height: 1.5;
+    letter-spacing: var(--ls-wide);   /* = 6px */
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 26px; flex-wrap: wrap;
+    background: var(--c-white); color: var(--c-text);
+    border-radius: var(--r-btn); padding: 18px 30px; margin-top: 40px;
+    box-shadow: var(--sh-btn);
+  }
+  .hero-cta .label { font-size: 20px; font-weight: 700; letter-spacing: var(--ls-wide); }
+  .hero-cta .tel { font-family: var(--ff-en); font-size: 30px; font-weight: 700; color: var(--c-red); letter-spacing: var(--ls-wide); line-height: 1.5; }
+  .hero-cta .hours { font-size: 13px; letter-spacing: var(--ls-wide); display: block; color: #333; }
+  .btn-doc {
+    background: var(--c-white); color: var(--c-text); border: 2px solid var(--c-red);
+    border-radius: var(--r-btn); padding: 10px 24px; font-size: 20px; font-weight: 700;
+    line-height: 2.1; text-decoration: none;
+  }
+  .scroll-mark { font-family: var(--ff-en); font-size: 14px; font-weight: 600; letter-spacing: var(--ls-wide); margin-top: 34px; display: block; color: var(--c-white); }
+
+  /* ---------- SECTION ---------- */
+  .section { max-width: 1600px; margin: 0 auto; padding: 64px 24px; }
+  .section-alt { background: var(--c-gray-b); }
+  .section-alt .inner { max-width: 1600px; margin: 0 auto; padding: 64px 24px; }
+  .en-head { font-family: var(--ff-en); font-size: 48px; font-weight: 600; line-height: 1.1; letter-spacing: var(--ls-wide); color: var(--c-blue); }
+  .h2 { font-size: 24px; font-weight: 700; line-height: 1.5; margin: 6px 0 18px; }
+  .lead { font-size: 20px; font-weight: 700; line-height: 1.5; letter-spacing: var(--ls-wide); }
+  .note { font-size: 14px; line-height: 1.5; color: #333; margin-top: 14px; }
+  h3.sub { font-size: 22px; font-weight: 700; line-height: 1.5; margin: 38px 0 12px; }
+
+  /* ---------- Colors ---------- */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 16px; margin-top: 18px; }
+  .swatch { border: 1px solid #DDD; border-radius: var(--r-tag); overflow: hidden; background: var(--c-white); }
+  .swatch-chip { height: 62px; }
+  .swatch-body { padding: 12px 14px; }
+  .swatch-name { font-size: 14px; font-weight: 700; }
+  .swatch-hex { font-family: var(--ff-mono); font-size: 13px; color: #555; margin-top: 2px; word-break: normal; }
+  .swatch-use { font-size: 12px; color: #444; margin-top: 6px; line-height: 1.5; }
+
+  /* ---------- デモ ---------- */
+  .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; }
+  .demo-box { border: 1px solid #CFCFCF; border-radius: var(--r-tag); padding: 18px; background: var(--c-white); }
+  .demo-box h4 { font-family: var(--ff-mono); font-size: 12px; font-weight: 700; color: #444; margin-bottom: 12px; word-break: normal; }
+  .demo-line { font-size: 28px; font-weight: 700; line-height: 1.6; }
+  .ff-broken { font-family: Arial, Helvetica, serif、sans-serif、cursive、fantasy、monospace; }
+  .ff-ok { font-family: var(--ff-jp); }
+  .ffs-none { font-feature-settings: normal; }
+  .ffs-palt { font-feature-settings: "palt"; }
+  .ls-wide { letter-spacing: var(--ls-wide); }
+  .ls-none { letter-spacing: normal; }
+  .wb-all { word-break: break-all; }
+  .wb-normal { word-break: normal; }
+  .wb-demo { width: 240px; font-size: 20px; line-height: 1.5; border: 1px dashed #AAA; padding: 8px; }
+  .demo-cap { font-size: 13px; color: #333; margin-top: 10px; line-height: 1.5; }
+  .good { color: #0B6B33; font-weight: 700; }
+  .bad { color: #A20D1F; font-weight: 700; }
+
+  /* ---------- Typography ---------- */
+  .type-row { display: grid; grid-template-columns: 230px 1fr; gap: 24px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid #E6E6E6; }
+  .type-meta { font-family: var(--ff-mono); font-size: 12px; color: #555; line-height: 1.6; word-break: normal; }
+  .type-meta b { display: block; font-family: var(--ff-jp); font-size: 13px; color: var(--c-text); }
+  .w-ladder > div { padding: 9px 0; font-size: 20px; }
+  .w400 { font-weight: 400; } .w700 { font-weight: 700; } .w900 { font-weight: 900; }
+
+  /* ---------- Buttons ---------- */
+  .btn-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 28px; text-decoration: none; font-family: var(--ff-jp); font-weight: 700; }
+  .btn-red { background: var(--c-red); color: var(--c-white); font-size: 14px; border-radius: 0; }
+  .btn-white { background: var(--c-white); color: var(--c-text); border: 2px solid var(--c-red); border-radius: var(--r-btn); font-size: 20px; }
+  .btn-blue { background: var(--c-blue2); color: var(--c-white); border-radius: var(--r-btn); font-size: 16px; }
+  .btn-search { background: var(--c-blue); color: var(--c-white); border-radius: var(--r-tag); font-size: 15px; }
+  .btn.is-focus { outline: 3px solid var(--c-blue); outline-offset: 3px; }
+  .tag-free { display: inline-block; background: var(--c-teal); color: var(--c-white); border-radius: var(--r-tag); font-size: 14px; font-weight: 700; padding: 4px 12px; }
+
+  /* タブ（個人／法人）。★ぼかし 0 のオフセット影 */
+  .tab-row { display: flex; gap: 16px; margin-top: 20px; flex-wrap: wrap; }
+  .tab { border-radius: var(--r-tab); box-shadow: var(--sh-hard); padding: 20px 36px; text-decoration: none; color: var(--c-text); }
+  .tab-p { background: var(--c-pink-pale); }
+  .tab-b { background: var(--c-blue-pale); }
+  .tab .jp { font-size: 20px; font-weight: 700; letter-spacing: var(--ls-wide); display: block; }
+  .tab .en { font-family: var(--ff-en); font-size: 14px; font-weight: 400; color: #555; letter-spacing: var(--ls-wide); }
+
+  /* ---------- Cards ---------- */
+  .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 20px; }
+  .card { background: var(--c-white); border-radius: var(--r-btn); padding: 24px; box-shadow: var(--sh-card); }
+  .card h4 { font-size: 22px; font-weight: 700; line-height: 1.5; margin-bottom: 8px; }
+  .card p { font-size: 16px; line-height: 1.5; }
+  .card .en { font-family: var(--ff-en); font-size: 14px; font-weight: 600; color: var(--c-blue); letter-spacing: var(--ls-wide); }
+  .panel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 20px; }
+  .panel { background: var(--c-white); border-radius: var(--r-btn); padding: 22px; box-shadow: var(--sh-panel); }
+  .panel .cat { font-size: 14px; font-weight: 700; color: var(--c-red); }
+  .panel h4 { font-size: 16px; font-weight: 700; line-height: 1.5; margin-top: 6px; }
+
+  /* 1 文字ずつ span に割った欧文見出し（実サイトは 100px / 60px で 1 文字 span） */
+  .split { display: flex; gap: 2px; font-family: var(--ff-en); font-weight: 600; color: var(--c-blue); line-height: 1; }
+  .split span { font-size: 100px; }
+
+  /* ---------- Table ---------- */
+  table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid #E6E6E6; font-size: 14px; line-height: 1.5; }
+  th { font-weight: 700; background: var(--c-gray-a); }
+  td code { word-break: normal; }
+
+  /* ---------- FOOTER ---------- */
+  .footer { background: var(--c-gray-b); margin-top: 60px; }
+  .footer-inner { max-width: 1600px; margin: 0 auto; padding: 42px 24px; }
+  .footer a { color: var(--c-text); text-decoration: none; font-size: 13px; line-height: 1.8; letter-spacing: var(--ls-wide); }
+  .footer .links { display: flex; gap: 24px; flex-wrap: wrap; }
+  .footer .sns { display: flex; gap: 12px; margin-top: 16px; }
+  .footer .sns i { width: 36px; height: 36px; border-radius: var(--r-circ); background: var(--c-text); color: var(--c-white); font-family: var(--ff-en); font-size: 14px; font-style: normal; display: grid; place-items: center; }
+
+  @media (max-width: 767px) {
+    .demo-grid, .card-grid, .panel-grid { grid-template-columns: 1fr; }
+    .type-row { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 34px; }
+    .split span { font-size: 52px; }
+    .section, .section-alt .inner, .header-inner, .footer-inner { padding-left: 16px; padding-right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#"><span class="logo-mark">SECOM</span><span class="logo-tag">信頼される安心を、社会へ。</span></a>
+    <div class="util">
+      <a href="#">サイトマップ</a>
+      <a href="#">お近くのセコム</a>
+      <a href="#">English</a>
+      <a class="btn-support" href="#">ご利用中のお客さまサポート</a>
+    </div>
+  </div>
+</header>
+
+<nav class="gnav"><div class="gnav-inner">
+  <a href="#">ホームセキュリティ</a>
+  <a href="#">個人向けサービス・商品</a>
+  <a href="#">法人向けサービス・商品</a>
+  <a href="#">企業情報</a>
+</div></nav>
+
+<section class="hero">
+  <h1>「守りたい」の近くに。</h1>
+  <div class="hero-cta">
+    <span class="label">ホームセキュリティをご検討の方</span>
+    <span>
+      <span class="tel">0120-000-000</span>
+      <span class="hours">受付時間：9時〜18時（年末年始除く）</span>
+    </span>
+    <a class="btn-doc" href="#">資料請求（無料）</a>
+  </div>
+  <span class="scroll-mark">Scroll</span>
+</section>
+
+<section class="section">
+  <div class="en-head">Typeface</div>
+  <h2 class="h2">1. ヒーローの大見出しだけ、サイトの書体に当たらない</h2>
+  <p class="lead">区切りが読点なら、そこから先は 1 つの名前になる</p>
+  <p class="note">
+    実サイトの CSS に 1 箇所だけ
+    <code>font-family: Arial, Helvetica, serif、sans-serif、cursive、fantasy、monospace</code>
+    という宣言がある。区切りが読点（U+3001）なので <code>serif、sans-serif、cursive、fantasy、monospace</code> が
+    1 つの不正なファミリー名になり、Arial も Helvetica も CJK を持たないため和文はブラウザ既定へ落ちる。
+    CDP で実描画を取ると 60px の見出しは <code>Hiragino Kaku Gothic ProN</code> だった。
+  </p>
+
+  <div class="demo-grid">
+    <div class="demo-box">
+      <h4>実サイト（読点区切り）</h4>
+      <div class="demo-line ff-broken ls-wide">「守りたい」の近くに。</div>
+      <p class="demo-cap"><span class="bad">NG</span> 和文が Noto Sans JP に当たらず OS 既定のゴシックで出る。Windows では別の書体になる。</p>
+    </div>
+    <div class="demo-box">
+      <h4>正しい指定（半角カンマ区切り）</h4>
+      <div class="demo-line ff-ok ls-wide">「守りたい」の近くに。</div>
+      <p class="demo-cap"><span class="good">OK</span> サイト共通の <code>Noto Sans JP</code> で出る。上と字形・ふところを見比べる。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt"><div class="inner">
+  <div class="en-head">Spacing</div>
+  <h2 class="h2">2. 字空けは 0.1em、ただし見出しと数字だけ</h2>
+  <p class="note">
+    CSS 全文で正の <code>letter-spacing</code> は <code>0.1em</code> ただ 1 つ。
+    実測で正の字間を持つのは 4 要素（60px→6px、30px→3px、20px→2px、13px→1.3px）で、全部これ。
+    本文は <strong>188/192 要素が normal</strong>。
+  </p>
+  <div class="demo-grid">
+    <div class="demo-box">
+      <h4>見出し・数字：letter-spacing: 0.1em</h4>
+      <div class="demo-line ls-wide">「守りたい」の近くに。</div>
+      <div class="demo-line ls-wide" style="font-family:Oswald,sans-serif;color:#E80012">0120-000-000</div>
+      <p class="demo-cap"><span class="good">OK</span> em で持たせるのでサイズを変えても比率が保たれる。</p>
+    </div>
+    <div class="demo-box">
+      <h4>本文：letter-spacing を書かない</h4>
+      <p class="ls-none" style="font-size:16px;line-height:1.5">
+        セコムは、お客さまの「守りたい」に寄り添い、ご家庭から事業所まで幅広い安全をお届けしています。
+      </p>
+      <p class="demo-cap"><span class="good">OK</span> 本文に字空けを配らないのがこのサイトの設計。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="section">
+  <div class="en-head">Features</div>
+  <h2 class="h2">3. palt は使わない（宣言 0 件）</h2>
+  <p class="note">
+    <code>font-feature-settings</code> の宣言は CSS 全文（484,428 文字）に 1 つも無い。
+    ところが書体は機能を持っていて、実測は <code>normal</code> 1090.92px →
+    <code>"palt"</code> 997.53px（<strong>−8.6%</strong>）。
+    <strong>使えるのに使っていない</strong>ので、足すと別物になる。
+  </p>
+  <div class="demo-grid">
+    <div class="demo-box">
+      <h4>実サイト（font-feature-settings なし）</h4>
+      <div class="demo-line ffs-none">「安心」を、社会へ。（24時間365日）</div>
+      <p class="demo-cap"><span class="good">OK</span> 約物のアキがそのまま残る。</p>
+    </div>
+    <div class="demo-box">
+      <h4>palt を足した場合</h4>
+      <div class="demo-line ffs-palt">「安心」を、社会へ。（24時間365日）</div>
+      <p class="demo-cap"><span class="bad">NG</span> 8.6% 詰まり、実サイトと別の字面になる。</p>
+    </div>
+  </div>
+
+  <h3 class="sub">4. word-break: break-all で行末を揃える</h3>
+  <p class="note">
+    <code>body { word-break: break-all }</code>。日本語の禁則処理を外し、欧文の単語も行末で切る。
+    差が出るのは欧文語が行末に掛かるときなので、下の枠はわざと狭くしてある。
+  </p>
+  <div class="demo-grid">
+    <div class="demo-box">
+      <h4>実サイト：word-break: break-all</h4>
+      <div class="wb-demo wb-all">暮らしの安全を Life-changing な毎日へ</div>
+      <p class="demo-cap"><span class="good">OK</span> 欧文語が <code>Life-changin / g</code> のように途中で切れる。</p>
+    </div>
+    <div class="demo-box">
+      <h4>既定：word-break: normal</h4>
+      <div class="wb-demo wb-normal">暮らしの安全を Life-changing な毎日へ</div>
+      <p class="demo-cap">ハイフンの位置 <code>Life- / changing</code> で折り返す。実サイトはこちらではない。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt"><div class="inner">
+  <div class="en-head">Palette</div>
+  <h2 class="h2">Color</h2>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#E80012"></div><div class="swatch-body"><div class="swatch-name">セコムレッド</div><div class="swatch-hex">#E80012</div><div class="swatch-use">面 11 要素（最多）。サポート CTA、電話番号の文字色</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#004697"></div><div class="swatch-body"><div class="swatch-name">セコムブルー</div><div class="swatch-hex">#004697</div><div class="swatch-use">検索ボタンの面。下層ではリンクの文字色 18 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#074697"></div><div class="swatch-body"><div class="swatch-name">青（1 違い）</div><div class="swatch-hex">#074697</div><div class="swatch-use">「サービスをみる」1 要素だけ。上の青と R が 7 違う</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#009FA7"></div><div class="swatch-body"><div class="swatch-name">ティール</div><div class="swatch-hex">#009FA7</div><div class="swatch-use">「無料」バッジ 1 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#EC6D65"></div><div class="swatch-body"><div class="swatch-name">サーモン</div><div class="swatch-hex">#EC6D65</div><div class="swatch-use">カードの面 1 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#000000"></div><div class="swatch-body"><div class="swatch-name">本文</div><div class="swatch-hex">#000000</div><div class="swatch-use">175/192 要素。純黒を本文に使う</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#EFEFEF"></div><div class="swatch-body"><div class="swatch-name">面 A</div><div class="swatch-hex">#EFEFEF</div><div class="swatch-use">ナビの開閉パネル 6 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#F0F0F0"></div><div class="swatch-body"><div class="swatch-name">面 B</div><div class="swatch-hex">#F0F0F0</div><div class="swatch-use">お知らせの面 5 要素。A と 1 違い</div></div></div>
+  </div>
+</div></section>
+
+<section class="section">
+  <div class="en-head">Type</div>
+  <h2 class="h2">Typography</h2>
+  <div class="type-row">
+    <div class="type-meta"><b>ヒーローコピー</b>60px / 700 / lh 90px<br>ls 6px (0.1em)<br>⚠ 壊れたスタック</div>
+    <div class="ff-broken ls-wide" style="font-size:60px;font-weight:700;line-height:1.5">「守りたい」</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>欧文セクション見出し</b>Oswald 100px / 600<br>1 文字ずつ span に割る</div>
+    <div class="split"><span>P</span><span>e</span><span>r</span><span>s</span><span>o</span><span>n</span><span>a</span><span>l</span></div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>電話番号</b>Oswald 30px / 700<br>ls 3px (0.1em)</div>
+    <div style="font-family:Oswald,sans-serif;font-size:30px;font-weight:700;letter-spacing:.1em;color:#E80012">0120-000-000</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>セクション見出し</b>24px / 700 / lh 1.5<br>ls normal</div>
+    <div style="font-size:24px;font-weight:700">個人向けサービス</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>カード見出し</b>22px / 700 / lh 1.5</div>
+    <div style="font-size:22px;font-weight:700">ホームセキュリティ</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>リード</b>20px / 700 / lh 1.5<br>ls 2px (0.1em)</div>
+    <div class="ls-wide" style="font-size:20px;font-weight:700">ホームセキュリティをご検討の方</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>ナビ</b>18px / 700 / lh 1.0</div>
+    <div style="font-size:18px;font-weight:700;line-height:1">法人向けサービス・商品</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>本文</b>16px / 400 / lh 1.5<br>ls normal</div>
+    <div style="font-size:16px">ご家庭から事業所まで、必要な安全を必要なかたちで。</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>補助</b>14px / 400 / lh 1.5</div>
+    <div style="font-size:14px">受付時間：9時〜18時（年末年始除く）</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>ユーティリティ</b>13px / 400<br>ls 1.3px (0.1em)</div>
+    <div class="ls-wide" style="font-size:13px">サイトマップ ／ お近くのセコム ／ English</div>
+  </div>
+
+  <h3 class="sub">Weight</h3>
+  <div class="w-ladder">
+    <div class="w400">400 — 本文（122/192 要素）</div>
+    <div class="w700">700 — 見出し・ナビ（67 要素）</div>
+    <div class="w900">900 — <span class="bad">@font-face にはあるが可視 0 要素（unloaded）。使わない</span></div>
+  </div>
+</section>
+
+<section class="section-alt"><div class="inner">
+  <div class="en-head">Parts</div>
+  <h2 class="h2">Buttons</h2>
+  <div class="btn-row">
+    <a class="btn btn-red" href="#">ご利用中のお客さまサポート</a>
+    <a class="btn btn-white" href="#">資料請求（無料）</a>
+    <a class="btn btn-blue" href="#">サービスをみる</a>
+    <a class="btn btn-search" href="#">検索</a>
+    <a class="btn btn-white is-focus" href="#">フォーカス時</a>
+    <span class="tag-free">無料</span>
+  </div>
+
+  <h3 class="sub">Tabs — ぼかし 0 のオフセット影</h3>
+  <div class="tab-row">
+    <a class="tab tab-p" href="#"><span class="jp">個人のお客さま</span><span class="en">Personal</span></a>
+    <a class="tab tab-b" href="#"><span class="jp">法人のお客さま</span><span class="en">Business</span></a>
+  </div>
+  <p class="note"><code>border-radius: 5px 0 0 5px</code>（左上・左下だけ）＋ <code>box-shadow: rgba(0,0,0,.29) 3px 3px 0 0</code>。ぼかさずに対角へ 3px ずらす。</p>
+
+  <h3 class="sub">Cards</h3>
+  <div class="card-grid">
+    <div class="card"><span class="en">Home Security</span><h4>ホームセキュリティ</h4><p>侵入・火災・非常通報をまとめて見守るご家庭向けのサービスです。</p></div>
+    <div class="card"><span class="en">Watching</span><h4>高齢の親御さまの見守り</h4><p>離れて暮らすご家族の体調や生活の変化に、先回りで気づくしくみ。</p></div>
+    <div class="card"><span class="en">Goods</span><h4>ご家庭向け防犯・防災商品</h4><p>カメラ、電気錠、金庫、防災用品まで。必要なものだけを選べます。</p></div>
+  </div>
+
+  <h3 class="sub">Panels</h3>
+  <div class="panel-grid">
+    <div class="panel"><span class="cat">トピックス</span><h4>ホーム守備力テストを公開しました</h4></div>
+    <div class="panel"><span class="cat">お知らせ</span><h4>年末年始の受付時間について</h4></div>
+    <div class="panel"><span class="cat">プレスリリース</span><h4>法人向けソリューションを拡充します</h4></div>
+  </div>
+</div></section>
+
+<section class="section">
+  <div class="en-head">Tokens</div>
+  <h2 class="h2">まとめ</h2>
+  <table>
+    <tr><th>項目</th><th>値</th><th>実測</th></tr>
+    <tr><td>ルート</td><td><code>html { font-size: 10px }</code></td><td>1920〜320px の 21 幅すべて固定。<code>1rem</code> = 10px</td></tr>
+    <tr><td>本文</td><td>16px / <code>line-height: 1.5</code>（無単位）</td><td>行間比 1.50 が 92/192 要素</td></tr>
+    <tr><td>字間</td><td>本文 <code>normal</code> / 見出し <code>0.1em</code></td><td>正の字間は 4 要素だけ</td></tr>
+    <tr><td>禁則</td><td><code>word-break: break-all</code></td><td><code>body</code> の宣言</td></tr>
+    <tr><td>OpenType</td><td>宣言なし</td><td><code>palt</code> を足すと −8.6%。書かない</td></tr>
+    <tr><td>角丸</td><td>8px / 4px / <code>5px 0 0 5px</code> / 50%</td><td>14 / 6 / 2 / 4 要素</td></tr>
+    <tr><td>影</td><td><code>0 0 30px</code> / <code>0 0 20px</code> / <code>0 0 10px</code> / <code>3px 3px 0</code></td><td>4 種とも下に落ちない</td></tr>
+    <tr><td>コンテナ</td><td>1600px（ワイド 1710px）</td><td><code>body { min-width: 1280px }</code></td></tr>
+    <tr><td>CSS 変数</td><td><strong>0 個</strong></td><td><code>:root</code> も <code>body</code> も 0。hex の直書き</td></tr>
+    <tr><td>Web フォント</td><td>自社ホスト・<code>woff</code> / <code>ttf</code> のみ</td><td>フォント要求 6 件。<code>woff2</code> の宣言が無い</td></tr>
+  </table>
+</section>
+
+<footer class="footer"><div class="footer-inner">
+  <div class="links">
+    <a href="#">サイトマップ</a><a href="#">個人情報保護方針</a><a href="#">サイトのご利用について</a><a href="#">お問い合わせ</a>
+  </div>
+  <div class="sns"><i>f</i><i>X</i><i>Y</i></div>
+</div></footer>
+
+</body>
+</html>
