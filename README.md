@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (709 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (712 sites)</a>
 </p>
 
 <table>
@@ -1111,6 +1111,11 @@
 </tr>
 <tr>
 <td align="center"><strong>スタンレー電気</strong><br><img src="design-md/stanley/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>東洋紡</strong><br><img src="design-md/toyobo/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>Dive! Hiroshima</strong><br><img src="design-md/visit-hiroshima/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>浦和レッズ</strong><br><img src="design-md/urawa-reds/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1881,11 +1886,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [セコム (SECOM)](https://www.secom.co.jp/) | セキュリティ・警備 | [DESIGN.md](design-md/secom/DESIGN.md) | [preview.html](design-md/secom/preview.html) |
 | [トプコン (TOPCON)](https://www.topcon.co.jp/) | 測量・医療・精密機器 | [DESIGN.md](design-md/topcon/DESIGN.md) | [preview.html](design-md/topcon/preview.html) |
 | [スタンレー電気 (STANLEY ELECTRIC)](https://www.stanley-electric.com/jp/) | 自動車照明・電気機器 | [DESIGN.md](design-md/stanley/DESIGN.md) | [preview.html](design-md/stanley/preview.html) |
+| [東洋紡 (TOYOBO)](https://www.toyobo.co.jp/) | 化学・素材メーカー | [DESIGN.md](design-md/toyobo/DESIGN.md) | [preview.html](design-md/toyobo/preview.html) |
+| [Dive! Hiroshima (ひろしま公式観光サイト)](https://dive-hiroshima.com/) | 観光・地域情報 | [DESIGN.md](design-md/visit-hiroshima/DESIGN.md) | [preview.html](design-md/visit-hiroshima/preview.html) |
+| [浦和レッドダイヤモンズ (URAWA RED DIAMONDS)](https://www.urawa-reds.co.jp/) | プロサッカークラブ・スポーツ | [DESIGN.md](design-md/urawa-reds/DESIGN.md) | [preview.html](design-md/urawa-reds/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (709 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (712 sites)</a>
 </p>
 
 <table>
@@ -2962,6 +2970,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>スタンレー電気</strong><br><img src="design-md/stanley/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>東洋紡</strong><br><img src="design-md/toyobo/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>Dive! Hiroshima</strong><br><img src="design-md/visit-hiroshima/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>浦和レッズ</strong><br><img src="design-md/urawa-reds/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
