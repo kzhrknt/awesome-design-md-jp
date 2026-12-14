@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 朝日信用金庫（Asahi Shinkin Bank）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトと同じ 3 本。Noto Sans JP は 400;500;900（700 は読まない）、Noto Serif JP は 600 のみ -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;900&family=Noto+Serif+JP:wght@600&family=Sawarabi+Gothic&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       実サイトの CSS Custom Properties の自社トークンは 0 個（Swiper 1 ＋ WordPress 2）。
+       以下は computed style の実測値。2026-12-14 */
+    --beige:      #f8f7f3;  /* ★面 83 要素でトップ最多。ナビ帯・セクション面 */
+    --beige-deep: #e7e5d5;  /* 面 13 要素。タブの非選択・フッター */
+    --beige-line: #c0bea9;  /* 面 2 要素。区切り */
+    --olive:      #535447;  /* 面 7 要素。選択中のタブ */
+    --text:       #222222;  /* ★本文 587 要素（可視の 70%） */
+    --white:      #ffffff;
+    --bg:         #ffffff;  /* 根拠 ua-default-canvas（html/body ともに塗り指定なし） */
+    --rule:       #dedcd2;
+
+    /* お知らせの種別バッジ（面 136 要素の赤がトップ最多の色） */
+    --c-jyuyo:   #c21a00;  /* 重要 — 面 136 要素 */
+    --c-tenpo:   #c26100;  /* 店舗・ATM — 24 */
+    --c-new:     #c28d00;  /* NEW / 製品・サービス — 18 */
+    --c-net:     #88c200;  /* インターネット — 17 */
+    --c-sdgs:    #f4cc00;  /* SDGs — 14 */
+    --c-shogai:  #ea5504;  /* 障害情報 — 12 */
+    --c-seminar: #81d742;  /* セミナー — 10 */
+    --c-kaizen:  #4978dd;  /* 機能改善 — 5 */
+    --c-alert:   #c10006;  /* 注意喚起の文字 — 6 */
+
+    /* === Fonts ===
+       実サイトのスタックは 2 番目に sans-serif があり、以降 11 個が一度も使われない。
+       ここでは正しい順（generic は末尾 1 つ）に直して書く。 */
+    --font-body:  "Noto Sans JP", 游ゴシック, "Yu Gothic", "ヒラギノ角ゴ Pro W3", "Hiragino Kaku Gothic Pro", メイリオ, Meiryo, sans-serif;
+    --font-serif: "Noto Serif JP", serif;
+    --font-head:  "Sawarabi Gothic", sans-serif;
+    --font-mono:  SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    --container: 1088px;
+    --shadow: rgba(0, 0, 0, 0.1) 0 2px 2px 0;  /* 21 要素。サイトで唯一の影 */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ★ルートは px を書かない。ブラウザ既定（通常 16px）にそのまま乗る＝ユーザーの文字サイズ設定に追従する */
+  html { font-size: 1rem; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 90%;           /* ★= 14.4px。px で書き換えるとユーザー設定への追従が壊れる */
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: normal;   /* ★837/839 要素が normal */
+    -webkit-font-smoothing: antialiased;
+    /* font-feature-settings は書かない（実サイトは宣言 0 件・実測 0 要素） */
+  }
+
+  /* HEADER */
+  .header { background: var(--bg); }
+  .header-inner { display: flex; align-items: center; gap: 24px; max-width: var(--container); margin: 0 auto; padding: 16px 20px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 500; line-height: 1; }
+  .logo-mark { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(140deg, #f08300 0%, #e85d0b 100%); }
+  .header-util { margin-left: auto; display: flex; gap: 16px; }
+  .header-util a { font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--text); text-decoration: none; }
+  .tabs { display: flex; max-width: var(--container); margin: 0 auto; padding: 0 20px; gap: 2px; }
+  .tab { flex: 1; text-align: center; padding: 13px 10px; font-size: 18px; line-height: 1; color: var(--text); background: var(--beige-deep); text-decoration: none; }
+  .tab.is-on { background: var(--olive); color: var(--white); }
+
+  /* SECTIONS */
+  .section { padding: 54px 20px; max-width: var(--container); margin: 0 auto; }
+  .section-alt { background: var(--beige); }
+  .section-alt .section-inner { padding: 54px 20px; max-width: var(--container); margin: 0 auto; }
+  .eyebrow { font-size: 13px; font-weight: 500; color: var(--c-tenpo); line-height: 1.5; }
+  .section-title { font-family: var(--font-head); font-size: 24px; font-weight: 400; line-height: 1.5; margin: 8px 0 12px; }
+  .section-lead { font-size: 16px; line-height: 1.5; max-width: 840px; margin-bottom: 26px; }
+  .note { font-size: 14px; line-height: 1.8; color: #555; margin-top: 20px; max-width: 900px; }
+  code { font-family: var(--font-mono); font-size: 12px; background: var(--beige); padding: 1px 5px; }
+
+  /* HERO（縦組み 2 列） */
+  .hero { position: relative; min-height: 330px; border-radius: 6px; overflow: hidden; display: flex; align-items: center; padding: 36px 40px;
+          background-color: #ef7a1a;
+          background-image: linear-gradient(120deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 46%), radial-gradient(circle at 26% 46%, #f08a2c 0%, #e8650c 58%, #d75604 100%); }
+  /* ★実サイトの .catch__text / .catch__col */
+  .catch-text { display: flex; flex-direction: row-reverse; font-family: var(--font-serif); font-weight: 600; color: var(--white); line-height: 1; gap: 1.735em; }
+  .catch-col { writing-mode: vertical-rl; text-orientation: mixed; letter-spacing: 0.44em; line-height: 1; font-size: 5.5dvw; }
+  @media (max-width: 1023px) { .catch-col { font-size: 10.7dvw; } .catch-text { gap: 0.868em; } }
+  .hero-caption { position: absolute; right: 20px; bottom: 16px; font-family: var(--font-mono); font-size: 11px; color: rgba(255,255,255,.92); }
+
+  /* 縦組みの向きデモ */
+  .dir-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 12px; }
+  .dir-box { border: 1px solid var(--rule); border-radius: 6px; padding: 22px 24px; background: var(--bg); }
+  .dir-box.is-site { border-color: var(--c-tenpo); }
+  .dir-tag { font-family: var(--font-mono); font-size: 11px; color: #666; margin-bottom: 12px; }
+  .dir-demo { display: flex; gap: 1.735em; font-family: var(--font-serif); font-weight: 600; line-height: 1; color: var(--text); }
+  .dir-demo.rev { flex-direction: row-reverse; }
+  .dir-demo span { writing-mode: vertical-rl; text-orientation: mixed; letter-spacing: 0.44em; line-height: 1; font-size: 40px; }
+  .dir-num { font-family: var(--font-mono); font-size: 11px; color: #666; margin-top: 14px; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: var(--bg); }
+  .swatch-chip { height: 76px; }
+  .swatch-body { padding: 12px 13px 15px; }
+  .swatch-name { font-size: 14px; font-weight: 500; line-height: 1.5; }
+  .swatch-hex { font-family: var(--font-mono); font-size: 11px; color: #666; margin-top: 3px; }
+  .swatch-use { font-size: 12px; line-height: 1.7; color: #666; margin-top: 6px; }
+
+  /* BADGES */
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .badge { color: var(--white); font-size: 11px; font-weight: 400; line-height: 1; padding: 6px 9px; border-radius: 2px; }
+  .badge.on-light { color: var(--text); }
+
+  /* TYPE SCALE */
+  .type-row { display: grid; grid-template-columns: 300px 1fr; gap: 24px; padding: 17px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 11px; color: #666; line-height: 1.8; }
+  .type-meta b { display: block; font-family: var(--font-body); font-size: 13px; font-weight: 500; color: var(--text); }
+
+  /* WEIGHT */
+  .w-row { display: grid; grid-template-columns: 250px 1fr; gap: 20px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--rule); }
+  .w-meta { font-family: var(--font-mono); font-size: 11px; color: #666; line-height: 1.7; }
+  .w-sample { font-size: 26px; line-height: 1.4; }
+
+  /* COMPARE */
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 12px; }
+  .cmp-box { border: 1px solid var(--rule); border-radius: 6px; padding: 22px 24px; background: var(--bg); }
+  .cmp-box.is-site { border-color: var(--c-tenpo); }
+  .cmp-text { font-size: 26px; font-weight: 400; line-height: 1.5; }
+  .cmp-off { font-feature-settings: normal; }
+  .cmp-on  { font-feature-settings: "palt"; }
+
+  /* TABLE */
+  .ftable { width: 100%; border-collapse: collapse; margin-top: 14px; }
+  .ftable th, .ftable td { font-size: 14px; line-height: 1.8; text-align: left; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--rule); }
+  .ftable th { font-weight: 500; }
+  .ftable td.num { font-family: var(--font-mono); font-size: 12px; color: #666; }
+  .ftable tr.cliff td, .ftable tr.cliff th { background: #fdf0ea; color: var(--c-shogai); font-weight: 500; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  .btn { font-family: var(--font-body); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; letter-spacing: normal; }
+  .btn-service { background: var(--white); color: var(--text); border: 1px solid var(--rule); border-radius: 3px; padding: 14px 22px; font-size: 12px; line-height: 1.2; box-shadow: var(--shadow); }
+  .btn-olive   { background: var(--olive); color: var(--white); border: 0; border-radius: 3px; padding: 13px 24px; font-size: 16px; }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--olive); border-radius: 3px; padding: 12px 22px; font-size: 16px; }
+  .btn.is-focus { outline: 2px solid var(--c-tenpo); outline-offset: 3px; }
+
+  /* SERVICE GRID */
+  .svc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; margin-top: 14px; }
+  .svc { background: var(--white); border-radius: 3px; box-shadow: var(--shadow); padding: 20px 14px; text-align: center; text-decoration: none; color: var(--text); display: block; }
+  .svc-mark { width: 36px; height: 36px; margin: 0 auto 10px; border-radius: 4px; background: var(--beige-deep); }
+  .svc-label { font-size: 12px; line-height: 1.2; }
+
+  /* NEWS */
+  .news { border-top: 1px solid var(--rule); }
+  .news-item { display: grid; grid-template-columns: 110px 96px 1fr; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--rule); align-items: center; }
+  .news-date { font-size: 14px; line-height: 1; color: #555; }
+  .news-item a { font-size: 16px; line-height: 1.5; color: var(--text); text-decoration: none; }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .field label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+  .field input, .field select { width: 100%; background: var(--white); color: var(--text); border: 1px solid #b9b7ab; border-radius: 3px; padding: 0 14px; height: 48px; font-size: 16px; font-family: var(--font-body); }
+  .field.is-focus input { outline: 2px solid var(--c-tenpo); outline-offset: 1px; }
+  .field-msg { font-size: 12px; line-height: 1.6; color: #666; margin-top: 7px; }
+
+  /* ELEVATION */
+  .elev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 26px; }
+  .elev { background: var(--white); border: 1px solid var(--rule); border-radius: 6px; padding: 26px; text-align: center; }
+  .elev.e1 { box-shadow: var(--shadow); border-color: transparent; }
+  .elev-name { font-size: 16px; font-weight: 500; }
+  .elev-val { font-family: var(--font-mono); font-size: 11px; color: #666; margin-top: 8px; }
+  .radius-row { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 24px; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 112px; height: 68px; background: var(--olive); }
+  .radius-label { font-family: var(--font-mono); font-size: 11px; color: #666; margin-top: 7px; }
+
+  /* FOOTER */
+  .footer { background: var(--beige-deep); color: var(--text); padding: 40px 20px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-head { font-family: var(--font-head); font-size: 22px; }
+  .footer-cols { display: flex; gap: 48px; margin-top: 20px; flex-wrap: wrap; }
+  .footer-col-title { font-size: 15px; font-weight: 500; }
+  .footer-col a { display: block; font-size: 14px; line-height: 2; color: var(--text); text-decoration: none; opacity: .86; }
+  .footer-copy { font-size: 11px; margin-top: 28px; opacity: .74; }
+
+  @media (max-width: 860px) {
+    .cmp, .dir-grid { grid-template-columns: 1fr; }
+    .type-row, .w-row { grid-template-columns: 1fr; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo"><span class="logo-mark"></span>朝日信用金庫</div>
+    <div class="header-util">
+      <a href="#">検索</a>
+      <a href="#">よくあるご質問</a>
+      <a href="#">採用情報</a>
+      <a href="#">サイトマップ</a>
+    </div>
+  </div>
+  <nav class="tabs">
+    <a class="tab is-on" href="#">個人のお客さま</a>
+    <a class="tab" href="#">法人のお客さま</a>
+    <a class="tab" href="#">朝日信金について</a>
+  </nav>
+</header>
+
+<section class="section" id="hero">
+  <div class="eyebrow">Hero</div>
+  <h2 class="section-title">ヒーローの縦組みは本物。<code>row-reverse</code> で右から左へ並べる</h2>
+  <p class="section-lead">画像ではなく実テキストです（1440px で 79.2px）。<code>.catch__text</code> を <code>display: flex</code> ＋ <strong><code>flex-direction: row-reverse</code></strong> にして、DOM 順に書いた 2 列を日本語の読み順（右→左）に戻しています。</p>
+  <div class="hero">
+    <div class="catch-text">
+      <span class="catch-col">走る</span>
+      <span class="catch-col">朝日と</span>
+    </div>
+    <div class="hero-caption">font-size: 5.5dvw ／ letter-spacing: 0.44em ／ line-height: 1 ／ gap: 1.735em</div>
+  </div>
+
+  <h3 class="section-title" style="margin-top:34px;font-size:20px;">素の <code>flex</code> だと読み順が逆になる</h3>
+  <div class="dir-grid">
+    <div class="dir-box is-site">
+      <div class="dir-tag">実サイト — flex-direction: row-reverse</div>
+      <div class="dir-demo rev"><span>走る</span><span>朝日と</span></div>
+      <div class="dir-num">DOM 順は 走る → 朝日と。画面では右から「朝日と / 走る」と読める</div>
+    </div>
+    <div class="dir-box">
+      <div class="dir-tag">やってしまいがち — display: flex（既定の row）</div>
+      <div class="dir-demo"><span>走る</span><span>朝日と</span></div>
+      <div class="dir-num">同じ DOM で左から並ぶので「走る / 朝日と」と逆順に読める</div>
+    </div>
+  </div>
+  <p class="note">縦組みの字送りは <code>letter-spacing: 0.44em</code>（79.2px のとき 34.848px）と <code>line-height: 1</code> の組み合わせ。<strong>2 列の間隔は親の <code>gap: 1.735em</code> で、基準は <code>body</code> の 14.4px</strong>。見出しが <code>dvw</code> で伸び縮みしても列の間隔は変わりません。</p>
+</section>
+
+<section class="section-alt" id="colors">
+  <div class="section-inner">
+    <div class="eyebrow">Color</div>
+    <h2 class="section-title">ベージュの面と、種別ごとの 8 色のバッジ</h2>
+    <p class="section-lead">自社の CSS 変数は 0 個。以下は computed style の実測値です。<strong>ヒーローのオレンジは画像（<code>top-pc.jpg</code> 1440×686）で、CSS 上の地色は白</strong>。面の色として実装してはいけません。</p>
+    <div class="color-grid">
+      <div class="swatch"><div class="swatch-chip" style="background:#f8f7f3"></div><div class="swatch-body"><div class="swatch-name">Beige</div><div class="swatch-hex">#f8f7f3</div><div class="swatch-use">面 83 要素でトップ最多。ナビ帯・セクション面</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#e7e5d5"></div><div class="swatch-body"><div class="swatch-name">Beige Deep</div><div class="swatch-hex">#e7e5d5</div><div class="swatch-use">面 13 要素。タブの非選択・フッター</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#535447"></div><div class="swatch-body"><div class="swatch-name">Olive</div><div class="swatch-hex">#535447</div><div class="swatch-use">面 7 要素。選択中のタブ</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#c21a00"></div><div class="swatch-body"><div class="swatch-name">重要</div><div class="swatch-hex">#c21a00</div><div class="swatch-use">面 136 要素。トップで最も多い色</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#222222"></div><div class="swatch-body"><div class="swatch-name">Text Primary</div><div class="swatch-hex">#222222</div><div class="swatch-use">本文 587 要素（可視の 70%）</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#ffffff;box-shadow:inset 0 0 0 1px #dedcd2"></div><div class="swatch-body"><div class="swatch-name">Background</div><div class="swatch-hex">#ffffff</div><div class="swatch-use">根拠 ua-default-canvas。html/body とも塗り指定なし</div></div></div>
+    </div>
+
+    <p class="note"><strong>お知らせの種別バッジは 11px / <code>border-radius: 2px</code> で、サイトで最も数の多い部品（235 要素）。</strong></p>
+    <div class="badge-row">
+      <span class="badge" style="background:var(--c-jyuyo)">重要</span>
+      <span class="badge" style="background:var(--c-tenpo)">店舗・ATM</span>
+      <span class="badge" style="background:var(--c-new)">NEW</span>
+      <span class="badge" style="background:var(--c-net)">インターネット</span>
+      <span class="badge on-light" style="background:var(--c-sdgs)">SDGs</span>
+      <span class="badge" style="background:var(--c-shogai)">障害情報</span>
+      <span class="badge on-light" style="background:var(--c-seminar)">セミナー</span>
+      <span class="badge" style="background:var(--c-kaizen)">機能改善</span>
+    </div>
+    <p class="note"><code>interactive</code> に出る <code>#e69b5b</code>（<code>チャットを開始する</code>）とヒラギノ先頭のスタックは <strong>ChatPlus（外部チャット）由来</strong>で、サイトの設計色・設計書体ではありません。</p>
+  </div>
+</section>
+
+<section class="section" id="type">
+  <div class="eyebrow">Typography</div>
+  <h2 class="section-title">本文は Noto Sans JP、縦組みだけ Noto Serif JP</h2>
+  <p class="section-lead">Google Fonts は 4 本（<code>Noto Sans JP:wght@400;500;900</code> ／ <code>Noto Serif JP:wght@600</code> ／ <code>Sawarabi Gothic</code> ／ <code>IBM Plex Sans</code>）。<strong>セクション見出しだけ Sawarabi Gothic</strong>（3 要素）で、IBM Plex Sans は宣言だけで可視要素では確認できません。</p>
+
+  <div class="type-row"><div class="type-meta"><b>Hero（縦組み）</b>Noto Serif JP / 5.5dvw / 600 / lh 1.00 / ls 0.44em<br>2 要素</div><div style="font-family:var(--font-serif);font-size:40px;font-weight:600;line-height:1;">走る朝日と</div></div>
+  <div class="type-row"><div class="type-meta"><b>Section Heading</b>Sawarabi Gothic / 24px / 400 / lh 1.50<br>3 要素</div><div style="font-family:var(--font-head);font-size:24px;line-height:1.5;">住宅ローン</div></div>
+  <div class="type-row"><div class="type-meta"><b>Nav / Card</b>18px / 400 / lh 1.50 / ls normal<br>279 要素（最多）</div><div style="font-size:18px;line-height:1.5;">貯める・運用する</div></div>
+  <div class="type-row"><div class="type-meta"><b>Body</b>16px / 400 / lh 1.50 / ls normal<br>275 要素</div><div style="font-size:16px;line-height:1.5;">地域のみなさまとともに歩む信用金庫です。</div></div>
+  <div class="type-row"><div class="type-meta"><b>Utility</b>14px / 500 / lh 1.50<br>37 要素</div><div style="font-size:14px;font-weight:500;line-height:1.5;">よくあるご質問</div></div>
+  <div class="type-row"><div class="type-meta"><b>Badge</b>11px / 400 / lh 1.00<br>235 要素</div><div><span class="badge" style="background:var(--c-jyuyo)">重要</span></div></div>
+  <div class="type-row"><div class="type-meta"><b>下層 Body</b>14.4px / 400 / lh 1.50<br>body の 90% がそのまま</div><div style="font-size:14.4px;line-height:1.5;">朝日信金の取組みをご紹介します。</div></div>
+
+  <h3 class="section-title" style="margin-top:40px;font-size:20px;">700 と書くと 900（Black）が出る</h3>
+  <p class="section-lead">Google Fonts の URL は <code>wght@400;500;900</code> で <strong>700 が入っていません</strong>。実測（欧文 40px）は 100〜400 → 461.67px ／ 500 → 473.47px ／ 600〜900 → 504px の 3 面。<strong>サイトは 700 を 276 要素に当てていますが、実際は Black で描画されます。</strong></p>
+  <div class="w-row"><div class="w-meta">100 / 200 / 300 / <b style="display:inline;font-family:inherit">400</b><br>実測 461.67px ＝ Regular</div><div class="w-sample" style="font-weight:400">地域とともに Handgloves 2026</div></div>
+  <div class="w-row"><div class="w-meta"><b style="display:inline;font-family:inherit">500</b><br>実測 473.47px ＝ Medium</div><div class="w-sample" style="font-weight:500">地域とともに Handgloves 2026</div></div>
+  <div class="w-row"><div class="w-meta">600 / <b style="display:inline;font-family:inherit">700</b> / 800 / 900<br>実測 504px ＝ <b style="display:inline;font-family:inherit">Black (900)</b></div><div class="w-sample" style="font-weight:700">地域とともに Handgloves 2026</div></div>
+  <p class="note">意図が 700 なら URL に <code>700</code> を足すか、<strong>500 で止める</strong>。書き写すときは「700 と書いて 900 が出る」ことを踏まえます。</p>
+</section>
+
+<section class="section-alt" id="palt">
+  <div class="section-inner">
+    <div class="eyebrow">Spacing</div>
+    <h2 class="section-title">字間は本文に足さない。縦組みの <code>0.44em</code> だけが字送りを作る</h2>
+    <p class="section-lead"><code>letter-spacing</code> は <strong>837/839 要素が <code>normal</code></strong>。<code>font-feature-settings</code> の宣言も 0 件です。Noto Sans JP では <code>palt</code> が <strong>−8.56%</strong>（1090.98px → 997.59px）効きますが、<strong>足すと実サイトとは別の字面になります</strong>。</p>
+    <div class="cmp">
+      <div class="cmp-box is-site">
+        <div class="dir-tag">実サイト（宣言なし ＝ normal）</div>
+        <div class="cmp-text cmp-off">医療の未来を、オンリーワンの技術で。「品質」Quality 2026</div>
+        <div class="dir-num">実測 1090.98px ／ これが正しい字面</div>
+      </div>
+      <div class="cmp-box">
+        <div class="dir-tag">足してしまった場合（"palt"）</div>
+        <div class="cmp-text cmp-on">医療の未来を、オンリーワンの技術で。「品質」Quality 2026</div>
+        <div class="dir-num">実測 997.59px ／ <strong>−8.56%</strong></div>
+      </div>
+    </div>
+    <p class="note">参考値: <code>"halt"</code> 1030.98px（−5.5%）／ <code>"pkna"</code> 1090.98px（<strong>±0.00</strong> — この書体は <code>pkna</code> を持たない）。行間は無単位の比率で、<code>1.50</code> が 540 要素、1 行のラベルが <code>1</code> で 272 要素。1 未満が 1 件も無いので、<code>line-height: 1</code> は絶対値ではなく無単位の 1 です。</p>
+  </div>
+</section>
+
+<section class="section" id="fluid">
+  <div class="eyebrow">Responsive</div>
+  <h2 class="section-title">動くのは縦組み見出しだけ。しかも単位は <code>dvw</code></h2>
+  <p class="section-lead"><code>html</code> は全幅 16px、<code>body</code> は全幅 14.4px、<code>h1</code> は 28.8px で<strong>どれも動きません</strong>。動くのは <code>.catch__col</code> だけで、<code>5.5dvw</code>（≥1366px）／ <code>clamp(3.75rem, 0.7558rem + 4.6784vw, 4.75rem)</code>（1365〜1024px）／ <strong><code>10.7dvw</code>（≤1023px）</strong>。<code>vw</code> ではないので CSS を <code>vw</code> で grep しても出てきません。</p>
+  <table class="ftable">
+    <thead><tr><th>幅</th><th>font-size</th><th>letter-spacing</th><th>gap</th></tr></thead>
+    <tbody>
+      <tr><td>1920px</td><td class="num">105.6px</td><td class="num">46.464px</td><td class="num">24.984px</td></tr>
+      <tr><td>1440px</td><td class="num">79.2px</td><td class="num">34.848px</td><td class="num">24.984px</td></tr>
+      <tr><td>1366px</td><td class="num">75.13px</td><td class="num">33.0572px</td><td class="num">24.984px</td></tr>
+      <tr><td>1200px</td><td class="num">68.2336px</td><td class="num">30.0228px</td><td class="num">24.984px</td></tr>
+      <tr class="cliff"><th>1024px</th><td class="num">60px（clamp 下限）</td><td class="num">26.4px</td><td class="num">24.984px</td></tr>
+      <tr class="cliff"><th>1023px</th><td class="num">109.461px（1.82 倍）</td><td class="num">48.1628px</td><td class="num">12.4992px</td></tr>
+      <tr><td>768px</td><td class="num">82.176px</td><td class="num">36.1574px</td><td class="num">12.4992px</td></tr>
+      <tr><td>375px</td><td class="num">40.125px</td><td class="num">17.655px</td><td class="num">12.4992px</td></tr>
+    </tbody>
+  </table>
+  <p class="note">崖は <strong>1024 → 1023px の 1 箇所で 1.82 倍</strong>。モバイルのほうが大きくなります。主なブレークポイントは <code>(min-width: 1024px)</code> 432 件 ／ <code>(min-width: 768px)</code> 127 件 ／ <code>(min-width: 1108px)</code> 54 件。</p>
+</section>
+
+<section class="section-alt" id="components">
+  <div class="section-inner">
+    <div class="eyebrow">Components</div>
+    <h2 class="section-title">影は 1 種類だけ。奥行きは白とベージュの差で作る</h2>
+    <div class="btn-grid">
+      <a class="btn btn-olive" href="#">口座開設のお申し込み</a>
+      <a class="btn btn-outline" href="#">店舗・ATM を探す</a>
+      <a class="btn btn-service" href="#">朝日WEBダイレクト</a>
+      <a class="btn btn-outline is-focus" href="#">フォーカス時</a>
+    </div>
+
+    <div class="svc-grid">
+      <a class="svc" href="#"><div class="svc-mark"></div><div class="svc-label">朝日WEBダイレクト</div></a>
+      <a class="svc" href="#"><div class="svc-mark"></div><div class="svc-label">朝日投信WEB</div></a>
+      <a class="svc" href="#"><div class="svc-mark"></div><div class="svc-label">WEB伝票作成<br>サービス</div></a>
+      <a class="svc" href="#"><div class="svc-mark"></div><div class="svc-label">来店予約</div></a>
+      <a class="svc" href="#"><div class="svc-mark"></div><div class="svc-label">店舗・ATM検索</div></a>
+      <a class="svc" href="#"><div class="svc-mark"></div><div class="svc-label">口座開設</div></a>
+    </div>
+
+    <h3 class="section-title" style="margin-top:38px;font-size:20px;">お知らせ</h3>
+    <div class="news">
+      <div class="news-item"><div class="news-date">2026.12.14</div><div><span class="badge" style="background:var(--c-jyuyo)">重要</span></div><div><a href="#">「ビジネスメール詐欺」に関するお知らせ</a></div></div>
+      <div class="news-item"><div class="news-date">2026.12.04</div><div><span class="badge" style="background:var(--c-tenpo)">店舗・ATM</span></div><div><a href="#">年末年始の営業時間について</a></div></div>
+      <div class="news-item"><div class="news-date">2026.12.01</div><div><span class="badge" style="background:var(--c-net)">インターネット</span></div><div><a href="#">資産運用Webセミナーのご案内</a></div></div>
+    </div>
+    <p class="note"><strong>本文の文字コードに注意。</strong>実サイトの同じ見出しには康熙部首 <code>⽤</code>（U+2F64）が 1 件混入していました（<code>資産運⽤Webセミナー</code>）。字形はほぼ同じですが検索・コピー・読み上げが壊れます。通常の漢字 <code>用</code>（U+7528）で書きます。</p>
+  </div>
+</section>
+
+<section class="section" id="form">
+  <div class="eyebrow">Form</div>
+  <h2 class="section-title">入力欄</h2>
+  <div class="form-grid">
+    <div class="field"><label for="f-name">お名前</label><input id="f-name" type="text" placeholder="朝日　太郎"></div>
+    <div class="field is-focus"><label for="f-mail">メールアドレス</label><input id="f-mail" type="email" placeholder="example@asahi-shinkin.co.jp"><div class="field-msg">フォーカス時は <code>outline: 2px solid #c26100</code></div></div>
+    <div class="field"><label for="f-kind">お問い合わせ種別</label><select id="f-kind"><option>口座開設について</option><option>住宅ローンについて</option><option>その他</option></select></div>
+  </div>
+</section>
+
+<section class="section-alt" id="elevation">
+  <div class="section-inner">
+    <div class="eyebrow">Elevation &amp; Radius</div>
+    <h2 class="section-title">影 1 種、角丸 4 段</h2>
+    <div class="elev-grid">
+      <div class="elev"><div class="elev-name">Level 0</div><div class="elev-val">none — 大半の要素。下層は影 0 種</div></div>
+      <div class="elev e1"><div class="elev-name">Level 1</div><div class="elev-val">rgba(0,0,0,0.1) 0 2px 2px 0<br>サービスボタン 21 要素（唯一の影）</div></div>
+    </div>
+    <div class="radius-row">
+      <div class="radius-item"><div class="radius-box" style="border-radius:2px"></div><div class="radius-label">2px（バッジ 235 要素）</div></div>
+      <div class="radius-item"><div class="radius-box" style="border-radius:3px"></div><div class="radius-label">3px（ボタン 25 要素）</div></div>
+      <div class="radius-item"><div class="radius-box" style="border-radius:6px"></div><div class="radius-label">6px（カード 5 要素）</div></div>
+      <div class="radius-item"><div class="radius-box" style="border-radius:4px"></div><div class="radius-label">4px（閉じる 1 要素）</div></div>
+    </div>
+    <p class="note">コンテナは <code>1088px</code>（トップ 9 / 下層 5 要素）。小さい角丸ほど数が多く、<strong>部品が小さいほど角を丸めない</strong>のが一貫しています。</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">朝日信用金庫</div>
+    <div class="footer-cols">
+      <div class="footer-col"><div class="footer-col-title">個人のお客さま</div><a href="#">貯める・運用する</a><a href="#">借りる</a><a href="#">備える</a></div>
+      <div class="footer-col"><div class="footer-col-title">法人のお客さま</div><a href="#">融資</a><a href="#">ビジネスポータル</a><a href="#">WEB伝票作成</a></div>
+      <div class="footer-col"><div class="footer-col-title">朝日信金について</div><a href="#">概要</a><a href="#">企業理念</a><a href="#">経営の状況</a></div>
+    </div>
+    <div class="footer-copy">このページは design-md の preview です。実在の企業サイトの計測値をもとにした再現で、公式のものではありません。</div>
+  </div>
+</footer>
+
+</body>
+</html>

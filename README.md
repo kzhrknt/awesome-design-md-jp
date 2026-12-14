@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (712 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (715 sites)</a>
 </p>
 
 <table>
@@ -1116,6 +1116,11 @@
 </tr>
 <tr>
 <td align="center"><strong>浦和レッズ</strong><br><img src="design-md/urawa-reds/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>栄光ゼミナール</strong><br><img src="design-md/eikoh/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>朝日信用金庫</strong><br><img src="design-md/asahi-shinkin/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>福山通運</strong><br><img src="design-md/fukutsu/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1889,11 +1894,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [東洋紡 (TOYOBO)](https://www.toyobo.co.jp/) | 化学・素材メーカー | [DESIGN.md](design-md/toyobo/DESIGN.md) | [preview.html](design-md/toyobo/preview.html) |
 | [Dive! Hiroshima (ひろしま公式観光サイト)](https://dive-hiroshima.com/) | 観光・地域情報 | [DESIGN.md](design-md/visit-hiroshima/DESIGN.md) | [preview.html](design-md/visit-hiroshima/preview.html) |
 | [浦和レッドダイヤモンズ (URAWA RED DIAMONDS)](https://www.urawa-reds.co.jp/) | プロサッカークラブ・スポーツ | [DESIGN.md](design-md/urawa-reds/DESIGN.md) | [preview.html](design-md/urawa-reds/preview.html) |
+| [栄光ゼミナール (Eikoh Seminar)](https://www.eikoh.co.jp/) | Education / Cram School | [DESIGN.md](design-md/eikoh/DESIGN.md) | [preview.html](design-md/eikoh/preview.html) |
+| [朝日信用金庫 (Asahi Shinkin Bank)](https://www.asahi-shinkin.co.jp/) | Finance / Shinkin Bank | [DESIGN.md](design-md/asahi-shinkin/DESIGN.md) | [preview.html](design-md/asahi-shinkin/preview.html) |
+| [福山通運 (Fukuyama Transporting)](https://corp.fukutsu.co.jp/) | Logistics / Corporate | [DESIGN.md](design-md/fukutsu/DESIGN.md) | [preview.html](design-md/fukutsu/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (712 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (715 sites)</a>
 </p>
 
 <table>
@@ -2975,6 +2983,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>浦和レッズ</strong><br><img src="design-md/urawa-reds/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>栄光ゼミナール</strong><br><img src="design-md/eikoh/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>朝日信用金庫</strong><br><img src="design-md/asahi-shinkin/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>福山通運</strong><br><img src="design-md/fukutsu/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

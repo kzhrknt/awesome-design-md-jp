@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 福山通運（Fukuyama Transporting）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトは PT Sans を自社ホストから .ttf で配信している。ここでは Google Fonts の実物（woff2）で代替 -->
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       実サイトの CSS Custom Properties は 2 個だけ（どちらも Swiper）。
+       色も書体もサイズも変数に入っていない。以下は computed style の実測値。2026-12-14 */
+    --green:       #1e8c60;  /* ★面 10 / 文字 11 要素。主ボタン・英語ラベル */
+    --green-dark:  #007a53;  /* 面 1 要素。配送状況照会 の見出し帯 */
+    --grad:        linear-gradient(140deg, #2fb383 0%, #18a86b 100%);  /* 面 3（トップ）/ 8（下層） */
+    --grad-v:      linear-gradient(0deg,   #2fb383 0%, #18a86b 100%);  /* 面 3 要素 */
+    --teal:        #00adb5;  /* 下層 面 4 要素。法人向け */
+    --orange:      #ff8022;  /* 下層 面 3 要素。個人向け */
+    --alert:       #ff3e39;  /* 文字 2 要素。緊急情報 */
+    --text:        #333333;  /* 本文。トップ 24 / 下層 34 要素 */
+    --text-2:      #222222;  /* グローバルナビ。18 要素 */
+    --text-sub:    #666666;  /* ユーティリティ・補足。17 要素 */
+    --surface:     #f4f4f4;  /* 緊急情報帯・CSR セクション */
+    --surface-2:   #ebebeb;  /* 配送状況照会 のフォーム面 */
+    --white:       #ffffff;
+    --bg:          #ffffff;
+    --rule:        #dcdcdc;
+
+    /* 右端の固定ナビ（項目ごとにパステル） */
+    --n-shuka:  #ffcccc;
+    --n-seikyu: #f7e233;
+    --n-daibiki:#8bc5ff;
+    --n-charter:#7fffd4;
+
+    /* === Fonts ===
+       和文は OS 同梱の游ゴシック。Noto Sans JP / Zen Kaku Gothic New / Noto Serif JP /
+       Lexend Exa を @font-face で宣言しているが document.fonts は全部 unloaded・可視 0 要素。
+       ★実サイトのスタックは Medium が 5・6 番目にあり到達しない（Regular で出る）。 */
+    --font-body: 游ゴシック体, YuGothic, 游ゴシック, "Yu Gothic", "游ゴシック Medium", "Yu Gothic Medium", sans-serif;
+    --font-en:   "PT Sans", sans-serif;   /* 日付・英語ラベル。トップ 25 要素 */
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    --container: 1260px;
+    --container-wide: 1360px;
+    --ls: 0.06em;   /* ★各要素が自分のサイズで解決する。body からの px 継承ではない */
+
+    --shadow-1: rgba(57, 57, 57, 0.03) 0 9px 21px 0;
+    --shadow-2: rgba(57, 57, 57, 0.08) 0 9px 21px 0;
+    --shadow-3: rgba(57, 57, 57, 0.11) 0 9px 21px 0;
+    --shadow-4: rgba(0, 0, 0, 0.07) 0 13px 30px 0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { font-size: 62.5%; }   /* = 10px。1920〜320px の全幅で固定 */
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 1.6rem;              /* = 16px */
+    font-weight: 400;
+    line-height: 1.4;               /* ★22.4px / 16px。和文としてはかなり詰まっている */
+    letter-spacing: var(--ls);      /* ★0.06em。詰めた上から開け直す二段構えの片方 */
+    font-feature-settings: "palt";  /* ★トップ 793 要素 / 下層 556 要素。実測 −8.24% */
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (max-width: 767px) { body { font-size: 1.5rem; } }   /* = 15px。字間・行間は em / 比率なので自動で追従 */
+
+  /* HEADER */
+  .header { background: var(--bg); border-bottom: 1px solid var(--rule); }
+  .header-inner { display: flex; align-items: center; gap: 24px; max-width: var(--container-wide); margin: 0 auto; padding: 14px 20px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; line-height: 1.4; letter-spacing: var(--ls); color: var(--text-2); }
+  .logo-mark { width: 30px; height: 30px; border-radius: 50%; background: var(--grad); }
+  .header-util { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .header-util a { font-size: 14px; line-height: 1.4; color: var(--text-sub); text-decoration: none; }
+  .header-util a.btn-small { color: var(--white); }
+  .gnav { display: flex; gap: 28px; max-width: var(--container-wide); margin: 0 auto; padding: 0 20px 12px; }
+  .gnav a { font-size: 17px; line-height: 1; color: var(--text-2); text-decoration: none; letter-spacing: normal; }
+
+  /* ALERT BAR */
+  .alertbar { background: var(--surface); }
+  .alertbar-inner { display: flex; align-items: baseline; gap: 22px; max-width: var(--container); margin: 0 auto; padding: 14px 20px; }
+  .alertbar-title { color: var(--alert); font-size: 16px; font-weight: 700; white-space: nowrap; }
+  .alertbar-date { font-family: var(--font-en); font-size: 14px; color: var(--text-sub); letter-spacing: var(--ls); }
+  .alertbar a { font-size: 16px; color: var(--text); text-decoration: none; }
+
+  /* SECTIONS */
+  .section { padding: 56px 20px; max-width: var(--container); margin: 0 auto; }
+  .section-alt { background: var(--surface); }
+  .section-alt .section-inner { padding: 56px 20px; max-width: var(--container); margin: 0 auto; }
+  .eyebrow { font-family: var(--font-en); font-size: 12px; color: var(--green); line-height: 1.4; letter-spacing: var(--ls); text-transform: uppercase; }
+  .section-title { font-size: 22px; font-weight: 700; line-height: 1.4; margin: 8px 0 12px; }
+  .section-lead { font-size: 16px; line-height: 2; max-width: 860px; margin-bottom: 26px; }
+  .note { font-size: 14px; line-height: 2; color: var(--text-sub); margin-top: 20px; max-width: 900px; }
+  code { font-family: var(--font-mono); font-size: 12px; background: var(--surface-2); padding: 1px 5px; letter-spacing: normal; }
+
+  /* HERO */
+  .hero { position: relative; min-height: 320px; border-radius: 5px; overflow: hidden; display: flex; align-items: center; padding: 40px 44px;
+          background-color: #4e8fbf;
+          background-image: linear-gradient(90deg, rgba(0,0,0,.30) 0%, rgba(0,0,0,.10) 52%, rgba(0,0,0,0) 100%), linear-gradient(160deg, #7fb6dd 0%, #4a8dc0 48%, #2f6e9e 100%); }
+  .hero-title { color: var(--white); font-size: 3.66vw; font-weight: 700; line-height: 1.6; letter-spacing: var(--ls); }
+  @media (max-width: 1366px) { .hero-title { font-size: 50px; } }
+  .hero-caption { position: absolute; right: 18px; bottom: 14px; font-family: var(--font-mono); font-size: 11px; color: rgba(255,255,255,.95); letter-spacing: normal; }
+
+  /* VERTICAL HEADING */
+  .vsec { display: flex; gap: 36px; align-items: flex-start; }
+  .vttl { writing-mode: vertical-rl; font-size: 30px; font-weight: 700; line-height: 1.4; letter-spacing: var(--ls); color: var(--text-2); }
+  .vttl .nakaguro { letter-spacing: -0.3em; }   /* ★中黒だけ負の字間で詰める */
+  .vsec-body { flex: 1; }
+  .vdemo { display: flex; gap: 40px; margin-top: 10px; }
+  .vdemo-box { border: 1px solid var(--rule); border-radius: 5px; padding: 20px 24px; background: var(--white); }
+  .vdemo-box.is-site { border-color: var(--green); }
+  .vtag { font-family: var(--font-mono); font-size: 11px; color: var(--text-sub); margin-bottom: 12px; letter-spacing: normal; }
+  .vsample { writing-mode: vertical-rl; font-size: 30px; font-weight: 700; line-height: 1.4; letter-spacing: var(--ls); height: 430px; }
+  .vsample .tight { letter-spacing: -0.3em; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; background: var(--bg); }
+  .swatch-chip { height: 76px; }
+  .swatch-body { padding: 12px 13px 15px; }
+  .swatch-name { font-size: 14px; font-weight: 700; line-height: 1.4; }
+  .swatch-hex { font-family: var(--font-mono); font-size: 11px; color: var(--text-sub); margin-top: 3px; letter-spacing: normal; }
+  .swatch-use { font-size: 12px; line-height: 1.7; color: var(--text-sub); margin-top: 6px; }
+
+  /* TYPE */
+  .type-row { display: grid; grid-template-columns: 310px 1fr; gap: 24px; padding: 17px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-sub); line-height: 1.8; letter-spacing: normal; }
+  .type-meta b { display: block; font-family: var(--font-body); font-size: 13px; font-weight: 700; color: var(--text); letter-spacing: normal; }
+
+  /* WEIGHT */
+  .w-row { display: grid; grid-template-columns: 260px 1fr; gap: 20px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--rule); }
+  .w-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-sub); line-height: 1.7; letter-spacing: normal; }
+  .w-sample { font-size: 26px; line-height: 1.4; }
+
+  /* COMPARE */
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 12px; }
+  .cmp-box { border: 1px solid var(--rule); border-radius: 5px; padding: 22px 24px; background: var(--white); }
+  .cmp-box.is-site { border-color: var(--green); }
+  .cmp-text { font-size: 26px; font-weight: 400; line-height: 1.4; }
+  .cmp-plain { font-feature-settings: normal; letter-spacing: normal; }
+  .cmp-palt  { font-feature-settings: "palt"; letter-spacing: normal; }
+  .cmp-site  { font-feature-settings: "palt"; letter-spacing: var(--ls); }
+  .cmp-num { font-family: var(--font-mono); font-size: 11px; color: var(--text-sub); margin-top: 12px; letter-spacing: normal; }
+
+  /* TABLE */
+  .ftable { width: 100%; border-collapse: collapse; margin-top: 14px; }
+  .ftable th, .ftable td { font-size: 14px; line-height: 1.8; text-align: left; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--rule); }
+  .ftable th { font-weight: 700; color: var(--text-2); }
+  .ftable td.num { font-family: var(--font-mono); font-size: 12px; color: var(--text-sub); letter-spacing: normal; }
+  .ftable tr.cliff td, .ftable tr.cliff th { background: #e4f4ec; color: var(--green-dark); font-weight: 700; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  .btn { font-family: var(--font-body); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; letter-spacing: var(--ls); }
+  .btn-pill    { background: var(--grad); color: var(--white); border: 0; border-radius: 30px; padding: 14px 30px; font-size: 16px; font-weight: 700; line-height: 1.4; }
+  .btn-green   { background: var(--green); color: var(--white); border: 0; border-radius: 30px; padding: 14px 30px; font-size: 16px; font-weight: 700; line-height: 1.4; }
+  .btn-teal    { background: var(--teal); color: var(--white); border: 2px solid transparent; border-radius: 30px; padding: 12px 28px; font-size: 16px; font-weight: 700; }
+  .btn-orange  { background: var(--orange); color: var(--white); border: 2px solid transparent; border-radius: 30px; padding: 12px 28px; font-size: 16px; font-weight: 700; }
+  .btn-outline { background: var(--white); color: var(--text); border: 2px solid var(--green); border-radius: 5px; padding: 12px 24px; font-size: 16px; font-weight: 700; }
+  .btn-small   { background: var(--green); color: var(--white); border: 0; border-radius: 45px; padding: 10px 18px; font-size: 12px; font-weight: 700; line-height: 1.3; }
+  .btn.is-focus { outline: 2px solid var(--green-dark); outline-offset: 3px; }
+
+  /* SIDE NAV */
+  .sidenav { display: flex; flex-direction: column; gap: 6px; max-width: 260px; }
+  .sidenav a { display: block; color: var(--text); text-decoration: none; font-size: 16px; line-height: 1.2; padding: 14px 18px; border-radius: 10px 0 0; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
+  .card { background: var(--white); border-radius: 5px; box-shadow: var(--shadow-3); overflow: hidden; text-decoration: none; color: var(--text); display: block; }
+  .card-thumb { height: 128px; background: var(--grad); }
+  .card-en { font-family: var(--font-en); font-size: 12px; color: var(--green); letter-spacing: var(--ls); }
+  .card-body { padding: 20px 22px 24px; }
+  .card-title { font-size: 20px; font-weight: 700; line-height: 1.4; margin-top: 6px; }
+  .card-text { font-size: 15px; line-height: 1.4; margin-top: 10px; }
+
+  /* NEWS */
+  .news { border-top: 1px solid var(--rule); }
+  .news-item { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .news-date { font-family: var(--font-en); font-size: 14px; line-height: 1.6; color: var(--text-sub); letter-spacing: var(--ls); }
+  .news-item a { font-size: 16px; line-height: 1.6; color: var(--text); text-decoration: none; }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .field label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .field input, .field select { width: 100%; background: var(--white); color: var(--text); border: 1px solid #b4b4b4; border-radius: 5px; padding: 0 14px; height: 48px; font-size: 16px; font-family: var(--font-body); letter-spacing: var(--ls); }
+  .field.is-focus input { outline: 2px solid var(--green); outline-offset: 1px; }
+  .field-msg { font-size: 12px; line-height: 1.6; color: var(--text-sub); margin-top: 7px; }
+
+  /* ELEVATION */
+  .elev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 26px; }
+  .elev { background: var(--white); border: 1px solid var(--rule); border-radius: 5px; padding: 26px; text-align: center; }
+  .elev.e1 { box-shadow: var(--shadow-1); border-color: transparent; }
+  .elev.e2 { box-shadow: var(--shadow-2); border-color: transparent; }
+  .elev.e3 { box-shadow: var(--shadow-3); border-color: transparent; }
+  .elev.e4 { box-shadow: var(--shadow-4); border-color: transparent; }
+  .elev-name { font-size: 16px; font-weight: 700; }
+  .elev-val { font-family: var(--font-mono); font-size: 11px; color: var(--text-sub); margin-top: 8px; letter-spacing: normal; }
+  .radius-row { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 24px; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 112px; height: 68px; background: var(--green); }
+  .radius-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-sub); margin-top: 7px; letter-spacing: normal; }
+
+  /* FOOTER */
+  .footer { background: var(--green-dark); color: var(--white); padding: 44px 20px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-head { font-size: 22px; font-weight: 700; }
+  .footer-cols { display: flex; gap: 50px; margin-top: 20px; flex-wrap: wrap; }
+  .footer-col-title { font-size: 15px; font-weight: 700; }
+  .footer-col a { display: block; font-size: 14px; line-height: 2; color: var(--white); text-decoration: none; opacity: .86; }
+  .footer-copy { font-size: 11px; margin-top: 28px; opacity: .74; }
+
+  @media (max-width: 860px) {
+    .cmp { grid-template-columns: 1fr; }
+    .type-row, .w-row { grid-template-columns: 1fr; gap: 8px; }
+    .vsec, .vdemo { flex-direction: column; }
+    .gnav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo"><span class="logo-mark"></span>福山通運</div>
+    <div class="header-util">
+      <a href="#">配達状況照会</a>
+      <a href="#">お知らせ</a>
+      <a href="#">お問い合わせ</a>
+      <a class="btn btn-small" href="#">ログイン会員登録</a>
+    </div>
+  </div>
+  <nav class="gnav">
+    <a href="#">サービス・ソリューション</a>
+    <a href="#">拠点一覧</a>
+    <a href="#">会社情報</a>
+    <a href="#">CSR</a>
+    <a href="#">株主・投資家の皆さま</a>
+    <a href="#">採用情報</a>
+  </nav>
+</header>
+
+<div class="alertbar">
+  <div class="alertbar-inner">
+    <div class="alertbar-title">緊急情報</div>
+    <div class="alertbar-date">2026.12.11</div>
+    <a href="#">【重要】サービス再開後の接続状況について</a>
+  </div>
+</div>
+
+<section class="section" id="hero">
+  <div class="eyebrow">Hero</div>
+  <h2 class="section-title">ヒーローの大見出しだけが <code>3.66vw</code> の流体</h2>
+  <p class="section-lead">ルート（<code>html { font-size: 62.5% }</code> = 10px）も <code>body</code> も幅でほとんど動かないのに、ヒーローのコピーだけが <strong>1367px 以上で <code>3.66vw</code>、1366px 以下は 50px 固定</strong>。<code>h1</code> でも <code>h2</code> でもない <code>p.is-pc</code> なので、タグを振る測り方では出てきません。</p>
+  <div class="hero">
+    <div class="hero-title">安心をつなぎ、<br>豊かな生活を創造する</div>
+    <div class="hero-caption">1440px で 52.7086px ／ letter-spacing 3.16252px（0.06em）／ line-height 1.6</div>
+  </div>
+</section>
+
+<section class="section-alt" id="colors">
+  <div class="section-inner">
+    <div class="eyebrow">Color</div>
+    <h2 class="section-title">トラックの緑ひとつ。面はグラデーションで塗る</h2>
+    <p class="section-lead">CSS Custom Properties は <strong>2 個だけ</strong>（どちらも Swiper）。色も書体もサイズも変数に入っていません。以下は computed style の実測値です。</p>
+    <div class="color-grid">
+      <div class="swatch"><div class="swatch-chip" style="background:#1e8c60"></div><div class="swatch-body"><div class="swatch-name">Green</div><div class="swatch-hex">#1e8c60</div><div class="swatch-use">面 10 / 文字 11 要素。主ボタン・英語ラベル</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:linear-gradient(140deg,#2fb383 0%,#18a86b 100%)"></div><div class="swatch-body"><div class="swatch-name">Green Gradient</div><div class="swatch-hex">140deg #2fb383 → #18a86b</div><div class="swatch-use">面 3（トップ）/ 8（下層）要素。カード・ボタンの主面</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#007a53"></div><div class="swatch-body"><div class="swatch-name">Green Dark</div><div class="swatch-hex">#007a53</div><div class="swatch-use">面 1 要素。配送状況照会 の見出し帯</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#00adb5"></div><div class="swatch-body"><div class="swatch-name">Teal（法人向け）</div><div class="swatch-hex">#00adb5</div><div class="swatch-use">下層 面 4 要素</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#ff8022"></div><div class="swatch-body"><div class="swatch-name">Orange（個人向け）</div><div class="swatch-hex">#ff8022</div><div class="swatch-use">下層 面 3 要素</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#333333"></div><div class="swatch-body"><div class="swatch-name">Text Primary</div><div class="swatch-hex">#333333</div><div class="swatch-use">本文。トップ 24 / 下層 34 要素</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#f4f4f4"></div><div class="swatch-body"><div class="swatch-name">Surface Gray</div><div class="swatch-hex">#f4f4f4</div><div class="swatch-use">緊急情報帯・CSR セクション</div></div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#ff3e39"></div><div class="swatch-body"><div class="swatch-name">Alert</div><div class="swatch-hex">#ff3e39</div><div class="swatch-use">文字 2 要素。緊急情報</div></div></div>
+    </div>
+
+    <p class="note"><strong>画面右端の固定ナビは、項目ごとにパステルの面を割り当て、左上だけ <code>border-radius: 10px 0 0</code> で丸めます。</strong></p>
+    <nav class="sidenav">
+      <a href="#" style="background:var(--n-shuka)">集荷のご依頼</a>
+      <a href="#" style="background:var(--n-seikyu)">電子請求書配信サービス</a>
+      <a href="#" style="background:var(--n-daibiki)">代引精算明細照会サービス</a>
+      <a href="#" style="background:var(--n-charter)">チャーターシステム</a>
+    </nav>
+  </div>
+</section>
+
+<section class="section" id="type">
+  <div class="eyebrow">Typography</div>
+  <h2 class="section-title">和文は OS の游ゴシック。Web フォントは欧文だけ</h2>
+  <p class="section-lead"><code>@font-face</code> で <code>Noto Sans JP</code> / <code>Zen Kaku Gothic New</code> / <code>Noto Serif JP</code> / <code>Lexend Exa</code> を宣言していますが、<strong><code>document.fonts</code> は全部 <code>unloaded</code>、可視要素のスタックにも 0 件</strong>。実際に落ちてくるのは自社ホストの PT Sans（<code>.ttf</code>）とアイコンフォントだけです。</p>
+
+  <div class="type-row"><div class="type-meta"><b>Hero</b>3.66vw（1440px で 52.7086px）/ 700 / lh 1.60 / ls 0.06em<br>1366px 以下は 50px 固定</div><div style="font-size:40px;font-weight:700;line-height:1.6;">安心をつなぎ、豊かな生活を創造する</div></div>
+  <div class="type-row"><div class="type-meta"><b>Section Heading（下層）</b>36px / 700 / lh 1.40 / ls 2.16px<br>下層 4 要素</div><div style="font-size:36px;font-weight:700;line-height:1.4;">サービス・ソリューション</div></div>
+  <div class="type-row"><div class="type-meta"><b>Sub Heading</b>22px / 700 / lh 1.40 / ls 1.32px<br>9 要素</div><div style="font-size:22px;font-weight:700;line-height:1.4;">目的から探す</div></div>
+  <div class="type-row"><div class="type-meta"><b>Body</b>16px / 400 / lh 1.40 / ls 0.96px<br>41 要素（トップ最多）</div><div style="font-size:16px;line-height:1.4;">福山通運は、経営理念の実現と持続可能な社会の実現に取り組んでいます。</div></div>
+  <div class="type-row"><div class="type-meta"><b>List</b>15px / 400 / lh 1.40 / ls 0.9px<br>26 要素</div><div style="font-size:15px;line-height:1.4;">チャーター便（貸切便）／ジェットオーバーナイトサービス</div></div>
+  <div class="type-row"><div class="type-meta"><b>Nav</b>17px / 400 / lh 1.00 / ls 1.02px<br>9 要素</div><div style="font-size:17px;line-height:1;">拠点一覧</div></div>
+  <div class="type-row"><div class="type-meta"><b>Label（PT Sans）</b>12px / 400 / lh 1.40 / ls 0.72px</div><div style="font-family:var(--font-en);font-size:12px;line-height:1.4;">Transportation&nbsp;&nbsp;Moving&nbsp;&nbsp;Logistics</div></div>
+
+  <h3 class="section-title" style="margin-top:40px;font-size:20px;">ウェイトは 2 面。Medium には到達しない</h3>
+  <p class="section-lead">スタックは <code>游ゴシック体, YuGothic, 游ゴシック, "Yu Gothic", "游ゴシック Medium", "Yu Gothic Medium", sans-serif</code>。<strong>Medium が 5・6 番目にあるので、macOS は 1 番目、Windows は 2 番目の Regular に当たって一生到達しません。</strong>実測も 100〜500 → 456.25px ／ 600〜900 → 480.84px の 2 面だけです。</p>
+  <div class="w-row"><div class="w-meta">100 / 200 / 300 / <b style="display:inline;font-family:inherit">400</b> / 500<br>実測 456.25px ＝ <b style="display:inline;font-family:inherit">Regular</b>（78 要素）</div><div class="w-sample" style="font-weight:400">安心をつなぎ Handgloves 2026</div></div>
+  <div class="w-row"><div class="w-meta">600 / <b style="display:inline;font-family:inherit">700</b> / 800 / 900<br>実測 480.84px ＝ <b style="display:inline;font-family:inherit">Bold</b>（63 要素）</div><div class="w-sample" style="font-weight:700">安心をつなぎ Handgloves 2026</div></div>
+  <p class="note">実サイトも <strong>400 と 700 の 2 段しか使いません</strong>。Medium を当てたいなら、スタックの先頭に <code>"游ゴシック Medium", "Yu Gothic Medium"</code> を移します。</p>
+</section>
+
+<section class="section-alt" id="palt">
+  <div class="section-inner">
+    <div class="eyebrow">Spacing</div>
+    <h2 class="section-title"><code>palt</code> で詰めて、<code>0.06em</code> で開け直す</h2>
+    <p class="section-lead"><code>font-feature-settings: "palt"</code> がトップ 793 要素 / 下層 556 要素に効き、その上から <code>letter-spacing: 0.06em</code> が乗ります。<strong>片方だけ再現すると別物になります。</strong></p>
+    <div class="cmp">
+      <div class="cmp-box">
+        <div class="cmp-num" style="margin:0 0 10px">どちらも書かない</div>
+        <div class="cmp-text cmp-plain">医療の未来を、オンリーワンの技術で。「品質」Quality 2026</div>
+        <div class="cmp-num">実測 1089.69px</div>
+      </div>
+      <div class="cmp-box">
+        <div class="cmp-num" style="margin:0 0 10px">palt だけ（＝詰めっぱなし）</div>
+        <div class="cmp-text cmp-palt">医療の未来を、オンリーワンの技術で。「品質」Quality 2026</div>
+        <div class="cmp-num">実測 999.92px ／ <strong>−8.24%</strong></div>
+      </div>
+    </div>
+    <div class="cmp" style="grid-template-columns:1fr">
+      <div class="cmp-box is-site">
+        <div class="cmp-num" style="margin:0 0 10px">実サイト ＝ palt ＋ letter-spacing: 0.06em</div>
+        <div class="cmp-text cmp-site">医療の未来を、オンリーワンの技術で。「品質」Quality 2026</div>
+        <div class="cmp-num">詰めた分を字間で開け直して、横方向の密度を整えている</div>
+      </div>
+    </div>
+    <p class="note">参考値: <code>"halt"</code> 1029.69px（−5.5%）／ <code>"pkna"</code> 1059.92px（−2.7%）。<br>
+    <strong>字間は <code>0.06em</code> を各要素が持ち直します</strong>（<code>body</code> からの px 継承ではありません）。16px → 0.96px（87 要素）／ 22px → 1.32px ／ 14px → 0.84px ／ 12px → 0.72px ／ 30px → 1.8px。px で書き写すとサイズを変えたときに追従しなくなります。</p>
+  </div>
+</section>
+
+<section class="section" id="vertical">
+  <div class="eyebrow">Vertical</div>
+  <h2 class="section-title">セクション見出しは縦に立て、中黒だけ詰める</h2>
+  <p class="section-lead">トップのセクション見出しは <code>h1.p-top_ttl</code> の実テキスト（5 要素）。縦に立てて本文を横に流します。<strong>中黒（<code>・</code>）だけ <code>letter-spacing: -0.3em</code> の <code>&lt;span&gt;</code> で詰めている</strong>のが要点で、縦組みでは中黒の前後が大きく空くためです。下層（<code>/corp/service/</code>）に縦組みは 0 要素で、トップ専用です。</p>
+  <div class="vsec">
+    <h3 class="vttl">サービス<span class="nakaguro">・</span>ソリューション</h3>
+    <div class="vsec-body">
+      <p style="font-size:16px;line-height:2;">輸送・引越・預ける・その他の 4 つの軸で、法人・個人それぞれのサービスを用意しています。チャーター便、ジェットオーバーナイトサービス、福山グリーン便、スペースチャーター便、フクツー航空便、フクツー宅配便。</p>
+      <div class="btn-grid" style="margin-top:20px;">
+        <a class="btn btn-teal" href="#">法人向けサービス</a>
+        <a class="btn btn-orange" href="#">個人向けサービス</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="vdemo">
+    <div class="vdemo-box is-site">
+      <div class="vtag">実サイト — 中黒に letter-spacing: -0.3em</div>
+      <div class="vsample">サービス<span class="tight">・</span>ソリューション</div>
+    </div>
+    <div class="vdemo-box">
+      <div class="vtag">詰めない場合 — 中黒の前後が空く</div>
+      <div class="vsample">サービス・ソリューション</div>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt" id="responsive">
+  <div class="section-inner">
+    <div class="eyebrow">Responsive</div>
+    <h2 class="section-title">崖は 768 → 767px の 1 箇所だけ</h2>
+    <table class="ftable">
+      <thead><tr><th>幅</th><th>html</th><th>body</th><th>ヒーロー</th></tr></thead>
+      <tbody>
+        <tr><td>1920px</td><td class="num">10px</td><td class="num">16px</td><td class="num">70.2782px（3.66vw）</td></tr>
+        <tr><td>1440px</td><td class="num">10px</td><td class="num">16px</td><td class="num">52.7086px</td></tr>
+        <tr><td>1366 – 769px</td><td class="num">10px</td><td class="num">16px</td><td class="num">50px（固定）</td></tr>
+        <tr class="cliff"><th>768px</th><td class="num">10px</td><td class="num">16px</td><td class="num">50px</td></tr>
+        <tr class="cliff"><th>767px</th><td class="num">10px</td><td class="num">15px（0.94 倍）</td><td class="num">50px</td></tr>
+        <tr><td>600 – 320px</td><td class="num">10px</td><td class="num">15px</td><td class="num">50px</td></tr>
+      </tbody>
+    </table>
+    <p class="note">字間（<code>0.06em</code>）も行間（<code>1.4</code>）も相対値なので、<code>body</code> が 15px に落ちると自動で 0.9px / 21px に追従します。ブレークポイントは Bootstrap の <code>-0.02px</code> 方式（<code>767.98px</code> / <code>363.98px</code>）と独自の幅（<code>1050px</code> / <code>1259px</code> / <code>1330px</code> / <code>1600–1920px</code>）が混在します。</p>
+  </div>
+</section>
+
+<section class="section" id="components">
+  <div class="eyebrow">Components</div>
+  <h2 class="section-title">ボタンはピル型、カードは小さい角丸</h2>
+  <div class="btn-grid">
+    <a class="btn btn-pill" href="#">お届け状況の確認</a>
+    <a class="btn btn-green" href="#">お近くの営業所検索</a>
+    <a class="btn btn-outline" href="#">お問い合わせ番号で照会</a>
+    <a class="btn btn-small" href="#">ログイン会員登録</a>
+    <a class="btn btn-outline is-focus" href="#">フォーカス時</a>
+  </div>
+
+  <div class="card-grid" style="margin-top:34px;">
+    <a class="card" href="#"><div class="card-thumb"></div><div class="card-body"><div class="card-en">Transportation</div><div class="card-title">輸送</div><p class="card-text">チャーター便・ジェットオーバーナイトサービス・福山グリーン便</p></div></a>
+    <a class="card" href="#"><div class="card-thumb"></div><div class="card-body"><div class="card-en">Moving</div><div class="card-title">引越</div><p class="card-text">フクツー引越便・青春引越便</p></div></a>
+    <a class="card" href="#"><div class="card-thumb"></div><div class="card-body"><div class="card-en">Logistics</div><div class="card-title">預ける</div><p class="card-text">流通センター・空き倉庫情報</p></div></a>
+  </div>
+
+  <h3 class="section-title" style="margin-top:38px;font-size:20px;">お知らせ（日付は PT Sans）</h3>
+  <div class="news">
+    <div class="news-item"><div class="news-date">2026.12.11</div><div><a href="#">【重要】iSTAR-2（iS-2）のサービス再開後の接続状況について</a></div></div>
+    <div class="news-item"><div class="news-date">2026.11.30</div><div><a href="#">【重要】システムメンテナンスに伴うWebサイト一部機能の停止のお知らせ</a></div></div>
+    <div class="news-item"><div class="news-date">2026.11.20</div><div><a href="#">空き倉庫情報を更新しました</a></div></div>
+  </div>
+</section>
+
+<section class="section-alt" id="form">
+  <div class="section-inner">
+    <div class="eyebrow">Form</div>
+    <h2 class="section-title">入力欄</h2>
+    <div class="form-grid">
+      <div class="field"><label for="f-no">お問い合わせ番号</label><input id="f-no" type="text" placeholder="1234-5678-9012"></div>
+      <div class="field is-focus"><label for="f-code">お客様コード</label><input id="f-code" type="text" placeholder="S0002"><div class="field-msg">フォーカス時は <code>outline: 2px solid #1e8c60</code></div></div>
+      <div class="field"><label for="f-kind">照会方法</label><select id="f-kind"><option>複数のお問い合わせ番号で照会</option><option>出荷番号とお客様コードで照会</option><option>お届け先からの照会</option></select></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="elevation">
+  <div class="eyebrow">Elevation &amp; Radius</div>
+  <h2 class="section-title">影の色は黒ではなく <code>rgba(57,57,57,α)</code></h2>
+  <p class="section-lead">offset / blur は <code>0 9px 21px</code> で固定し、α を <code>0.03 / 0.08 / 0.11</code> と変えて階層を作ります。<strong>下層ページには影が 1 つもありません</strong>。奥行きはトップだけの表現です。</p>
+  <div class="elev-grid">
+    <div class="elev e1"><div class="elev-name">Level 1</div><div class="elev-val">rgba(57,57,57,0.03) 0 9px 21px 0<br>3 要素</div></div>
+    <div class="elev e2"><div class="elev-name">Level 2</div><div class="elev-val">rgba(57,57,57,0.08) 0 9px 21px 0<br>4 要素</div></div>
+    <div class="elev e3"><div class="elev-name">Level 3</div><div class="elev-val">rgba(57,57,57,0.11) 0 9px 21px 0<br>4 要素</div></div>
+    <div class="elev e4"><div class="elev-name">Level 4</div><div class="elev-val">rgba(0,0,0,0.07) 0 13px 30px 0<br>9 要素</div></div>
+  </div>
+  <div class="radius-row">
+    <div class="radius-item"><div class="radius-box" style="border-radius:5px"></div><div class="radius-label">5px（カード 11 要素）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:30px"></div><div class="radius-label">30px（ボタン 9 要素）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:50%"></div><div class="radius-label">50%（円アイコン 20 要素）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:10px 0 0"></div><div class="radius-label">10px 0 0（右端ナビ）</div></div>
+  </div>
+  <p class="note">角丸は 8 種類ありますが、ほとんどが「高さの半分」＝ピル型を狙った値です（<code>25px</code> / <code>23px</code> / <code>65px</code> / <code>45px</code> / <code>50px</code>）。新規実装では<strong>ピル型は <code>9999px</code>、カードは <code>5px</code></strong> に寄せて構いません。</p>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">福山通運</div>
+    <div class="footer-cols">
+      <div class="footer-col"><div class="footer-col-title">サービス</div><a href="#">輸送</a><a href="#">引越</a><a href="#">預ける</a><a href="#">その他</a></div>
+      <div class="footer-col"><div class="footer-col-title">拠点</div><a href="#">営業所検索</a><a href="#">引越センター</a><a href="#">流通センター</a></div>
+      <div class="footer-col"><div class="footer-col-title">会社情報</div><a href="#">ごあいさつ</a><a href="#">会社概要</a><a href="#">沿革</a></div>
+    </div>
+    <div class="footer-copy">このページは design-md の preview です。実在の企業サイトの計測値をもとにした再現で、公式のものではありません。</div>
+  </div>
+</footer>
+
+</body>
+</html>
