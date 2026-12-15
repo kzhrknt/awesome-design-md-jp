@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (715 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (718 sites)</a>
 </p>
 
 <table>
@@ -1121,6 +1121,11 @@
 </tr>
 <tr>
 <td align="center"><strong>福山通運</strong><br><img src="design-md/fukutsu/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>東本願寺</strong><br><img src="design-md/higashihonganji/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>順天堂大学</strong><br><img src="design-md/juntendo/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>J-POWER</strong><br><img src="design-md/jpower/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1897,11 +1902,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [栄光ゼミナール (Eikoh Seminar)](https://www.eikoh.co.jp/) | Education / Cram School | [DESIGN.md](design-md/eikoh/DESIGN.md) | [preview.html](design-md/eikoh/preview.html) |
 | [朝日信用金庫 (Asahi Shinkin Bank)](https://www.asahi-shinkin.co.jp/) | Finance / Shinkin Bank | [DESIGN.md](design-md/asahi-shinkin/DESIGN.md) | [preview.html](design-md/asahi-shinkin/preview.html) |
 | [福山通運 (Fukuyama Transporting)](https://corp.fukutsu.co.jp/) | Logistics / Corporate | [DESIGN.md](design-md/fukutsu/DESIGN.md) | [preview.html](design-md/fukutsu/preview.html) |
+| [東本願寺 (Higashi Honganji)](https://www.higashihonganji.or.jp/) | Temple / Buddhism | [DESIGN.md](design-md/higashihonganji/DESIGN.md) | [preview.html](design-md/higashihonganji/preview.html) |
+| [順天堂大学 (Juntendo University)](https://www.juntendo.ac.jp/) | Education / University | [DESIGN.md](design-md/juntendo/DESIGN.md) | [preview.html](design-md/juntendo/preview.html) |
+| [J-POWER (電源開発)](https://www.jpower.co.jp/) | Energy / Corporate | [DESIGN.md](design-md/jpower/DESIGN.md) | [preview.html](design-md/jpower/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (715 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (718 sites)</a>
 </p>
 
 <table>
@@ -2988,6 +2996,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>福山通運</strong><br><img src="design-md/fukutsu/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>東本願寺</strong><br><img src="design-md/higashihonganji/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>順天堂大学</strong><br><img src="design-md/juntendo/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>J-POWER</strong><br><img src="design-md/jpower/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: J-POWER（電源開発）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトと同じ URL。可変フォント1本だけで和文も欧文も組む。 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       CSS Custom Properties は実サイトに 0 個（:root / html / body とも。
+       CORS で読めないシートは Google Fonts の1枚だけ）。以下は computed style の実測値。2026-12-15 */
+    --red:      #e60020;   /* ★J-POWER レッド。面 13 要素 / 文字 5 要素（下層 面 9 / 文字 11） */
+    --charcoal: #333333;   /* ★本文かつ塗り面。文字 200 要素 / 面 15 要素 */
+    --white:    #ffffff;   /* 可視 43 要素 */
+    --border:   #cccccc;   /* ★ボタンの枠。必ず 2px solid */
+    --muted:    #777777;   /* 補助テキスト・写真の上のピルの地 */
+    --muted-2:  #888888;   /* カルーセルのページャ */
+    --surface:  #efefef;
+    --surface-2:#f5f5f5;
+    --bg:       #ffffff;
+
+    /* === Fonts ===
+       "Noto Sans JP" の可変フォント1本だけ。欧文も同じ書体で組む。
+       受け皿は sans-serif の1語（ヒラギノも游ゴシックもメイリオも書かない）。 */
+    --font: "Noto Sans JP", sans-serif;
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Line height ===
+       ★実サイトは body { line-height: 18px } という絶対値（比率 1.0）を全子孫へ降ろす。
+       各コンポーネントが 1.5 を宣言し直しているので大半は実害が出ていないが、
+       宣言し忘れた 26 要素は行間比 1.00 で組まれる。ここでは無単位で書く。 */
+    --lh:       1.5;    /* 実測 162 要素で最多 */
+    --lh-loose: 1.75;   /* 28 要素 */
+    --lh-card:  1.4;    /* 19 要素 */
+    --lh-tight: 1.2;
+
+    /* === Letter spacing ===
+       body に 0.025em を1回。実測 0.45px が 255/255 要素（下層 189/190）。
+       18px では 0.025em、14px では 0.032em、40px では 0.0113em になる。 */
+    --ls: 0.025em;
+
+    --r-pill:  40px;   /* ピルボタン（14 要素） */
+    --r-round: 50%;    /* 丸アイコン（7 要素） */
+    --r-chip:  4px;    /* バッジ・カード（5 要素） */
+
+    /* 影はサイト唯一の1種。blur と spread が同値なのでほとんど見えない */
+    --shadow: rgba(0, 0, 0, 0.2) 0px 7px 15px -15px;
+
+    --container-top:   900px;    /* トップ */
+    --container-lower: 1280px;   /* 下層 */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { font-size: 10px; }   /* 1920〜320px の 29 幅すべてで固定 */
+
+  body {
+    background: var(--bg);
+    color: var(--charcoal);
+    font-family: var(--font);
+    font-size: 18px;
+    /* ★既定のウェイトは 400 ではなく 500。実測 190 要素で最多 */
+    font-weight: 500;
+    line-height: var(--lh);
+    letter-spacing: var(--ls);
+    /* 詰めてから、上の letter-spacing でわずかに空け直す二段構え。
+       片方だけ再現すると別物になる。 */
+    font-feature-settings: "palt";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .header { border-bottom: 1px solid var(--surface); }
+  .header-util { display: flex; align-items: center; gap: 18px; max-width: var(--container-lower); margin: 0 auto; padding: 10px 24px; }
+  .header-util a { font-size: 12px; font-weight: 400; line-height: var(--lh-card); letter-spacing: var(--ls); color: var(--charcoal); text-decoration: none; }
+  .header-util .spacer { margin-left: auto; }
+  .header-main { display: flex; align-items: center; gap: 36px; max-width: var(--container-lower); margin: 0 auto; padding: 16px 24px; }
+  .logo { display: flex; align-items: baseline; gap: 6px; }
+  .logo .j { color: var(--red); font-size: 30px; font-weight: 700; line-height: var(--lh-tight); letter-spacing: 0; }
+  .logo .p { font-size: 30px; font-weight: 700; line-height: var(--lh-tight); letter-spacing: 0.02em; }
+  .gnav { display: flex; gap: 30px; margin-left: auto; }
+  .gnav a { font-size: 18px; font-weight: 700; line-height: var(--lh); letter-spacing: var(--ls); color: var(--charcoal); text-decoration: none; padding-bottom: 5px; }
+  .gnav a.is-current { border-bottom: 3px solid var(--red); }
+  .gnav a.is-focus { outline: 2px solid var(--red); outline-offset: 3px; }
+
+  /* HERO */
+  .hero { background-color: #6b7a86; background-image: linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.38)), linear-gradient(140deg, #8fa2ae, #44535e); padding: 92px 24px 100px; }
+  .hero .inner { max-width: var(--container-lower); margin: 0 auto; }
+  .hero h1 { color: var(--white); font-size: 34px; font-weight: 700; line-height: var(--lh); letter-spacing: var(--ls); max-width: 560px; }
+  .hero p { color: var(--white); font-size: 16px; font-weight: 500; line-height: var(--lh-loose); letter-spacing: var(--ls); margin-top: 12px; max-width: 560px; }
+  .hero .btn-pill-photo { margin-top: 24px; }
+
+  /* SECTIONS */
+  .section { max-width: var(--container-top); margin: 0 auto; padding: 60px 24px; }
+  .section-wide { max-width: var(--container-lower); margin: 0 auto; padding: 60px 24px; }
+  .section-gray { background: var(--surface-2); }
+  .section-gray .inner { max-width: var(--container-lower); margin: 0 auto; padding: 60px 24px; }
+  .h2 { font-size: 28px; font-weight: 500; line-height: var(--lh); letter-spacing: var(--ls); padding-bottom: 10px; border-bottom: 3px solid var(--red); display: inline-block; }
+  .h3 { font-size: 24px; font-weight: 700; line-height: var(--lh); letter-spacing: var(--ls); margin-top: 34px; }
+  .lead { font-size: 18px; font-weight: 500; line-height: var(--lh); letter-spacing: var(--ls); max-width: 820px; margin-top: 18px; }
+  .note { font-size: 14px; font-weight: 500; line-height: var(--lh-loose); letter-spacing: var(--ls); color: var(--muted); margin-top: 14px; max-width: 820px; }
+  code { font-family: var(--font-mono); font-size: 12px; background: var(--surface); color: var(--charcoal); padding: 1px 5px; letter-spacing: normal; }
+  .section-gray code { background: var(--white); }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(206px, 1fr)); gap: 14px; margin-top: 24px; }
+  .swatch { border: 1px solid var(--border); background: var(--bg); border-radius: var(--r-chip); overflow: hidden; }
+  .swatch-chip { height: 76px; }
+  .swatch-body { padding: 13px; }
+  .swatch-name { font-size: 14px; font-weight: 700; line-height: var(--lh); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 3px; letter-spacing: normal; }
+  .swatch-use { font-size: 12px; font-weight: 400; line-height: var(--lh-card); letter-spacing: var(--ls); color: var(--muted); margin-top: 6px; }
+
+  /* TYPE */
+  .type-row { display: grid; grid-template-columns: 244px 1fr; gap: 26px; padding: 18px 0; border-bottom: 1px solid var(--surface); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.8; letter-spacing: normal; }
+  .type-meta b { display: block; font-family: var(--font); font-size: 13px; font-weight: 700; color: var(--charcoal); letter-spacing: var(--ls); }
+
+  /* COMPARE */
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  .cmp-box { border: 1px solid var(--border); border-radius: var(--r-chip); background: var(--bg); padding: 16px 18px 20px; }
+  .cmp-box.is-site { border-color: var(--red); }
+  .cmp-label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: normal; line-height: 1.7; margin-bottom: 10px; }
+  .cmp-label b { font-family: var(--font); font-size: 12px; color: var(--charcoal); letter-spacing: var(--ls); }
+  .smp { font-size: 22px; line-height: 1.6; letter-spacing: normal; font-feature-settings: normal; }
+  .smp.palt { font-feature-settings: "palt"; }
+  .smp.both { font-feature-settings: "palt"; letter-spacing: 0.025em; }
+
+  /* LINE HEIGHT DEMO */
+  .lh-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  .lh-box { border: 1px solid var(--border); border-radius: var(--r-chip); padding: 16px 18px 20px; }
+  .lh-box .t28 { font-size: 28px; font-weight: 500; letter-spacing: var(--ls); }
+  .lh-box.bad .t28 { line-height: 18px; }   /* body の絶対値がそのまま降りた状態 */
+  .lh-box.good .t28 { line-height: 1.5; }
+
+  /* WEIGHT */
+  .w-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; margin-top: 16px; }
+  .w-cell { border: 1px solid var(--border); border-radius: var(--r-chip); padding: 12px; }
+  .w-cell .n { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: normal; }
+  .w-cell .s { font-size: 20px; line-height: var(--lh); margin-top: 5px; }
+  .w-cell.is-used { border-color: var(--red); }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 20px; }
+  .btn { font-family: var(--font); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .btn-pill { background: transparent; color: var(--charcoal); border: 2px solid var(--border); border-radius: var(--r-pill); padding: 14px 45px; font-size: 14px; font-weight: 500; letter-spacing: var(--ls); line-height: var(--lh); }
+  .btn-pill-photo { background: rgba(119,119,119,.5); color: var(--white); border: 2px solid var(--border); border-radius: var(--r-pill); padding: 10px 45px; font-size: 14px; font-weight: 500; letter-spacing: var(--ls); line-height: var(--lh); }
+  .btn-red { background: var(--red); color: var(--white); border: 0; border-radius: 0; padding: 12px 15px 12px 15px; font-size: 14px; font-weight: 500; letter-spacing: var(--ls); line-height: var(--lh); }
+  .btn-round { background: var(--charcoal); color: var(--white); border: 0; border-radius: var(--r-round); width: 44px; height: 44px; font-size: 14px; font-weight: 500; }
+  .badge { display: inline-block; background: var(--charcoal); color: var(--white); border-radius: var(--r-chip); padding: 1px 2px 2px; font-size: 12px; font-weight: 400; letter-spacing: var(--ls); line-height: var(--lh); min-width: 96px; text-align: center; }
+
+  /* NEWS */
+  .news { border-top: 1px solid var(--surface); margin-top: 20px; }
+  .news-item { display: grid; grid-template-columns: 116px 112px 1fr; gap: 20px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--surface); text-decoration: none; color: var(--charcoal); }
+  .news-item .d { font-size: 14px; font-weight: 500; letter-spacing: var(--ls); color: var(--muted); }
+  .news-item .t { font-size: 14px; font-weight: 500; line-height: var(--lh); letter-spacing: var(--ls); }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); gap: 40px; margin-top: 20px; }
+  .card { background: var(--bg); border-radius: var(--r-chip); box-shadow: var(--shadow); text-decoration: none; color: var(--charcoal); display: block; overflow: hidden; }
+  .card .ph { height: 150px; background: linear-gradient(150deg, #9db3c2, #41566a); }
+  .card .body { padding: 16px 18px 20px; }
+  .card .t { font-size: 18px; font-weight: 700; line-height: var(--lh); letter-spacing: var(--ls); }
+  .card .d { font-size: 14px; font-weight: 500; line-height: var(--lh); letter-spacing: var(--ls); margin-top: 8px; }
+
+  /* INPUT */
+  .field { max-width: 480px; margin-top: 14px; }
+  .field label { display: block; font-size: 14px; font-weight: 700; line-height: var(--lh); letter-spacing: var(--ls); margin-bottom: 8px; }
+  .field input { width: 100%; background: var(--bg); color: var(--charcoal); border: 1px solid var(--border); border-radius: var(--r-chip); padding: 11px 14px; font-size: 14px; font-weight: 500; line-height: var(--lh); letter-spacing: var(--ls); font-family: var(--font); }
+  .field input.is-focus { border-color: var(--red); outline: 2px solid var(--red); outline-offset: 1px; }
+
+  /* FOOTER */
+  .footer { background: linear-gradient(to right, #5786b9 0%, #0061a0 32%, #005098 60%, #2c2b69 88%); color: var(--white); margin-top: 66px; }
+  .footer .inner { max-width: var(--container-lower); margin: 0 auto; padding: 36px 24px; }
+  .footer .links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .footer .links a { color: var(--white); font-size: 14px; font-weight: 500; line-height: var(--lh); letter-spacing: var(--ls); text-decoration: none; }
+  .footer .c { font-size: 12px; font-weight: 400; line-height: var(--lh-card); letter-spacing: var(--ls); margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-util">
+    <a href="#">プレスリリース</a><a href="#">お知らせ</a><a href="#">よくあるご質問</a><a href="#">お問い合わせ</a>
+    <span class="spacer"></span>
+    <a href="#">English</a>
+  </div>
+  <div class="header-main">
+    <div class="logo"><span class="j">J</span><span class="p">POWER</span></div>
+    <nav class="gnav">
+      <a href="#" class="is-current">ホーム</a>
+      <a href="#" class="is-focus">企業情報</a>
+      <a href="#">事業情報</a>
+      <a href="#">サステナビリティ</a>
+      <a href="#">採用情報</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="inner">
+    <h1>世界を動かす電気をつくり、<br>世界を動かす電気をとどける。</h1>
+    <p>今と未来をよくするパワー</p>
+    <a class="btn btn-pill-photo" href="#">詳しくはこちら</a>
+  </div>
+</div>
+
+<section class="section-wide">
+  <h2 class="h2">色は赤ひとつ</h2>
+  <p class="lead">白地に J-POWER レッド <code>#e60020</code> を一点。CSS Custom Properties は <strong>0 個</strong>で、色もサイズも実値で運用する。</p>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#e60020"></div><div class="swatch-body"><div class="swatch-name">J-POWER レッド</div><div class="swatch-hex">#e60020</div><div class="swatch-use">面 13 要素 / 文字 5 要素。h2 の下線、注意喚起の帯</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#333333"></div><div class="swatch-body"><div class="swatch-name">Charcoal</div><div class="swatch-hex">#333333</div><div class="swatch-use">本文 200 要素かつ塗り面 15 要素。バッジの地</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#cccccc"></div><div class="swatch-body"><div class="swatch-name">Border</div><div class="swatch-hex">#cccccc</div><div class="swatch-use">ボタンの枠。必ず 2px solid（1px にしない）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#777777"></div><div class="swatch-body"><div class="swatch-name">Muted</div><div class="swatch-hex">#777777</div><div class="swatch-use">補助テキスト、写真の上のピルの地（alpha .5）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f5f5f5;border-bottom:1px solid #ccc"></div><div class="swatch-body"><div class="swatch-name">Surface</div><div class="swatch-hex">#f5f5f5 / #efefef</div><div class="swatch-use">セクションの地</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:linear-gradient(to right,#5786b9 0%,#0061a0 32%,#005098 60%,#2c2b69 88%)"></div><div class="swatch-body"><div class="swatch-name">Footer Gradient</div><div class="swatch-hex">#5786b9 → #2c2b69</div><div class="swatch-use">停止位置 32 / 60 / 88% を丸めない</div></div></div>
+  </div>
+</section>
+
+<section class="section-gray">
+  <div class="inner">
+    <h2 class="h2">詰めて、わずかに空け直す</h2>
+    <p class="lead"><code>body</code> に <code>font-feature-settings: "palt"</code> を 1 行書いて <strong>655 要素</strong>へ継承させ、その上から <code>letter-spacing: 0.025em</code>（＝0.45px）を足し直す。<strong>片方だけ再現すると別物になる。</strong></p>
+
+    <div class="cmp">
+      <div class="cmp-box">
+        <div class="cmp-label"><b>どちらも無し</b><br>実測 1112.97px</div>
+        <p class="smp">電源開発（J-POWER）は、「電気」を通じて、<br>世界の未来をつくる。</p>
+      </div>
+      <div class="cmp-box">
+        <div class="cmp-label"><b>palt だけ</b><br>実測 1019.56px（−8.4%・詰まりすぎ）</div>
+        <p class="smp palt">電源開発（J-POWER）は、「電気」を通じて、<br>世界の未来をつくる。</p>
+      </div>
+    </div>
+    <div class="cmp">
+      <div class="cmp-box is-site">
+        <div class="cmp-label"><b>palt + letter-spacing 0.025em（実サイト）</b><br>詰めた上から 0.45px 空け直す</div>
+        <p class="smp both">電源開発（J-POWER）は、「電気」を通じて、<br>世界の未来をつくる。</p>
+      </div>
+      <div class="cmp-box">
+        <div class="cmp-label"><b>letter-spacing だけ</b><br>約物のアキが残る</div>
+        <p class="smp" style="letter-spacing:.025em">電源開発（J-POWER）は、「電気」を通じて、<br>世界の未来をつくる。</p>
+      </div>
+    </div>
+
+    <p class="note">同じ文字列・40px の実測：<code>normal</code> 1112.97px ／ <code>"palt"</code> <strong>1019.56px（−8.4%）</strong> ／ <code>"halt"</code> 1052.97px（−5.4%）／ <code>"pkna"</code> 1112.97px（<strong>±0.00</strong>・Noto Sans JP が持っていない）／ generic の <code>sans-serif</code> 1128.31px。</p>
+  </div>
+</section>
+
+<section class="section-wide">
+  <h2 class="h2">行送りは無単位で書く</h2>
+  <p class="lead">実サイトは <code>body { line-height: 18px }</code> という<strong>絶対値（比率 1.0）</strong>を全子孫へ降ろす。各コンポーネントが <code>1.5</code> を宣言し直すので実測の最多は 1.50（162 要素）だが、<strong>宣言し忘れた 26 要素は行間比 1.00 で組まれる</strong>。</p>
+  <div class="lh-demo">
+    <div class="lh-box bad">
+      <div class="cmp-label"><b>body の 18px がそのまま降りた状態</b><br>28px の見出しで行間比 0.64（実サイトに 26 要素）</div>
+      <div class="t28">世界を動かす電気をつくり、<br>世界を動かす電気をとどける。</div>
+    </div>
+    <div class="lh-box good">
+      <div class="cmp-label"><b>無単位 1.5 を宣言し直した状態</b><br>これが実測の最多（162 要素）</div>
+      <div class="t28">世界を動かす電気をつくり、<br>世界を動かす電気をとどける。</div>
+    </div>
+  </div>
+
+  <h3 class="h3">文字サイズとウェイト</h3>
+  <p class="note" style="margin-top:6px">Noto Sans JP を <code>wght@100..900</code> の可変フォントで読んでいるので、欧文 100px の実測は <strong>100〜900 の 9 段すべてが別の幅</strong>（1096.86px → 1270.36px）。指定した値がそのまま出る。<strong>ただし既定は 500</strong>で、400 は 10 要素（バッジ・注記）しかない。</p>
+  <div class="w-grid">
+    <div class="w-cell"><div class="n">100 / 使用 0</div><div class="s" style="font-weight:100">電源開発</div></div>
+    <div class="w-cell"><div class="n">300 / 使用 0</div><div class="s" style="font-weight:300">電源開発</div></div>
+    <div class="w-cell is-used"><div class="n">400 / 10 要素</div><div class="s" style="font-weight:400">電源開発</div></div>
+    <div class="w-cell is-used"><div class="n">★500 / 190 要素（既定）</div><div class="s" style="font-weight:500">電源開発</div></div>
+    <div class="w-cell"><div class="n">600 / 使用 0</div><div class="s" style="font-weight:600">電源開発</div></div>
+    <div class="w-cell is-used"><div class="n">700 / 55 要素</div><div class="s" style="font-weight:700">電源開発</div></div>
+    <div class="w-cell"><div class="n">900 / 使用 0</div><div class="s" style="font-weight:900">電源開発</div></div>
+  </div>
+
+  <div style="margin-top:30px">
+    <div class="type-row"><div class="type-meta"><b>下層の扉</b>40px / 700 / lh 1.5 / ls 0.025em<br>＝ 1px</div><div style="font-size:40px;font-weight:700;line-height:1.5;letter-spacing:.025em">企業概要</div></div>
+    <div class="type-row"><div class="type-meta"><b>中見出し</b>28px / 500 / lh 1.5 / ls 0.025em<br>＝ 0.7px（21 要素）</div><div style="font-size:28px;font-weight:500;line-height:1.5;letter-spacing:.025em">再生可能エネルギー</div></div>
+    <div class="type-row"><div class="type-meta"><b>小見出し</b>24px / 700 / lh 1.5</div><div style="font-size:24px;font-weight:700;line-height:1.5;letter-spacing:.025em">水力・風力・地熱</div></div>
+    <div class="type-row"><div class="type-meta"><b>本文・リンク（強調）</b>18px / 700 / lh 1.5<br>ナビの大項目もここ（33 要素）</div><div style="font-size:18px;font-weight:700;line-height:1.5;letter-spacing:.025em">企業データはこちら</div></div>
+    <div class="type-row"><div class="type-meta"><b>本文・リスト</b>14px / 500 / lh 1.5 / ls 0.45px<br>実測 143 要素で最多</div><div style="font-size:14px;font-weight:500;line-height:1.5;letter-spacing:.025em">J-POWER は、水力・火力・風力・地熱などの電源を全国に持ち、電力会社や企業に電気を届けています。</div></div>
+    <div class="type-row"><div class="type-meta"><b>バッジ・注記</b>12px / 400 / lh 1.4</div><div><span class="badge">お知らせ</span></div></div>
+  </div>
+</section>
+
+<section class="section-gray">
+  <div class="inner">
+    <h2 class="h2">コンポーネント</h2>
+    <p class="lead">角丸は <code>40px</code>（ピル）／ <code>50%</code>（丸）／ <code>4px</code>（バッジ・カード）／ <code>0</code> の 4 値だけ。影は <strong>1 種類</strong>しか使わない。</p>
+    <div class="btn-grid">
+      <a class="btn btn-pill" href="#">企業データはこちら</a>
+      <a class="btn btn-red" href="#">企業概要TOP</a>
+      <span class="badge">お知らせ</span>
+      <span class="badge">プレスリリース</span>
+      <span class="btn btn-round">↑</span>
+    </div>
+    <p class="note">ピルの枠は必ず <code>2px solid #cccccc</code>。写真の上に置くときだけ地を <code>rgba(119,119,119,.5)</code> にして白文字にする。バッジは赤ではなく <strong>チャコール <code>#333333</code></strong> で、<code>padding</code> が上下非対称（<code>1px 2px 2px</code>）。</p>
+
+    <div class="field">
+      <label for="q">サイト内検索</label>
+      <input id="q" class="is-focus" type="text" placeholder="キーワードを入力" value="水力発電">
+    </div>
+
+    <h3 class="h3">Cards</h3>
+    <div class="card-grid">
+      <a class="card" href="#"><div class="ph"></div><div class="body"><div class="t">水力発電事業</div><div class="d">全国 60 か所以上の水力発電所を運営しています。</div></div></a>
+      <a class="card" href="#"><div class="ph"></div><div class="body"><div class="t">風力発電事業</div><div class="d">陸上・洋上の両面で国内最大級の設備を持ちます。</div></div></a>
+      <a class="card" href="#"><div class="ph"></div><div class="body"><div class="t">地熱発電事業</div><div class="d">国産の再生可能エネルギーとして開発を進めています。</div></div></a>
+    </div>
+    <p class="note">影は <code>rgba(0,0,0,.2) 0 7px 15px -15px</code> の 1 種だけ（実測 7 要素）。<code>blur</code> と <code>spread</code> が同値なので、カードの下端にわずかな接地感が出る程度。</p>
+  </div>
+</section>
+
+<section class="section-wide">
+  <h2 class="h2">お知らせ</h2>
+  <div class="news">
+    <a class="news-item" href="#"><span class="d">2026.12.14</span><span class="badge">お知らせ</span><span class="t">託送料金の見直しに伴う電気料金の見直しについて</span></a>
+    <a class="news-item" href="#"><span class="d">2026.12.09</span><span class="badge">プレスリリース</span><span class="t">洋上風力発電設備の運転開始について</span></a>
+    <a class="news-item" href="#"><span class="d">2026.12.01</span><span class="badge">お知らせ</span><span class="t">当社を装う偽ウェブサイトにご注意ください</span></a>
+  </div>
+  <div class="btn-grid"><a class="btn btn-pill" href="#">一覧はこちら</a></div>
+  <p class="note">コンテナはトップ <code>900px</code>、下層 <code>1280px</code> と<strong>ページで違う</strong>。<code>gap</code> は 5 / 20 / 40 / 60px の 4 値だけ。<strong>文字サイズは 1920〜320px の 29 幅で 1px も動かない</strong>（<code>clamp()</code> も <code>vw</code> も使わず、CSS は <code>font-size: px</code> を 334 箇所書く）。</p>
+</section>
+
+<footer class="footer">
+  <div class="inner">
+    <div class="links"><a href="#">サイトマップ</a><a href="#">利用条件について</a><a href="#">個人情報保護方針</a><a href="#">ソーシャルメディアポリシー</a></div>
+    <div class="c">※ 実サイトのフッターは「利⽤条件」「⼈」の 2 文字が康熙部首（U+2F64 / U+2F08）になっている。ここでは通常の漢字（U+7528 / U+4EBA）で書いている。</div>
+  </div>
+</footer>
+
+</body>
+</html>

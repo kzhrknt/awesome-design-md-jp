@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 東本願寺（Higashi Honganji）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトと同じ YakuHanJP（約物サブセット）を CDN から読む。代替ではなく本物。 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/yakuhanjp@4.1.1/dist/css/yakuhanjp.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;500&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       CSS Custom Properties は実サイトに 0 個（:root / html / body とも。
+       CORS で読めないシートも 0 枚なので確定）。以下は computed style の実測値。2026-12-15 */
+    --gold:        #c5aa5a;   /* ★ブランド金茶。可視 47 要素の塗り面 */
+    --ink:         #252328;   /* ★文字色。可視 80 要素。#000 ではない */
+    --white:       #ffffff;   /* 金茶・濃墨の面に載る文字。可視 76 要素 */
+    --beige:       #f5f2e9;   /* セクションの地（top-section） */
+    --sand:        #e5e2d8;   /* ベージュより一段濃い面 */
+    --divider:     #efefef;   /* 罫線 */
+    --divider-2:   #e6e6e6;
+    --bg:          #ffffff;   /* pageBackground.resolved / 根拠 viewportTopBySample (3/3) */
+    --muted:       #6b6670;   /* 補助テキスト（実サイトは ink の alpha 運用） */
+
+    /* === Fonts ===
+       ゴシックは YakuHanJP を先頭に置くのが肝。これだけで約物が実測 −5.5% 詰まる
+       （sans-serif 1193.92px → 実スタック 1128.81px）。
+       明朝は YakuHanJP を持たないので font-feature-settings: "palt" で詰める。 */
+    --font-body: YakuHanJP, "Noto Sans JP", "ヒラギノ角ゴ Pro W3", "Hiragino Kaku Gothic Pro",
+                 メイリオ, Meiryo, "ＭＳ Ｐゴシック", Osaka, sans-serif;
+    --font-mincho: "Noto Serif JP", 游明朝, YuMincho, "Hiragino Mincho ProN W3",
+                   "ヒラギノ明朝 ProN W3", "Hiragino Mincho ProN", HG明朝E,
+                   "ＭＳ Ｐ明朝", "ＭＳ 明朝", serif;
+    --font-slab: "Roboto Slab", serif;   /* 日付・JP/EN。可視 22 要素 */
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Line height ===
+       body に無単位 1.85 を1回。見出し 1.2、ナビ大項目 1.0。
+       実サイトは body { font-size: 1.7em } 経由で 31.45px という絶対値が降りるが、
+       設計値は比率なので無単位で書く。 */
+    --lh-body:   1.85;   /* 実測 86 要素で最多 */
+    --lh-head:   1.2;    /* .tle-style */
+    --lh-nav:    1.0;    /* ナビ大項目（24 要素） */
+    --lh-card:   1.38;
+    --lh-list:   1.4;
+
+    /* === Letter spacing ===
+       body の 0.14em（＝2.38px）はほぼ上書きされ、実測の最多は 0.06em（1.02px・84 要素）。 */
+    --ls-body:   0.06em;    /* ＝ 17px のとき 1.02px */
+    --ls-head:   0.12em;    /* .tle-style（30px のとき 3.6px） */
+    --ls-nav:    0.05em;    /* ナビ大項目（20px のとき 1px） */
+    --ls-btn:    0.075em;   /* ピルボタン */
+    --ls-small:  0.025em;   /* フッター・ユーティリティ */
+    --ls-note:   0.0125em;  /* 注記 12px */
+    --ls-top:    0.14em;    /* body の宣言値。ヘッダー周りの数要素だけに残る */
+
+    --r-pill:  100px;   /* ピルボタン（6 要素） */
+    --r-round: 50%;     /* 丸アイコン（5 要素） */
+    --r-input: 2px;     /* 検索窓。サイト全体で 1 要素だけ */
+
+    --shadow-card: rgba(0, 0, 0, 0.35) 0px 0px 8px 0px;  /* 下層カードのみ（11 要素） */
+
+    --container: 1170px;   /* 実測 6 要素。Bootstrap 3 の既定幅 */
+    --wide:      1400px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { font-size: 62.5%; }   /* ＝ 10px。1920〜320px の 29 幅すべてで固定 */
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    /* 実サイトは font-size: 1.7em（＝17px）。1050px 以下で 1.45em（＝14.5px） */
+    font-size: 17px;
+    font-weight: 400;
+    line-height: var(--lh-body);
+    letter-spacing: var(--ls-body);
+    /* ★ゴシックには font-feature-settings を書かない。
+       YakuHanJP が既に約物を詰めているので、palt を足すとさらに −3.0% 狭くなる。 */
+    -webkit-font-smoothing: antialiased;
+  }
+  @media screen and (max-width: 1050px) { body { font-size: 14.5px; } }
+
+  /* HEADER */
+  .header { border-bottom: 1px solid var(--divider); background: var(--bg); }
+  .header-util { display: flex; align-items: center; gap: 18px; max-width: var(--wide); margin: 0 auto; padding: 0 24px; }
+  .header-util .hours { font-size: 12.5px; line-height: var(--lh-list); letter-spacing: var(--ls-top); color: var(--ink); padding: 10px 0; }
+  .header-util .spacer { margin-left: auto; }
+  .btn-ink { background: var(--ink); color: var(--white); border: 0; border-radius: 0; padding: 14px 22px; font-family: var(--font-body); font-size: 14px; font-weight: 500; letter-spacing: var(--ls-small); line-height: var(--lh-nav); cursor: pointer; }
+  .header-main { display: flex; align-items: flex-end; gap: 40px; max-width: var(--wide); margin: 0 auto; padding: 18px 24px 0; }
+  .brand { font-family: var(--font-mincho); font-size: 28px; font-weight: 500; line-height: var(--lh-head); letter-spacing: var(--ls-head); font-feature-settings: "palt"; }
+  .brand small { display: block; font-size: 11px; letter-spacing: var(--ls-small); font-feature-settings: normal; }
+  .gnav { display: flex; gap: 0; margin-left: auto; }
+  .gnav a { font-family: var(--font-mincho); font-size: 20px; font-weight: 500; line-height: var(--lh-nav); letter-spacing: var(--ls-nav); color: var(--ink); text-decoration: none; padding: 16px 26px; border-left: 1px solid var(--divider); font-feature-settings: "palt"; }
+  .gnav a:last-child { border-right: 1px solid var(--divider); }
+  .gnav a.is-focus { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .lang { font-family: var(--font-slab); font-size: 14px; letter-spacing: 0.1em; color: var(--ink); padding: 16px 0 16px 20px; }
+
+  /* SECTIONS */
+  .section { max-width: var(--container); margin: 0 auto; padding: 64px 24px; }
+  .section-beige { background: var(--beige); }
+  .section-beige .inner { max-width: var(--container); margin: 0 auto; padding: 64px 24px; }
+  .eyebrow { display: inline-block; background: var(--gold); color: var(--white); font-size: 13px; font-weight: 500; line-height: var(--lh-nav); letter-spacing: var(--ls-small); padding: 7px 16px; border-radius: 0; }
+  .h2 { font-family: var(--font-mincho); font-size: 30px; font-weight: 500; line-height: var(--lh-head); letter-spacing: var(--ls-head); font-feature-settings: "palt"; margin: 16px 0 14px; }
+  .h3 { font-family: var(--font-mincho); font-size: 22.6px; font-weight: 500; line-height: var(--lh-head); letter-spacing: var(--ls-head); font-feature-settings: "palt"; }
+  .lead { font-size: 18px; line-height: var(--lh-body); letter-spacing: var(--ls-body); max-width: 880px; }
+  .note { font-size: 14px; line-height: 1.9; letter-spacing: var(--ls-small); color: var(--muted); margin-top: 16px; max-width: 880px; }
+  code { font-family: var(--font-mono); font-size: 12px; background: var(--divider); color: var(--ink); padding: 1px 5px; letter-spacing: normal; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(206px, 1fr)); gap: 14px; }
+  .swatch { border: 1px solid var(--divider-2); background: var(--bg); }
+  .swatch-chip { height: 78px; }
+  .swatch-body { padding: 13px; }
+  .swatch-name { font-size: 14px; font-weight: 500; line-height: var(--lh-list); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 3px; letter-spacing: normal; }
+  .swatch-use { font-size: 12px; line-height: 1.65; letter-spacing: var(--ls-note); color: var(--muted); margin-top: 6px; }
+
+  /* TYPE SCALE */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 26px; padding: 20px 0; border-bottom: 1px solid var(--divider); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.8; letter-spacing: normal; }
+  .type-meta b { display: block; font-family: var(--font-body); font-size: 13px; font-weight: 500; color: var(--ink); letter-spacing: var(--ls-small); }
+
+  /* COMPARE（2列の対照デモ） */
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 18px; }
+  .cmp-box { border: 1px solid var(--divider-2); background: var(--bg); padding: 18px 20px 20px; }
+  .cmp-box.is-good { border-color: var(--gold); }
+  .cmp-label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: normal; margin-bottom: 10px; }
+  .cmp-label b { font-family: var(--font-body); font-size: 12px; color: var(--ink); letter-spacing: var(--ls-small); }
+  .sample-g { font-family: var(--font-body); font-size: 24px; line-height: 1.6; letter-spacing: normal; }
+  .sample-g.no-yaku { font-family: "Noto Sans JP", sans-serif; }
+  .sample-m { font-family: var(--font-mincho); font-size: 24px; line-height: 1.6; letter-spacing: normal; }
+  .sample-m.palt { font-feature-settings: "palt"; }
+
+  /* VERTICAL */
+  .vrow { display: flex; gap: 48px; align-items: flex-start; margin-top: 20px; }
+  .vcol { text-align: center; }
+  .vcol .vlabel { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: normal; margin-bottom: 12px; }
+  .vtitle { writing-mode: vertical-rl; font-family: var(--font-mincho); font-size: 30px; font-weight: 500; line-height: var(--lh-head); letter-spacing: var(--ls-head); height: 580px; }
+  .vtitle.is-site { font-feature-settings: "palt"; }   /* 実サイト。縦では 1px も効かない */
+  .vtitle.is-fix  { font-feature-settings: "vpal"; }   /* 正しい。実測 −12.0% */
+  .vtitle.is-goth { font-family: var(--font-body); font-size: 30px; letter-spacing: var(--ls-body); line-height: 1.5; font-feature-settings: normal; }
+
+  /* WEIGHT */
+  .w-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; margin-top: 16px; }
+  .w-cell { border: 1px solid var(--divider-2); padding: 14px; }
+  .w-cell .n { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: normal; }
+  .w-cell .s { font-size: 20px; line-height: 1.5; margin-top: 6px; }
+  .w-cell.is-dead { background: var(--beige); }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  .btn { font-family: var(--font-body); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .btn-gold { background: var(--gold); color: var(--white); border: 0; border-radius: var(--r-pill); padding: 15.88px 44px; font-size: 15.88px; font-weight: 500; letter-spacing: var(--ls-btn); line-height: 1.85; }
+  .btn-gold-sm { background: var(--gold); color: var(--white); border: 0; border-radius: var(--r-pill); padding: 11px 32px; font-size: 15px; font-weight: 500; letter-spacing: var(--ls-btn); line-height: 1.85; }
+  .btn-round { background: var(--gold); color: var(--white); border: 0; border-radius: var(--r-round); width: 48px; height: 48px; font-size: 15px; font-weight: 500; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(258px, 1fr)); gap: 24px; margin-top: 18px; }
+  .card { background: var(--bg); text-decoration: none; color: var(--ink); display: block; box-shadow: var(--shadow-card); }
+  .card .ph { height: 158px; background: linear-gradient(150deg, #cdbd92, #8d7b4e); }
+  .card .body { padding: 18px 18px 22px; }
+  .card .date { font-family: var(--font-slab); font-size: 16px; letter-spacing: 0.1em; color: var(--muted); }
+  .card .t { font-family: var(--font-mincho); font-size: 22.6px; font-weight: 500; line-height: var(--lh-head); letter-spacing: var(--ls-head); font-feature-settings: "palt"; margin-top: 8px; }
+  .card .d { font-size: 16px; line-height: var(--lh-body); letter-spacing: var(--ls-body); margin-top: 10px; }
+
+  /* NEWS LIST（縦組み見出し + リスト） */
+  .news { display: grid; grid-template-columns: 70px 1fr; gap: 36px; align-items: start; }
+  .news-list { border-top: 1px solid var(--divider); }
+  .news-item { display: grid; grid-template-columns: 128px 86px 1fr; gap: 16px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--divider); text-decoration: none; color: var(--ink); }
+  .news-item .d { font-family: var(--font-slab); font-size: 16px; letter-spacing: 0.1em; color: var(--muted); }
+  .news-item .c { background: var(--gold); color: var(--white); font-size: 13px; line-height: var(--lh-nav); letter-spacing: var(--ls-small); padding: 5px 0; text-align: center; }
+  .news-item .t { font-size: 16px; line-height: var(--lh-body); letter-spacing: 0.07em; }
+
+  /* INPUT */
+  .field { max-width: 520px; }
+  .field label { display: block; font-size: 14px; font-weight: 500; line-height: var(--lh-list); letter-spacing: var(--ls-small); margin-bottom: 8px; }
+  .field input { width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--divider-2); border-radius: var(--r-input); padding: 12px 14px; font-size: 17px; line-height: var(--lh-body); letter-spacing: var(--ls-body); font-family: var(--font-body); }
+  .field input::placeholder { color: var(--muted); }
+  .field input.is-focus { border-color: var(--gold); outline: 2px solid var(--gold); outline-offset: 1px; }
+
+  /* FOOTER */
+  .footer { background: var(--ink); color: var(--white); margin-top: 72px; }
+  .footer .inner { max-width: var(--container); margin: 0 auto; padding: 44px 24px; }
+  .footer .addr { font-size: 13.8px; line-height: 1.6; letter-spacing: 0.04em; }
+  .footer .links { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px; }
+  .footer .links a { color: var(--white); font-size: 12px; line-height: var(--lh-list); letter-spacing: var(--ls-note); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-util">
+    <span class="hours">開門・閉門時間　3月～10月 5:50～17:30　11月～2月 6:20～16:30</span>
+    <span class="spacer"></span>
+    <button class="btn-ink">寺院の方へ</button>
+  </div>
+  <div class="header-main">
+    <div class="brand">東本願寺<small>真宗大谷派・真宗本廟</small></div>
+    <nav class="gnav">
+      <a href="#">知る</a>
+      <a href="#" class="is-focus">お参りする</a>
+      <a href="#">教え・仏事</a>
+    </nav>
+    <span class="lang">JP / EN</span>
+  </div>
+</header>
+
+<section class="section">
+  <span class="eyebrow">Colors</span>
+  <h2 class="h2">色は金茶ひとつ。文字は濃墨</h2>
+  <p class="lead">白地に金茶 <code>#c5aa5a</code> を一点だけ置く。文字色は純黒ではなく、わずかに紫みを帯びた濃墨 <code>#252328</code>。実測で <code>#000000</code> が 69 要素あるが、全部 Swiper と FullCalendar の UI で、サイト本体の文字色ではない。</p>
+  <div class="color-grid" style="margin-top:26px">
+    <div class="swatch"><div class="swatch-chip" style="background:#c5aa5a"></div><div class="swatch-body"><div class="swatch-name">Gold（金茶）</div><div class="swatch-hex">#c5aa5a</div><div class="swatch-use">可視 47 要素の塗り面。ピルボタン、セクションのラベル</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#252328"></div><div class="swatch-body"><div class="swatch-name">Text Primary（濃墨）</div><div class="swatch-hex">#252328</div><div class="swatch-use">本文・見出し。可視 80 要素。#000 は使わない</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f5f2e9;border-bottom:1px solid #e6e6e6"></div><div class="swatch-body"><div class="swatch-name">Surface Beige</div><div class="swatch-hex">#f5f2e9</div><div class="swatch-use">セクションの地。白との差は小さく、紙の色味を足す程度</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#e5e2d8"></div><div class="swatch-body"><div class="swatch-name">Surface Sand</div><div class="swatch-hex">#e5e2d8</div><div class="swatch-use">ベージュより一段濃い面（1 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#efefef"></div><div class="swatch-body"><div class="swatch-name">Divider</div><div class="swatch-hex">#efefef</div><div class="swatch-use">罫線・区切り</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#ffffff;border:1px solid #e6e6e6"></div><div class="swatch-body"><div class="swatch-name">Background</div><div class="swatch-hex">#ffffff</div><div class="swatch-use">pageBackground.resolved（viewportTopBySample 3/3）</div></div></div>
+  </div>
+</section>
+
+<section class="section-beige">
+  <div class="inner">
+    <span class="eyebrow">Typography</span>
+    <h2 class="h2">詰めの担当が、書体とプロパティで分かれている</h2>
+    <p class="lead">ゴシックは <code>YakuHanJP</code> をスタック先頭に置くだけで約物が詰まる。明朝は YakuHanJP を持たないので <code>font-feature-settings: "palt"</code> で詰める。<strong>本文 176 要素には <code>palt</code> が 1 件も付いていない。</strong></p>
+
+    <div class="cmp">
+      <div class="cmp-box is-good">
+        <div class="cmp-label"><b>ゴシック：YakuHanJP あり（実サイト）</b><br>実測 1128.81px ／ palt は書かない</div>
+        <p class="sample-g">東本願寺（真宗本廟）は、<br>浄土真宗「真宗大谷派」の本山です。</p>
+      </div>
+      <div class="cmp-box">
+        <div class="cmp-label"><b>ゴシック：YakuHanJP なし</b><br>実測 1193.92px（+5.5%・約物が空く）</div>
+        <p class="sample-g no-yaku">東本願寺（真宗本廟）は、<br>浄土真宗「真宗大谷派」の本山です。</p>
+      </div>
+    </div>
+
+    <div class="cmp">
+      <div class="cmp-box">
+        <div class="cmp-label"><b>明朝：palt なし</b><br>実測 1182.20px</div>
+        <p class="sample-m">東本願寺（真宗本廟）は、<br>浄土真宗「真宗大谷派」の本山です。</p>
+      </div>
+      <div class="cmp-box is-good">
+        <div class="cmp-label"><b>明朝：palt あり（実サイト）</b><br>実測 1086.75px（−8.1%）</div>
+        <p class="sample-m palt">東本願寺（真宗本廟）は、<br>浄土真宗「真宗大谷派」の本山です。</p>
+      </div>
+    </div>
+
+    <p class="note">同じ文字列・40px の実測：ゴシック（YakuHanJP ＋ Noto Sans JP）は <code>normal</code> 1128.81px ／ <code>"palt"</code> 1095.41px ／ <code>"halt"</code> 1128.81px ／ <code>"pkna"</code> 1128.81px ／ generic の <code>sans-serif</code> 1193.92px。<code>halt</code> と <code>pkna</code> は Noto Sans JP も Noto Serif JP も持っていないので 1px も動かない。</p>
+  </div>
+</section>
+
+<section class="section">
+  <span class="eyebrow">Scale</span>
+  <h2 class="h2">文字サイズとウェイト階層</h2>
+  <p class="lead"><code>html { font-size: 62.5% }</code> ＝ 10px が全幅固定。<code>body { font-size: 1.7em }</code> ＝ 17px が <strong>1051px を境に 1.45em（14.5px）へ</strong>切り替わる。<code>em</code> 宣言なので絶対値が全子孫に降りる。</p>
+
+  <div style="margin-top:22px">
+    <div class="type-row"><div class="type-meta"><b>セクション見出し（明朝）</b>30px / 500 / lh 1.2 / ls 0.12em<br>font-feature-settings: "palt"</div><div style="font-family:var(--font-mincho);font-size:30px;font-weight:500;line-height:1.2;letter-spacing:.12em;font-feature-settings:'palt'">法要・行事カレンダー</div></div>
+    <div class="type-row"><div class="type-meta"><b>ナビ大項目</b>20px / 500 / lh 1.0 / ls 0.05em</div><div style="font-family:var(--font-mincho);font-size:20px;font-weight:500;line-height:1;letter-spacing:.05em;font-feature-settings:'palt'">お参りする</div></div>
+    <div class="type-row"><div class="type-meta"><b>本文</b>17px / 400 / lh 1.85 / ls 0.06em<br>＝ 1.02px（実測 84 要素で最多）</div><div style="font-size:17px;line-height:1.85;letter-spacing:.06em">京都駅から徒歩わずか数分。都会の喧騒を抜けると、世界最大級の木造建築が静かにそびえ立っています。</div></div>
+    <div class="type-row"><div class="type-meta"><b>リスト・カード</b>16px / 400 / lh 1.85 / ls 0.06em<br>実測 49 要素</div><div style="font-size:16px;line-height:1.85;letter-spacing:.06em">【1/8～3/18】「京の冬の旅」にて「御影堂門」を特別公開します</div></div>
+    <div class="type-row"><div class="type-meta"><b>補助・ラベル</b>14px / 400 / lh 1.4 / ls 0.025em</div><div style="font-size:14px;line-height:1.4;letter-spacing:.025em">納骨のご案内／各種お申込み／宗派情報</div></div>
+    <div class="type-row"><div class="type-meta"><b>ルビ</b>10px / 400 / lh normal<br>下層 4 要素</div><div><span style="font-size:18px">御影堂</span><span style="font-size:10px;margin-left:4px">ごえいどう</span></div></div>
+  </div>
+
+  <h3 class="h3" style="margin-top:38px">ウェイトは実質 3 段</h3>
+  <p class="note" style="margin-top:8px"><code>@font-face</code>（Noto Sans JP）が持つのは <strong>400 / 500 / 700</strong> だけ。欧文 100px の実測では <code>100/200/300</code> が 400 と同値（1208.92px vs 1208.22px）、<code>600</code> は 700（1275.17px）、<code>800/900</code> は 700 ＋ ごく薄い合成太字（1276.58px）。<strong>実サイトで 600 を指定している 1 要素は 700 で描画される。</strong></p>
+  <div class="w-grid">
+    <div class="w-cell is-dead"><div class="n">300 → 実際は 400</div><div class="s" style="font-weight:300">真宗本廟</div></div>
+    <div class="w-cell"><div class="n">400（本文・132 要素）</div><div class="s" style="font-weight:400">真宗本廟</div></div>
+    <div class="w-cell"><div class="n">500（見出し・58 要素）</div><div class="s" style="font-weight:500">真宗本廟</div></div>
+    <div class="w-cell is-dead"><div class="n">600 → 実際は 700</div><div class="s" style="font-weight:600">真宗本廟</div></div>
+    <div class="w-cell"><div class="n">700（強調・38 要素）</div><div class="s" style="font-weight:700">真宗本廟</div></div>
+    <div class="w-cell is-dead"><div class="n">900 → 700 + 合成太字</div><div class="s" style="font-weight:900">真宗本廟</div></div>
+  </div>
+</section>
+
+<section class="section-beige">
+  <div class="inner">
+    <span class="eyebrow">Vertical Writing</span>
+    <h2 class="h2">縦組みでは palt が 1px も効かない</h2>
+    <p class="lead">実サイトは <code>.tle-style</code> を横組みにも縦組みにも使い回している。<code>"palt"</code> は横方向のメトリクスなので、縦組みでは<strong>エラーも警告も出さずに無視される</strong>。</p>
+
+    <div class="vrow">
+      <div class="vcol">
+        <div class="vlabel"><b>実サイト</b><br>vertical-rl + "palt"<br>実測 720.47px（normal と同値）</div>
+        <div class="vtitle is-site">法要・行事のご案内（真宗本廟）</div>
+      </div>
+      <div class="vcol">
+        <div class="vlabel"><b>正しい書き方</b><br>vertical-rl + "vpal"<br>実測 634.14px（−12.0%）</div>
+        <div class="vtitle is-fix">法要・行事のご案内（真宗本廟）</div>
+      </div>
+      <div class="vcol">
+        <div class="vlabel"><b>下層の縦組み</b><br>ゴシック 30px / ls 0.06em / lh 1.5<br>（同じサイトで書体が 2 系統）</div>
+        <div class="vtitle is-goth">大谷祖廟・渉成園</div>
+      </div>
+    </div>
+
+    <p class="note"><code>writing-mode: vertical-rl</code> 自体は正しい（日本語の縦組みは行が右から左へ進む）。問題は詰めの指定だけ。実測は可視 3 要素（トップ <code>お知らせ</code> 36×134px、<code>宗派情報（WEB版『真宗』）</code> 50×408px ／ 下層 <code>大谷祖廟</code> <code>渉成園</code>）。</p>
+  </div>
+</section>
+
+<section class="section">
+  <span class="eyebrow">Components</span>
+  <h2 class="h2">面色は金茶と濃墨の二択</h2>
+  <p class="lead">アウトラインボタンも淡色のセカンダリも存在しない。角丸は <code>100px</code>（ピル）／ <code>50%</code>（丸）／ <code>2px</code>（検索窓）／ <code>0</code> の 4 値だけ。</p>
+  <div class="btn-grid" style="margin-top:22px">
+    <a class="btn btn-gold" href="#">参拝案内に参加する</a>
+    <a class="btn btn-gold-sm" href="#">一覧をみる</a>
+    <button class="btn-ink">寺院の方へ</button>
+    <span class="btn btn-round">IG</span>
+    <span class="eyebrow">重要なお知らせ</span>
+  </div>
+
+  <h3 class="h3" style="margin-top:40px">Input</h3>
+  <div class="field" style="margin-top:14px">
+    <label for="q">サイト内検索</label>
+    <input id="q" class="is-focus" type="text" placeholder="キーワードを入力" value="報恩講">
+  </div>
+
+  <h3 class="h3" style="margin-top:40px">Cards</h3>
+  <div class="card-grid">
+    <a class="card" href="#"><div class="ph"></div><div class="body"><div class="date">2026.12.14</div><div class="t">御影堂門の特別公開</div><div class="d">京の冬の旅にあわせて、普段は入れない楼上を公開します。</div></div></a>
+    <a class="card" href="#"><div class="ph"></div><div class="body"><div class="date">2026.12.09</div><div class="t">報恩講・春の法要</div><div class="d">宗祖親鸞聖人の御正忌に、全国から門徒がお参りします。</div></div></a>
+    <a class="card" href="#"><div class="ph"></div><div class="body"><div class="date">2026.12.01</div><div class="t">境内のみどころ</div><div class="d">世界最大級の木造建築と、渉成園の四季をご案内します。</div></div></a>
+  </div>
+</section>
+
+<section class="section-beige">
+  <div class="inner">
+    <span class="eyebrow">Layout</span>
+    <h2 class="h2">縦組みの見出しを左に、一覧を右に</h2>
+    <div class="news" style="margin-top:24px">
+      <div class="vtitle is-fix" style="height:auto;font-size:28px;letter-spacing:.12em">お知らせ</div>
+      <div class="news-list">
+        <a class="news-item" href="#"><span class="d">2026.12.14</span><span class="c">法要</span><span class="t">【2027年】東本願寺「修正会」のご案内</span></a>
+        <a class="news-item" href="#"><span class="d">2026.12.09</span><span class="c">お知らせ</span><span class="t">宗派公式ウェブサイトシステムメンテナンスのお知らせ</span></a>
+        <a class="news-item" href="#"><span class="d">2026.12.01</span><span class="c">行事</span><span class="t">【1/8～3/18】「京の冬の旅」にて「御影堂門」を特別公開します</span></a>
+      </div>
+    </div>
+    <p class="note">コンテナは <code>1170px</code>（実測 6 要素・Bootstrap 3 の既定幅）。<code>gap</code> の宣言は 0 件で、余白は <code>margin</code> で取る。影は実質使わず、階層は面色（白 / <code>#f5f2e9</code> / 金茶 / 濃墨）と罫線で作る。</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="inner">
+    <div class="addr">〒600-8505 京都市下京区烏丸通七条上る<br>開門・閉門時間　3月～10月 5:50～17:30　11月～2月 6:20～16:30</div>
+    <div class="links">
+      <a href="#">ご懇志の受付</a><a href="#">サイトポリシー</a><a href="#">個人情報の取り扱いと情報発信について</a><a href="#">よくあるご質問・お問い合わせ</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
