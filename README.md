@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (718 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (721 sites)</a>
 </p>
 
 <table>
@@ -1126,6 +1126,11 @@
 </tr>
 <tr>
 <td align="center"><strong>J-POWER</strong><br><img src="design-md/jpower/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>金剛峯寺</strong><br><img src="design-md/koyasan/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>明治大学</strong><br><img src="design-md/meiji-u/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>Umios</strong><br><img src="design-md/umios/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1905,11 +1910,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [東本願寺 (Higashi Honganji)](https://www.higashihonganji.or.jp/) | Temple / Buddhism | [DESIGN.md](design-md/higashihonganji/DESIGN.md) | [preview.html](design-md/higashihonganji/preview.html) |
 | [順天堂大学 (Juntendo University)](https://www.juntendo.ac.jp/) | Education / University | [DESIGN.md](design-md/juntendo/DESIGN.md) | [preview.html](design-md/juntendo/preview.html) |
 | [J-POWER (電源開発)](https://www.jpower.co.jp/) | Energy / Corporate | [DESIGN.md](design-md/jpower/DESIGN.md) | [preview.html](design-md/jpower/preview.html) |
+| [高野山真言宗 総本山金剛峯寺 (Koyasan Kongobuji)](https://www.koyasan.or.jp/) | Temple / Buddhism | [DESIGN.md](design-md/koyasan/DESIGN.md) | [preview.html](design-md/koyasan/preview.html) |
+| [明治大学 (Meiji University)](https://www.meiji.ac.jp/) | Education / University | [DESIGN.md](design-md/meiji-u/DESIGN.md) | [preview.html](design-md/meiji-u/preview.html) |
+| [Umios (ウミオス)](https://www.umios.com/jp/) | Food / Corporate | [DESIGN.md](design-md/umios/DESIGN.md) | [preview.html](design-md/umios/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (718 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (721 sites)</a>
 </p>
 
 <table>
@@ -3001,6 +3009,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>J-POWER</strong><br><img src="design-md/jpower/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>金剛峯寺</strong><br><img src="design-md/koyasan/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>明治大学</strong><br><img src="design-md/meiji-u/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>Umios</strong><br><img src="design-md/umios/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 高野山真言宗 総本山金剛峯寺（KOYASAN KONGOBUJI）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトと同じ URL。family= が両方に付いた正しい v2 の書き方で、返るのは 400 と 700 のみ -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       CSS Custom Properties は実サイトに自社トークンが 0 個（13 個すべて WordPress 由来）。
+       以下は computed style と CSS 全文の実測値。2026-12-16 */
+    --slate:      #485e6e;   /* ★唯一の有彩色のブランド面。文字 11 要素 / 面 9 要素 */
+    --gold:       #b09a14;   /* お知らせバッジ。4 要素 */
+    --vermilion:  #a53319;   /* 下層の「歴代座主一覧」のみ 1 要素 */
+    --white:      #ffffff;   /* トップの文字色。90/127 要素 */
+    --black:      #000000;   /* トップの本文・ページ背景。純黒を使う */
+    --ink:        #1c1c1c;   /* 下層の本文 45 要素。トップの #000 と値が違う */
+    --ink-dim:    #dbdbdb;   /* 下層のフッター・サイドナビ 37 要素 */
+    --surface:    #eceff0;   /* トップで最多の面。18 要素 */
+    --surface-sub:#e9e9e9;   /* 下層の言語切替 */
+    --scrim:      rgba(0, 0, 0, .6);     /* 写真の上の覆い（「詳しく見る」） */
+    --scrim-nav:  rgba(0, 0, 0, .65);    /* グローバルナビ */
+    --scrim-w:    rgba(255, 255, 255, .35);
+    --bg:         #000000;   /* pageBackground.resolved（根拠 viewportTopBySample 7/9） */
+
+    /* === Fonts ===
+       本物を Google Fonts から読む。実サイトは受け皿に sans-serif を書いているが、
+       明朝の受け皿は serif が正しいので、ここでは正しい方を書いている。 */
+    --font-serif: "Noto Serif JP", serif;   /* 本文・見出し・縦組み。68/127 要素 */
+    --font-sans:  "Noto Sans JP", sans-serif;  /* ナビ・ラベル。59/127 要素 */
+    --font-mincho-legacy: 游明朝, "Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Hiragino Mincho Pro", serif;
+    --font-mono:  SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Letter spacing: 継承させず em で要素ごとに当てる（CSS 全文で 9 種） === */
+    --ls-title:  .22em;   /* セクション見出し 34px / カード見出し 26px */
+    --ls-lead:   .2em;    /* 縦組みの説明・下層の中見出し */
+    --ls-mv:     .14em;   /* 縦組みの大見出し 37.7px */
+    --ls-label:  .1em;    /* ニュース見出し・下層の人名 */
+    --ls-body:   .08em;   /* 本文 17px・導入文・ボタン */
+    --ls-sm:     .06em;
+
+    /* === Line height ===
+       実サイトは html に 15px という絶対値を宣言している。15px の要素では比率 1.00。 */
+    --lh-root:   15px;    /* ★html への絶対値。宣言し直さない要素はこれで組まれる */
+    --lh-body:   3;       /* 本文 17px → 51px */
+    --lh-note:   1.75;    /* 注記 */
+    --lh-title:  1.5;     /* セクション見出し */
+    --lh-badge:  1.4;
+    --lh-tight:  1.3;
+
+    --r: 0px;             /* 全体で 0。例外は言語パネル 5px と円形アイコン 50% */
+    --r-panel: 5px;
+
+    --container: 950px;   /* 7 要素で最多 */
+    --column:    816px;   /* 本文ブロック 4 要素 */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ★実サイトは html に line-height を px で宣言している（15px）。
+     font-size と同値なので一見正常だが、26px の見出しも宣言し直さないと行送り 15px で組まれる。 */
+  html {
+    font-size: 62.5%;        /* 1rem = 10px */
+    line-height: var(--lh-root);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--font-serif);
+    font-size: 1.5rem;       /* 15px */
+    font-weight: 400;
+    letter-spacing: normal;  /* ★既定は normal。字間は要素ごとに em で当てる */
+    word-break: break-all;   /* ★実サイトの宣言。禁則を無効にして熟語の途中でも折る */
+    /* font-feature-settings は実サイトに 1 件も無いので、ここでも 1 行も書かない。
+       Noto Serif JP は palt を持っていて -8.7% 詰まるが、足すと実サイトと別物になる。 */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER（黒地・白文字） */
+  .header { border-bottom: 1px solid rgba(255,255,255,.2); }
+  .header-inner { display: flex; align-items: center; gap: 28px; max-width: var(--container); margin: 0 auto; padding: 18px 20px; }
+  .logo { display: flex; align-items: center; gap: 10px; color: var(--white); text-decoration: none; }
+  .logo-mark { width: 30px; height: 30px; border: 1px solid var(--white); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-size: 1.3rem; line-height: 1; }
+  .logo-text { font-family: var(--font-serif); font-size: 1.6rem; line-height: 1.3; letter-spacing: var(--ls-label); }
+  .header-nav { display: flex; gap: 22px; margin-left: auto; }
+  /* ★ナビは 15px / 行送り 15px（html からの継承そのまま）＝ 実測 36 要素で最多 */
+  .header-nav a { font-family: var(--font-sans); font-size: 1.5rem; color: var(--white); text-decoration: none; letter-spacing: normal; }
+
+  /* HERO */
+  .hero { position: relative; min-height: 420px; display: flex; align-items: center; justify-content: center;
+          background-color: #10151a;
+          background-image: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.72)),
+                            linear-gradient(145deg, #243038 0%, #38474f 45%, #1a2228 100%);
+          background-size: cover; padding: 56px 20px; text-align: center; }
+  .hero-inner { max-width: var(--column); }
+  /* ★実サイトのヒーローの題字「高野山」は SVG 画像（弘法大師の真筆の集字）。
+     ここは「画像が入る場所」を示す枠で、Web フォントで組み直してはいけない。 */
+  .hero-mark { width: 120px; height: 300px; margin: 0 auto 28px; border: 1px dashed rgba(255,255,255,.5);
+               display: flex; align-items: center; justify-content: center;
+               font-family: var(--font-mono); font-size: 1.1rem; line-height: 1.8; color: rgba(255,255,255,.75);
+               writing-mode: vertical-rl; letter-spacing: .1em; }
+  .hero-lead { font-family: var(--font-serif); font-size: 1.7rem; line-height: var(--lh-body); letter-spacing: var(--ls-body); color: var(--white); }
+  .hero-cta { display: inline-block; margin-top: 24px; background: transparent; color: var(--white);
+              border: 1px solid var(--white); border-radius: var(--r); padding: 11.9px 25.5px;
+              font-family: var(--font-serif); font-size: 1.7rem; line-height: 1.3; letter-spacing: var(--ls-body);
+              text-decoration: none; cursor: pointer; }
+
+  /* SECTIONS */
+  .section { max-width: var(--container); margin: 0 auto; padding: 64px 20px; }
+  .section-alt { background: var(--surface); color: var(--black); }
+  .section-alt .section-inner { max-width: var(--container); margin: 0 auto; padding: 64px 20px; }
+  .section-label { font-family: var(--font-mono); font-size: 1.2rem; line-height: 1.6; color: var(--slate); margin-bottom: 10px; }
+  .section-alt .section-label { color: var(--slate); }
+  /* ★字間を付けた見出しを中央寄せするときは、同じ値の text-indent で押し戻す（実サイトの .section_title） */
+  .section-title { font-family: var(--font-sans); font-size: 3.4rem; font-weight: 400;
+                   line-height: var(--lh-title); letter-spacing: var(--ls-title); text-indent: var(--ls-title);
+                   text-align: center; margin-bottom: 26px; }
+  .section-intro { font-size: 2.1rem; line-height: 1.75; letter-spacing: var(--ls-body); text-align: center; margin-bottom: 36px; }
+  .body-text { font-size: 1.7rem; line-height: var(--lh-body); letter-spacing: var(--ls-body); max-width: var(--column); }
+  .note { font-size: 1.4rem; line-height: var(--lh-note); letter-spacing: var(--ls-sm); color: rgba(255,255,255,.72); margin-top: 18px; max-width: var(--column); }
+  .section-alt .note { color: #4a5a63; }
+  code { font-family: var(--font-mono); font-size: 1.2rem; background: rgba(255,255,255,.12); padding: 1px 5px; }
+  .section-alt code { background: #dde4e6; color: var(--black); }
+
+  /* 黒いパネル：.section-alt（文字色 #000）の中に置くので、文字色を白に戻す */
+  .dark-panel { background: #000000; color: var(--white); }
+  .dark-panel code { background: rgba(255,255,255,.12); color: var(--white); }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid #c3ccd0; background: #ffffff; color: var(--black); }
+  .swatch-chip { height: 76px; }
+  .swatch-body { padding: 12px; }
+  .swatch-name { font-family: var(--font-sans); font-size: 1.4rem; font-weight: 700; line-height: 1.5; }
+  .swatch-hex { font-family: var(--font-mono); font-size: 1.1rem; line-height: 1.5; color: #6b7a80; margin-top: 3px; }
+  .swatch-use { font-size: 1.2rem; line-height: 1.6; color: #4a5a63; margin-top: 6px; }
+
+  /* TYPOGRAPHY TABLE */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 24px; padding: 22px 0;
+              border-bottom: 1px solid rgba(255,255,255,.18); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 1.1rem; line-height: 1.8; color: rgba(255,255,255,.65); }
+  .type-meta b { display: block; font-family: var(--font-sans); font-size: 1.3rem; font-weight: 700; line-height: 1.5; color: var(--white); margin-bottom: 4px; }
+
+  .t-section-title { font-family: var(--font-sans); font-size: 3.4rem; line-height: var(--lh-title); letter-spacing: var(--ls-title); }
+  .t-card-title   { font-family: var(--font-serif); font-size: 2.6rem; line-height: 1; letter-spacing: var(--ls-title); }
+  .t-lead         { font-family: var(--font-serif); font-size: 2.1rem; line-height: 1.75; letter-spacing: var(--ls-body); }
+  .t-body         { font-family: var(--font-serif); font-size: 1.7rem; line-height: var(--lh-body); letter-spacing: var(--ls-body); }
+  .t-nav          { font-family: var(--font-sans); font-size: 1.5rem; line-height: 1; letter-spacing: normal; }
+  .t-sub          { font-family: var(--font-sans); font-size: 1.4rem; line-height: 1; letter-spacing: normal; }
+  .t-news         { font-family: var(--font-sans); font-size: 1.5rem; font-weight: 700; line-height: var(--lh-badge); letter-spacing: var(--ls-label); }
+
+  /* LINE-HEIGHT DEMO：html の 15px が降りるとどうなるか */
+  .lh-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 10px; }
+  .lh-box { border: 1px solid rgba(255,255,255,.3); padding: 20px; }
+  .lh-box h4 { font-family: var(--font-sans); font-size: 1.3rem; font-weight: 700; line-height: 1.5; letter-spacing: var(--ls-sm); color: var(--slate); margin-bottom: 14px; }
+  .lh-inherited { font-family: var(--font-serif); font-size: 2.6rem; letter-spacing: var(--ls-title); }  /* line-height は書かない＝ html の 15px が降りる */
+  .lh-declared  { font-family: var(--font-serif); font-size: 2.6rem; letter-spacing: var(--ls-title); line-height: var(--lh-title); }
+
+  /* LETTER-SPACING SCALE */
+  .ls-list { display: grid; gap: 14px; margin-top: 10px; }
+  .ls-row { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: baseline; border-bottom: 1px solid rgba(255,255,255,.14); padding-bottom: 12px; }
+  .ls-key { font-family: var(--font-mono); font-size: 1.2rem; line-height: 1.6; color: var(--slate); }
+  .ls-val { font-family: var(--font-serif); font-size: 2.2rem; line-height: 1.6; }
+
+  /* TEXT-INDENT DEMO */
+  .indent-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 10px; }
+  .indent-box { border: 1px solid rgba(255,255,255,.3); padding: 20px 16px; }
+  .indent-box .sample { font-family: var(--font-sans); font-size: 2.4rem; line-height: var(--lh-title);
+                        letter-spacing: var(--ls-title); text-align: center; }
+  .indent-box.fixed .sample { text-indent: var(--ls-title); }
+  .indent-rule { height: 1px; background: rgba(255,255,255,.35); margin-top: 6px; }
+
+  /* WORD-BREAK DEMO */
+  .wb-demo { display: grid; grid-template-columns: 230px 230px; gap: 20px; margin-top: 10px; }
+  .wb-box { border: 1px solid rgba(255,255,255,.3); padding: 16px; }
+  .wb-box p { font-family: var(--font-serif); font-size: 1.6rem; line-height: 1.9; letter-spacing: var(--ls-body); }
+  .wb-box.break p  { word-break: break-all; }
+  .wb-box.normal p { word-break: normal; overflow-wrap: anywhere; }
+
+  /* VERTICAL：実サイトの中段のリンクブロック。
+     縦組みを「横に並べる」ので row-reverse（日本語は右から左へ読む）。 */
+  .v-grid { display: flex; flex-direction: row-reverse; justify-content: center; gap: 26px; margin-top: 10px; }
+  /* カードの中も row-reverse。縦組みは右の行から読むので、見出しが右に来る */
+  .v-card { width: 210px; height: 330px; padding: 26px 18px; position: relative; display: flex; flex-direction: row-reverse; justify-content: flex-start;
+            background-color: #1d262c;
+            background-image: linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.6)),
+                              linear-gradient(200deg, #3a4a53 0%, #222d34 70%); }
+  .v-main { writing-mode: vertical-rl; font-family: var(--font-serif); font-size: 2.6rem;
+            line-height: 1; letter-spacing: var(--ls-title); color: var(--white); }
+  .v-sub  { writing-mode: vertical-rl; font-family: var(--font-serif); font-size: 1.5rem;
+            line-height: 1; letter-spacing: var(--ls-lead); color: rgba(255,255,255,.85); margin-right: 14px; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+         cursor: pointer; font-family: var(--font-serif); border-radius: var(--r); }
+  .btn-outline { background: transparent; color: var(--white); border: 1px solid var(--white);
+                 padding: 11.9px 25.5px; font-size: 1.7rem; line-height: 1.3; letter-spacing: var(--ls-body); }
+  .btn-scrim { background: var(--scrim); color: var(--white); border: none;
+               padding: 14px 30px; font-size: 1.5rem; line-height: 1.3; letter-spacing: var(--ls-body); }
+  .btn-panel { background: var(--slate); color: var(--white); border: none; border-radius: var(--r-panel);
+               padding: 7.5px 30px; font-family: var(--font-sans); font-size: 1.5rem; line-height: 1.5; }
+  .btn-top { width: 46px; height: 46px; border-radius: 50%; background: var(--slate); color: var(--white);
+             border: none; font-family: var(--font-mono); font-size: 1.1rem; line-height: 1; }
+  .badge { display: inline-block; background: var(--gold); color: var(--white); border-radius: var(--r);
+           font-family: var(--font-sans); font-size: 1.5rem; font-weight: 700; line-height: var(--lh-badge);
+           letter-spacing: var(--ls-label); padding: 4px 16px; }
+
+  /* GRADIENT BAND：停止位置 80% から透明に抜ける帯（実サイトの 1 要素） */
+  .band { margin-top: 26px; padding: 16px 26px;
+          background: linear-gradient(to right, var(--slate) 0px, var(--slate) 80%, rgba(72,94,110,0) 100%);
+          font-family: var(--font-serif); font-size: 1.8rem; line-height: 1.5; letter-spacing: var(--ls-label); color: var(--white); }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+  .card { background: #ffffff; color: var(--black); border: none; border-radius: var(--r); padding: 22px; text-decoration: none; display: block; }
+  .card-date { font-family: var(--font-sans); font-size: 1.4rem; line-height: 1.5; color: #6b7a80; }
+  .card-title { font-family: var(--font-sans); font-size: 1.5rem; font-weight: 700; line-height: var(--lh-badge); letter-spacing: var(--ls-label); margin-top: 10px; }
+  .card-more { font-family: var(--font-serif); font-size: 1.5rem; line-height: 1.5; letter-spacing: var(--ls-body); color: var(--slate); margin-top: 16px; display: inline-block; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 26px; }
+  .field label { display: block; font-family: var(--font-sans); font-size: 1.4rem; font-weight: 700; line-height: 1.5; letter-spacing: var(--ls-sm); margin-bottom: 8px; }
+  .field input {
+    width: 100%; background: #ffffff; color: var(--black); border: 1px solid #c3ccd0; border-radius: var(--r);
+    padding: 12px 14px; font-family: var(--font-serif); font-size: 1.6rem; line-height: 1.5; letter-spacing: var(--ls-body);
+  }
+  .field.is-focus input { outline: 2px solid var(--slate); }
+  .field-msg { font-family: var(--font-sans); font-size: 1.2rem; line-height: 1.6; color: rgba(255,255,255,.7); margin-top: 7px; }
+
+  /* LAYOUT / ELEVATION */
+  .layout-demo { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .layout-bar { background: var(--slate); color: var(--white); height: 38px; display: flex; align-items: center; justify-content: center;
+                font-family: var(--font-mono); font-size: 1.1rem; line-height: 1; }
+  .elev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-top: 10px; }
+  .elev { background: #ffffff; color: var(--black); border: none; padding: 28px; text-align: center; }
+  .elev-name { font-family: var(--font-sans); font-size: 1.6rem; font-weight: 700; line-height: 1.5; }
+  .elev-val { font-family: var(--font-mono); font-size: 1.1rem; line-height: 1.6; color: #6b7a80; margin-top: 8px; }
+  .radius-row { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 26px; justify-content: center; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 108px; height: 68px; background: var(--slate); }
+  .radius-box.r5 { border-radius: var(--r-panel); }
+  .radius-box.r50 { border-radius: 50%; width: 68px; margin: 0 20px; }
+  .radius-label { font-family: var(--font-mono); font-size: 1.1rem; line-height: 1.6; color: rgba(255,255,255,.7); margin-top: 7px; }
+
+  /* LEGACY（下層ページの別系統） */
+  .legacy { background: #ffffff; color: var(--ink); padding: 34px; margin-top: 10px; }
+  .legacy h4 { font-family: var(--font-mincho-legacy); font-size: 2.6rem; font-weight: 400; line-height: 2.31; letter-spacing: 5.2px; }
+  .legacy p  { font-family: var(--font-mincho-legacy); font-size: 2rem; line-height: 2; letter-spacing: 1.6px; margin-top: 8px; }
+  .legacy .side { font-family: 游ゴシック, "Yu Gothic", YuGothic, "ヒラギノ角ゴ ProN W3", "Hiragino Kaku Gothic ProN", メイリオ, Meiryo, sans-serif;
+                  font-size: 1.3rem; line-height: 1.7; letter-spacing: 1.6px; color: #5d6a70; margin-top: 16px; }
+
+  /* FOOTER */
+  .footer { background: var(--surface); color: var(--black); padding: 44px 20px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-head { font-family: var(--font-serif); font-size: 2.2rem; line-height: 1.5; letter-spacing: var(--ls-label); }
+  .footer-cols { display: flex; gap: 48px; margin-top: 22px; flex-wrap: wrap; }
+  .footer-col-title { font-family: var(--font-sans); font-size: 1.5rem; font-weight: 700; line-height: 1.5; letter-spacing: var(--ls-sm); }
+  .footer-col a { display: block; font-family: var(--font-sans); font-size: 1.4rem; line-height: 2; color: #3d4a51; text-decoration: none; }
+  .footer-copy { font-family: var(--font-serif); font-size: 1.6rem; line-height: 1.5; color: #5d6a70; margin-top: 28px; }
+
+  @media (max-width: 1400px) {
+    /* 実サイトの崖：本文 17px → 15px、行間 3.0 → 2.5 */
+    .body-text, .t-body, .hero-lead { font-size: 1.5rem; line-height: 2.5; }
+  }
+  @media (max-width: 720px) {
+    .section, .section-alt .section-inner { padding: 44px 16px; }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .lh-demo, .indent-demo { grid-template-columns: 1fr; }
+    .wb-demo { grid-template-columns: 1fr; }
+    .header-nav { display: none; }
+  }
+  @media (max-width: 480px) {
+    /* 実サイトの崖：見出し 34px → 22px、本文 15px → 14px / 行間 2.0 */
+    .section-title, .t-section-title { font-size: 2.2rem; }
+    .body-text, .t-body, .hero-lead { font-size: 1.4rem; line-height: 2; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <span class="logo-mark">卍</span>
+      <span class="logo-text">高野山真言宗 総本山金剛峯寺</span>
+    </a>
+    <nav class="header-nav">
+      <a href="#">拝観のご案内</a>
+      <a href="#">最新情報</a>
+      <a href="#">高野山を知る</a>
+      <a href="#">見どころ</a>
+      <a href="#">交通アクセス</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-mark">題字は SVG 画像<br>（弘法大師の真筆の集字）<br>120 × 446</div>
+    <p class="hero-lead">高野山は、平安時代のはじめに弘法大師によって、開かれた真言密教の聖地です。「金剛峯寺」という名称は、お大師さまが『金剛峯楼閣一切瑜伽瑜祇経』というお経より名付けられたと伝えられています。</p>
+    <a class="hero-cta" href="#">参拝時間・拝観料はこちら</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-label">01 — Color</div>
+  <h2 class="section-title">色</h2>
+  <p class="section-intro">有彩色は 3 つだけ。地は黒、文字は白が既定。</p>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#485e6e"></div><div class="swatch-body">
+      <div class="swatch-name">Slate Blue</div><div class="swatch-hex">#485e6e</div>
+      <div class="swatch-use">唯一の有彩色のブランド面。文字 11 要素／面 9 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#b09a14"></div><div class="swatch-body">
+      <div class="swatch-name">Gold</div><div class="swatch-hex">#b09a14</div>
+      <div class="swatch-use">お知らせバッジ専用。4 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#a53319"></div><div class="swatch-body">
+      <div class="swatch-name">Vermilion</div><div class="swatch-hex">#a53319</div>
+      <div class="swatch-use">下層の「歴代座主一覧」のみ 1 要素。トップには出ない</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#000000"></div><div class="swatch-body">
+      <div class="swatch-name">Black（地・文字）</div><div class="swatch-hex">#000000</div>
+      <div class="swatch-use">ページ背景。トップの白地ブロックでは本文色（26 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#ffffff;border-bottom:1px solid #c3ccd0"></div><div class="swatch-body">
+      <div class="swatch-name">White</div><div class="swatch-hex">#ffffff</div>
+      <div class="swatch-use">トップの文字色。90/127 要素で最多</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#eceff0"></div><div class="swatch-body">
+      <div class="swatch-name">Surface Light</div><div class="swatch-hex">#eceff0</div>
+      <div class="swatch-use">トップで最多の面。18 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#1c1c1c"></div><div class="swatch-body">
+      <div class="swatch-name">Ink（下層の本文）</div><div class="swatch-hex">#1c1c1c</div>
+      <div class="swatch-use">下層 45 要素。トップの #000000 と値が違う</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:linear-gradient(to right,#485e6e 0px,#485e6e 80%,rgba(72,94,110,0) 100%)"></div><div class="swatch-body">
+      <div class="swatch-name">Slate Gradient</div><div class="swatch-hex">to right / 80% → 透明</div>
+      <div class="swatch-use">「金剛峯寺関係各所拝観案内」の帯 1 要素</div></div></div>
+  </div>
+  <div class="band">金剛峯寺関係各所拝観案内</div>
+  <p class="note">CSS Custom Properties は実サイトに自社トークンが <code>0</code> 個。13 個はすべて WordPress 管理画面と Gutenberg の既定値で、色も書体もサイズも変数化されていない。</p>
+</section>
+
+<section class="section-alt">
+  <div class="section-inner">
+    <div class="section-label">02 — Type Scale</div>
+    <h2 class="section-title" style="color:#000">文字サイズ</h2>
+    <p class="section-intro" style="color:#1c1c1c">ルートは <code>62.5%</code>＝10px。CSS は <code>3.4rem</code> <code>1.7rem</code> と書く。</p>
+    <div class="dark-panel" style="padding:10px 24px 24px;">
+      <div class="type-row"><div class="type-meta"><b>Section Title</b>Noto Sans JP / 34px<br>400 / 1.5 / .22em</div><div class="t-section-title">最新情報</div></div>
+      <div class="type-row"><div class="type-meta"><b>Card Title</b>Noto Serif JP / 26px<br>400 / 1 / .22em</div><div class="t-card-title">高野山の見所</div></div>
+      <div class="type-row"><div class="type-meta"><b>Lead</b>Noto Serif JP / 21px<br>400 / 1.75 / .08em</div><div class="t-lead">真言密教の教えと伝統</div></div>
+      <div class="type-row"><div class="type-meta"><b>Body</b>Noto Serif JP / 17px<br>400 / <b style="display:inline">3.0</b> / .08em</div><div class="t-body">金剛峯寺では宗教行事だけでなく、瞑想体験、写経、宿坊での滞在など、山内でできることを一覧でご紹介しています。</div></div>
+      <div class="type-row"><div class="type-meta"><b>Nav（最多 36 要素）</b>Noto Sans JP / 15px<br>400 / 1 / normal</div><div class="t-nav">拝観のご案内</div></div>
+      <div class="type-row"><div class="type-meta"><b>Sub Nav</b>Noto Sans JP / 14px<br>400 / 1 / normal</div><div class="t-sub">交通アクセス</div></div>
+      <div class="type-row"><div class="type-meta"><b>News</b>Noto Sans JP / 15px<br><b style="display:inline">700</b> / 1.4 / .1em</div><div class="t-news">冬期授戒開催時間について</div></div>
+    </div>
+    <p class="note">ウェイトは <code>400</code> と <code>700</code> の 2 段だけ。Google Fonts の URL が <code>wght@400;700</code> なので、<code>500</code> を当てても 400、<code>600</code> は 700 で出る（欧文で実測すると 100〜500 と 600〜900 の 2 面しかない）。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-label">03 — Line Height</div>
+  <h2 class="section-title">行送りは html に絶対値で降りる</h2>
+  <p class="section-intro"><code>html { line-height: 15px }</code>。font-size と同値なので一見正常だが、宣言し直さない要素はすべて行送り 15px になる。</p>
+  <div class="lh-demo">
+    <div class="lh-box">
+      <h4>宣言し忘れた見出し（26px）— html の 15px が降りる</h4>
+      <div class="lh-inherited">高野山の見所<br>金剛峯寺の見所</div>
+    </div>
+    <div class="lh-box">
+      <h4>line-height: 1.5 を宣言した見出し（26px）</h4>
+      <div class="lh-declared">高野山の見所<br>金剛峯寺の見所</div>
+    </div>
+  </div>
+  <p class="note">実測は行間比 <code>1.00</code> が 127 要素中 <b>87 要素</b>。本文は <code>line-height: 3</code>、注記は <code>1.75</code> と各要素が上書きして辻褄を合わせている。<b>15px を無単位の比率に書き換えると、この挙動が消える。</b></p>
+</section>
+
+<section class="section-alt">
+  <div class="section-inner">
+    <div class="section-label">04 — Letter Spacing</div>
+    <h2 class="section-title" style="color:#000">字間は継承させない</h2>
+    <p class="section-intro" style="color:#1c1c1c"><code>html</code> も <code>body</code> も <code>normal</code>（実測 53/127 要素で最多）。要素ごとに <code>em</code> で宣言する。</p>
+    <div class="dark-panel" style="padding:24px;">
+      <div class="ls-list">
+        <div class="ls-row"><div class="ls-key">.22em</div><div class="ls-val" style="letter-spacing:.22em">セクション見出し・カード見出し</div></div>
+        <div class="ls-row"><div class="ls-key">.2em</div><div class="ls-val" style="letter-spacing:.2em">縦組みの説明・下層の中見出し</div></div>
+        <div class="ls-row"><div class="ls-key">.15em</div><div class="ls-val" style="letter-spacing:.15em">480px 以下の説明文</div></div>
+        <div class="ls-row"><div class="ls-key">.14em</div><div class="ls-val" style="letter-spacing:.14em">縦組みの大見出し</div></div>
+        <div class="ls-row"><div class="ls-key">.1em</div><div class="ls-val" style="letter-spacing:.1em">ニュース見出し・人名</div></div>
+        <div class="ls-row"><div class="ls-key">.08em</div><div class="ls-val" style="letter-spacing:.08em">本文・導入文・ボタン</div></div>
+        <div class="ls-row"><div class="ls-key">.06em</div><div class="ls-val" style="letter-spacing:.06em">一部ラベル</div></div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:22px"><code>em</code> なので、サイズが変われば px も比例する（34px → 7.48px、26px → 5.72px はどちらも <code>.22em</code>）。<b>px で書き写すと 1400px の崖で崩れる。</b></p>
+
+    <h3 class="section-title" style="font-size:2.4rem;margin-top:44px;color:#000">中央寄せは text-indent で押し戻す</h3>
+    <div class="dark-panel" style="padding:24px;">
+      <div class="indent-demo">
+        <div class="indent-box">
+          <h4 style="font-family:var(--font-sans);font-size:1.3rem;font-weight:700;line-height:1.5;color:#9fb4bf;margin-bottom:12px">text-indent なし — 右にアキが残り左にずれて見える</h4>
+          <div class="sample">最新情報</div><div class="indent-rule"></div>
+        </div>
+        <div class="indent-box fixed">
+          <h4 style="font-family:var(--font-sans);font-size:1.3rem;font-weight:700;line-height:1.5;color:#9fb4bf;margin-bottom:12px">text-indent: .22em — 実サイトの手当て</h4>
+          <div class="sample">最新情報</div><div class="indent-rule"></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">字間は最後の 1 文字の後ろにも入る。実サイトの <code>.section_title</code> は <code>letter-spacing: .22em; text-indent: .22em</code> と対で書いている。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-label">05 — Vertical Writing</div>
+  <h2 class="section-title">縦組み</h2>
+  <p class="section-intro">実装されているのは中段のリンクブロックだけ（実測 28 要素・すべて <code>vertical-rl</code>）。</p>
+  <div class="v-grid">
+    <div class="v-card"><div class="v-main">真言宗とは</div><div class="v-sub">真言密教の教えと伝統</div></div>
+    <div class="v-card"><div class="v-main">高野山の見所</div><div class="v-sub">山内を歩いて巡る</div></div>
+    <div class="v-card"><div class="v-main">金剛峯寺とは</div><div class="v-sub">総本山を紐解く</div></div>
+  </div>
+  <p class="note">横に並べるときは <code>flex-direction: row-reverse</code>。素の <code>flex</code> だと DOM 順に左→右へ置かれ、縦組みとして読む向き（右→左）と逆になる。<br>
+  <b>ファーストビューの縦の文字は実テキストではない。</b>左上のサイト名（<code>logo_site_pc.svg</code> 120×281）も中央の題字（<code>txt_koyasan.svg</code> 120×446）も SVG 画像で、題字は弘法大師の真筆の集字。<b>Web フォントで組み直してはいけない。</b></p>
+</section>
+
+<section class="section-alt">
+  <div class="section-inner">
+    <div class="section-label">06 — Line Breaking</div>
+    <h2 class="section-title" style="color:#000">禁則処理</h2>
+    <p class="section-intro" style="color:#1c1c1c"><code>body { word-break: break-all }</code>。日本語の禁則を無効にして、行末で熟語の途中でも折り返す。</p>
+    <div class="dark-panel" style="padding:24px;">
+      <div class="wb-demo">
+        <div class="wb-box break">
+          <h4 style="font-family:var(--font-sans);font-size:1.3rem;font-weight:700;line-height:1.5;color:#9fb4bf;margin-bottom:10px">break-all（実サイト）</h4>
+          <p>高野山で Life-changing な体験を。</p>
+        </div>
+        <div class="wb-box normal">
+          <h4 style="font-family:var(--font-sans);font-size:1.3rem;font-weight:700;line-height:1.5;color:#9fb4bf;margin-bottom:10px">normal + overflow-wrap: anywhere</h4>
+          <p>高野山で Life-changing な体験を。</p>
+        </div>
+      </div>
+    </div>
+    <p class="note"><code>break-all</code> は欧文語も途中で折る（<code>Life-changin / g</code>）。<code>normal</code> ならハイフンの位置で折れる（<code>Life- / changing</code>）。CJK はどちらでも折れるので、<b>差が出るのは欧文が行末に掛かるときだけ</b>。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-label">07 — Components</div>
+  <h2 class="section-title">部品</h2>
+  <div class="btn-grid">
+    <a class="btn btn-outline" href="#">参拝時間・拝観料はこちら</a>
+    <a class="btn btn-scrim" href="#">詳しく見る</a>
+    <button class="btn btn-panel" type="button">English</button>
+    <button class="btn btn-panel" type="button">French</button>
+    <button class="btn btn-top" type="button">TOP</button>
+    <span class="badge">お知らせ</span>
+  </div>
+
+  <h3 class="section-title" style="font-size:2.4rem;margin-top:48px">カード</h3>
+  <div class="card-grid">
+    <a class="card" href="#"><div class="card-date">2026.12.15</div><div class="card-title">御遠忌大法会並びに参与会特別ページのお知らせ</div><span class="card-more">詳しく見る</span></a>
+    <a class="card" href="#"><div class="card-date">2026.12.11</div><div class="card-title">冬期授戒開催時間について</div><span class="card-more">詳しく見る</span></a>
+    <a class="card" href="#"><div class="card-date">2026.12.04</div><div class="card-title">令和8年度 高野山心の学び講座 オンデマンド受講のご案内</div><span class="card-more">詳しく見る</span></a>
+  </div>
+
+  <h3 class="section-title" style="font-size:2.4rem;margin-top:48px">フォーム</h3>
+  <div class="form-grid">
+    <div class="field"><label for="k-name">お名前</label><input id="k-name" type="text" value="高野 太郎"></div>
+    <div class="field is-focus"><label for="k-mail">メールアドレス</label><input id="k-mail" type="text" value="example@koyasan.or.jp"><div class="field-msg">フォーカス時は #485e6e のアウトライン（実サイトはフォームが少ないため、ブランド色から導いた）</div></div>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="section-inner">
+    <div class="section-label">08 — Layout & Elevation</div>
+    <h2 class="section-title" style="color:#000">幅・角丸・影</h2>
+    <div class="layout-demo">
+      <div class="layout-bar" style="width:950px;max-width:100%">container 950px（7 要素）</div>
+      <div class="layout-bar" style="width:816px;max-width:100%">column 816px（本文ブロック 4 要素）</div>
+      <div class="layout-bar" style="width:650px;max-width:100%">650px</div>
+    </div>
+    <div class="dark-panel" style="padding:28px;margin-top:28px">
+      <div class="radius-row">
+        <div class="radius-item"><div class="radius-box"></div><div class="radius-label">0px（既定）</div></div>
+        <div class="radius-item"><div class="radius-box r5"></div><div class="radius-label">5px（言語パネル）</div></div>
+        <div class="radius-item"><div class="radius-box r50"></div><div class="radius-label">50%（TOP アイコン）</div></div>
+      </div>
+      <div class="elev-grid" style="margin-top:34px">
+        <div class="elev"><div class="elev-name">Level 0</div><div class="elev-val">box-shadow: none</div></div>
+        <div class="elev"><div class="elev-name">Level 1</div><div class="elev-val">— 存在しない —</div></div>
+        <div class="elev"><div class="elev-name">Level 2</div><div class="elev-val">— 存在しない —</div></div>
+      </div>
+    </div>
+    <p class="note"><code>box-shadow</code> は両ページとも実測 <b>0 種</b>。面の区別は写真・地色 <code>#eceff0</code>・覆い <code>rgba(0,0,0,.6)</code> だけでつける。<b>影を足すと別物になる。</b></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-label">09 — Legacy Template</div>
+  <h2 class="section-title">下層は別世代</h2>
+  <p class="section-intro">トップと下層で、ルートも書体の調達も字間の配り方も違う。</p>
+  <div class="legacy">
+    <h4>高野山開創の物語</h4>
+    <p>弘法大師が都遥かに都を離れ、しかも約1000mの山上に大伽藍の建立を思い立ったのは、ご入唐以前にさかのぼります。</p>
+    <div class="side">金剛峯寺とは ／ 一山境内地とは ／ 座主 ／ 歴代座主一覧 ／ 寺内のみどころ</div>
+  </div>
+  <p class="note">下層 <code>/kongobuji/</code> は <code>&lt;link&gt;</code> のフォント指定が 1 本も無く <code>@font-face</code> も 0 件で、<b>游明朝 70 要素／游ゴシック 26 要素</b>という OS ローカルのみの組版になる。ルートは <code>16px</code>（トップは 10px）、字間は <code>body</code> からの <b>px 継承で 1.6px が 90/96 要素</b>（トップは要素ごとの <code>em</code>）。<b>トップと下層を同じ仕様で書かないこと。</b></p>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">高野山真言宗 総本山金剛峯寺</div>
+    <div class="footer-cols">
+      <div class="footer-col"><div class="footer-col-title">拝観</div><a href="#">拝観のご案内</a><a href="#">参拝時間・拝観料</a><a href="#">山内マップ</a></div>
+      <div class="footer-col"><div class="footer-col-title">知る</div><a href="#">高野山真言宗とは</a><a href="#">高野山開創の物語</a><a href="#">御詠歌のご案内</a></div>
+      <div class="footer-col"><div class="footer-col-title">体験</div><a href="#">瞑想・写経</a><a href="#">宿坊</a><a href="#">年間行事</a></div>
+    </div>
+    <div class="footer-copy">©2022 高野山真言宗 総本山金剛峯寺</div>
+  </div>
+</footer>
+
+</body>
+</html>

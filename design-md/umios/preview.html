@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: Umios（ウミオス）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトと同じ URL。Noto Sans JP に :wght@ が付いていないので 400 の 1 本しか落ちてこない -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP&family=Oswald:wght@200..700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       実サイトに CSS Custom Properties は 0 個（494,560 文字の CSS に --  の宣言が 1 つも無い）。
+       以下は computed style と CSS 全文の実測値。2026-12-16
+       ここで変数にまとめているのはプレビューの都合で、実サイトには設計トークンという層が無い。 */
+    --red:        #fa0014;   /* ★Umios レッド。文字 49 要素 / 面 4〜5 要素 / 枠線 */
+    --blue:       #0042bc;   /* ★赤の対。企業情報・サステナビリティ面。文字 6 / 面 3 要素 */
+    --blue-grad:  linear-gradient(135deg, #0042bc 0%, #0050e6 100%);
+    --sky:        #51b7fb;   /* 小説コンテンツの章番号 3 要素 */
+    --black:      #000000;   /* ★本文。163 要素。純黒を使う */
+    --white:      #ffffff;
+    --muted:      #666666;   /* パンくず */
+    --secondary:  #333333;
+    --gray-surface: #f5f5f5; /* ニュース帯・IR カード */
+    --gray-light:   #f7f7f7; /* 下層のメガメニュー */
+    --disabled:   #aaaaaa;   /* 無効タブ 5 要素 */
+    --gray-mid:   #999999;
+    --border:     #d9d9d9;
+    --bg:         #ffffff;
+
+    /* === Fonts ===
+       実サイトは "Noto Sans JP", sans-serif だけで OS 書体を 1 つも挟んでいない。
+       ここでは安全側に倒してヒラギノ・游ゴシックを中間に入れている（3.3 参照）。 */
+    --font: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "ヒラギノ角ゴ ProN",
+            "游ゴシック Medium", "Yu Gothic Medium", sans-serif;
+    --font-cond: Oswald, sans-serif;   /* 下層の数字 1 要素のみ */
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Letter spacing ===
+       body に +0.05em（px で継承）、詰め直しは要素側に em で当てる。 */
+    --ls-base: 0.05em;    /* body。16px → 0.8px が 162 要素に降りる */
+    --ls-tight-s: -0.005em;
+    --ls-tight-m: -0.008em;   /* フッターのサイトマップ・ローカルナビ。78 要素 */
+    --ls-tight-l: -0.025em;
+    --ls-tight-xl: -0.1em;    /* タブラベル 13px → -1.3px */
+    --ls-wide: 0.15em;        /* 欧文ラベル */
+
+    /* === Line height: body は無単位の 1。本文ブロックは宣言し直す === */
+    --lh-root: 1;      /* ★body。宣言し直さない要素は行送りが文字サイズと同じになる */
+    --lh-body: 1.4;    /* 実測 132 要素で最多 */
+    --lh-mid:  1.5;    /* 70 要素 */
+    --lh-loose: 1.75;  /* 9 要素 */
+    --lh-hero: 1.1;
+
+    --r-card: 10px;    /* 実測 55 要素で最多 */
+    --r-pill: 40px;    /* ピル型 CTA 12 要素 */
+    --r-float: 60px;
+    --r-tab: 3px;
+
+    --shadow-1: rgba(0, 0, 0, .15) 0 0 10px 0;      /* カード・Outlined ボタン。12 要素 */
+    --shadow-2: rgba(0, 0, 0, .15) 0 4px 10px 0;    /* ヘッダー・ニュース帯 */
+    --shadow-blue: rgba(0, 66, 188, .6) 0 10px 30px -10px;   /* ブランド色そのものを影に使う */
+    --shadow-red: rgba(250, 0, 20, .686) 0 5.24874px 34.3655px 0, rgba(255, 255, 255, .19) 0 0 12.4874px 0;
+
+    --container: 1180px;   /* トップ 7 要素 */
+    --container-sub: 1220px;
+    --gap: 20px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { font-size: 62.5%; }   /* 1rem = 10px */
+
+  body {
+    background: var(--bg);
+    color: var(--black);
+    font-family: var(--font);
+    font-size: 1.6rem;
+    font-weight: 400;                               /* ★400 しか存在しない */
+    line-height: var(--lh-root);                    /* ★無単位の 1 */
+    letter-spacing: var(--ls-base);                 /* ★0.05em。px で全子孫に降りる */
+    font-feature-settings: "palt";                  /* ★全要素へ継承。実測 -8.6% */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .header { background: var(--bg); box-shadow: var(--shadow-2); position: relative; z-index: 10; }
+  .header-top { max-width: var(--container); margin: 0 auto; padding: 14px 20px 0; display: flex; align-items: center; }
+  .header-top-nav { display: flex; gap: 22px; margin-left: auto; }
+  .header-top-nav a { font-size: 1.4rem; color: var(--black); text-decoration: none; }  /* 行送りは body の 1 のまま＝14px */
+  .logo { display: flex; align-items: center; gap: 10px; color: var(--red); text-decoration: none; }
+  .logo-mark { width: 32px; height: 32px; border-radius: 50%; background: var(--red); color: var(--white);
+               display: flex; align-items: center; justify-content: center; font-size: 1.6rem; line-height: 1; }
+  .logo-text { font-size: 2.6rem; line-height: 1; letter-spacing: var(--ls-tight-m); }
+  .header-nav { max-width: var(--container); margin: 0 auto; padding: 10px 20px 16px; display: flex; gap: 28px; }
+  .header-nav a { font-size: 1.6rem; color: var(--black); text-decoration: none; }
+
+  /* HERO */
+  .hero { position: relative; min-height: 360px; display: flex; align-items: flex-end; padding: 40px 20px 56px;
+          background-color: #dbe6ef;
+          background-image: linear-gradient(rgba(0,0,0,.05), rgba(0,0,0,.25)),
+                            linear-gradient(160deg, #e9eef3 0%, #8ea7bd 55%, #3f5b74 100%); }
+  .hero-inner { max-width: var(--container); margin: 0 auto; width: 100%; }
+  .hero-photo-note { font-family: var(--font-mono); font-size: 1.1rem; line-height: 1.6; color: var(--white); }
+  .hero-float { display: inline-flex; align-items: center; background: var(--blue-grad); color: var(--white);
+                border: none; border-radius: var(--r-float); padding: 20px 34px; margin-top: 18px;
+                font-family: var(--font); font-size: 1.8rem; line-height: 1.2; letter-spacing: 0.9px;
+                box-shadow: var(--shadow-blue); cursor: pointer; text-decoration: none; }
+
+  /* SECTIONS */
+  .section { max-width: var(--container); margin: 0 auto; padding: 60px 20px; }
+  .section-gray { background: var(--gray-surface); }
+  .section-gray .section-inner { max-width: var(--container); margin: 0 auto; padding: 60px 20px; }
+  .section-label { font-family: var(--font-mono); font-size: 1.2rem; line-height: 1.6; color: var(--red); letter-spacing: var(--ls-wide); margin-bottom: 8px; }
+  .section-title { font-size: 3.8rem; line-height: var(--lh-body); color: var(--black); margin-bottom: 18px; }
+  .section-lead { font-size: 1.6rem; line-height: var(--lh-mid); margin-bottom: 30px; max-width: 780px; }
+  .note { font-size: 1.4rem; line-height: var(--lh-mid); color: #4a4a4a; margin-top: 18px; max-width: 880px; }
+  code { font-family: var(--font-mono); font-size: 1.2rem; background: var(--gray-surface); border-radius: var(--r-tab); padding: 1px 5px; }
+  .section-gray code { background: var(--white); }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .swatch { background: var(--white); border-radius: var(--r-card); overflow: hidden; box-shadow: var(--shadow-1); }
+  .swatch-chip { height: 76px; }
+  .swatch-body { padding: 14px; }
+  .swatch-name { font-size: 1.4rem; line-height: var(--lh-body); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 1.1rem; line-height: 1.6; color: var(--muted); margin-top: 3px; }
+  .swatch-use { font-size: 1.2rem; line-height: var(--lh-mid); color: #4a4a4a; margin-top: 6px; }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 24px; padding: 20px 0;
+              border-bottom: 1px solid var(--border); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 1.1rem; line-height: 1.8; color: var(--muted); }
+  .type-meta b { display: block; font-family: var(--font); font-size: 1.3rem; line-height: var(--lh-body); color: var(--black); margin-bottom: 4px; }
+  .t-section { font-size: 3.8rem; line-height: var(--lh-body); }
+  .t-mission { font-size: 2.8rem; line-height: 1.8; }
+  .t-mid     { font-size: 2.4rem; line-height: var(--lh-body); letter-spacing: var(--ls-tight-m); }
+  .t-card    { font-size: 2rem; line-height: var(--lh-body); }
+  .t-body    { font-size: 1.6rem; line-height: var(--lh-body); }
+  .t-util    { font-size: 1.4rem; line-height: var(--lh-root); }
+  .t-tab     { font-size: 1.3rem; line-height: var(--lh-body); letter-spacing: var(--ls-tight-xl); }
+
+  /* WEIGHT DEMO */
+  .w-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-top: 10px; }
+  .w-cell { background: var(--white); border-radius: var(--r-card); box-shadow: var(--shadow-1); padding: 18px; text-align: center; }
+  .w-sample { font-size: 2.6rem; line-height: var(--lh-body); }
+  .w-label { font-family: var(--font-mono); font-size: 1.1rem; line-height: 1.6; color: var(--muted); margin-top: 8px; }
+  .w-note { font-family: var(--font-mono); font-size: 1rem; line-height: 1.5; color: var(--red); margin-top: 2px; }
+
+  /* PALT DEMO */
+  .palt-demo { display: grid; gap: 14px; margin-top: 10px; }
+  .palt-row { background: var(--white); border-radius: var(--r-card); box-shadow: var(--shadow-1); padding: 16px 20px; }
+  .palt-row .key { font-family: var(--font-mono); font-size: 1.1rem; line-height: 1.6; color: var(--red); margin-bottom: 6px; }
+  .palt-row .sample { font-size: 2.2rem; line-height: var(--lh-body); }
+  .palt-row.off .sample { font-feature-settings: normal; }
+
+  /* LETTER SPACING LADDER */
+  .ls-list { display: grid; gap: 12px; margin-top: 10px; }
+  .ls-row { display: grid; grid-template-columns: 150px 1fr; gap: 20px; align-items: baseline;
+            border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .ls-key { font-family: var(--font-mono); font-size: 1.2rem; line-height: 1.6; color: var(--blue); }
+  .ls-val { font-size: 2rem; line-height: var(--lh-body); }
+
+  /* LINE HEIGHT DEMO */
+  .lh-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 10px; }
+  .lh-box { background: var(--white); border-radius: var(--r-card); box-shadow: var(--shadow-1); padding: 20px; }
+  .lh-box h4 { font-size: 1.3rem; line-height: var(--lh-body); color: var(--red); margin-bottom: 12px; }
+  .lh-inherited { font-size: 2rem; }                       /* line-height を書かない＝ body の 1 が降りる */
+  .lh-declared  { font-size: 2rem; line-height: var(--lh-body); }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer;
+         font-family: var(--font); font-size: 1.6rem; line-height: var(--lh-body); }
+  .btn-pill { background: var(--red); color: var(--white); border: 1px solid var(--red);
+              border-radius: var(--r-pill); padding: 14px 40px 16px 30px; }
+  .btn-pill-out { background: transparent; color: var(--red); border: 1px solid var(--red);
+                  border-radius: var(--r-pill); padding: 14px 30px 16px 40px; }
+  .btn-blue { background: transparent; color: var(--blue); border: 1px solid var(--blue);
+              border-radius: var(--r-card); padding: 15px 20px; box-shadow: var(--shadow-1); }
+  .btn-menu { background: var(--red); color: var(--white); border: 2px solid var(--white);
+              border-radius: var(--r-pill); padding: 16px 50px 18px 40px; box-shadow: var(--shadow-red); }
+  .tab { background: var(--red); color: var(--white); border: none; border-radius: var(--r-tab);
+         padding: 8px 18px; font-family: var(--font); font-size: 1.3rem; line-height: var(--lh-body);
+         letter-spacing: var(--ls-tight-xl); cursor: pointer; }
+  .tab.is-off { background: var(--disabled); }
+  .icon-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--red); color: var(--white);
+              border: none; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--gap); }
+  .card { display: block; background: var(--white); border-radius: var(--r-card); box-shadow: var(--shadow-1);
+          text-decoration: none; color: var(--black); overflow: hidden; }
+  .card-thumb { height: 120px; border-radius: 10px 10px 0 0;
+                background-color: #cfd9e2;
+                background-image: linear-gradient(140deg, #9fb6c8 0%, #e3e9ee 100%); }
+  .card-body { padding: 16px 18px 20px; }
+  .card-title { font-size: 2rem; line-height: var(--lh-body); color: var(--red); }
+  .card-desc { font-size: 1.4rem; line-height: var(--lh-mid); margin-top: 8px; }
+
+  /* NEWS BAR */
+  .newsbar { display: flex; align-items: center; gap: 20px; background: var(--gray-surface);
+             border-radius: var(--r-card); box-shadow: var(--shadow-2); padding: 14px 20px; }
+  .newsbar-head { background: var(--blue); color: var(--white); border-radius: 5px; padding: 6px 16px;
+                  font-size: 1.4rem; line-height: var(--lh-body); flex-shrink: 0; }
+  .newsbar-date { font-size: 1.4rem; line-height: var(--lh-body); color: var(--muted); flex-shrink: 0; }
+  .newsbar-text { font-size: 1.6rem; line-height: var(--lh-mid); }
+
+  /* PICKUP BAND */
+  .band { background: var(--blue); color: var(--white); border-radius: var(--r-card); padding: 26px 30px; margin-top: 26px; }
+  .band h3 { font-size: 3.8rem; line-height: var(--lh-body); }
+  .band p { font-size: 1.6rem; line-height: var(--lh-loose); margin-top: 6px; }
+
+  /* BIG HEADLINE（下層） */
+  .big { background: var(--red); color: var(--white); border-radius: var(--r-card); padding: 44px 36px; margin-top: 26px; }
+  .big .l1 { font-size: 8rem; line-height: var(--lh-hero); }
+  .big .num { font-family: var(--font-cond); font-size: 10rem; line-height: var(--lh-hero); }
+  .big .l2 { font-size: 3rem; line-height: var(--lh-body); margin-top: 10px; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .field label { display: block; font-size: 1.4rem; line-height: var(--lh-body); margin-bottom: 8px; }
+  .field input { width: 100%; background: var(--white); color: var(--black); border: 1px solid var(--border);
+                 border-radius: var(--r-card); padding: 14px 16px; font-family: var(--font); font-size: 1.6rem; line-height: var(--lh-body); }
+  .field.is-focus input { outline: 2px solid var(--red); }
+  .field-msg { font-size: 1.2rem; line-height: var(--lh-mid); color: var(--muted); margin-top: 7px; }
+
+  /* LAYOUT / ELEVATION */
+  .layout-demo { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .layout-bar { background: var(--red); color: var(--white); height: 38px; border-radius: var(--r-card);
+                display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 1.1rem; line-height: 1; }
+  .radius-row { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 28px; justify-content: center; align-items: flex-end; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 120px; height: 68px; background: var(--red); }
+  .radius-box.r10 { border-radius: var(--r-card); }
+  .radius-box.r40 { border-radius: var(--r-pill); }
+  .radius-box.r60 { border-radius: var(--r-float); }
+  .radius-box.r3  { border-radius: var(--r-tab); }
+  .radius-box.r50 { border-radius: 50%; width: 68px; }
+  .radius-label { font-family: var(--font-mono); font-size: 1.1rem; line-height: 1.6; color: var(--muted); margin-top: 7px; }
+  .elev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 26px; margin-top: 10px; }
+  .elev { background: var(--white); border-radius: var(--r-card); padding: 26px; text-align: center; }
+  .elev.e1 { box-shadow: var(--shadow-1); }
+  .elev.e2 { box-shadow: var(--shadow-2); }
+  .elev.e3 { box-shadow: var(--shadow-blue); }
+  .elev-name { font-size: 1.6rem; line-height: var(--lh-body); }
+  .elev-val { font-family: var(--font-mono); font-size: 1rem; line-height: 1.6; color: var(--muted); margin-top: 8px; word-break: break-all; }
+
+  /* FOOTER */
+  .footer { background: var(--gray-light); color: var(--black); padding: 44px 20px; margin-top: 40px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-head { font-size: 2.2rem; line-height: var(--lh-body); color: var(--red); }
+  .footer-cols { display: flex; gap: 48px; margin-top: 22px; flex-wrap: wrap; }
+  .footer-col-title { font-size: 1.5rem; line-height: var(--lh-body); }
+  /* ★フッターのサイトマップだけ letter-spacing: -0.008em */
+  .footer-col a { display: block; font-size: 1.6rem; line-height: var(--lh-body); letter-spacing: var(--ls-tight-m);
+                  color: var(--black); text-decoration: none; }
+  .footer-copy { font-size: 1.2rem; line-height: var(--lh-mid); color: var(--muted); margin-top: 28px; }
+
+  @media (hover: hover) {
+    /* 実サイトは (hover: hover) で 87 件。ホバー効果をタッチ端末から外している */
+    .card:hover { box-shadow: var(--shadow-2); }
+    .btn-pill:hover { background: #d90012; }
+  }
+  @media (max-width: 767px) {
+    /* 実サイトの崖：body が 16px → 14px、字間も 0.8px → 0.7px に自動追従 */
+    body { font-size: 1.4rem; }
+    .section, .section-gray .section-inner { padding: 40px 16px; }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .lh-demo { grid-template-columns: 1fr; }
+    .header-nav { display: none; }
+    .big .l1 { font-size: 4.6vw; }   /* ★実サイトは h3 がモバイルだけ 4.6vw の流体になる */
+    .big .num { font-size: 6rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-top">
+    <a class="logo" href="#"><span class="logo-mark">U</span><span class="logo-text">umios</span></a>
+    <nav class="header-top-nav">
+      <a href="#">ニュース</a><a href="#">オンラインショップ</a><a href="#">採用情報</a><a href="#">お問い合わせ</a><a href="#">Global</a>
+    </nav>
+  </div>
+  <nav class="header-nav">
+    <a href="#">商品情報</a><a href="#">レシピ</a><a href="#">見る・知る・楽しむ</a><a href="#">品質・研究</a><a href="#">サステナビリティ</a><a href="#">企業情報</a><a href="#">IR情報</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-photo-note">全画面の写真（下端は波形に切り抜く）</div>
+    <a class="hero-float" href="#">Umiosブランドサイトへ</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-label">01 — COLOR</div>
+  <h2 class="section-title">色</h2>
+  <p class="section-lead">赤 1 色が主役、青が対。CSS 変数は実サイトに 0 個で、すべて直書き。</p>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#fa0014"></div><div class="swatch-body">
+      <div class="swatch-name">Umios レッド</div><div class="swatch-hex">#fa0014</div>
+      <div class="swatch-use">文字 49 要素／面 4〜5 要素／CTA の枠線</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#0042bc"></div><div class="swatch-body">
+      <div class="swatch-name">Umios ブルー</div><div class="swatch-hex">#0042bc</div>
+      <div class="swatch-use">企業情報・サステナビリティ面。文字 6／面 3 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:linear-gradient(135deg,#0042bc 0%,#0050e6 100%)"></div><div class="swatch-body">
+      <div class="swatch-name">Blue Gradient</div><div class="swatch-hex">135deg / 0% → 100%</div>
+      <div class="swatch-use">浮遊ボタン 1 要素。角度と停止位置をそのまま写す</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#51b7fb"></div><div class="swatch-body">
+      <div class="swatch-name">Sky</div><div class="swatch-hex">#51b7fb</div>
+      <div class="swatch-use">小説コンテンツの章番号 3 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#000000"></div><div class="swatch-body">
+      <div class="swatch-name">Text Primary</div><div class="swatch-hex">#000000</div>
+      <div class="swatch-use">本文 163 要素。このサイトは純黒を使う</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f5f5f5"></div><div class="swatch-body">
+      <div class="swatch-name">Surface Gray</div><div class="swatch-hex">#f5f5f5</div>
+      <div class="swatch-use">ニュース帯・IR カードの地</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#aaaaaa"></div><div class="swatch-body">
+      <div class="swatch-name">Disabled</div><div class="swatch-hex">#aaaaaa</div>
+      <div class="swatch-use">無効タブの面 5 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#d9d9d9"></div><div class="swatch-body">
+      <div class="swatch-name">Border</div><div class="swatch-hex">#d9d9d9</div>
+      <div class="swatch-use">モーダル・入力欄の枠</div></div></div>
+  </div>
+  <p class="note">CSS Custom Properties は <code>:root</code> にも <code>body</code> にも <b>0 個</b>。494,560 文字の CSS に <code>--</code> の宣言が 1 つも無く、設計トークンという中間層が存在しない。</p>
+</section>
+
+<section class="section-gray">
+  <div class="section-inner">
+    <div class="section-label">02 — TYPE SCALE</div>
+    <h2 class="section-title">文字サイズ</h2>
+    <p class="section-lead">ルートは <code>62.5%</code>＝10px、<code>body</code> は 16px。書体は Noto Sans JP 1 本（可視 246/246 要素）。</p>
+    <div class="type-row"><div class="type-meta"><b>Section</b>38px / 1.4<br>字間 0.8px（継承）</div><div class="t-section">PICK UP</div></div>
+    <div class="type-row"><div class="type-meta"><b>Mission</b>28px / 1.8</div><div class="t-mission">人も地球も健康に。食のソリューションカンパニーへ</div></div>
+    <div class="type-row"><div class="type-meta"><b>Mid Heading</b>24px / 1.4<br>字間 <b style="display:inline">-0.112px</b>（-0.008em）</div><div class="t-mid">トップメッセージ</div></div>
+    <div class="type-row"><div class="type-meta"><b>Card Title</b>20px / 1.4</div><div class="t-card">GO!GO! FACTORY バーチャル工場見学</div></div>
+    <div class="type-row"><div class="type-meta"><b>Body（最多 125 要素）</b>16px / 1.4 (22.4px)</div><div class="t-body">Umios の商品をつかったレシピをご紹介します。</div></div>
+    <div class="type-row"><div class="type-meta"><b>Utility（81 要素）</b>14px / <b style="display:inline">1.0</b> (14px)<br>body の無単位 1 がそのまま降りる</div><div class="t-util">オンラインショップ</div></div>
+    <div class="type-row"><div class="type-meta"><b>Tab</b>13px / 1.4<br>字間 <b style="display:inline">-1.3px</b>（-0.1em）</div><div class="t-tab">サステナビリティ</div></div>
+    <p class="note">下層の見出しはこれと桁が違う（120px / 125px / 100px / 80px、行間 1.1）。トップと下層でスケールが分かれている。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-label">03 — WEIGHT</div>
+  <h2 class="section-title">ウェイトは 400 の 1 本しかない</h2>
+  <p class="section-lead">Google Fonts の URL が <code>family=Noto+Sans+JP</code>（<b>ウェイト指定なし</b>）なので 400 の 1 本しか落ちてこない。欧文で実測すると <b>100〜900 の 9 段すべて同じ幅</b>で、合成太字すら起きない。</p>
+  <div class="w-grid">
+    <div class="w-cell"><div class="w-sample" style="font-weight:400">海の恵みを</div><div class="w-label">font-weight: 400</div><div class="w-note">実在</div></div>
+    <div class="w-cell"><div class="w-sample" style="font-weight:500">海の恵みを</div><div class="w-label">font-weight: 500</div><div class="w-note">→ 400 で出る（36 要素）</div></div>
+    <div class="w-cell"><div class="w-sample" style="font-weight:600">海の恵みを</div><div class="w-label">font-weight: 600</div><div class="w-note">→ 400 で出る（2 要素）</div></div>
+    <div class="w-cell"><div class="w-sample" style="font-weight:700">海の恵みを</div><div class="w-label">font-weight: 700</div><div class="w-note">→ 400 で出る（5 要素）</div></div>
+  </div>
+  <p class="note">実装では 500 が 36 要素・700 が 5 要素・600 が 2 要素に当たっているが、<b>どれも Regular で描画される</b>。太さの差を出したいなら、URL を <code>family=Noto+Sans+JP:wght@400;700</code> に直すところから始める。</p>
+</section>
+
+<section class="section-gray">
+  <div class="section-inner">
+    <div class="section-label">04 — PALT & LETTER SPACING</div>
+    <h2 class="section-title">詰めて、空けて、また詰める</h2>
+    <p class="section-lead"><code>body</code> に <code>font-feature-settings: "palt"</code> を 1 行書いて全要素へ継承させる（トップ 681 要素）。<b>実測で -8.6%</b>。</p>
+    <div class="palt-demo">
+      <div class="palt-row"><div class="key">font-feature-settings: "palt"（実サイト・継承）</div>
+        <div class="sample">海の恵みを食卓へ。「品質」と研究が、次の100年をつくる。</div></div>
+      <div class="palt-row off"><div class="key">font-feature-settings: normal（一部の要素で解除している）</div>
+        <div class="sample">海の恵みを食卓へ。「品質」と研究が、次の100年をつくる。</div></div>
+    </div>
+    <p class="note">Google Fonts 配信の Noto Sans JP は <code>palt</code> を持つ。<b>自社ホストで配る Noto Sans CJK JP は持たない</b>ので、同じ名前でも配信元で可否が変わる。</p>
+
+    <h3 class="section-title" style="font-size:2.4rem;margin-top:44px">字間の梯子</h3>
+    <p class="section-lead"><code>body</code> に <code>+0.05em</code>（px で継承、実測 162 要素）。詰め直しは要素側に <code>em</code> で当てる。</p>
+    <div class="ls-list">
+      <div class="ls-row"><div class="ls-key">body / 0.05em</div><div class="ls-val" style="letter-spacing:0.05em">海の恵みを食卓へ。</div></div>
+      <div class="ls-row"><div class="ls-key">-0.005em</div><div class="ls-val" style="letter-spacing:-0.005em">海の恵みを食卓へ。</div></div>
+      <div class="ls-row"><div class="ls-key">-0.008em（78 要素）</div><div class="ls-val" style="letter-spacing:-0.008em">海の恵みを食卓へ。</div></div>
+      <div class="ls-row"><div class="ls-key">-0.025em</div><div class="ls-val" style="letter-spacing:-0.025em">海の恵みを食卓へ。</div></div>
+      <div class="ls-row"><div class="ls-key">-0.1em（タブ 5 要素）</div><div class="ls-val" style="letter-spacing:-0.1em">海の恵みを食卓へ。</div></div>
+      <div class="ls-row"><div class="ls-key">0.15em（欧文ラベル）</div><div class="ls-val" style="letter-spacing:0.15em">SUSTAINABILITY</div></div>
+    </div>
+    <p class="note"><code>0.05em</code> は <code>body</code> に 1 回だけ。px の絶対値で降りるので、767px で <code>body</code> が 14px に縮むと <b>0.8px → 0.7px に自動で追従する</b>。<b><code>0.8px</code> を <code>em</code> に読み替えないこと</b>（38px の見出しでも 0.8px のまま）。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-label">05 — LINE HEIGHT</div>
+  <h2 class="section-title">body は無単位の 1</h2>
+  <p class="section-lead">宣言し直さない要素は行送りが文字サイズと同じになる（実測で行間比 1.00 が 32 要素）。</p>
+  <div class="lh-demo">
+    <div class="lh-box">
+      <h4>line-height を書かない（body の 1 が降りる）</h4>
+      <div class="lh-inherited">本物・安心・健康な食を提供し、<br>人々の豊かなくらしとしあわせに貢献する。</div>
+    </div>
+    <div class="lh-box">
+      <h4>line-height: 1.4（本文ブロックの既定・132 要素）</h4>
+      <div class="lh-declared">本物・安心・健康な食を提供し、<br>人々の豊かなくらしとしあわせに貢献する。</div>
+    </div>
+  </div>
+  <p class="note">CSS の <code>line-height</code> 宣言は <b>18 種</b>で、無単位・<code>em</code>・<code>rem</code>・<code>px</code> が混在している（<code>1.2em</code> <code>3.6rem</code> <code>34px</code> など）。<b>単位ごと写すこと</b>——無単位に揃えると絶対値の継承が消える。</p>
+</section>
+
+<section class="section-gray">
+  <div class="section-inner">
+    <div class="section-label">06 — COMPONENTS</div>
+    <h2 class="section-title">部品</h2>
+    <div class="btn-grid">
+      <a class="btn btn-pill" href="#">商品情報トップ　→</a>
+      <a class="btn btn-pill-out" href="#">←　見る・知る・楽しむに戻る</a>
+      <a class="btn btn-blue" href="#">企業情報トップへ</a>
+      <button class="btn btn-menu" type="button">Menu</button>
+      <button class="tab" type="button">ピックアップ</button>
+      <button class="tab is-off" type="button">見る</button>
+      <button class="icon-btn" type="button">↑</button>
+    </div>
+
+    <div class="newsbar" style="margin-top:34px">
+      <span class="newsbar-head">お知らせ</span>
+      <span class="newsbar-date">2026年07月29日</span>
+      <span class="newsbar-text">当社公式を装った偽アカウントに関するご注意</span>
+    </div>
+
+    <h3 class="section-title" style="font-size:2.4rem;margin-top:44px">カード</h3>
+    <div class="card-grid">
+      <a class="card" href="#"><div class="card-thumb"></div><div class="card-body">
+        <div class="card-title">GO!GO! FACTORY</div><div class="card-desc">バーチャル工場見学で製造の現場を見る</div></div></a>
+      <a class="card" href="#"><div class="card-thumb"></div><div class="card-body">
+        <div class="card-title">サカナクロス</div><div class="card-desc">魚と、その先へ</div></div></a>
+      <a class="card" href="#"><div class="card-thumb"></div><div class="card-body">
+        <div class="card-title">誕生魚診断® 2.0</div><div class="card-desc">泳げ！人生という大海を</div></div></a>
+    </div>
+
+    <div class="band">
+      <h3>PICK UP</h3>
+      <p>Umios のオススメコンテンツをご紹介します。</p>
+    </div>
+
+    <div class="big">
+      <div class="l1">次の100年へ</div>
+      <div class="num">100</div>
+      <div class="l2">未来の地球を支える Umios の挑戦</div>
+    </div>
+    <p class="note">下層の巨大見出しは <b>120px / 125px / 100px / 80px</b>、行間 1.1。数字だけ <b>Oswald</b>（可変 200–700）で、トップでは読み込まれない。<b>767px 以下では <code>4.6vw</code> の流体に切り替わる</b>（768 → 767px で 1.26 倍に跳ぶ）。</p>
+
+    <h3 class="section-title" style="font-size:2.4rem;margin-top:44px">フォーム</h3>
+    <div class="form-grid">
+      <div class="field"><label for="u-name">お名前</label><input id="u-name" type="text" value="海野 太郎"></div>
+      <div class="field is-focus"><label for="u-mail">メールアドレス</label><input id="u-mail" type="text" value="example@umios.com"><div class="field-msg">フォーカスは #fa0014 のアウトライン</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-label">07 — LAYOUT, RADIUS & ELEVATION</div>
+  <h2 class="section-title">幅・角丸・影</h2>
+  <div class="layout-demo">
+    <div class="layout-bar" style="width:1420px;max-width:100%">1420px（全幅に近い帯）</div>
+    <div class="layout-bar" style="width:1220px;max-width:100%">1220px（下層の本文幅）</div>
+    <div class="layout-bar" style="width:1180px;max-width:100%">1180px（トップの主要セクション・最多）</div>
+  </div>
+  <div class="radius-row">
+    <div class="radius-item"><div class="radius-box r3"></div><div class="radius-label">3px（タブ）</div></div>
+    <div class="radius-item"><div class="radius-box r10"></div><div class="radius-label">10px（カード・55 要素）</div></div>
+    <div class="radius-item"><div class="radius-box r40"></div><div class="radius-label">40px（ピル型 CTA・12 要素）</div></div>
+    <div class="radius-item"><div class="radius-box r60"></div><div class="radius-label">60px（浮遊ボタン）</div></div>
+    <div class="radius-item"><div class="radius-box r50"></div><div class="radius-label">50%（円形アイコン）</div></div>
+  </div>
+  <div class="elev-grid">
+    <div class="elev e1"><div class="elev-name">Level 1</div><div class="elev-val">rgba(0,0,0,.15) 0 0 10px 0</div></div>
+    <div class="elev e2"><div class="elev-name">Level 2</div><div class="elev-val">rgba(0,0,0,.15) 0 4px 10px 0</div></div>
+    <div class="elev e3"><div class="elev-name">Level 3</div><div class="elev-val">rgba(0,66,188,.6) 0 10px 30px -10px</div></div>
+  </div>
+  <p class="note">Level 1 と 2 は同じ <code>rgba(0,0,0,.15)</code> で offset の有無だけが違う。<b>Level 3 以上はブランド色そのものを影に使う</b>——青いボタンには青い影、下層の <code>Menu</code> には赤い発光（<code>rgba(250,0,20,.686) 0 5.24874px 34.3655px 0</code>）。<b>黒に丸めないこと。</b></p>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">umios</div>
+    <div class="footer-cols">
+      <div class="footer-col"><div class="footer-col-title">商品情報</div><a href="#">冷凍食品</a><a href="#">缶詰・びん詰</a><a href="#">ちくわ・練り製品</a></div>
+      <div class="footer-col"><div class="footer-col-title">見る・知る・楽しむ</div><a href="#">3分でわかるUmios</a><a href="#">バーチャル工場見学</a><a href="#">Umiosヒストリー</a></div>
+      <div class="footer-col"><div class="footer-col-title">企業情報</div><a href="#">トップメッセージ</a><a href="#">パーパス・ミッション</a><a href="#">サステナビリティ</a></div>
+    </div>
+    <div class="footer-copy">Copyright (c) Umios Corporation. All rights reserved.</div>
+  </div>
+</footer>
+
+</body>
+</html>
