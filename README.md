@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (721 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (724 sites)</a>
 </p>
 
 <table>
@@ -1131,6 +1131,11 @@
 </tr>
 <tr>
 <td align="center"><strong>Umios</strong><br><img src="design-md/umios/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>国立高専機構</strong><br><img src="design-md/kosen-k/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>国循</strong><br><img src="design-md/ncvc/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>日本工学院</strong><br><img src="design-md/neec/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1913,11 +1918,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [高野山真言宗 総本山金剛峯寺 (Koyasan Kongobuji)](https://www.koyasan.or.jp/) | Temple / Buddhism | [DESIGN.md](design-md/koyasan/DESIGN.md) | [preview.html](design-md/koyasan/preview.html) |
 | [明治大学 (Meiji University)](https://www.meiji.ac.jp/) | Education / University | [DESIGN.md](design-md/meiji-u/DESIGN.md) | [preview.html](design-md/meiji-u/preview.html) |
 | [Umios (ウミオス)](https://www.umios.com/jp/) | Food / Corporate | [DESIGN.md](design-md/umios/DESIGN.md) | [preview.html](design-md/umios/preview.html) |
+| [国立高等専門学校機構 (KOSEN)](https://www.kosen-k.go.jp/) | Education / Public Institution | [DESIGN.md](design-md/kosen-k/DESIGN.md) | [preview.html](design-md/kosen-k/preview.html) |
+| [国立循環器病研究センター (NCVC)](https://www.ncvc.go.jp/) | Medical / Research Institution | [DESIGN.md](design-md/ncvc/DESIGN.md) | [preview.html](design-md/ncvc/preview.html) |
+| [日本工学院 (NIHON KOGAKUIN)](https://www.neec.ac.jp/) | Education / Vocational College | [DESIGN.md](design-md/neec/DESIGN.md) | [preview.html](design-md/neec/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (721 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (724 sites)</a>
 </p>
 
 <table>
@@ -3014,6 +3022,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>Umios</strong><br><img src="design-md/umios/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>国立高専機構</strong><br><img src="design-md/kosen-k/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>国循</strong><br><img src="design-md/ncvc/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>日本工学院</strong><br><img src="design-md/neec/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

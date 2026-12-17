@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 日本工学院（NIHON KOGAKUIN）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトの書体は LINE Seed JP（自社ホスト配信・Rg と Bd の 2 本だけ）。
+     ドメインライセンスなので preview では読めない。ここでは字形の近い M PLUS 2 で代替する。
+     実サイトは Akshar と Noto Sans JP の @font-face を 129 件持つが、呼び出し側に 1 度も書かれておらず
+     フォントファイルも落ちてこない（要求は LINE Seed JP の 2 件だけ）。 -->
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+2:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       実サイトの CSS Custom Properties は :root に 150 個（プラットフォーム由来 0）。
+       以下はそのうち実装されている値。2026-12-17 */
+    --c-base:          #060e31;   /* ★濃紺。本文（トップ 202 / 下層 301 要素）・CTA の面 21 要素 */
+    --c-primary:       #d22502;   /* 強調の文字 4 要素 */
+    --c-primary-yellow:#ffe401;   /* 「目次」パネルの面 */
+    --c-primary-blue:  #0071c1;   /* リンク・ホバー */
+    --c-accent:        #0b5bb5;   /* フォーカスリング（--c-focus） */
+    --c-kamata:        #c30d23;   /* キャンパス：蒲田 */
+    --c-hachioji:      #009944;   /* キャンパス：八王子 */
+    --c-creator:       #5cb531;   /* 学科系統色（-50〜-10 の 5 段ランプを持つ） */
+    --c-creator-30:    rgb(173.5, 218, 152);
+    --c-base-white:    #ffffff;
+    --bgc-soft:        #fcf9f0;   /* ★ページ背景。白ではなく生成り */
+    --c-base-soft:     #f1f1f1;   /* タグの地（トップ 13 / 下層 36 要素） */
+    --c-base-middle:   #cdced5;   /* 職業名タグ（下層 34 要素） */
+    --c-sand:          #f2efe7;   /* セクションの地 */
+    --c-base-pale:     #e2e8f0;   /* 問い合わせブロック */
+    --bgc-header:      rgba(255, 255, 255, .85);
+
+    --c-cv-event: linear-gradient(to bottom, #ff8530, #ff25be);   /* オープンキャンパス */
+    --c-cv-doc:   linear-gradient(to bottom, #2de897, #23c5ff);   /* 資料請求 */
+    --c-cv-app:   linear-gradient(to bottom, #7ab5e7, #cd88f5);   /* 出願 */
+
+    /* === Fonts ===
+       実サイト: "LINESeedJP", "ヒラギノ角ゴ ProN W3", "メイリオ", "Meiryo", "ＭＳ ゴシック", sans-serif
+       ※5 番目は Ｍ Ｓ の後ろが半角スペース（U+0020）で書かれており、Windows の書体名
+         （全角スペース U+3000）と一致しない。ここでは正しい全角スペースで書いている。 */
+    --ff-sans: "M PLUS 2", "ヒラギノ角ゴ ProN W3", "メイリオ", "Meiryo", "ＭＳ ゴシック", sans-serif;
+    --ff-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === 字間トークンは 3 つあるが、body が使うのは --lts-none だけ === */
+    --lts-none:   0;       /* ★body。トップ 337 / 下層 444 要素すべて normal */
+    --lts-small:  .02em;   /* 宣言はあるが可視 0 要素 */
+    --lts-normal: .05em;   /* 宣言はあるが可視 0 要素 */
+
+    /* === 行間：無単位。4 トークンあるが実装は 5 段に割れる === */
+    --lh-none: 1; --lh-short: 1.2; --lh-normal: 1.6; --lh-tall: 1.8;
+
+    /* === ウェイト：5 段のトークンがあるが、書体が 2 本なので 2 面にしか落ちない === */
+    --fw-normal: 400; --fw-medium: 500; --fw-semi-bold: 600; --fw-bold: 700; --fw-extra-bold: 800;
+
+    /* === 流体：576px 以下で @media を 5px 刻みに 52 段並べて --font-ratio を刻む === */
+    --fz-root: 16; --fz-body: 16; --fz-body-sp: 14;
+    --font-ratio: 1;
+    --fz: calc(var(--fz-body) / var(--fz-root) * var(--font-ratio) * 1rem);
+
+    --r-sm: 4px; --r-md: 8px; --r-lg: 12px; --r-xl: 24px; --r-pill: 9999px;
+    --sh-card:  0 2px 10px 0 rgba(0, 0, 0, .08);   /* トップ 48 / 下層 43 要素 */
+    --sh-panel: 0 2px 10px 0 rgba(0, 0, 0, .16);
+    --sh-emph:  0 4px 4px 0 rgba(0, 0, 0, .15);
+
+    --container: 1200px;
+    --container-sub: 816px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { font-size: 100%; }   /* ★16px。1920〜320px の全幅で固定 */
+
+  body {
+    background: var(--bgc-soft);
+    color: var(--c-base);
+    font-family: var(--ff-sans);
+    font-size: var(--fz);                   /* ★576px 以下だけ --font-ratio で動く */
+    font-weight: var(--fw-normal);
+    line-height: var(--lh-tall);            /* 1.8（無単位） */
+    letter-spacing: var(--lts-none);        /* ★0。全要素で字間を足さない */
+    /* font-feature-settings は書かない。実サイトは CSS 全文 642,941 文字に 0 件。
+       LINE Seed JP は palt を持っている（normal 1124.33px → "palt" 1059.92px = -5.7%）ので、
+       足すと実サイトより 5.7% 詰まって別物になる。 */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .header { background: var(--bgc-header); backdrop-filter: blur(6px); border-bottom: 1px solid #e6e2d6; }
+  .header-inner { max-width: var(--container); margin: 0 auto; padding: 16px 20px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--c-base); }
+  .logo-mark { width: 42px; height: 42px; border-radius: var(--r-pill); background: var(--c-base); color: #ffffff;
+               display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; line-height: 1; }
+  .logo-text { font-size: 20px; font-weight: 700; line-height: 1.4; }
+  .header-nav { display: flex; gap: 20px; margin-left: auto; flex-wrap: wrap; }
+  .header-nav a { font-size: 14px; font-weight: 700; color: var(--c-base); text-decoration: none; line-height: 1.5; }
+
+  /* HERO */
+  .hero { position: relative; max-width: var(--container); margin: 24px auto 0; padding: 0 20px; }
+  .hero-frame { position: relative; border-radius: var(--r-lg); overflow: hidden; min-height: 420px;
+                background-color: #1f9d7f;
+                background-image: linear-gradient(110deg, #2fb58f 0%, #1f9d7f 22%, #0f6f63 50%, #1f9d7f 78%, #2fb58f 100%);
+                display: flex; align-items: center; justify-content: center; }
+  /* ★実サイトのファーストビューは <video>（webm・1392×547px）。左右の大きな縦組みは映像に焼き込まれており DOM に無い */
+  .hero-video { width: calc(100% - 200px); height: 360px; border-radius: 6px;
+                background-color: #d8d2c4; background-image: linear-gradient(135deg, #e7e2d6 0%, #bdb6a6 100%);
+                display: flex; align-items: center; justify-content: center;
+                font-family: var(--ff-mono); font-size: 12px; line-height: 1.6; color: #5a5347; text-align: center; }
+  /* ★実装された縦組みは右端のサイドタブ 4 要素だけ（幅 29〜31px） */
+  .sidetabs { position: absolute; top: 24px; right: 0; display: flex; gap: 8px; }
+  .sidetab { writing-mode: vertical-rl; color: #ffffff; font-size: 18px; font-weight: 700; line-height: 1.7;
+             letter-spacing: var(--lts-none); padding: 18px 6px; border-radius: var(--r-md) 0 0 var(--r-md); text-decoration: none; }
+  .sidetab.event { background: var(--c-cv-event); }
+  .sidetab.doc   { background: var(--c-cv-doc); color: var(--c-base); }
+
+  /* SECTION */
+  .section { max-width: var(--container); margin: 0 auto; padding: 56px 20px; }
+  .section-tint { background: var(--c-sand); }
+  .section-tint .section-inner { max-width: var(--container); margin: 0 auto; padding: 56px 20px; }
+  .h2 { font-size: 36px; font-weight: 700; line-height: 1.4; margin-bottom: 16px; }
+  .h3 { font-size: 24px; font-weight: 700; line-height: 1.4; margin: 44px 0 14px; }
+  .lead { font-size: 18px; line-height: 1.7; max-width: var(--container-sub); }
+  .note { font-size: 14px; line-height: 1.8; color: #4a5068; margin-top: 16px; max-width: 900px; }
+  code { font-family: var(--ff-mono); font-size: 12px; background: #ffffff; border-radius: var(--r-sm); padding: 1px 5px; }
+  .section-tint code { background: var(--c-base-white); }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+  .swatch { background: #ffffff; border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--sh-card); }
+  .swatch-chip { height: 76px; }
+  .swatch-body { padding: 14px 16px 16px; }
+  .swatch-name { font-size: 14px; font-weight: 700; line-height: 1.5; }
+  .swatch-hex { font-family: var(--ff-mono); font-size: 11px; line-height: 1.6; color: #5b6079; margin-top: 3px; }
+  .swatch-use { font-size: 12px; line-height: 1.6; color: #4a5068; margin-top: 6px; }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 24px; padding: 20px 0;
+              border-bottom: 1px solid #e0dccf; align-items: baseline; }
+  .type-meta { font-family: var(--ff-mono); font-size: 11px; line-height: 1.8; color: #5b6079; }
+  .type-meta b { display: block; font-family: var(--ff-sans); font-size: 13px; line-height: 1.5; color: var(--c-base); margin-bottom: 4px; }
+  .t-48 { font-size: 48px; font-weight: 700; line-height: 1.4; }
+  .t-36 { font-size: 36px; font-weight: 700; line-height: 1.4; }
+  .t-28 { font-size: 28px; font-weight: 700; line-height: 1.4; }
+  .t-24 { font-size: 24px; font-weight: 400; line-height: 1.4; }
+  .t-20 { font-size: 20px; font-weight: 700; line-height: 1.5; }
+  .t-18 { font-size: 18px; font-weight: 700; line-height: 1.5; }
+  .t-16 { font-size: 16px; font-weight: 400; line-height: 1.8; }
+  .t-14 { font-size: 14px; font-weight: 400; line-height: 1.5; }
+  .t-12 { font-size: 12px; font-weight: 700; line-height: 1.5; }
+
+  /* ウェイト */
+  .w-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-top: 10px; }
+  .w-cell { background: #ffffff; border-radius: var(--r-lg); box-shadow: var(--sh-card); padding: 18px; text-align: center; }
+  .w-cell.is-used { outline: 2px solid var(--c-base); }
+  .w-sample { font-size: 26px; line-height: 1.4; }
+  .w-label { font-family: var(--ff-mono); font-size: 11px; line-height: 1.6; color: #5b6079; margin-top: 8px; }
+  .w-note { font-family: var(--ff-mono); font-size: 10px; line-height: 1.5; color: var(--c-primary); margin-top: 2px; min-height: 15px; }
+
+  /* 字間トークンの比較 */
+  .ls-list { display: grid; gap: 14px; margin-top: 10px; }
+  .ls-row { display: grid; grid-template-columns: 230px 1fr; gap: 20px; align-items: baseline;
+            border-bottom: 1px solid #e0dccf; padding-bottom: 12px; }
+  .ls-key { font-family: var(--ff-mono); font-size: 12px; line-height: 1.6; color: var(--c-primary-blue); }
+  .ls-val { font-size: 20px; line-height: 1.8; }
+  .ls-val.none   { letter-spacing: var(--lts-none); }
+  .ls-val.small  { letter-spacing: var(--lts-small); }
+  .ls-val.normal { letter-spacing: var(--lts-normal); }
+
+  /* 行間 5 段 */
+  .lh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-top: 10px; }
+  .lh-box { background: #ffffff; border-radius: var(--r-lg); box-shadow: var(--sh-card); padding: 18px; }
+  .lh-box h4 { font-family: var(--ff-mono); font-size: 11px; line-height: 1.6; color: var(--c-primary-blue); margin-bottom: 10px; }
+  .lh-box p { font-size: 16px; }
+  .lh-14 p { line-height: 1.4; } .lh-15 p { line-height: 1.5; } .lh-16 p { line-height: 1.6; }
+  .lh-17 p { line-height: 1.7; } .lh-18 p { line-height: 1.8; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer;
+         font-family: var(--ff-sans); font-size: 16px; font-weight: 700; line-height: 1.5;
+         letter-spacing: var(--lts-none); }
+  .btn-fill { background: var(--c-base); color: #ffffff; border: 2px solid var(--c-base); border-radius: var(--r-pill); padding: 12px 34px; }
+  .btn-out  { background: #ffffff; color: var(--c-base); border: 2px solid var(--c-base); border-radius: var(--r-pill); padding: 12px 34px; }
+  .btn-yellow { background: var(--c-primary-yellow); color: var(--c-base); border: 0; border-radius: var(--r-xl);
+                padding: 16px 36px; font-size: 24px; line-height: 1.4; }
+  .btn-grad { background: var(--c-cv-event); color: #ffffff; border: 0; border-radius: var(--r-pill); padding: 14px 36px; }
+  .btn:focus-visible, .is-focus { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+
+  /* キャンパスバッジ */
+  .badge-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; align-items: center; }
+  .badge { border-radius: var(--r-sm); padding: 5px 14px; font-size: 12px; font-weight: 700; line-height: 1.5; color: #ffffff; }
+  .badge.kamata { background: var(--c-kamata); }
+  .badge.hachioji { background: var(--c-hachioji); }
+  .badge.job { background: var(--c-base-middle); color: var(--c-base); border-radius: 0; }
+  .badge.tag { background: var(--c-base-soft); color: var(--c-base); border-radius: 0; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+  .card { display: block; background: #ffffff; border-radius: var(--r-lg); box-shadow: var(--sh-card);
+          text-decoration: none; color: var(--c-base); overflow: hidden; }
+  .card-thumb { height: 140px; background-color: #cfd6e2; background-image: linear-gradient(140deg, #a8b6cc 0%, #e4e9f0 100%); }
+  .card-body { padding: 16px 18px 20px; }
+  .card-badges { display: flex; gap: 6px; margin-bottom: 8px; }
+  .card-title { font-size: 20px; font-weight: 700; line-height: 1.5; }
+  .card-desc { font-size: 14px; font-weight: 400; line-height: 1.8; margin-top: 8px; }
+
+  /* 目次パネル（黄色） */
+  .toc { background: var(--c-primary-yellow); color: var(--c-base); border-radius: var(--r-lg);
+         box-shadow: var(--sh-panel); padding: 20px 24px; max-width: 360px; }
+  .toc-head { font-size: 24px; font-weight: 700; line-height: 1.4; margin-bottom: 10px; }
+  .toc-item { display: flex; gap: 12px; font-size: 16px; font-weight: 700; line-height: 1.8; }
+  .toc-num { font-family: var(--ff-mono); font-size: 14px; }
+
+  /* 流体の階段 */
+  .ratio-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; line-height: 1.8; }
+  .ratio-table th, .ratio-table td { border: 1px solid #e0dccf; padding: 8px 12px; text-align: left; }
+  .ratio-table th { background: #ffffff; font-weight: 700; }
+  .ratio-table td { background: #ffffff; }
+  .ratio-table .hl td { background: var(--c-primary-yellow); font-weight: 700; }
+  .ratio-table code { background: var(--c-base-soft); }
+
+  /* RADIUS / ELEVATION */
+  .radius-row { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 16px; align-items: flex-end; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 124px; height: 66px; background: var(--c-base); }
+  .radius-box.r4  { border-radius: var(--r-sm); }
+  .radius-box.r8  { border-radius: var(--r-md); }
+  .radius-box.r12 { border-radius: var(--r-lg); }
+  .radius-box.r24 { border-radius: var(--r-xl); }
+  .radius-box.rp  { border-radius: var(--r-pill); }
+  .radius-label { font-family: var(--ff-mono); font-size: 11px; line-height: 1.6; color: #5b6079; margin-top: 7px; }
+  .elev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 26px; margin-top: 16px; }
+  .elev { background: #ffffff; border-radius: var(--r-lg); padding: 26px; text-align: center; }
+  .elev.e1 { box-shadow: var(--sh-card); }
+  .elev.e2 { box-shadow: var(--sh-panel); }
+  .elev.e3 { box-shadow: var(--sh-emph); }
+  .elev-name { font-size: 16px; font-weight: 700; line-height: 1.5; }
+  .elev-val { font-family: var(--ff-mono); font-size: 10px; line-height: 1.6; color: #5b6079; margin-top: 8px; word-break: break-all; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .field label { display: block; font-size: 14px; font-weight: 700; line-height: 1.5; margin-bottom: 8px; }
+  .field input { width: 100%; background: #ffffff; color: var(--c-base); border: 1px solid #cdced5;
+                 border-radius: var(--r-md); padding: 13px 16px; font-family: var(--ff-sans);
+                 font-size: 16px; line-height: 1.5; letter-spacing: var(--lts-none); }
+  .field-msg { font-size: 12px; line-height: 1.8; color: #4a5068; margin-top: 7px; }
+
+  /* FOOTER */
+  .footer { background: var(--c-base); color: #ffffff; padding: 48px 20px; margin-top: 48px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-head { font-size: 22px; font-weight: 700; line-height: 1.5; }
+  .footer-cols { display: flex; gap: 48px; margin-top: 22px; flex-wrap: wrap; }
+  .footer-col a { display: block; font-size: 16px; font-weight: 400; line-height: 1.8; color: #ffffff; text-decoration: none; }
+  .footer-copy { font-size: 12px; line-height: 1.8; color: #b9bdcc; margin-top: 28px; }
+
+  /* ★実サイトは 576px 以下で @media を 5px 刻みに 52 段並べる。ここは代表 5 段だけ写す */
+  @media (max-width: 576px) { :root { --fz: calc(var(--fz-body-sp) / var(--fz-root) * var(--font-ratio) * 1rem); --font-ratio: 1.477; } }
+  @media (max-width: 560px) { :root { --font-ratio: 1.435; } }
+  @media (max-width: 520px) { :root { --font-ratio: 1.332; } }
+  @media (max-width: 480px) { :root { --font-ratio: 1.23; } }
+  @media (max-width: 375px) { :root { --font-ratio: 0.962; } }
+  @media (max-width: 767px) {
+    .section, .section-tint .section-inner { padding: 36px 16px; }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .header-nav { display: none; }
+    .hero-video { width: calc(100% - 100px); height: 240px; }
+    .h2, .t-36 { font-size: 26px; }
+    .t-48 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#"><span class="logo-mark">NK</span><span class="logo-text">日本工学院</span></a>
+    <nav class="header-nav">
+      <a href="#">学科紹介</a><a href="#">キャンパス</a><a href="#">学校紹介</a><a href="#">就職・キャリア</a><a href="#">入学案内</a><a href="#">学費・奨学金</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-frame">
+    <div class="hero-video">&lt;video src="mv.webm"&gt; 1392 × 547px<br>※実サイトではこの中に大きな縦組みコピーが焼き込まれている（DOM には無い）</div>
+    <div class="sidetabs">
+      <a class="sidetab event" href="#">オープンキャンパス＋体験入学</a>
+      <a class="sidetab doc" href="#">資料請求</a>
+    </div>
+  </div>
+  <p class="note">実装された <code>writing-mode: vertical-rl</code> は、この右端のサイドタブ <b>4 要素（幅 29〜31px）だけ</b>。ファーストビュー左右の大きな縦組みは <code>&lt;video&gt;</code> に焼き込まれている。ここを Web フォントで実装しない。</p>
+</section>
+
+<section class="section">
+  <h2 class="h2">色</h2>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#060e31"></div><div class="swatch-body"><div class="swatch-name">ベース（濃紺）</div><div class="swatch-hex">#060e31</div><div class="swatch-use">本文 202 要素・CTA の面 21 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#fcf9f0"></div><div class="swatch-body"><div class="swatch-name">ページ背景（生成り）</div><div class="swatch-hex">#fcf9f0</div><div class="swatch-use">白ではない。カードが白</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#d22502"></div><div class="swatch-body"><div class="swatch-name">Primary（赤）</div><div class="swatch-hex">#d22502</div><div class="swatch-use">強調の文字 4 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#ffe401"></div><div class="swatch-body"><div class="swatch-name">Primary Yellow</div><div class="swatch-hex">#ffe401</div><div class="swatch-use">目次パネルの面</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#0071c1"></div><div class="swatch-body"><div class="swatch-name">Primary Blue</div><div class="swatch-hex">#0071c1</div><div class="swatch-use">リンク・CTA のホバー色</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#c30d23"></div><div class="swatch-body"><div class="swatch-name">蒲田キャンパス</div><div class="swatch-hex">#c30d23</div><div class="swatch-use">バッジ 5 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#009944"></div><div class="swatch-body"><div class="swatch-name">八王子キャンパス</div><div class="swatch-hex">#009944</div><div class="swatch-use">バッジ 7 要素（下層）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:linear-gradient(to bottom,#ff8530,#ff25be)"></div><div class="swatch-body"><div class="swatch-name">CV イベント</div><div class="swatch-hex">#ff8530 → #ff25be</div><div class="swatch-use">オープンキャンパスの CTA</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:linear-gradient(to bottom,#2de897,#23c5ff)"></div><div class="swatch-body"><div class="swatch-name">CV 資料請求</div><div class="swatch-hex">#2de897 → #23c5ff</div><div class="swatch-use">資料請求の CTA</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:linear-gradient(to bottom,#7ab5e7,#cd88f5)"></div><div class="swatch-body"><div class="swatch-name">CV 出願</div><div class="swatch-hex">#7ab5e7 → #cd88f5</div><div class="swatch-use">出願の CTA</div></div></div>
+  </div>
+  <p class="note">CTA のグラデーションは 3 つとも <code>to bottom</code> の 2 色で、ホバーでは 3 つとも <code>#0071c1</code> の単色に落ちる。</p>
+</section>
+
+<section class="section-tint">
+  <div class="section-inner">
+    <h2 class="h2">字間はサイト全体で 0</h2>
+    <p class="lead">トークンは <code>--lts-none: 0</code> / <code>--lts-small: .02em</code> / <code>--lts-normal: .05em</code> の 3 つ。<code>body</code> が使うのは <code>--lts-none</code> だけで、<b>残り 2 つは可視 0 要素</b>。トップ 337 要素・下層 444 要素のすべてが <code>normal</code>。</p>
+    <div class="ls-list">
+      <div class="ls-row"><div class="ls-key">--lts-none: 0<br><b>337 要素（body）</b></div><div class="ls-val none">クリエイターとエンジニアを育てる、2 つのキャンパス。</div></div>
+      <div class="ls-row"><div class="ls-key">--lts-small: .02em<br>可視 0 要素</div><div class="ls-val small">クリエイターとエンジニアを育てる、2 つのキャンパス。</div></div>
+      <div class="ls-row"><div class="ls-key">--lts-normal: .05em<br>可視 0 要素</div><div class="ls-val normal">クリエイターとエンジニアを育てる、2 つのキャンパス。</div></div>
+    </div>
+    <p class="note">字間 0 と <code>font-feature-settings</code> なしの組み合わせが、この書体の素の字送りを見せる設計。<code>"palt"</code> を足すと 5.7% 詰まって別物になる。</p>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="h2">文字サイズ</h2>
+  <div class="type-row"><div class="type-meta"><b>大見出し</b>48px / 700 / lh 1.4<br>3 要素</div><div class="t-48">学科紹介</div></div>
+  <div class="type-row"><div class="type-meta"><b>セクション見出し</b>36px / 700 / lh 1.4<br>16 要素</div><div class="t-36">オープンキャンパス＋体験入学</div></div>
+  <div class="type-row"><div class="type-meta"><b>中見出し</b>28 / 32px / 700 / lh 1.4<br>9 要素</div><div class="t-28">クリエイター&amp;パフォーマー</div></div>
+  <div class="type-row"><div class="type-meta"><b>数字・カウンタ</b>24px / 400 / lh 1.4<br>42 要素</div><div class="t-24">9,530 人／39.2 年</div></div>
+  <div class="type-row"><div class="type-meta"><b>カード見出し</b>20px / 700 / lh 1.5<br>8 要素</div><div class="t-20">グラフィックデザイン専攻</div></div>
+  <div class="type-row"><div class="type-meta"><b>リード</b>18px / 700 / lh 1.5<br>54 要素</div><div class="t-18">豊富な実習と企業連携プロジェクトで、あなたをプロのデザイナーに育てます</div></div>
+  <div class="type-row"><div class="type-meta"><b>本文</b>16px / 400 / lh 1.8<br>90 要素</div><div class="t-16">デザインの考え方と造形基礎を学び、1 年次後期から 2 年次に専門力と実践力を積み上げます。</div></div>
+  <div class="type-row"><div class="type-meta"><b>ラベル・ナビ</b>14px / 400 / lh 1.5<br><b style="color:#d22502">97 要素（最多）</b></div><div class="t-14">学科紹介　キャンパス　学校紹介　就職・キャリア　入学案内</div></div>
+  <div class="type-row"><div class="type-meta"><b>補足</b>12px / 700 / lh 1.5<br>15 要素</div><div class="t-12">職業実践専門課程認定学科</div></div>
+</section>
+
+<section class="section-tint">
+  <div class="section-inner">
+    <h2 class="h2">ウェイトは 2 段しか出ない</h2>
+    <p class="lead">トークンは <code>--fw-normal: 400</code> / <code>--fw-medium: 500</code> / <code>--fw-semi-bold: 600</code> / <code>--fw-bold: 700</code> / <code>--fw-extra-bold: 800</code> の 5 段。しかし LINE Seed JP は Rg と Bd の 2 本しか無く、欧文で実測すると <b>100〜500 → 1286.61px / 600〜900 → 1346.70px の 2 面だけ</b>。合成太字も起きない。</p>
+    <div class="w-grid">
+      <div class="w-cell is-used"><div class="w-sample" style="font-weight:400">工学院</div><div class="w-label">400 Regular</div><div class="w-note">122 要素</div></div>
+      <div class="w-cell"><div class="w-sample" style="font-weight:500">工学院</div><div class="w-label">500 Medium</div><div class="w-note">400 の面に落ちる</div></div>
+      <div class="w-cell"><div class="w-sample" style="font-weight:600">工学院</div><div class="w-label">600 SemiBold</div><div class="w-note">700 の面に落ちる</div></div>
+      <div class="w-cell is-used"><div class="w-sample" style="font-weight:700">工学院</div><div class="w-label">700 Bold</div><div class="w-note">215 要素（最多）</div></div>
+      <div class="w-cell"><div class="w-sample" style="font-weight:800">工学院</div><div class="w-label">800 ExtraBold</div><div class="w-note">700 の面に落ちる</div></div>
+    </div>
+    <p class="note">青い枠が実装で使われている 2 段。<b>weight 700 が 400 より多い</b>（トップ 215 / 下層 267 要素）のがこのサイトの特徴で、見出しも本文のラベルも太字で組む。</p>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="h2">行間は 5 段に割れる</h2>
+  <p class="lead">トークンは <code>--lh-none: 1</code> / <code>--lh-short: 1.2</code> / <code>--lh-normal: 1.6</code> / <code>--lh-tall: 1.8</code> の 4 つ。<code>body</code> は 1.8 だが、実測は 1.50（127 要素）/ 1.80（104）/ 1.40（71）/ 1.70（24）/ 1.60（7）の <b>5 段</b>で、トークンだけでは足りずコンポーネント側が直接書いている。</p>
+  <div class="lh-grid">
+    <div class="lh-box lh-14"><h4>1.4（71 要素）見出し</h4><p>デザインの考え方と造形基礎を学び、プロの仕事の魅力を知ろう。</p></div>
+    <div class="lh-box lh-15"><h4>1.5（127 要素・最多）ラベル</h4><p>デザインの考え方と造形基礎を学び、プロの仕事の魅力を知ろう。</p></div>
+    <div class="lh-box lh-16"><h4>1.6（7 要素）</h4><p>デザインの考え方と造形基礎を学び、プロの仕事の魅力を知ろう。</p></div>
+    <div class="lh-box lh-17"><h4>1.7（24 要素）サイドタブ</h4><p>デザインの考え方と造形基礎を学び、プロの仕事の魅力を知ろう。</p></div>
+    <div class="lh-box lh-18"><h4>1.8（104 要素）body・本文</h4><p>デザインの考え方と造形基礎を学び、プロの仕事の魅力を知ろう。</p></div>
+  </div>
+</section>
+
+<section class="section-tint">
+  <div class="section-inner">
+    <h2 class="h2">部品</h2>
+    <div class="btn-grid">
+      <a class="btn btn-fill" href="#">この条件で絞り込む</a>
+      <a class="btn btn-out" href="#">蒲田校の学科一覧</a>
+      <a class="btn btn-grad" href="#">オープンキャンパス＋体験入学</a>
+      <a class="btn btn-out is-focus" href="#">フォーカス状態</a>
+    </div>
+    <p class="note">塗りと白地で面と文字を入れ替えるだけ。枠線 2px・角丸 9999px・16px / weight 700 は共通。</p>
+
+    <div style="margin-top:24px"><a class="btn btn-yellow" href="#">1月11日（月・祝）のイベントを見る</a></div>
+
+    <h3 class="h3">バッジ</h3>
+    <div class="badge-grid">
+      <span class="badge kamata">蒲田</span><span class="badge hachioji">八王子</span>
+      <span class="badge job">グラフィックデザイナー</span><span class="badge job">イラストレーター</span>
+      <span class="badge tag">3年制</span><span class="badge tag">職業実践専門課程</span>
+    </div>
+
+    <h3 class="h3">カード</h3>
+    <div class="card-grid">
+      <a class="card" href="#"><div class="card-thumb"></div><div class="card-body"><div class="card-badges"><span class="badge kamata">蒲田</span><span class="badge tag">3年制</span></div><div class="card-title">デザイン科</div><div class="card-desc">何をデザインするかによって、4 つの専攻に分かれます。</div></div></a>
+      <a class="card" href="#"><div class="card-thumb"></div><div class="card-body"><div class="card-badges"><span class="badge kamata">蒲田</span><span class="badge tag">4年制</span></div><div class="card-title">ゲームクリエイター科</div><div class="card-desc">企画から実装まで、チーム制作で学びます。</div></div></a>
+      <a class="card" href="#"><div class="card-thumb"></div><div class="card-body"><div class="card-badges"><span class="badge hachioji">八王子</span><span class="badge tag">2年制</span></div><div class="card-title">CG映像科</div><div class="card-desc">CG と実写合成の現場をそのまま教室に。</div></div></a>
+    </div>
+
+    <h3 class="h3">目次パネル</h3>
+    <div class="toc">
+      <div class="toc-head">目次</div>
+      <div class="toc-item"><span class="toc-num">01</span><span>学科紹介</span></div>
+      <div class="toc-item"><span class="toc-num">02</span><span>オープンキャンパス＋体験入学</span></div>
+      <div class="toc-item"><span class="toc-num">03</span><span>学費・奨学金</span></div>
+    </div>
+
+    <h3 class="h3">フォーム</h3>
+    <div class="form-grid">
+      <div class="field"><label for="f1">お名前</label><input id="f1" type="text" placeholder="工学院 花子"><div class="field-msg">枠線 1px、角丸 8px。</div></div>
+      <div class="field"><label for="f2">メールアドレス</label><input id="f2" type="text" placeholder="example@neec.ac.jp"><div class="field-msg">入力欄も字間 0。</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="h2">流体は <code>@media</code> を 5px 刻みに 52 段</h2>
+  <p class="lead"><code>html</code> は 1920〜320px の全幅で 16px から動かない。<code>body</code> が動くのは <b>576px 以下だけ</b>で、<code>--font-ratio</code> を <code>@media (max-width: N)</code> で 5px ごとに書き換える。<code>vw</code> も <code>clamp()</code> も使わない。</p>
+  <table class="ratio-table">
+    <tr><th>幅</th><th>--font-ratio</th><th>body</th><th>備考</th></tr>
+    <tr><td>1920〜577px</td><td><code>1</code></td><td><b>16px</b></td><td><code>calc(16 / 16 * 1 * 1rem)</code></td></tr>
+    <tr class="hl"><td>576px</td><td><code>1.477</code></td><td><b>≈20.68px</b></td><td>← 577 → 576px で <b>1.29 倍に跳ぶ</b>（モバイルの方が大きい）</td></tr>
+    <tr><td>560px</td><td><code>1.435</code></td><td>20.09px</td><td><code>calc(14 / 16 * ratio * 1rem)</code></td></tr>
+    <tr><td>520px</td><td><code>1.332</code></td><td>18.648px</td><td>5px ごとの階段</td></tr>
+    <tr><td>481px</td><td><code>1.243</code></td><td>17.402px</td><td></td></tr>
+    <tr><td>480px</td><td><code>1.23</code></td><td>17.22px</td><td></td></tr>
+    <tr><td>375px</td><td>—</td><td>13.468px</td><td></td></tr>
+    <tr><td>320px</td><td>—</td><td><b>11.676px</b></td><td>最小</td></tr>
+  </table>
+  <p class="note">段差が小さいので連続に見えるが、実体は 52 段の階段。<code>vw</code> に直すと別の挙動になる。余白も同じ比率で縮む（<code>gap: calc(16 * var(--font-ratio) * 1px)</code>）。</p>
+</section>
+
+<section class="section-tint">
+  <div class="section-inner">
+    <h2 class="h2">角丸・影</h2>
+    <div class="radius-row">
+      <div class="radius-item"><div class="radius-box rp"></div><div class="radius-label">9999px（22 要素）<br>ピル型 CTA</div></div>
+      <div class="radius-item"><div class="radius-box r12"></div><div class="radius-label">12px（28 要素）<br>カード</div></div>
+      <div class="radius-item"><div class="radius-box r8"></div><div class="radius-label">8px（52 要素）<br>小さな面・サイドタブ</div></div>
+      <div class="radius-item"><div class="radius-box r24"></div><div class="radius-label">24px<br>黄色の強調</div></div>
+      <div class="radius-item"><div class="radius-box r4"></div><div class="radius-label">4px（26 要素・下層）<br>キャンパスバッジ</div></div>
+    </div>
+    <div class="elev-grid">
+      <div class="elev e1"><div class="elev-name">カード（48 要素）</div><div class="elev-val">0 2px 10px 0 rgba(0,0,0,.08)</div></div>
+      <div class="elev e2"><div class="elev-name">目次パネル（1 要素）</div><div class="elev-val">0 2px 10px 0 rgba(0,0,0,.16)</div></div>
+      <div class="elev e3"><div class="elev-name">強調ブロック（1 要素）</div><div class="elev-val">0 4px 4px 0 rgba(0,0,0,.15)</div></div>
+    </div>
+    <p class="note">どれも純黒の低い alpha（8% / 15% / 16%）で、ブランド色からは取っていない。ぼかしは 10px か 4px の 2 種類だけ。</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">日本工学院専門学校／日本工学院八王子専門学校</div>
+    <div class="footer-cols">
+      <div class="footer-col"><a href="#">学科紹介</a><a href="#">クリエイター&amp;パフォーマー</a><a href="#">デザイン科</a></div>
+      <div class="footer-col"><a href="#">キャンパス</a><a href="#">蒲田キャンパス</a><a href="#">八王子キャンパス</a></div>
+      <div class="footer-col"><a href="#">入学案内</a><a href="#">出願手続き</a><a href="#">学費・奨学金</a></div>
+    </div>
+    <div class="footer-copy">Copyright © NIHON KOGAKUIN COLLEGE. All Rights Reserved.</div>
+  </div>
+</footer>
+
+</body>
+</html>
