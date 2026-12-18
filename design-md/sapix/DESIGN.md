@@ -106,6 +106,14 @@
 | ほぼ白の面 | `#fffbfb` | 下層のカード（4 要素） |
 | 罫線 | `#f3f3f3` | フッター上の境界 |
 
+### CSS 変数について
+
+`:root` には 66 個あるが、**自社トークンは 0 個**。内訳は WordPress / Gutenberg の 49 個と、
+セレクトボックスのライブラリ **Slim Select** の `--ss-*` 17 個（`--ss-primary-color: #5897fb` /
+`--ss-bg-color` / `--ss-spacing-l` / `--ss-border-radius: 4px` など）。
+
+**この `--ss-primary-color`（青 `#5897fb`）を SAPIX ブルーと取り違えない。** 実装の色は CSS に hex で直書きされている。
+
 ---
 
 ## 3. Typography Rules
