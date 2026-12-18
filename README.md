@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (724 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (727 sites)</a>
 </p>
 
 <table>
@@ -1136,6 +1136,11 @@
 </tr>
 <tr>
 <td align="center"><strong>日本工学院</strong><br><img src="design-md/neec/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>東北電力</strong><br><img src="design-md/tohoku-epco/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>SAPIX中学部</strong><br><img src="design-md/sapix/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>昭和産業</strong><br><img src="design-md/showa-sangyo/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1921,11 +1926,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [国立高等専門学校機構 (KOSEN)](https://www.kosen-k.go.jp/) | Education / Public Institution | [DESIGN.md](design-md/kosen-k/DESIGN.md) | [preview.html](design-md/kosen-k/preview.html) |
 | [国立循環器病研究センター (NCVC)](https://www.ncvc.go.jp/) | Medical / Research Institution | [DESIGN.md](design-md/ncvc/DESIGN.md) | [preview.html](design-md/ncvc/preview.html) |
 | [日本工学院 (NIHON KOGAKUIN)](https://www.neec.ac.jp/) | Education / Vocational College | [DESIGN.md](design-md/neec/DESIGN.md) | [preview.html](design-md/neec/preview.html) |
+| [東北電力 (Tohoku Electric Power)](https://www.tohoku-epco.co.jp/) | Energy / Utility | [DESIGN.md](design-md/tohoku-epco/DESIGN.md) | [preview.html](design-md/tohoku-epco/preview.html) |
+| [SAPIX中学部 (SAPIX)](https://www.sapix.co.jp/) | Education / Cram School | [DESIGN.md](design-md/sapix/DESIGN.md) | [preview.html](design-md/sapix/preview.html) |
+| [昭和産業 (SHOWA SANGYO)](https://www.showa-sangyo.co.jp/) | Food / Manufacturing | [DESIGN.md](design-md/showa-sangyo/DESIGN.md) | [preview.html](design-md/showa-sangyo/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (724 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (727 sites)</a>
 </p>
 
 <table>
@@ -3027,6 +3035,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>日本工学院</strong><br><img src="design-md/neec/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>東北電力</strong><br><img src="design-md/tohoku-epco/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>SAPIX中学部</strong><br><img src="design-md/sapix/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>昭和産業</strong><br><img src="design-md/showa-sangyo/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
