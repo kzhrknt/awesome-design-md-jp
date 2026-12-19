@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (727 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (729 sites)</a>
 </p>
 
 <table>
@@ -1141,6 +1141,8 @@
 </tr>
 <tr>
 <td align="center"><strong>昭和産業</strong><br><img src="design-md/showa-sangyo/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>山善</strong><br><img src="design-md/yamazen/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>ＪＡ全農</strong><br><img src="design-md/zennoh/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
@@ -1929,11 +1931,13 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [東北電力 (Tohoku Electric Power)](https://www.tohoku-epco.co.jp/) | Energy / Utility | [DESIGN.md](design-md/tohoku-epco/DESIGN.md) | [preview.html](design-md/tohoku-epco/preview.html) |
 | [SAPIX中学部 (SAPIX)](https://www.sapix.co.jp/) | Education / Cram School | [DESIGN.md](design-md/sapix/DESIGN.md) | [preview.html](design-md/sapix/preview.html) |
 | [昭和産業 (SHOWA SANGYO)](https://www.showa-sangyo.co.jp/) | Food / Manufacturing | [DESIGN.md](design-md/showa-sangyo/DESIGN.md) | [preview.html](design-md/showa-sangyo/preview.html) |
+| [山善 (YAMAZEN)](https://www.yamazen.co.jp/) | 商社・生産財/消費財 | [DESIGN.md](design-md/yamazen/DESIGN.md) | [preview.html](design-md/yamazen/preview.html) |
+| [ＪＡ全農 (ZEN-NOH)](https://www.zennoh.or.jp/) | 農業・協同組合 | [DESIGN.md](design-md/zennoh/DESIGN.md) | [preview.html](design-md/zennoh/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (727 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (729 sites)</a>
 </p>
 
 <table>
@@ -3040,6 +3044,8 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 </tr>
 <tr>
 <td align="center"><strong>昭和産業</strong><br><img src="design-md/showa-sangyo/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>山善</strong><br><img src="design-md/yamazen/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>ＪＡ全農</strong><br><img src="design-md/zennoh/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

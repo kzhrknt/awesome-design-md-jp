@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 山善</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトは Google Fonts を 1 本の @import で読む。URL は正しい v2 の書き方:
+     css2?family=Poppins:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap
+     和文は Zen Kaku Gothic New の 1 書体だけ。Adobe Fonts も TypeSquare も使っていない。 -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       実サイトの :root の Custom Properties 8 個はすべて a-blog cms / Swiper / フォーム由来で、
+       自社の設計トークンは 0 個。以下は computed style の実測値。2026-12-19 */
+    --ink:        #222222;   /* ★本文・見出し・枠線 49 要素。body に直書き */
+    --red:        #e60012;   /* ★山善レッド。注意喚起とバッジ 12 要素／CSS 全文に 9 回 */
+    --gray-date:  #585858;   /* ニュースの日付 10 要素 */
+    --gray-sub:   #303030;   /* パンくず・小見出し 7 要素 */
+    --gray-foot:  #d2d2d2;   /* 黒地のフッター 6 要素 */
+    --gray-off:   #b3b3b3;   /* 言語切替の非選択 1 要素 */
+    --surface:    #ffffff;
+    --bg-soft:    #eef5fb;   /* ヒーローのイラストの地（実サイトは画像） */
+    --glow:       rgba(91, 176, 255, .25);   /* 下層カードの青いグロー 3 要素 */
+
+    /* === Fonts === */
+    --font-ja: "Zen Kaku Gothic New", sans-serif;   /* ★和文はこれ 1 書体。145 要素 */
+    --font-en: Poppins, sans-serif;                  /* セクション見出しの英語だけ 5 要素 */
+
+    --lh: 1.6;            /* ★body。無単位。16px → 25.6px。実測 124 要素 */
+    --r-s:  5px;
+    --r-m:  14px;
+    --r-l:  20px;
+    --r-xl: 30px;
+    --r-pill: 33px;
+    --container: 1280px;  /* 実測 9 要素 */
+    --container-narrow: 1000px;  /* 下層の本文 5 要素 */
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-ja);
+    font-weight: 400;
+    font-size: 16px;            /* 実サイトは 1.6rem（root 10px）。1920〜320px で 1px も動かない */
+    line-height: var(--lh);
+    letter-spacing: normal;     /* ★字間を当てない。可視 150 要素のうち 147 が normal */
+    word-break: normal;
+    overflow-wrap: break-word;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+    padding: 56px 24px 96px;
+  }
+
+  .wrap { max-width: var(--container); margin-inline: auto; }
+
+  .sec-head { display: flex; align-items: baseline; gap: 20px; margin: 80px 0 24px; }
+  .sec-head:first-of-type { margin-top: 0; }
+  .sec-head h2 {
+    font-family: var(--font-en); font-weight: 700; font-size: 50px;
+    line-height: 1.2; letter-spacing: normal; margin: 0;
+  }
+  .sec-head .ja { font-size: 26px; font-weight: 700; line-height: 1.2; }
+  .note { font-size: 16px; line-height: var(--lh); max-width: 72ch; }
+  .note code { font-family: SFMono-Regular, Consolas, Menlo, monospace; font-size: .92em; background: #f4f4f4; padding: 1px 5px; border-radius: var(--r-s); }
+
+  /* ---- カラーチップ ---- */
+  .swatches { display: flex; flex-wrap: wrap; gap: 16px; margin: 20px 0 8px; }
+  .sw { width: 172px; }
+  .sw i { display: block; height: 76px; border-radius: var(--r-l); border: 1px solid rgba(34,34,34,.12); }
+  .sw b { display: block; font-size: 15px; font-weight: 700; margin-top: 10px; }
+  .sw span { display: block; font-family: var(--font-en); font-size: 13px; color: var(--gray-date); }
+
+  /* ---- 字間を当てない ---- */
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; }
+  .cmp > div { background: #f7f7f7; border-radius: var(--r-l); padding: 22px 24px; }
+  .cmp .lbl { font-family: var(--font-en); font-weight: 700; font-size: 12px; color: var(--red); margin-bottom: 10px; }
+  .cmp p { margin: 0; font-size: 22px; line-height: 1.6; }
+  .ls-none { letter-spacing: normal; }
+  .ls-wide { letter-spacing: 0.08em; }
+
+  /* ---- palt は何も起きない ---- */
+  .ffs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 22px; }
+  .ffs > div { background: #f7f7f7; border-radius: var(--r-l); padding: 20px 22px; }
+  .ffs .lbl { font-family: var(--font-en); font-weight: 700; font-size: 12px; color: var(--gray-date); margin-bottom: 10px; }
+  .ffs p { margin: 0; font-size: 20px; line-height: 1.6; }
+  .ffs .n { font-feature-settings: normal; }
+  .ffs .p { font-feature-settings: "palt"; }
+  .ffs .h { font-feature-settings: "halt"; }
+  .ffs .px { display: block; font-family: var(--font-en); font-size: 12px; color: var(--gray-date); margin-top: 10px; }
+
+  /* ---- ウェイトの 3 面 ---- */
+  .weights { background: #f7f7f7; border-radius: var(--r-l); padding: 22px 26px; margin-top: 22px; }
+  .weights p { margin: 0 0 10px; font-size: 22px; line-height: 1.5; }
+  .weights p:last-child { margin-bottom: 0; }
+  .weights span { font-family: var(--font-en); font-size: 13px; color: var(--gray-date); margin-left: 14px; }
+
+  /* ---- ボタン ---- */
+  .btns { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 22px; }
+  .btn-outline {
+    border: 2px solid var(--ink); border-radius: var(--r-pill);
+    background: transparent; color: var(--ink);
+    padding: 14px 58px 14px 22px; font-family: var(--font-ja);
+    font-weight: 700; font-size: 16px; line-height: 1.3; cursor: pointer;
+  }
+  .btn-dark {
+    border: 2px solid var(--ink); border-radius: var(--r-pill);
+    background: var(--ink); color: #fff;
+    padding: 14px 32px; font-family: var(--font-ja); font-weight: 700; font-size: 16px; cursor: pointer;
+  }
+  .btn-outline:hover { background: var(--ink); color: #fff; }
+  .btn-dark:hover { opacity: .85; }
+  .btn-outline.is-focus { outline: 3px solid var(--red); outline-offset: 3px; }
+
+  .btn-ext {
+    display: inline-flex; flex-direction: column; justify-content: center;
+    background: var(--ink); color: #fff; border-radius: var(--r-xl);
+    box-shadow: 0 10px 10px rgba(0,0,0,.05);
+    padding: 8px 20px 10px 18px; min-height: 52px;
+  }
+  .btn-ext i { font-style: normal; font-size: 10px; font-weight: 400; line-height: 1; opacity: .8; }
+  .btn-ext b { font-size: 15px; font-weight: 500; line-height: 1.6; }
+
+  /* ---- バッジ ---- */
+  .badges { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 22px; }
+  .badge {
+    border: 1px solid var(--red); color: var(--red);
+    border-radius: var(--r-m); padding: 3px 10px;
+    font-size: 12px; font-weight: 500; line-height: 1.6;
+  }
+  .badge-date { color: var(--gray-date); font-size: 14px; font-weight: 500; }
+  .badge-alert { color: var(--red); font-size: 16px; font-weight: 700; }
+
+  /* ---- カード（ハードシャドウ） ---- */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 22px; }
+  .card { background: var(--surface); border-radius: var(--r-l); overflow: hidden; }
+  .card .ph { height: 150px; background: linear-gradient(135deg, #dbeaf8 0%, #b9d4ee 100%); }
+  .card .bd { padding: 20px 22px 24px; }
+  .card h3 { margin: 10px 0 8px; font-size: 18px; font-weight: 700; line-height: 1.27; }
+  .card p { margin: 0; font-size: 15px; font-weight: 500; line-height: var(--lh); }
+  .card--hard {
+    box-shadow: 6px 6px 0 0 var(--ink);   /* ★ぼかし 0 のハードシャドウ。実サイトのピックアップ */
+    border-radius: var(--r-l);
+  }
+  .card--glow {
+    box-shadow: 0 0 20px var(--glow);     /* 下層パーパスページの 3 枚 */
+    border-radius: var(--r-l) var(--r-l) 0 0;
+  }
+  .card--glow .bd { border-radius: 0 0 var(--r-l) var(--r-l); }
+
+  /* ---- 縦に回した欧文見出し ---- */
+  .rotated { display: flex; align-items: center; gap: 48px; margin-top: 22px; background: #f7f7f7; border-radius: var(--r-xl); padding: 36px 40px; min-height: 320px; }
+  /* 回転したテキストは行ボックスの高さに反映されないので、箱の側で場所を確保する */
+  .rotated .spin-box { position: relative; width: 96px; height: 250px; flex-shrink: 0; }
+  .rotated .spin {
+    position: absolute; top: 50%; left: 50%;
+    font-family: var(--font-en); font-weight: 700; font-size: 80px; line-height: 1;
+    transform: translate(-50%, -50%) rotate(90deg);   /* ★writing-mode ではない */
+    text-orientation: upright; white-space: nowrap;
+  }
+  .rotated .vrl {
+    writing-mode: vertical-rl;       /* ★実サイトで縦組みなのはこの 1 要素だけ */
+    font-size: 18px; font-weight: 700; letter-spacing: 3.6px; line-height: 28.8px;
+  }
+  .rotated .body { flex: 1; font-size: 16px; line-height: var(--lh); }
+
+  /* ---- 角丸 ---- */
+  .radii { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 22px; }
+  .radii div { width: 136px; height: 94px; background: var(--ink); display: grid; place-items: center; color: #fff; font-family: var(--font-en); font-size: 13px; font-weight: 700; }
+  .r5 { border-radius: 5px; } .r14 { border-radius: 14px; } .r20 { border-radius: 20px; }
+  .r30 { border-radius: 30px; } .r33 { border-radius: 33px; } .rtop { border-radius: 30px 30px 0 0; }
+
+  /* ---- 本文 ---- */
+  .proseblock { background: #f7f7f7; border-radius: var(--r-l); padding: 30px 34px; margin-top: 22px; max-width: var(--container-narrow); }
+  .proseblock h3 { margin: 0 0 14px; font-size: 28px; font-weight: 700; line-height: 1.38; }
+  .proseblock p { margin: 0 0 14px; font-size: 16px; font-weight: 500; line-height: var(--lh); }
+  .proseblock p:last-child { margin-bottom: 0; }
+  .proseblock .lead { font-size: 22px; font-weight: 700; line-height: 1.88; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="sec-head"><h2>Yamazen</h2><span class="ja">デザインプレビュー</span></div>
+  <p class="note">
+    白地に墨（<code>#222222</code>）と赤（<code>#e60012</code>）だけ。和文は
+    <code>Zen Kaku Gothic New</code> の 1 書体で、<b>字間を一切当てない</b>（可視 150 要素のうち 147 が
+    <code>normal</code>）。角丸は 20〜30px と大きく、ピックアップのカードだけ
+    <code>box-shadow: 6px 6px 0 0 #222222</code> のハードシャドウが付く。
+  </p>
+
+  <div class="sec-head"><h2>Color</h2><span class="ja">配色</span></div>
+  <div class="swatches">
+    <div class="sw"><i style="background:#222222"></i><b>墨</b><span>#222222 / 49 要素</span></div>
+    <div class="sw"><i style="background:#e60012"></i><b>山善レッド</b><span>#e60012 / 12 要素</span></div>
+    <div class="sw"><i style="background:#585858"></i><b>日付</b><span>#585858 / 10 要素</span></div>
+    <div class="sw"><i style="background:#303030"></i><b>補助文字</b><span>#303030 / 7 要素</span></div>
+    <div class="sw"><i style="background:#d2d2d2"></i><b>フッター文字</b><span>#d2d2d2 / 6 要素</span></div>
+    <div class="sw"><i style="background:#ffffff"></i><b>ページ地</b><span>#ffffff</span></div>
+  </div>
+
+  <div class="sec-head"><h2>Spacing</h2><span class="ja">字間を当てない</span></div>
+  <p class="note">
+    CSS には <code>0.03em</code> / <code>0.05em</code> / <code>0.2em</code> / <code>1px</code>〜<code>5px</code> と
+    並ぶが、可視要素にはほとんど当たっていない。例外は 45px の見出し 2 つ（<code>1.35px</code> = 0.03em）と
+    縦組みの「ニュースリリース」（<code>3.6px</code> = 0.2em）だけ。
+  </p>
+  <div class="cmp">
+    <div><div class="lbl">letter-spacing: normal ←実サイト</div><p class="ls-none">ともに、未来を切拓く。生産財と消費財の専門商社。</p></div>
+    <div><div class="lbl">letter-spacing: 0.08em（やらない）</div><p class="ls-wide">ともに、未来を切拓く。生産財と消費財の専門商社。</p></div>
+  </div>
+
+  <div class="sec-head"><h2>palt</h2><span class="ja">書いても何も起きない</span></div>
+  <p class="note">
+    実サイトの <code>font-feature-settings: "palt"</code> は <code>.relatedLinks ul li a.txt_s2</code> の
+    1 箇所だけで、実測 0 要素。そのうえ <b>Zen Kaku Gothic New は詰めのテーブルを 1 つも持っていない</b>。
+    40px・約物入りの実文で測ると <code>normal</code> / <code>"palt"</code> / <code>"halt"</code> / <code>"pkna"</code>、
+    <code>text-spacing-trim</code> の 3 値まで、すべて <b>1092.38px で完全一致</b>（generic <code>sans-serif</code> は 1113px なので
+    書体自体は当たっている）。下の 3 つは <b>見た目でも同じになるのが正しい</b>。
+  </p>
+  <div class="ffs">
+    <div><div class="lbl">normal</div><p class="n">ともに、未来を「切拓く」。</p><span class="px">1092.38px</span></div>
+    <div><div class="lbl">"palt"</div><p class="p">ともに、未来を「切拓く」。</p><span class="px">1092.38px（±0.00）</span></div>
+    <div><div class="lbl">"halt"</div><p class="h">ともに、未来を「切拓く」。</p><span class="px">1092.38px（±0.00）</span></div>
+  </div>
+
+  <div class="sec-head"><h2>Weight</h2><span class="ja">3 面</span></div>
+  <p class="note">
+    Google Fonts の URL が <code>wght@400;500;700</code> なので、実測（欧文 100px）は
+    100〜400 → 720.11px、500 → 723.61px、600〜900 → 726.50px の 3 値。<b><code>600</code> を書くと 700 で出る。</b>
+  </p>
+  <div class="weights">
+    <p style="font-weight:400">ともに、未来を切拓く Handgloves<span>400（body の既定）</span></p>
+    <p style="font-weight:500">ともに、未来を切拓く Handgloves<span>500（カード本文）</span></p>
+    <p style="font-weight:600">ともに、未来を切拓く Handgloves<span>600 → 700 で描画</span></p>
+    <p style="font-weight:700">ともに、未来を切拓く Handgloves<span>700（見出し）</span></p>
+  </div>
+
+  <div class="sec-head"><h2>Buttons</h2><span class="ja">ボタン</span></div>
+  <div class="btns">
+    <button class="btn-outline">会社情報を見る</button>
+    <button class="btn-dark">事業紹介</button>
+    <button class="btn-outline is-focus">フォーカス時</button>
+    <span class="btn-ext"><i>情報発信メディア</i><b>山善 BASE CAMP</b></span>
+    <span class="btn-ext"><i>商品＆サポート情報</i><b>YAMAZEN BOOK</b></span>
+  </div>
+
+  <div class="sec-head"><h2>Badges</h2><span class="ja">バッジ</span></div>
+  <p class="note">赤は<b>枠線と文字にだけ</b>使い、面は塗らない。</p>
+  <div class="badges">
+    <span class="badge">プレスリリース</span>
+    <span class="badge">商品ニュース</span>
+    <span class="badge-date">2026年12月19日</span>
+    <span class="badge-alert">重要なお知らせ</span>
+  </div>
+
+  <div class="sec-head"><h2>Cards</h2><span class="ja">カード</span></div>
+  <div class="cards">
+    <div class="card card--hard">
+      <div class="ph"></div>
+      <div class="bd">
+        <span class="badge">Pick up</span>
+        <h3>夜間無人稼働で設備稼働時間が約3倍</h3>
+        <p>構想から導入までを一貫して支援。現場の人手不足に効く自動化の組み方を紹介します。</p>
+      </div>
+    </div>
+    <div class="card card--glow">
+      <div class="ph"></div>
+      <div class="bd">
+        <h3>「切拓く」精神</h3>
+        <p>運命とは自分で切拓いていくものである——創業者の言葉を、いまの事業の判断基準に置いています。</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ph"></div>
+      <div class="bd">
+        <span class="badge-date">2026年12月16日</span>
+        <h3>ヒト型ロボットの学習データ生成拠点</h3>
+        <p>「J-HRTI」を開設。生産財の商社としての知見を、次の現場づくりに還元します。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-head"><h2>Rotation</h2><span class="ja">縦に回した欧文</span></div>
+  <p class="note">
+    セクションの英語見出しは <code>writing-mode</code> ではなく
+    <code>transform: rotate(90deg)</code> ＋ <code>text-orientation: upright</code> で回している。
+    実サイトで <code>writing-mode: vertical-rl</code> なのは「ニュースリリース」の 1 要素だけ。
+  </p>
+  <div class="rotated">
+    <div class="spin-box"><div class="spin">News</div></div>
+    <div class="vrl">ニュースリリース</div>
+    <div class="body">左が <code>transform: rotate(90deg)</code> の Poppins 80px、右が <code>writing-mode: vertical-rl</code> の和文 18px（字間 3.6px = 0.2em）。</div>
+  </div>
+
+  <div class="sec-head"><h2>Radius</h2><span class="ja">角丸</span></div>
+  <div class="radii">
+    <div class="r5">5px</div>
+    <div class="r14">14px</div>
+    <div class="r20">20px</div>
+    <div class="r30">30px</div>
+    <div class="r33">33px / pill</div>
+    <div class="rtop">30px 30px 0 0</div>
+  </div>
+
+  <div class="sec-head"><h2>Prose</h2><span class="ja">本文の組み</span></div>
+  <div class="proseblock">
+    <h3>「ともに、」に込めた想い</h3>
+    <p class="lead">山善グループは競争優位の源泉である人を活かした「人づくりの経営」を実践することで、顧客や市場と「ともに、未来を切拓く」存在であり続けます。</p>
+    <p>本文は 15〜16px、行間は無単位の 1.6。字間は書かない。見出しは 700、カード本文は 500、ラベルは 400 の 3 段で使い分ける。<code>word-break: normal</code> ＋ <code>overflow-wrap: break-word</code> なので、長い URL は折るが熟語の途中では折らない。</p>
+  </div>
+
+</div>
+</body>
+</html>
