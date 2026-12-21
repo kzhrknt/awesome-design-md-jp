@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (729 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (732 sites)</a>
 </p>
 
 <table>
@@ -1144,6 +1144,11 @@
 <td align="center"><strong>山善</strong><br><img src="design-md/yamazen/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>ＪＡ全農</strong><br><img src="design-md/zennoh/preview-screenshot.png" width="120"></td>
 </tr>
+<tr>
+<td align="center"><strong>エアウィーヴ</strong><br><img src="design-md/airweave/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>沖縄美ら海水族館</strong><br><img src="design-md/churaumi/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>フローレンス</strong><br><img src="design-md/florence/preview-screenshot.png" width="120"></td>
+</tr>
 </table>
 
 ### テンプレートの使い方
@@ -1933,11 +1938,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [昭和産業 (SHOWA SANGYO)](https://www.showa-sangyo.co.jp/) | Food / Manufacturing | [DESIGN.md](design-md/showa-sangyo/DESIGN.md) | [preview.html](design-md/showa-sangyo/preview.html) |
 | [山善 (YAMAZEN)](https://www.yamazen.co.jp/) | 商社・生産財/消費財 | [DESIGN.md](design-md/yamazen/DESIGN.md) | [preview.html](design-md/yamazen/preview.html) |
 | [ＪＡ全農 (ZEN-NOH)](https://www.zennoh.or.jp/) | 農業・協同組合 | [DESIGN.md](design-md/zennoh/DESIGN.md) | [preview.html](design-md/zennoh/preview.html) |
+| [エアウィーヴ (airweave)](https://airweave.jp/) | Bedding / Sleep Tech | [DESIGN.md](design-md/airweave/DESIGN.md) | [preview.html](design-md/airweave/preview.html) |
+| [沖縄美ら海水族館 (Okinawa Churaumi Aquarium)](https://churaumi.okinawa/) | Aquarium / Public Facility | [DESIGN.md](design-md/churaumi/DESIGN.md) | [preview.html](design-md/churaumi/preview.html) |
+| [認定NPO法人フローレンス (Florence)](https://florence.or.jp/) | NPO / Childcare | [DESIGN.md](design-md/florence/DESIGN.md) | [preview.html](design-md/florence/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (729 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (732 sites)</a>
 </p>
 
 <table>
@@ -3046,6 +3054,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 <td align="center"><strong>昭和産業</strong><br><img src="design-md/showa-sangyo/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>山善</strong><br><img src="design-md/yamazen/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>ＪＡ全農</strong><br><img src="design-md/zennoh/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>エアウィーヴ</strong><br><img src="design-md/airweave/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>沖縄美ら海水族館</strong><br><img src="design-md/churaumi/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>フローレンス</strong><br><img src="design-md/florence/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

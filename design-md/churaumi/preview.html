@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 沖縄美ら海水族館（Okinawa Churaumi Aquarium）</title>
+<style>
+  :root {
+    /* === Colors ===
+       CSS Custom Properties は実サイトに 0 個。以下は computed style の実測値。2026-12-21 */
+    --navy-head:  #032574;  /* ★ヘッダー帯。ページ上部の最大面積 1,159,515 px² */
+    --blue-head:  #00468c;  /* 下層の見出し 18 要素 */
+    --blue-num:   #72b8ff;  /* 混雑度の数値だけに使う明るい青 */
+    --tab-1:      #000000;  /* 最新情報 */
+    --tab-2:      #222222;  /* 施設情報 */
+    --tab-3:      #333333;  /* イベント情報 */
+    --tab-4:      #003366;  /* 展示情報 */
+    --tab-5:      #002b55;  /* 美ら海だより */
+    --black:      #000000;  /* 本文。可視 79 要素 */
+    --gray-66:    #666666;  /* 日付 */
+    --gray-88:    #888888;
+    --gray-ba:    #bababa;  /* ★フッターのリンク。両ページとも 53 要素 */
+    --gray-dd:    #dddddd;
+    --gray-ee:    #eeeeee;  /* 緊急速報の面 */
+    --white:      #ffffff;  /* ★可視 95 要素（最多）。ナビ・エリアガイド */
+    --line:       #dddddd;
+    --bg:         #ffffff;  /* pageBackground.resolved / 根拠 body */
+
+    /* === Fonts ===
+       Web フォントは 1 本も読み込まない（フォント要求 0 件）。和文は 100% OS ローカル。
+       @font-face は 2 件だけで、片方は src: local() のみ、もう片方はアイコンフォント。
+       実サイトは末尾が "sans-serif" とクォートされていて受け皿が死んでいるため、
+       ここではクォートを外した正しい版を書く（DESIGN.md 3.1 節）。 */
+    --font-body: 游ゴシック体, YuGothic, "游ゴシック Medium", "Yu Gothic Medium",
+                 "ヒラギノ角ゴ Pro W3", "Hiragino Kaku Gothic Pro",
+                 メイリオ, Meiryo, sans-serif;
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Line height: 本文 1.6 / 見出し 1.4 / ナビ 1.2（すべて無単位） === */
+    --lh-body:  1.6;   /* 実測 252 要素（最多） */
+    --lh-head:  1.4;   /* h1〜h6 に palt と一緒に当たる */
+    --lh-nav:   1.2;   /* ナビ 17〜18 要素 */
+    --lh-sub:   1.8;   /* 下層のリンクリスト 18 要素 */
+
+    /* === Letter spacing: 実サイトは 2 ページとも全要素 normal（299/299・114/114） === */
+    --ls: normal;
+
+    /* === Radius: 実サイトは 8 種あり統一されていない === */
+    --r-pill:  50px;      /* 一覧ボタン */
+    --r-card:  30px;      /* カード 6 要素 */
+    --r-close: 25px;      /* 閉じるボタン 4 要素 */
+    --r-tab:   4px 4px 0 0;  /* お知らせタブ 6 要素（上だけ丸める） */
+    --r-sm:    6px;
+    --r-xs:    4px;
+
+    /* === Shadow: サイト全体で 1 種だけ（閉じるボタン） === */
+    --shadow-close: rgba(0, 0, 0, 0.4) 0px 0px 7px 0px;
+
+    --container: 1200px;   /* 標準（5 箇所） */
+    --container-wide: 1373px;
+    --container-narrow: 840px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { font-size: 10px; }   /* 29 幅すべて固定（流体なし） */
+
+  body {
+    background: var(--bg);
+    color: var(--black);
+    font-family: var(--font-body);
+    font-size: 16px;            /* 同じく 29 幅すべて固定 */
+    font-weight: 400;
+    line-height: var(--lh-body);
+    letter-spacing: var(--ls);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ★実サイトの font-feature-settings の宣言は CSS に 2 箇所だけ。
+     body でも * でも html でもなく「要素型セレクタ」に当てている。 */
+  h1, h2, h3, h4, h5, h6 { line-height: var(--lh-head); font-feature-settings: "palt"; }
+  p, th, td, li          { font-feature-settings: "palt"; }
+
+  /* HEADER */
+  .utilbar { background: var(--navy-head); }
+  .utilbar-inner { display: flex; max-width: var(--container-wide); margin: 0 auto; align-items: stretch; }
+  .utilbar .brand { color: var(--white); font-size: 13px; padding: 16px 18px; display: flex; align-items: center; }
+  .utilbar .spacer { flex: 1; }
+  .util { background: #222222; color: var(--white); font-size: 12px; line-height: var(--lh-nav);
+          padding: 34px 14px 14px; text-decoration: none; text-align: center; position: relative;
+          border-left: 1px solid #3a3a3a; }
+  .util::before { content: ""; position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+                  width: 14px; height: 14px; border: 1px solid var(--white); }
+  .util:last-child { border-right: 1px solid #3a3a3a; }
+
+  .gnav { border-bottom: 1px solid var(--line); background: var(--bg); }
+  .gnav-inner { display: flex; max-width: var(--container); margin: 0 auto; }
+  .gnav a { flex: 1; text-align: center; font-size: 12px; line-height: var(--lh-nav); color: var(--black);
+            text-decoration: none; padding: 16px 4px; }
+
+  /* ALERT */
+  .alert { display: flex; align-items: center; gap: 16px; max-width: var(--container); margin: 0 auto; padding: 14px 20px; }
+  .alert-date { font-size: 14px; color: var(--gray-66); white-space: nowrap; }
+  .alert-text { font-size: 16px; font-weight: 700; color: var(--black); }
+  .alert-more { background: var(--gray-ee); color: var(--black); font-size: 14px; padding: 8px 20px; margin-left: auto; text-decoration: none; white-space: nowrap; }
+
+  /* HERO */
+  .hero { position: relative; background-color: #0a4f8c;
+          background-image: linear-gradient(170deg, #1172bd 0%, #0a4f8c 48%, #042e5c 100%);
+          padding: 96px 20px 110px; }
+  .hero-inner { max-width: var(--container); margin: 0 auto; text-align: center; }
+  .hero-copy { font-size: 34px; font-weight: 400; line-height: var(--lh-head); color: var(--white); }
+  .hero-sub { font-size: 16px; line-height: var(--lh-body); color: #cfe3f5; margin-top: 18px; }
+  .hero-info { display: flex; gap: 0; max-width: 720px; margin: 46px auto 0; background: var(--white); border-radius: var(--r-xs); overflow: hidden; }
+  .hero-info > div { flex: 1; padding: 20px; border-right: 1px solid var(--line); }
+  .hero-info > div:last-child { border-right: none; }
+  .hero-info .lbl { font-size: 16px; font-weight: 700; }
+  .hero-info .val { font-size: 22px; margin-top: 6px; }
+  .hero-info .num { font-size: 30px; color: var(--blue-num); }
+  .hero-info .sm { font-size: 13px; color: var(--gray-66); margin-top: 4px; }
+
+  /* SECTIONS */
+  .section { padding: 68px 20px; max-width: var(--container); margin: 0 auto; }
+  .section-alt { background: #f3f6f9; }
+  .section-alt .section-inner { padding: 68px 20px; max-width: var(--container); margin: 0 auto; }
+  .section-label { font-family: var(--font-mono); font-size: 12px; color: #6b7a86; margin-bottom: 10px; }
+  .eyebrow { display: inline-block; font-size: 30px; font-weight: 700; line-height: var(--lh-head); color: var(--black); }
+  .section-title { font-size: 32px; font-weight: 400; line-height: var(--lh-head); margin: 8px 0 16px; color: var(--blue-head); }
+  .section-lead { font-size: 16px; line-height: var(--lh-body); margin-bottom: 36px; max-width: 880px; }
+  .note { font-size: 14px; line-height: var(--lh-body); color: #444; margin-top: 22px; max-width: 880px; }
+  code { font-family: var(--font-mono); font-size: 12px; background: #e6edf3; padding: 1px 5px; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid var(--line); background: var(--bg); border-radius: var(--r-xs); overflow: hidden; }
+  .swatch-chip { height: 76px; }
+  .swatch-body { padding: 13px; }
+  .swatch-name { font-size: 14px; font-weight: 700; line-height: var(--lh-nav); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 11px; color: #6b7a86; margin-top: 3px; }
+  .swatch-use { font-size: 12px; line-height: 1.6; color: #444; margin-top: 7px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 2px; }
+  .tabs a { color: var(--white); font-size: 13px; line-height: var(--lh-body); padding: 23px 5px;
+            border-radius: var(--r-tab); text-decoration: none; flex: 1; text-align: center; }
+  .tab-panel { border: 1px solid var(--line); border-top: 3px solid var(--tab-1); padding: 24px; background: var(--bg); }
+  .news-row { display: flex; gap: 18px; padding: 13px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .news-row:last-child { border-bottom: none; }
+  .news-date { font-size: 13px; color: var(--gray-66); white-space: nowrap; }
+  .news-cat { font-size: 13px; color: var(--gray-88); white-space: nowrap; }
+  .news-ttl { font-size: 15px; color: var(--black); text-decoration: none; }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 26px; padding: 20px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 11px; color: #6b7a86; line-height: 1.8; }
+  .type-meta b { display: block; font-family: var(--font-body); font-size: 13px; font-weight: 700; color: var(--black); }
+  .scale-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; align-items: baseline; }
+  .scale-bar span { background: #e6edf3; padding: 8px 14px; line-height: var(--lh-nav); }
+
+  /* COMPARE */
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); background: var(--bg); }
+  .cmp > div { padding: 26px; border-right: 1px solid var(--line); }
+  .cmp > div:last-child { border-right: none; }
+  .cmp .ttl { font-family: var(--font-mono); font-size: 11px; color: #6b7a86; margin-bottom: 14px; }
+  .cmp .sample { font-size: 26px; line-height: 1.5; color: var(--black); }
+  .cmp .cap { font-size: 12px; line-height: 1.7; color: #444; margin-top: 16px; }
+  .ffs-off .sample { font-feature-settings: normal; }
+  .ffs-on  .sample { font-feature-settings: "palt"; }
+  .w-400 .sample { font-weight: 400; }
+  .w-500 .sample { font-weight: 500; }
+  .w-700 .sample { font-weight: 700; }
+
+  /* AREA CARDS */
+  .area-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+  .area { border-radius: var(--r-card); overflow: hidden; text-decoration: none; display: block;
+          background-color: #0b4f87; min-height: 170px; position: relative; }
+  .area.a1 { background-image: linear-gradient(145deg, #1a79c4, #063a6b); }
+  .area.a2 { background-image: linear-gradient(145deg, #159c9c, #065a5a); }
+  .area.a3 { background-image: linear-gradient(145deg, #2a5ec4, #102a63); }
+  .area.a4 { background-image: linear-gradient(145deg, #0d3f6e, #04192f); }
+  .area-ttl { position: absolute; left: 22px; bottom: 22px; color: var(--white); font-size: 32px; font-weight: 400; line-height: var(--lh-head); }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-bottom: 24px; }
+  .btn { font-family: var(--font-body); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .btn-pill { background: var(--bg); color: var(--black); border: 1px solid var(--black); border-radius: var(--r-pill); padding: 14px 42px; font-size: 16px; }
+  .btn-close { background: var(--white); color: var(--black); border: none; border-radius: var(--r-close); width: 50px; height: 50px; font-size: 16px; box-shadow: var(--shadow-close); }
+  .btn-util { background: #222222; color: var(--white); border: none; padding: 14px 20px; font-size: 12px; border-radius: 0; }
+
+  /* LINK LIST */
+  .linklist { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 28px; }
+  .linklist a { display: block; font-size: 18px; line-height: var(--lh-sub); color: var(--blue-head); text-decoration: none; padding: 11px 0; border-bottom: 1px solid var(--line); }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 26px; }
+  .field label { display: block; font-size: 14px; font-weight: 700; line-height: var(--lh-nav); margin-bottom: 8px; }
+  .field input, .field select {
+    width: 100%; background: var(--bg); color: var(--black);
+    border: 1px solid var(--line); border-radius: var(--r-xs);
+    padding: 12px 14px; font-size: 16px; line-height: var(--lh-nav); font-family: var(--font-body);
+  }
+  .field.is-focus input { outline: 2px solid var(--blue-head); }
+  .field.is-error input { border-color: #c0392b; outline: 2px solid #c0392b; }
+  .field-msg { font-size: 12px; line-height: 1.7; color: #6b7a86; margin-top: 7px; }
+  .field.is-error .field-msg { color: #c0392b; }
+
+  /* RADIUS */
+  .radius-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 112px; height: 70px; background: #c3d4e3; border: 1px solid #8fa8bd; }
+  .radius-label { font-family: var(--font-mono); font-size: 11px; color: #6b7a86; margin-top: 8px; line-height: 1.6; }
+
+  /* LAYOUT */
+  .layout-demo { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .layout-bar { background: #e6edf3; height: 38px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; color: #4b6377; }
+
+  .rtable { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .rtable th, .rtable td { border: 1px solid var(--line); padding: 9px 12px; font-size: 13px; line-height: var(--lh-nav); text-align: left; }
+  .rtable th { font-weight: 700; background: #e6edf3; }
+
+  /* FOOTER */
+  .footer { background: #1a1a1a; color: var(--gray-ba); padding: 46px 20px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-head { color: var(--white); font-size: 18px; font-weight: 700; line-height: var(--lh-head); }
+  .footer-cols { display: flex; gap: 52px; margin-top: 22px; flex-wrap: wrap; }
+  .footer-col-title { color: var(--white); font-size: 14px; font-weight: 700; line-height: var(--lh-nav); margin-bottom: 10px; }
+  .footer-col a { display: block; font-size: 13px; line-height: 2; color: var(--gray-ba); text-decoration: none; }
+  .footer-copy { font-size: 12px; line-height: var(--lh-nav); margin-top: 30px; color: var(--gray-ba); }
+
+  @media (max-width: 768px) {
+    /* 実サイトのメディアクエリは 768 / 769px の 1 境界だけ。
+       文字サイズはモバイルでもデスクトップと同じ（流体タイポグラフィを使わない）。 */
+    .section, .section-alt .section-inner { padding: 44px 16px; }
+    .gnav-inner { flex-wrap: wrap; }
+    .gnav a { flex: 0 0 33.33%; }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .cmp { grid-template-columns: 1fr; }
+    .cmp > div { border-right: none; border-bottom: 1px solid var(--line); }
+    .hero-info { flex-direction: column; }
+    .hero-info > div { border-right: none; border-bottom: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+
+<div class="utilbar">
+  <div class="utilbar-inner">
+    <div class="brand">海洋博公園 / OCEAN EXPO PARK</div>
+    <div class="spacer"></div>
+    <a href="#" class="util">LANGUAGE</a>
+    <a href="#" class="util">サイト内検索</a>
+    <a href="#" class="util">お問い合わせ</a>
+    <a href="#" class="util">バリアフリー表示</a>
+  </div>
+</div>
+
+<nav class="gnav">
+  <div class="gnav-inner">
+    <a href="#">HOME</a><a href="#">めんそーれ沖縄美ら海水族館へ</a><a href="#">ご利用案内</a><a href="#">エリアガイド</a><a href="#">プログラム</a><a href="#">教育</a><a href="#">保全</a><a href="#">調査研究</a><a href="#">動物福祉</a>
+  </div>
+</nav>
+
+<div class="alert">
+  <div class="alert-date">2026年12月21日 09時09分 更新</div>
+  <div class="alert-text">【2027年1月4日～1月9日】オキちゃん劇場・イルカショーを一時休止いたします</div>
+  <a href="#" class="alert-more">緊急速報一覧</a>
+</div>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1 class="hero-copy">沖縄の神秘を、ありのまま。</h1>
+    <div class="hero-sub">黒潮の海・サンゴ礁の海・深海の海——「美ら海」をそのまま展示する。</div>
+    <div class="hero-info">
+      <div><div class="lbl">本日の営業時間</div><div class="val">08:30～18:30</div><div class="sm">（入館締切 17:30）</div></div>
+      <div><div class="lbl">現在の混雑度</div><div class="val"><span class="num">12</span>％</div><div class="sm">2026年12月21日09時04分 更新</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="colors">
+  <div class="section-label">01 / Colors</div>
+  <div class="eyebrow">COLOR PALETTE</div>
+  <h2 class="section-title">濃紺の帯と、5 色のタブ</h2>
+  <p class="section-lead">ヘッダーの帯は <code>#032574</code>、下層の見出しは <code>#00468c</code>。<b>お知らせのタブは 1 つずつ違う面色を持ち、黒 3 段と紺 2 段で分類を表す。</b>彩度ではなく明度だけで区別する設計なので、1 色にまとめるとタブの見分けがつかなくなる。</p>
+
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#032574"></div><div class="swatch-body"><div class="swatch-name">Churaumi Navy</div><div class="swatch-hex">#032574</div><div class="swatch-use">★ヘッダー帯。ページ上部の最大面積（1,159,515 px²）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#00468c"></div><div class="swatch-body"><div class="swatch-name">Deep Blue</div><div class="swatch-hex">#00468c</div><div class="swatch-use">下層の見出し 18 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#72b8ff"></div><div class="swatch-body"><div class="swatch-name">Sky Blue</div><div class="swatch-hex">#72b8ff</div><div class="swatch-use">混雑度の数値だけに使う</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#bababa"></div><div class="swatch-body"><div class="swatch-name">Footer Text</div><div class="swatch-hex">#bababa</div><div class="swatch-use">★フッターのリンク。両ページとも 53 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#000000"></div><div class="swatch-body"><div class="swatch-name">Text Primary</div><div class="swatch-hex">#000000</div><div class="swatch-use">本文・お知らせ（可視 79 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#ffffff;border:1px solid #ddd"></div><div class="swatch-body"><div class="swatch-name">Text on Dark</div><div class="swatch-hex">#ffffff</div><div class="swatch-use">★可視 95 要素（最多）。ナビ・エリアガイド</div></div></div>
+  </div>
+
+  <h3 style="font-size:18px;margin:34px 0 14px;color:var(--blue-head)">タブのカテゴリ色（5 色）</h3>
+  <div class="tabs">
+    <a href="#" style="background:var(--tab-1)">最新情報</a>
+    <a href="#" style="background:var(--tab-2)">施設情報</a>
+    <a href="#" style="background:var(--tab-3)">イベント情報</a>
+    <a href="#" style="background:var(--tab-4)">展示情報</a>
+    <a href="#" style="background:var(--tab-5)">美ら海だより</a>
+  </div>
+  <div class="tab-panel">
+    <div class="news-row"><div class="news-date">2026年12月17日</div><div class="news-cat">イベント情報</div><a href="#" class="news-ttl">「クジラの見える水族館」でザトウクジラ展を開催</a></div>
+    <div class="news-row"><div class="news-date">2026年12月01日</div><div class="news-cat">施設情報</div><a href="#" class="news-ttl">館内のCO2濃度のモニタリングと入館者数の制限を行っています</a></div>
+    <div class="news-row"><div class="news-date">2026年11月02日</div><div class="news-cat">展示情報</div><a href="#" class="news-ttl">「海洋博美ら海ウィンタースペシャル」開催のお知らせ</a></div>
+  </div>
+  <p class="note"><code>border-radius: 4px 4px 0 0</code> で <b>上だけ丸める</b>（下はコンテンツに接続する）。</p>
+</section>
+
+<section class="section-alt" id="typography">
+<div class="section-inner">
+  <div class="section-label">02 / Typography</div>
+  <div class="eyebrow">FONT STACK</div>
+  <h2 class="section-title">Web フォントを 1 本も読まない</h2>
+  <p class="section-lead">フォントファイルのリクエストは <b>0 件</b>。<code>@font-face</code> は CSS 全文（292,809 文字）に 2 件だけで、片方は <code>src: local()</code> のみ、もう片方はアイコンフォント。<b>可視 299 要素すべてが 1 本のスタック</b>で組まれている。</p>
+
+  <div class="type-row">
+    <div class="type-meta"><b>下層の大見出し</b>34px / weight 400<br>line-height 1.4</div>
+    <div style="font-size:34px;line-height:1.4">沖縄の神秘を、ありのまま。</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>英字セクション見出し</b>30px / weight 700<br>実測 16 要素</div>
+    <div style="font-size:30px;font-weight:700;line-height:1.4">AREA GUIDE</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>エリアガイドの見出し</b>32px / weight 400<br>白文字・写真の上</div>
+    <div style="font-size:32px;line-height:1.4;background:#0b4f87;color:#fff;padding:14px 18px;border-radius:6px">黒潮への旅</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>下層のリンク見出し</b>18px / weight 400<br>#00468c / 18 要素</div>
+    <div style="font-size:18px;line-height:1.8;color:var(--blue-head)">年間パスポートのご案内</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>お知らせ・本文</b>16px / weight 400<br>69 要素</div>
+    <div style="font-size:16px;line-height:1.6">館内のCO2濃度のモニタリングと入館者数の制限を行っています。ご理解とご協力をお願いいたします。</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>本文（最多）</b>13px / weight 400<br>★実測 133 要素</div>
+    <div style="font-size:13px;line-height:1.6">営業時間・休館日／入館料金／年間パスポートのご案内／アクセス・駐車場／レストラン・ショップ</div>
+  </div>
+
+  <div class="scale-bar" style="margin-top:32px">
+    <span style="font-size:34px">34</span><span style="font-size:32px">32</span><span style="font-size:30px">30</span>
+    <span style="font-size:22px">22</span><span style="font-size:18px">18</span><span style="font-size:16px">16</span>
+    <span style="font-size:13px">13</span><span style="font-size:12px">12</span>
+  </div>
+
+  <p class="note"><b>実サイトのスタックは末尾が <code>"sans-serif"</code> とクォートされている。</b>CSS の generic family は引用符を付けると「<code>sans-serif</code> という名前のフォント」を探す指定になり、受け皿が死ぬ。<b>このプレビューではクォートを外した正しい版で書いている。</b></p>
+</div>
+</section>
+
+<section class="section" id="palt">
+  <div class="section-label">03 / OpenType</div>
+  <div class="eyebrow">PALT</div>
+  <h2 class="section-title">Web フォントは無くても、詰めは効く</h2>
+  <p class="section-lead">宣言は CSS に 2 箇所だけ——<code>h1, h2, h3, h4, h5, h6</code> と <code>p, th, td, li</code>。<b><code>body</code> でも <code>*</code> でも <code>html</code> でもなく「要素型セレクタ」に当てている。</b>継承で子要素に降りるので、結果として 538 要素（トップ）/ 292 要素（下層）に効く。</p>
+
+  <div class="cmp">
+    <div class="ffs-off">
+      <div class="ttl">① font-feature-settings: normal</div>
+      <p class="sample" style="font-feature-settings:normal">「美ら海」感動体験、ここから。</p>
+      <div class="cap">実測 1089.69px（游ゴシック・40px・約物入りの実文）</div>
+    </div>
+    <div class="ffs-on">
+      <div class="ttl">② font-feature-settings: "palt" ← 実サイト</div>
+      <p class="sample" style="font-feature-settings:'palt'">「美ら海」感動体験、ここから。</p>
+      <div class="cap">実測 999.92px ＝ <b>−8.2%</b>。鉤括弧と読点が詰まる</div>
+    </div>
+  </div>
+
+  <p class="note"><b>Don't: <code>palt</code> を <code>body</code> に 1 行で書き換えない。</b>対象がナビやボタンまで広がって、実サイトより詰まった字面になる。<br><b><code>letter-spacing</code> は 2 ページとも全要素 <code>normal</code>。</b>詰めは <code>palt</code> だけで行い、字間は 1 要素も足さない。</p>
+</section>
+
+<section class="section-alt" id="weight">
+<div class="section-inner">
+  <div class="section-label">04 / Weight</div>
+  <div class="eyebrow">FONT WEIGHT</div>
+  <h2 class="section-title">500 は宣言されているが、Regular で出る</h2>
+  <p class="section-lead">游ゴシックスタックの幅は実測で <b><code>100〜500 → 1263.91px</code> と <code>600〜900 → 1331.2px</code> の 2 面だけ</b>。スタックの 3・4 番目に <code>游ゴシック Medium</code> があるが、macOS では 1 番目の <code>游ゴシック体</code>（Regular）が当たるため届かない。</p>
+
+  <div class="cmp" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="w-400"><div class="ttl">weight 400（可視 273 要素）</div><p class="sample">美ら海の生きものたち</p><div class="cap">1263.91px</div></div>
+    <div class="w-500"><div class="ttl">weight 500（可視 11 要素）</div><p class="sample">美ら海の生きものたち</p><div class="cap">1263.91px — <b>400 と同じ</b></div></div>
+    <div class="w-700"><div class="ttl">weight 700（可視 15 要素）</div><p class="sample">美ら海の生きものたち</p><div class="cap">1331.2px — ここで初めて変わる</div></div>
+  </div>
+
+  <p class="note">幅は欧文文字列 <code>Handgloves Churaumi 2026</code> を 100px で実測した値（<b>和文は等幅なのでウェイトでは幅が動かない</b>）。<b>Don't: <code>font-weight: 500</code> で太さを変えようとしない。太くするなら 700。</b></p>
+</div>
+</section>
+
+<section class="section" id="area">
+  <div class="section-label">05 / Cards &amp; Buttons</div>
+  <div class="eyebrow">COMPONENTS</div>
+  <h2 class="section-title">角丸は 8 種、揃っていない</h2>
+  <p class="section-lead">エリアガイドのカードは <code>border-radius: 30px</code>、一覧ボタンは <code>50px</code>、タブは <code>4px 4px 0 0</code>、閉じるボタンは <code>25px</code>。<b>スケールではなく、場所ごとに決めている。</b></p>
+
+  <div class="area-grid">
+    <a href="#" class="area a1"><div class="area-ttl">黒潮への旅</div></a>
+    <a href="#" class="area a2"><div class="area-ttl">サンゴ礁への旅</div></a>
+    <a href="#" class="area a3"><div class="area-ttl">深海への旅</div></a>
+    <a href="#" class="area a4"><div class="area-ttl">大海への誘い</div></a>
+  </div>
+
+  <div class="btn-grid" style="margin-top:34px">
+    <a href="#" class="btn btn-pill">おすすめ情報一覧</a>
+    <button class="btn btn-close" aria-label="閉じる">×</button>
+    <a href="#" class="btn btn-util">バリアフリー表示</a>
+  </div>
+
+  <div class="radius-row">
+    <div class="radius-item"><div class="radius-box" style="border-radius:50px"></div><div class="radius-label">50px<br>一覧ボタン</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:30px"></div><div class="radius-label">30px<br>カード 6 要素</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:25px"></div><div class="radius-label">25px<br>閉じるボタン</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:6px"></div><div class="radius-label">6px<br>バナー</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:4px 4px 0 0"></div><div class="radius-label">4px 4px 0 0<br>タブ 6 要素</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:3px"></div><div class="radius-label">3px</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:2px"></div><div class="radius-label">2px</div></div>
+  </div>
+
+  <p class="note"><b>影はサイト全体で 1 種だけ</b>——<code>rgba(0,0,0,0.4) 0 0 7px 0</code>（閉じるボタン 4 要素）。カードにもタブにもボタンにも影は無い。</p>
+</section>
+
+<section class="section-alt" id="links">
+<div class="section-inner">
+  <div class="section-label">06 / Link List</div>
+  <div class="eyebrow">GUIDE</div>
+  <h2 class="section-title">下層は 18px のリンクリスト</h2>
+  <p class="section-lead">色は <code>#00468c</code>、<code>line-height: 1.8</code>、罫線 1px で区切る。</p>
+  <div class="linklist">
+    <a href="#">営業時間・休館日</a><a href="#">入館料金</a><a href="#">年間パスポートのご案内</a>
+    <a href="#">アクセス・駐車場</a><a href="#">レストラン・ショップ</a><a href="#">団体利用について</a>
+    <a href="#">乳幼児をお連れの方へ</a><a href="#">バリアフリー情報</a><a href="#">館内のサービスガイド</a>
+  </div>
+</div>
+</section>
+
+<section class="section" id="forms">
+  <div class="section-label">07 / Forms</div>
+  <div class="eyebrow">COMPONENTS</div>
+  <h2 class="section-title">入力欄</h2>
+  <div class="form-grid">
+    <div class="field">
+      <label for="f-name">お名前</label>
+      <input id="f-name" type="text" placeholder="山田 太郎">
+      <div class="field-msg">全角でご入力ください</div>
+    </div>
+    <div class="field is-focus">
+      <label for="f-mail">メールアドレス（フォーカス）</label>
+      <input id="f-mail" type="text" value="mail@example.com">
+      <div class="field-msg">フォーカスリングは <code>2px solid #00468c</code></div>
+    </div>
+    <div class="field is-error">
+      <label for="f-date">来館予定日（エラー）</label>
+      <input id="f-date" type="text" value="2026/13/01">
+      <div class="field-msg">正しい日付をご入力ください</div>
+    </div>
+  </div>
+  <p class="note">実サイトにフォームの実測値は無いため、入力欄はプレビュー用の補助。<b>角丸 4px とフォーカスの <code>#00468c</code> はサイトの値から導いている。</b></p>
+</section>
+
+<section class="section-alt" id="layout">
+<div class="section-inner">
+  <div class="section-label">08 / Layout &amp; Responsive</div>
+  <div class="eyebrow">LAYOUT</div>
+  <h2 class="section-title">1200px と、ただ 1 つの境界</h2>
+
+  <div class="layout-demo">
+    <div class="layout-bar" style="width:1373px;max-width:100%">1373px — 最も広いブロック</div>
+    <div class="layout-bar" style="width:1200px;max-width:100%">1200px — 標準（5 箇所）</div>
+    <div class="layout-bar" style="width:840px;max-width:100%">840px — 本文ブロック</div>
+  </div>
+
+  <p class="note" style="margin-top:32px"><b>29 幅（1920〜320px）すべてで、<code>html</code> も <code>body</code> も <code>h2</code> も <code>p</code> も 1px も動かない。</b>流体タイポグラフィを一切使っていない。</p>
+
+  <table class="rtable">
+    <tr><th>要素</th><th>サイズ（全幅共通）</th></tr>
+    <tr><td><code>html</code></td><td>10px</td></tr>
+    <tr><td><code>body</code></td><td>16px / line-height 1.6</td></tr>
+    <tr><td><code>h2</code> / <code>h3</code></td><td>30px</td></tr>
+    <tr><td><code>p</code></td><td>16px</td></tr>
+    <tr><td><code>a</code></td><td>12px</td></tr>
+  </table>
+
+  <p class="note">メディアクエリは <code>screen and (max-width: 768px)</code> と <code>(min-width: 769px)</code> の <b>1 境界だけ</b>。レイアウトだけが切り替わり、<b>文字サイズはモバイルでもデスクトップと同じ。</b><br><b>Don't: <code>rem</code> や <code>vw</code> でサイズを組まない。</b>px の直書きがこのサイトの既定。</p>
+</div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">沖縄美ら海水族館</div>
+    <div class="footer-cols">
+      <div class="footer-col"><div class="footer-col-title">ご利用案内</div><a href="#">営業時間・休館日</a><a href="#">入館料金</a><a href="#">アクセス・駐車場</a><a href="#">よくある質問</a></div>
+      <div class="footer-col"><div class="footer-col-title">エリアガイド</div><a href="#">黒潮への旅</a><a href="#">サンゴ礁への旅</a><a href="#">深海への旅</a><a href="#">レストラン・ショップ</a></div>
+      <div class="footer-col"><div class="footer-col-title">サイト情報</div><a href="#">サイトマップ</a><a href="#">著作権とリンク</a><a href="#">プライバシーポリシー</a><a href="#">第一種動物取扱業に関する表示</a></div>
+    </div>
+    <div class="footer-copy">このページは DESIGN.md の値を確認するためのプレビューです。実在の施設サイトではありません。</div>
+  </div>
+</footer>
+
+</body>
+</html>

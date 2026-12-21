@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: エアウィーヴ（airweave）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       CSS Custom Properties は実サイトに 0 個（:root / html / body のいずれにも宣言なし）。
+       以下は computed style の実測値。2026-12-21 */
+    --navy:       #103957;  /* ★面と文字。可視 18 要素。オンラインストア / ナビ / 矢印の枠 */
+    --navy-line:  #22375a;  /* 白地のボタンの 1px ボーダー専用 */
+    --navy-sub:   #113a58;  /* 下層の見出し 4 要素。#103957 とは別の値 */
+    --black:      #000000;  /* ★本文。可視 109 要素（トップ）/ 76 要素（下層） */
+    --gray:       #333333;  /* 肩書き・規約リンク（可視 53 要素） */
+    --white:      #ffffff;  /* 写真・ネイビー面の上（可視 15 要素） */
+    --line:       #d8d8d8;  /* 罫線（プレビュー用の補助色） */
+    --bg:         #ffffff;  /* html / body に背景の指定が無く UA 既定の白がそのまま地色 */
+    --surface:    #f4f6f8;  /* プレビューの区切り面 */
+
+    /* === Fonts ===
+       和文の本文は OS ローカルのみ。Web フォントは Noto Sans JP 400/700 を読み込むが
+       可視は 6 要素（トップ）/ 0 要素（下層）しかない。 */
+    --font-body: ヒラギノ角ゴシック, "Hiragino Sans", "Hiragino Kaku Gothic Pro",
+                 "ヒラギノ角ゴ Pro W3", メイリオ, meiryo, "ＭＳ Ｐゴシック",
+                 helvetica, arial, verdana, sans-serif;
+    /* 実サイトは font-family: "Noto Serif JP", serif と書いているが @font-face も
+       <link> も @import も無く、CDP で確認すると Hiragino Mincho ProN で描画される。
+       このプレビューでは「本来の指定どおり読み込んだ場合」を見せるため実際に配信し、
+       07 節で受け皿まで書いた正しい版と並べる。 */
+    --font-mincho: "Noto Serif JP", serif;
+    --font-mincho-fixed: "Noto Serif JP", 游明朝, YuMincho, "ヒラギノ明朝 ProN W3",
+                         "Hiragino Mincho ProN", "ＭＳ Ｐ明朝", serif;
+    --font-mono:  SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Line height: 本文 1.8 / ナビ 1.4 の二層（すべて無単位） === */
+    --lh-body: 1.8;   /* 実測 85 要素 */
+    --lh-ui:   1.4;   /* 実測 68 要素（最多のナビ） */
+    --lh-mid:  1.6;
+    --lh-tight:1.2;
+
+    /* === Letter spacing: 実サイトは 2 ページとも全要素 normal（195/195・115/115） === */
+    --ls: normal;
+
+    /* === 角丸も影も 1 つも無い（実測 border-radius 0 種 / box-shadow 0 種） === */
+    --r: 0px;
+
+    --container: 1180px;   /* 最も広い（3 箇所） */
+    --container-md: 1080px;
+    --container-sm: 1030px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--black);
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 300;            /* ★実測 157 要素。サイト全体が Light */
+    line-height: var(--lh-ui);
+    letter-spacing: var(--ls);
+    /* font-feature-settings は実サイトで 1 要素も使っていない（実測 0 件）。
+       本文が OS ローカルのヒラギノなので palt を足すと実際に詰まってしまう。 */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .header { border-bottom: 1px solid var(--line); }
+  .header-inner { display: flex; align-items: center; max-width: var(--container); margin: 0 auto; padding: 18px 20px; gap: 30px; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); }
+  .logo-mark { width: 26px; height: 26px; border: 1px solid var(--navy); }
+  .logo-text { font-family: var(--font-mincho); font-size: 24px; font-weight: 400; font-style: italic; letter-spacing: .02em; }
+  .header-nav { display: flex; gap: 24px; margin-left: auto; }
+  .header-nav a { font-size: 16px; font-weight: 300; line-height: var(--lh-ui); color: var(--navy); text-decoration: none; }
+  .header-store { background: var(--navy); color: var(--white); font-size: 16px; font-weight: 300; padding: 12px 22px; text-decoration: none; border-radius: var(--r); }
+
+  /* HERO */
+  .hero { position: relative; padding: 96px 20px 110px; text-align: center;
+          background-color: #dbe6f0;
+          background-image: linear-gradient(140deg, #eff4fa 0%, #dbe6f0 46%, #c6d6e6 100%); }
+  .hero-copy { font-family: var(--font-mincho); font-size: 46px; font-weight: 400; line-height: var(--lh-tight); color: var(--navy); }
+  .hero-sub { font-family: var(--font-mincho); font-size: 18px; font-weight: 400; line-height: var(--lh-mid); color: var(--navy); margin-top: 14px; }
+  .hero-lead { font-family: var(--font-mincho); font-size: 16px; font-weight: 400; line-height: var(--lh-body); color: var(--navy); margin-top: 44px; }
+  .hero-note { font-family: var(--font-mono); font-size: 11px; color: #4b6377; margin-top: 30px; }
+
+  /* SECTIONS */
+  .section { padding: 72px 20px; max-width: var(--container); margin: 0 auto; }
+  .section-alt { background: var(--surface); }
+  .section-alt .section-inner { padding: 72px 20px; max-width: var(--container); margin: 0 auto; }
+  .section-label { font-family: var(--font-mono); font-size: 12px; color: #6b7a86; margin-bottom: 10px; }
+  .eyebrow { display: inline-block; font-size: 12px; font-weight: 300; line-height: 1; padding-bottom: 5px; border-bottom: 1px solid var(--navy); color: var(--navy); }
+  .section-title { font-family: var(--font-mincho); font-size: 28px; font-weight: 600; line-height: var(--lh-mid); margin: 16px 0 16px; color: var(--navy-sub); }
+  .section-lead { font-size: 16px; font-weight: 300; line-height: var(--lh-body); margin-bottom: 38px; max-width: 880px; }
+  .note { font-size: 14px; font-weight: 300; line-height: var(--lh-body); color: #444; margin-top: 22px; max-width: 880px; }
+  code { font-family: var(--font-mono); font-size: 12px; background: #e9eef3; padding: 1px 5px; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid var(--line); background: var(--bg); }
+  .swatch-chip { height: 78px; }
+  .swatch-body { padding: 13px; }
+  .swatch-name { font-size: 14px; font-weight: 700; line-height: var(--lh-ui); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 11px; color: #6b7a86; margin-top: 3px; }
+  .swatch-use { font-size: 12px; font-weight: 300; line-height: 1.6; color: #444; margin-top: 7px; }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 26px; padding: 22px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 11px; color: #6b7a86; line-height: 1.8; }
+  .type-meta b { display: block; font-family: var(--font-body); font-size: 13px; font-weight: 700; color: var(--black); }
+  .scale-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 30px; align-items: baseline; }
+  .scale-bar span { background: #e9eef3; padding: 8px 14px; line-height: var(--lh-ui); }
+
+  /* WEIGHT DEMO */
+  .w-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0; border: 1px solid var(--line); }
+  .w-cell { padding: 20px; border-right: 1px solid var(--line); }
+  .w-cell:last-child { border-right: none; }
+  .w-cell .s { font-size: 22px; line-height: var(--lh-mid); }
+  .w-cell .m { font-family: var(--font-mono); font-size: 11px; color: #6b7a86; margin-top: 10px; line-height: 1.7; }
+
+  /* COMPARE */
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line); }
+  .cmp > div { padding: 26px; border-right: 1px solid var(--line); }
+  .cmp > div:last-child { border-right: none; }
+  .cmp .ttl { font-family: var(--font-mono); font-size: 11px; color: #6b7a86; margin-bottom: 14px; }
+  .cmp .sample { font-size: 30px; line-height: 1.5; color: var(--navy); }
+  .cmp .cap { font-size: 12px; font-weight: 300; line-height: 1.7; color: #444; margin-top: 16px; }
+  .cmp-a .sample { font-family: var(--font-mincho); }
+  .cmp-b .sample { font-family: serif; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-bottom: 26px; }
+  .btn { font-family: var(--font-body); font-weight: 300; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; border-radius: var(--r); font-size: 16px; line-height: var(--lh-ui); }
+  .btn-fill { background: var(--navy); color: var(--white); border: 1px solid var(--navy); padding: 12px 22px; }
+  .btn-line { background: transparent; color: var(--black); border: 1px solid var(--navy-line); padding: 8.8px 44px 8.8px 19.2px; position: relative; }
+  .btn-line::after { content: "›"; position: absolute; right: 19px; top: 50%; transform: translateY(-52%); font-size: 17px; color: var(--navy-line); }
+  .btn-onphoto { background: transparent; color: var(--white); border: 1px solid var(--white); padding: 8.8px 44px 8.8px 19.2px; position: relative; }
+  .btn-onphoto::after { content: "›"; position: absolute; right: 19px; top: 50%; transform: translateY(-52%); font-size: 17px; color: var(--white); }
+  .onphoto-bed { background-color: #27333f; background-image: linear-gradient(120deg, #1d2730 0%, #33414f 60%, #46566a 100%); padding: 34px; }
+  .onphoto-bed .lbl { color: var(--white); font-size: 14px; font-weight: 300; line-height: var(--lh-body); margin-bottom: 18px; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+  .card { border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); text-decoration: none; color: var(--black); display: block; }
+  .card-img { height: 150px; background-color: #ccd8e4; background-image: linear-gradient(135deg, #e2eaf2, #bccbd9); }
+  .card-body { padding: 20px; }
+  .card-role { font-size: 13.968px; font-weight: 300; line-height: var(--lh-mid); color: var(--gray); }
+  .card-name { font-size: 26px; font-weight: 300; line-height: var(--lh-tight); margin-top: 8px; }
+  .card-desc { font-size: 14px; font-weight: 300; line-height: var(--lh-body); margin-top: 14px; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 26px; }
+  .field label { display: block; font-size: 14px; font-weight: 700; line-height: var(--lh-ui); margin-bottom: 8px; }
+  .field input, .field select {
+    width: 100%; background: var(--bg); color: var(--black);
+    border: 1px solid var(--line); border-radius: var(--r);
+    padding: 12px 14px; font-size: 16px; font-weight: 300; line-height: var(--lh-ui);
+    font-family: var(--font-body);
+  }
+  .field.is-focus input { outline: 2px solid var(--navy); outline-offset: 0; }
+  .field.is-error input { border-color: #b4323c; outline: 2px solid #b4323c; }
+  .field-msg { font-size: 12px; font-weight: 300; line-height: 1.7; color: #6b7a86; margin-top: 7px; }
+  .field.is-error .field-msg { color: #b4323c; }
+
+  /* ELEVATION */
+  .elev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; }
+  .elev { background: var(--bg); border: 1px solid var(--line); padding: 30px; text-align: center; border-radius: var(--r); }
+  .elev-name { font-size: 16px; font-weight: 700; line-height: var(--lh-ui); }
+  .elev-val { font-family: var(--font-mono); font-size: 11px; color: #6b7a86; margin-top: 9px; line-height: 1.7; }
+
+  /* LAYOUT */
+  .layout-demo { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .layout-bar { background: #e9eef3; height: 38px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; color: #4b6377; }
+
+  /* RESPONSIVE TABLE */
+  .rtable { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .rtable th, .rtable td { border: 1px solid var(--line); padding: 9px 12px; font-size: 13px; font-weight: 300; line-height: var(--lh-ui); text-align: left; }
+  .rtable th { font-weight: 700; background: #e9eef3; }
+  .rtable .hit td { background: #fdf3f3; font-weight: 700; }
+
+  /* FOOTER */
+  .footer { background: var(--navy); color: var(--white); padding: 46px 20px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-head { font-family: var(--font-mincho); font-size: 24px; font-weight: 400; line-height: var(--lh-mid); }
+  .footer-cols { display: flex; gap: 52px; margin-top: 24px; flex-wrap: wrap; }
+  .footer-col-title { font-size: 14px; font-weight: 700; line-height: var(--lh-ui); margin-bottom: 10px; }
+  .footer-col a { display: block; font-size: 12px; font-weight: 300; line-height: 2; color: var(--white); text-decoration: none; opacity: .85; }
+  .footer-copy { font-size: 12px; font-weight: 300; line-height: var(--lh-ui); margin-top: 32px; opacity: .75; }
+
+  @media (max-width: 767px) {
+    /* 実サイトは body { font-size: 4.27vw }（モバイル設計幅 375px）。
+       768px 以上は 16px 固定で、768→767px で 2.05 倍に跳ぶ。 */
+    body { font-size: 4.27vw; }
+    .section, .section-alt .section-inner { padding: 48px 16px; }
+    .hero-copy { font-size: 8.5vw; }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .cmp { grid-template-columns: 1fr; }
+    .cmp > div { border-right: none; border-bottom: 1px solid var(--line); }
+    .header-nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="#" class="logo"><span class="logo-mark"></span><span class="logo-text">airweave</span></a>
+    <nav class="header-nav">
+      <a href="#">エアウィーヴを知る</a><a href="#">商品ラインナップ</a><a href="#">採用実績</a><a href="#">ヒストリー</a><a href="#">取扱店舗</a>
+    </nav>
+    <a href="#" class="header-store">オンラインストア</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-copy">The Quality Sleep</div>
+  <div class="hero-sub">眠りの世界に品質を</div>
+  <div class="hero-lead">人生の3分の1近くの時間を、私たちは睡眠に費やしています。<br>睡眠の質を高めることは、現代人にとって重要なテーマです。</div>
+  <div class="hero-note">実サイトのこのコピーは <code>img/logo-1.png</code>（401×79・alt あり）の画像。ここでは実テキストで再現している</div>
+</section>
+
+<section class="section" id="colors">
+  <div class="section-label">01 / Colors</div>
+  <div class="eyebrow">Color Palette</div>
+  <h2 class="section-title">白地とネイビー、罫線だけ</h2>
+  <p class="section-lead">ブランド色は <b>ネイビー</b>。ただし実装では <b>3 つの値が同居している</b>——面と文字が <code>#103957</code>、白地のボタンの線が <code>#22375a</code>、下層の見出しが <code>#113a58</code>。RGB で 1〜20 しか違わないが、どれも実際に描画されている。</p>
+
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#103957"></div><div class="swatch-body"><div class="swatch-name">Navy（面・文字）</div><div class="swatch-hex">#103957</div><div class="swatch-use">★可視 18 要素。ナビの文字・オンラインストアの面・矢印の枠</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#22375a"></div><div class="swatch-body"><div class="swatch-name">Navy（線）</div><div class="swatch-hex">#22375a</div><div class="swatch-use">白地の「詳しく見る」の <code>1px solid</code> 専用</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#113a58"></div><div class="swatch-body"><div class="swatch-name">Navy（下層見出し）</div><div class="swatch-hex">#113a58</div><div class="swatch-use">下層ページの見出し 4 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#000000"></div><div class="swatch-body"><div class="swatch-name">Text Primary</div><div class="swatch-hex">#000000</div><div class="swatch-use">★本文。可視 109 要素（トップ）/ 76 要素（下層）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#333333"></div><div class="swatch-body"><div class="swatch-name">Text Secondary</div><div class="swatch-hex">#333333</div><div class="swatch-use">愛用者の肩書き・規約リンク（可視 53 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#ffffff;border:1px solid #d8d8d8"></div><div class="swatch-body"><div class="swatch-name">White / Background</div><div class="swatch-hex">#ffffff</div><div class="swatch-use"><code>html</code> にも <code>body</code> にも背景の指定が無く UA 既定の白が地色</div></div></div>
+  </div>
+
+  <p class="note"><b>本文は純黒 <code>#000000</code>。</b><code>#333333</code> は肩書きと規約リンクだけに使う。新規実装ではネイビーを <code>#103957</code> に寄せてよいが、既存ページと並べるときは 3 値あることを前提にする。</p>
+</section>
+
+<section class="section-alt" id="typography">
+<div class="section-inner">
+  <div class="section-label">02 / Typography</div>
+  <div class="eyebrow">Font Stack</div>
+  <h2 class="section-title">本文は OS ローカル、明朝は調達されていない</h2>
+  <p class="section-lead">可視 125 要素の本文は 11 個のレガシースタックで、<b>先頭は macOS の和名 <code>ヒラギノ角ゴシック</code></b>。Web フォントとして読み込んでいる Noto Sans JP は可視 6 要素しかない。一方 <code>"Noto Serif JP", serif</code> は 35 要素に書かれているのに、<b><code>@font-face</code> も <code>&lt;link&gt;</code> も <code>@import</code> も存在しない。</b></p>
+
+  <div class="type-row">
+    <div class="type-meta"><b>下層の大見出し</b>32px / weight 700<br>line-height 1.6</div>
+    <div style="font-family:var(--font-mincho);font-size:32px;font-weight:700;line-height:1.6;color:var(--navy-sub)">エアウィーヴを知る</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>セクション見出し</b>28px / weight 600<br>"Noto Serif JP", serif</div>
+    <div style="font-family:var(--font-mincho);font-size:28px;font-weight:600;line-height:1.6;color:var(--navy-sub)">睡眠研究で証明された質の高い眠り</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>商品名</b>26px / weight 300</div>
+    <div style="font-size:26px;font-weight:300;line-height:1.4">エアウィーヴ ベッドマットレス S4.0p</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>本文・ナビ（最多）</b>16px / weight 300<br>実測 82 要素 / line-height 1.8</div>
+    <div style="font-size:16px;font-weight:300;line-height:1.8">すべての人が、目覚めの違いを感じて、その日、自らの最高のパフォーマンスを発揮できるように。エアウィーヴは様々な環境下で睡眠研究を行い、睡眠の質を追求してきました。</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>補足</b>14px / weight 300</div>
+    <div style="font-size:14px;font-weight:300;line-height:1.8">高い復元性により、身体の動きにスムーズに反応します。</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>注記・フッター</b>12px / weight 300<br>実測 49 要素</div>
+    <div style="font-size:12px;font-weight:300;line-height:1.4">※エアウィーヴを使用した場合と使用しない場合の体圧分散の比較</div>
+  </div>
+
+  <div class="scale-bar" style="margin-top:34px">
+    <span style="font-size:32px;font-weight:300">32</span>
+    <span style="font-size:28px;font-weight:300">28</span>
+    <span style="font-size:26px;font-weight:300">26</span>
+    <span style="font-size:18px;font-weight:300">18</span>
+    <span style="font-size:16px;font-weight:300">16</span>
+    <span style="font-size:14px;font-weight:300">14</span>
+    <span style="font-size:12px;font-weight:300">12</span>
+  </div>
+
+  <p class="note"><b><code>letter-spacing</code> は 2 ページとも全要素 <code>normal</code></b>（195/195・115/115）。<b><code>font-feature-settings</code> も 0 件。</b>本文が OS ローカルのヒラギノなので <code>palt</code> を足すと実際に字面が詰まり、実サイトと別物になる。</p>
+</div>
+</section>
+
+<section class="section" id="weights">
+  <div class="section-label">03 / Weight</div>
+  <div class="eyebrow">Font Weight</div>
+  <h2 class="section-title">サイト全体が weight 300</h2>
+  <p class="section-lead">実測 157 要素が <code>font-weight: 300</code>。macOS の Hiragino Sans は 100〜900 の 9 段すべて別の字幅を持つ（実測 300 → 1338.61px / 400 → 1382px）ので意図どおり細く出るが、<b>Windows のメイリオは Regular / Bold の 2 段しかないので 300 は Regular で出る。</b></p>
+
+  <div class="w-grid">
+    <div class="w-cell"><div class="s" style="font-weight:300">眠りの世界に品質を</div><div class="m">weight 300<br>★可視 157 要素（最多）<br>macOS: 1338.61px</div></div>
+    <div class="w-cell"><div class="s" style="font-weight:400">眠りの世界に品質を</div><div class="m">weight 400<br>可視 29 要素（非表示ラベル）<br>macOS: 1382.00px</div></div>
+    <div class="w-cell"><div class="s" style="font-weight:600">眠りの世界に品質を</div><div class="m">weight 600<br>可視 8 要素（見出し）<br>macOS: 1461.41px</div></div>
+    <div class="w-cell"><div class="s" style="font-weight:700">眠りの世界に品質を</div><div class="m">weight 700<br>可視 20 要素（下層の見出し）<br>macOS: 1523.41px</div></div>
+  </div>
+
+  <p class="note">幅は欧文文字列 <code>Handgloves airweave 2026</code> を 100px で実測した値。<b>和文（CJK）は等幅なのでウェイトを変えても幅は動かない</b>ため、ウェイトの段数は必ず欧文で測る。</p>
+</section>
+
+<section class="section-alt" id="mincho">
+<div class="section-inner">
+  <div class="section-label">04 / Mincho</div>
+  <div class="eyebrow">調達されていない書体</div>
+  <h2 class="section-title">左が指定どおり、右が実サイトで起きていること</h2>
+  <p class="section-lead">実サイトの <code>font-family: "Noto Serif JP", serif</code> は、<b>その書体をどこからも読み込んでいない</b>（フォント要求 14 件はすべて <code>fonts.gstatic.com/s/notosansjp/</code>）。CDP の <code>CSS.getPlatformFontsForNode</code> で確認すると、35 要素は <code>Hiragino Mincho ProN</code> で描画されている。</p>
+
+  <div class="cmp">
+    <div class="cmp-a">
+      <div class="ttl">① Noto Serif JP を実際に読み込んだ場合</div>
+      <div class="sample">睡眠の質を、科学する。</div>
+      <div class="cap">このプレビューは Google Fonts から Noto Serif JP を配信しているので、CSS の指定どおりに描画される。</div>
+    </div>
+    <div class="cmp-b">
+      <div class="ttl">② 実サイト（＝受け皿の serif に落ちる）</div>
+      <div class="sample">睡眠の質を、科学する。</div>
+      <div class="cap">macOS では <code>Hiragino Mincho ProN</code>、Windows では <code>MS P明朝</code> 系。<b>OS ごとに別の書体で出ている。</b></div>
+    </div>
+  </div>
+
+  <p class="note"><b>再現するなら受け皿まで書くこと。</b><br><code>font-family: "Noto Serif JP", 游明朝, YuMincho, "ヒラギノ明朝 ProN W3", "Hiragino Mincho ProN", "ＭＳ Ｐ明朝", serif;</code><br>実サイトの CSS には別の箇所にこの OS 明朝スタックが存在する。<b>① のまま写すのは実サイトの事故をそのまま写すことになる。</b></p>
+</div>
+</section>
+
+<section class="section" id="buttons">
+  <div class="section-label">05 / Buttons</div>
+  <div class="eyebrow">Components</div>
+  <h2 class="section-title">面ひとつと、線ふたつ</h2>
+  <p class="section-lead">ボタンは <b>角丸 0・影 0</b>。<code>padding</code> が左右非対称（左 19.2px / 右 44px）なのは、右端に矢印を置くため。<b>ボタンのウェイトも 300</b> で、CTA だけ太くする設計ではない。</p>
+
+  <div class="btn-grid">
+    <a href="#" class="btn btn-fill">オンラインストア</a>
+    <a href="#" class="btn btn-line">詳しく見る</a>
+  </div>
+
+  <div class="onphoto-bed">
+    <div class="lbl">写真の上では枠だけ白に差し替える（面色は変えない）</div>
+    <a href="#" class="btn btn-onphoto">詳しく見る</a>
+  </div>
+
+  <p class="note"><code>background: transparent; border: 1px solid #22375a; border-radius: 0; padding: 8.8px 44px 8.8px 19.2px; font-size: 16px; font-weight: 300;</code><br><b>左右を揃えると矢印が文字に重なる。</b></p>
+</section>
+
+<section class="section-alt" id="cards">
+<div class="section-inner">
+  <div class="section-label">06 / Cards</div>
+  <div class="eyebrow">Components</div>
+  <h2 class="section-title">罫線と余白だけのカード</h2>
+  <p class="section-lead">角丸も影も使わない。肩書きは <code>13.968px</code> / <code>#333333</code>、氏名は 26px / weight 300。</p>
+
+  <div class="card-grid">
+    <a href="#" class="card"><div class="card-img"></div><div class="card-body"><div class="card-role">フィギュアスケーター</div><div class="card-name">浅田 真央 さん</div><div class="card-desc">試合前夜もいつもどおり眠れることが、翌朝のパフォーマンスを支えています。</div></div></a>
+    <a href="#" class="card"><div class="card-img"></div><div class="card-body"><div class="card-role">ホテル・旅館</div><div class="card-name">採用実績</div><div class="card-desc">全国のホテルや劇場や飲食店で、エアウィーヴの寝心地をお試しいただけます。</div></div></a>
+    <a href="#" class="card"><div class="card-img"></div><div class="card-body"><div class="card-role">睡眠研究</div><div class="card-name">airfiber®︎</div><div class="card-desc">独自の技術で作られたエアファイバー®︎が、復元性と通気性を両立します。</div></div></a>
+  </div>
+</div>
+</section>
+
+<section class="section" id="forms">
+  <div class="section-label">07 / Forms</div>
+  <div class="eyebrow">Components</div>
+  <h2 class="section-title">入力欄も角丸 0</h2>
+
+  <div class="form-grid">
+    <div class="field">
+      <label for="f-name">お名前</label>
+      <input id="f-name" type="text" placeholder="山田 太郎">
+      <div class="field-msg">全角でご入力ください</div>
+    </div>
+    <div class="field is-focus">
+      <label for="f-mail">メールアドレス（フォーカス）</label>
+      <input id="f-mail" type="text" value="mail@example.com">
+      <div class="field-msg">フォーカスリングは <code>2px solid #103957</code></div>
+    </div>
+    <div class="field is-error">
+      <label for="f-zip">郵便番号（エラー）</label>
+      <input id="f-zip" type="text" value="123">
+      <div class="field-msg">7 桁の数字でご入力ください</div>
+    </div>
+  </div>
+  <p class="note">実サイトにエラー色の実測値は無いため、エラー表示はプレビュー用の補助（<code>#b4323c</code>）。<b>角丸 0 とフォーカスリングのネイビーは実サイトの値。</b></p>
+</section>
+
+<section class="section-alt" id="elevation">
+<div class="section-inner">
+  <div class="section-label">08 / Elevation</div>
+  <div class="eyebrow">Depth</div>
+  <h2 class="section-title">影は 0 種、角丸も 0 種</h2>
+  <p class="section-lead">実測で <code>box-shadow</code> も <code>border-radius</code> も <b>2 ページとも 1 つも無い</b>。階層は 1px のボーダーとネイビーの面だけで表す。</p>
+
+  <div class="elev-grid">
+    <div class="elev"><div class="elev-name">Flat（唯一の階層）</div><div class="elev-val">border: 1px solid<br>border-radius: 0<br>box-shadow: none</div></div>
+    <div class="elev" style="background:var(--navy);color:var(--white);border-color:var(--navy)"><div class="elev-name">Navy Surface</div><div class="elev-val" style="color:#c9d6e2">background: #103957<br>border-radius: 0</div></div>
+    <div class="elev" style="background:#e9eef3"><div class="elev-name">Tonal Surface</div><div class="elev-val">面の濃淡だけで区切る</div></div>
+  </div>
+
+  <p class="note"><b>Don't: カードやボタンに影を足さない。</b>このサイトの平板さは設計そのもの。</p>
+</div>
+</section>
+
+<section class="section" id="layout">
+  <div class="section-label">09 / Layout &amp; Responsive</div>
+  <div class="eyebrow">Layout</div>
+  <h2 class="section-title">コンテナ 3 段と、767px の崖</h2>
+
+  <div class="layout-demo">
+    <div class="layout-bar" style="width:1180px;max-width:100%">1180px — 最も広いセクション（3 箇所）</div>
+    <div class="layout-bar" style="width:1080px;max-width:100%">1080px — 標準（3 箇所）</div>
+    <div class="layout-bar" style="width:1030px;max-width:100%">1030px — 下層の本文ブロック（2 箇所）</div>
+  </div>
+
+  <p class="note" style="margin-top:34px"><code>html { font-size: 62.5% }</code> ＝ 10px は <b>1920〜320px の全幅で固定</b>。<b><code>body</code> だけが 767px 以下で <code>4.27vw</code> の流体</b>になる。</p>
+
+  <table class="rtable">
+    <tr><th>幅</th><th>body</th><th>メモ</th></tr>
+    <tr><td>1920〜768px</td><td>16px</td><td>固定</td></tr>
+    <tr class="hit"><td>767px</td><td>32.75px</td><td>1px またいで <b>2.05 倍</b>に跳ぶ</td></tr>
+    <tr><td>600px</td><td>25.62px</td><td></td></tr>
+    <tr><td>480px</td><td>20.50px</td><td></td></tr>
+    <tr><td>375px</td><td>16.01px</td><td><b>モバイル設計幅</b></td></tr>
+    <tr><td>320px</td><td>13.66px</td><td></td></tr>
+  </table>
+
+  <p class="note">見出しも本文も <code>em</code> で body に追従する（h2 = 1.75em = 28px、p = 0.9375em = 15px）。<b>CSS には <code>font-size: 5.87vw / 4.8vw / 3.73vw / 3.2vw / 3.18vw / 2.13vw</code> など 8 種以上の <code>vw</code> 直書きがある。</b>モバイルではサイズを <code>rem</code> ではなく <code>vw</code> で書く設計。</p>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">airweave</div>
+    <div class="footer-cols">
+      <div class="footer-col"><div class="footer-col-title">エアウィーヴを知る</div><a href="#">睡眠研究</a><a href="#">サステナビリティ</a><a href="#">Athlete × airweave</a></div>
+      <div class="footer-col"><div class="footer-col-title">商品ラインナップ</div><a href="#">ベッドマットレス</a><a href="#">マットレストッパー</a><a href="#">敷き布団</a><a href="#">折りたたみマットレス</a></div>
+      <div class="footer-col"><div class="footer-col-title">採用実績</div><a href="#">ホテル・旅館</a><a href="#">劇場・施設・飲食店</a><a href="#">学校・寮</a><a href="#">医療施設</a></div>
+    </div>
+    <div class="footer-copy">このページは DESIGN.md の値を確認するためのプレビューです。実在の企業サイトではありません。</div>
+  </div>
+</footer>
+
+</body>
+</html>
