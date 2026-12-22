@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (732 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (735 sites)</a>
 </p>
 
 <table>
@@ -1149,6 +1149,11 @@
 <td align="center"><strong>沖縄美ら海水族館</strong><br><img src="design-md/churaumi/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>フローレンス</strong><br><img src="design-md/florence/preview-screenshot.png" width="120"></td>
 </tr>
+<tr>
+<td align="center"><strong>浜松科学館 みらいーら</strong><br><img src="design-md/mirai-ra/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>新江ノ島水族館</strong><br><img src="design-md/enosui/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>フジパン</strong><br><img src="design-md/fujipan/preview-screenshot.png" width="120"></td>
+</tr>
 </table>
 
 ### テンプレートの使い方
@@ -1941,11 +1946,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [エアウィーヴ (airweave)](https://airweave.jp/) | Bedding / Sleep Tech | [DESIGN.md](design-md/airweave/DESIGN.md) | [preview.html](design-md/airweave/preview.html) |
 | [沖縄美ら海水族館 (Okinawa Churaumi Aquarium)](https://churaumi.okinawa/) | Aquarium / Public Facility | [DESIGN.md](design-md/churaumi/DESIGN.md) | [preview.html](design-md/churaumi/preview.html) |
 | [認定NPO法人フローレンス (Florence)](https://florence.or.jp/) | NPO / Childcare | [DESIGN.md](design-md/florence/DESIGN.md) | [preview.html](design-md/florence/preview.html) |
+| [浜松科学館 みらいーら (Hamamatsu Science Museum)](https://www.mirai-ra.jp/) | Museum / Science | [DESIGN.md](design-md/mirai-ra/DESIGN.md) | [preview.html](design-md/mirai-ra/preview.html) |
+| [新江ノ島水族館 (Enoshima Aquarium)](https://www.enosui.com/) | Aquarium / Leisure | [DESIGN.md](design-md/enosui/DESIGN.md) | [preview.html](design-md/enosui/preview.html) |
+| [フジパン (FUJIPAN)](https://www.fujipan.co.jp/) | Food / Bakery | [DESIGN.md](design-md/fujipan/DESIGN.md) | [preview.html](design-md/fujipan/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (732 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (735 sites)</a>
 </p>
 
 <table>
@@ -3059,6 +3067,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 <td align="center"><strong>エアウィーヴ</strong><br><img src="design-md/airweave/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>沖縄美ら海水族館</strong><br><img src="design-md/churaumi/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>フローレンス</strong><br><img src="design-md/florence/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>浜松科学館 みらいーら</strong><br><img src="design-md/mirai-ra/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>新江ノ島水族館</strong><br><img src="design-md/enosui/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>フジパン</strong><br><img src="design-md/fujipan/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 新江ノ島水族館</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100;400;700&family=Cinzel:wght@400&family=Kapakana&family=M+PLUS+Rounded+1c:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       CSS Custom Properties は 0 個。以下は computed style の実測値。2026-12-22 */
+    --navy-deep:   #09227c;  /* ★背景グラデーションの下端。見出し文字 5 要素 */
+    --navy-mid:    #34519d;  /* 背景グラデーションの上端 */
+    --navy-label:  #16246c;  /* 「お知らせ」ラベルの面（可視 11 要素） */
+    --blue-card:   #2b4ca0;  /* 導線カードの面（可視 4 要素） */
+    --cyan:        #009be2;  /* ★下層の見出し・リンク（可視 16 要素） */
+    --sky:         #6bc8f2;  /* ヒーロー帯のグラデーション上端 */
+    --panel:       #394169;  /* 検索モーダル・フッターの面（可視 4 要素） */
+    --slate:       #486b93;  /* 時間ラベルの面（可視 10 要素） */
+    --accent-cyan: #259de0;  /* 注記・「記事一覧」（可視 2 要素） */
+
+    /* 日誌カテゴリ：文字色だけがカテゴリで変わる（各 1 要素） */
+    --cat-treater: #009be2;
+    --cat-field:   #6aa96d;
+    --cat-research:#917eb9;
+
+    /* 文字 */
+    --text-on-dark: #ffffff;              /* ★既定。可視 167 要素 */
+    --text-muted:   rgba(255,255,255,.7); /* 日付（可視 12 要素） */
+    --text-soft:    rgba(255,255,255,.8); /* 日誌のタイトル（可視 4 要素） */
+    --text-body:    #446688;              /* ★body の宣言色。下層の本文 26 要素 */
+    --text-sub:     #666666;              /* 生物名などのキャプション（可視 9 要素） */
+
+    /* 枠・面：暗い地なので白の alpha で描く */
+    --border-soft:   rgba(255,255,255,.3);  /* ニュース行の枠（可視 11 要素） */
+    --border-strong: rgba(255,255,255,.5);  /* 日誌カードの枠（可視 4〜8 要素） */
+    --surface-line:  rgba(255,255,255,.1);  /* 面の区切り（可視 16 要素） */
+    --card-fill:     rgba(9,34,124,.2);     /* カードの面（可視 11 要素） */
+
+    /* === Fonts ===
+       Noto Sans JP / Cinzel / Kapakana はすべて Google Fonts なのでローカルでも実サイトと同じ。
+       ただし実サイトの指定は wght@100;400;700 の 3 本だけ。この preview も同じ 3 本に揃えてある。
+       M PLUS Rounded 1c は、実サイトでは呼び出し側に書かれているのに調達が無い（下層の 40px 見出し）。
+       ここでは「正しく読み込んだ場合」を見せるために link で読んでいる。 */
+    --font-body: "Noto Sans JP", Meiryo, sans-serif;
+    --font-cinzel: Cinzel, serif;
+    --font-kapakana: Kapakana, cursive;
+    --font-rounded: "M PLUS Rounded 1c", sans-serif;
+    --font-mincho: 游明朝, YuMincho, "Hiragino Mincho ProN", serif;  /* 実サイトは serif 単独 */
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Radius: 7 種。10px が面の既定 === */
+    --r:      10px;   /* 可視 22 要素で最多 */
+    --r-card: 15px;   /* 導線カード（可視 12） */
+    --r-row:  5px;    /* リスト行（可視 12） */
+    --r-row2: 6px;    /* 日誌カード（可視 4〜8） */
+
+    --container: 1024px;   /* 可視 8〜9 要素で最多 */
+  }
+
+  /* ルートも body も 1920〜320px の 25 幅すべてで固定。流体も崖も無い */
+  html { font-size: 62.5%; }   /* 10px */
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    font-size: 1.5rem;          /* 15px */
+    line-height: 1.8;           /* 無単位。子が自分のサイズで再計算する */
+    color: var(--text-body);
+    background: linear-gradient(0deg, var(--navy-deep) 0px, var(--navy-mid) 100%);
+    background-color: var(--navy-deep);   /* グラデーションが届かない領域の受け皿 */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HERO：上が水色のグラデーション */
+  .hero {
+    background: linear-gradient(0deg, var(--sky) 0px, var(--navy-mid) 100%);
+    background-color: var(--navy-mid);
+    padding: 7rem 2rem 5rem;
+    text-align: center;
+    color: var(--text-on-dark);
+  }
+  .hero-sup { font-family: var(--font-cinzel); font-size: 2.4rem; line-height: 1; letter-spacing: 0.8px; }
+  .hero-sup2 { font-family: var(--font-cinzel); font-size: 3.2rem; line-height: 1.2; letter-spacing: 1.25px; margin-top: .4rem; }
+  .hero-toward { font-family: var(--font-kapakana); font-size: 3rem; line-height: 1; margin-top: .6rem; }
+  .hero-main { font-family: var(--font-kapakana); font-size: 12rem; line-height: 1; margin: -1rem 0 0; }
+  .hero-ja { font-family: var(--font-mincho); font-size: 2rem; letter-spacing: 3px; line-height: 1.6; margin-top: 1rem; }
+  .hero-anniv { font-family: var(--font-cinzel); font-size: 1.8rem; letter-spacing: 1px; line-height: 1.2; margin-top: .8rem; }
+  .hero-box { display: inline-block; margin-top: 3rem; border: 1px solid var(--border-soft); border-radius: var(--r); padding: 1.4rem 3.2rem; }
+  .hero-box-label { font-size: 1.3rem; font-weight: 700; letter-spacing: 1.3px; line-height: 1.3; }
+  .hero-box-time { font-size: 3.4rem; font-weight: 400; line-height: 1.2; margin-top: .4rem; }
+
+  /* HEADER */
+  .header { display: flex; align-items: center; gap: 2rem; padding: 1.4rem 2rem; max-width: var(--container); margin: 0 auto; color: var(--text-on-dark); }
+  .logo { display: flex; align-items: center; gap: .8rem; }
+  .logo-mark { width: 3.2rem; height: 3.2rem; border-radius: 50%; border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+  .logo-text { font-size: 1.8rem; font-weight: 700; line-height: 1.3; }
+  .header-nav { margin-left: auto; display: flex; gap: 1.8rem; }
+  .header-nav a { font-size: 1rem; color: var(--text-on-dark); text-decoration: none; line-height: 1.1; }
+
+  /* SECTIONS */
+  .section { padding: 6rem 2rem; max-width: var(--container); margin: 0 auto; color: var(--text-on-dark); }
+  .section-label { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-muted); margin-bottom: .8rem; }
+  .pill-title { display: inline-block; background: var(--blue-card); color: var(--text-on-dark); border-radius: var(--r-card); padding: .6rem 2.4rem; font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
+  .section-title { font-size: 3.2rem; font-weight: 700; line-height: 1.2; margin: 1.4rem 0 1rem; }
+  .section-lead { font-size: 1.5rem; line-height: 1.8; max-width: 70rem; }
+  .note { font-size: 1.4rem; line-height: 1.8; margin-top: 2rem; max-width: 70rem; color: var(--text-soft); }
+  code { font-family: var(--font-mono); font-size: 1.2rem; background: var(--surface-line); padding: 1px 5px; border-radius: 3px; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 1.2rem; margin-top: 3rem; }
+  .swatch { border: 1px solid var(--border-soft); border-radius: var(--r); overflow: hidden; background: var(--card-fill); }
+  .swatch-chip { height: 7rem; }
+  .swatch-body { padding: 1.2rem; }
+  .swatch-name { font-size: 1.4rem; font-weight: 700; line-height: 1.3; }
+  .swatch-hex { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-muted); margin-top: 2px; }
+  .swatch-use { font-size: 1.2rem; line-height: 1.6; color: var(--text-soft); margin-top: .6rem; }
+  .grad-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1.2rem; margin-top: 2rem; }
+  .grad { height: 9rem; border-radius: var(--r); display: flex; align-items: flex-end; padding: 1rem; font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-on-dark); }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 24rem 1fr; gap: 2.4rem; padding: 2rem 0; border-bottom: 1px solid var(--surface-line); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-muted); line-height: 1.75; }
+  .type-meta b { display: block; font-family: var(--font-body); font-size: 1.3rem; font-weight: 700; color: var(--text-on-dark); }
+  .scale-bar { display: flex; gap: .8rem; flex-wrap: wrap; align-items: baseline; margin: 3rem 0; }
+  .scale-bar span { background: var(--surface-line); border-radius: var(--r-row); padding: .8rem 1.4rem; line-height: 1.3; }
+
+  .weight-table { width: 100%; border-collapse: collapse; margin-top: 2.4rem; font-size: 1.4rem; }
+  .weight-table th, .weight-table td { border-bottom: 1px solid var(--surface-line); padding: .9rem .6rem; text-align: left; line-height: 1.5; }
+  .weight-table th { font-weight: 700; color: var(--text-on-dark); }
+  .weight-table td { color: var(--text-soft); font-family: var(--font-mono); font-size: 1.2rem; }
+
+  .demo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; margin-top: 3rem; }
+  .demo { border: 1px solid var(--border-soft); border-radius: var(--r); padding: 1.6rem; background: var(--card-fill); }
+  .demo-cap { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-muted); margin-bottom: .8rem; }
+  .demo-text { font-size: 2.4rem; line-height: 1.6; color: var(--text-on-dark); }
+  .demo-text.palt { font-feature-settings: "palt"; }
+
+  /* COMPONENTS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 1.6rem; align-items: center; margin-top: 3rem; }
+  .nav-card { background: var(--blue-card); color: var(--text-on-dark); border-radius: var(--r-card); padding: 1.2rem 2.6rem; font-size: 1.3rem; font-weight: 700; line-height: 1.2; text-decoration: none; display: inline-block; }
+  .arrow { width: 4.4rem; height: 4.4rem; border-radius: 50%; border: 1px solid var(--border-soft); background: transparent; color: var(--text-on-dark); font-size: 1.6rem; cursor: pointer; }
+  .arrow.is-focus { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+  .news-list { margin-top: 2.4rem; display: grid; gap: 1rem; }
+  .news-row { border: 1px solid var(--border-soft); border-radius: var(--r-row); padding: 11px 13px; display: flex; gap: 1.4rem; align-items: baseline; color: var(--text-on-dark); text-decoration: none; }
+  .news-badge { background: var(--navy-label); color: var(--text-on-dark); border-radius: 3px; font-size: 1.2rem; padding: .2rem .9rem; line-height: 1.5; white-space: nowrap; }
+  .news-date { font-size: 1.2rem; color: var(--text-muted); line-height: 1.3; white-space: nowrap; }
+  .news-title { font-size: 1.2rem; line-height: 1.3; }
+
+  .diary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 1.4rem; margin-top: 2.4rem; }
+  .diary { border: 1px solid var(--border-strong); border-radius: var(--r-row2); padding: 10px 10px 0; color: var(--text-on-dark); }
+  .diary-photo { height: 10rem; border-radius: 4px; background: linear-gradient(160deg, #1d4f86, #0a2a63); }
+  .diary-date { font-size: 1.2rem; color: var(--text-muted); margin-top: .8rem; line-height: 1.3; }
+  .diary-title { font-size: 1.4rem; color: var(--text-soft); line-height: 1.4; padding-bottom: 1rem; }
+  .cat-row { display: flex; gap: 2rem; flex-wrap: wrap; margin-top: 1.6rem; font-size: 1.3rem; }
+
+  .time-badge { background: var(--slate); color: var(--text-on-dark); border-radius: var(--r-row); padding: .5rem 1rem; font-size: .9rem; line-height: 1.3; display: inline-block; }
+  .time-badge b { font-size: 1.17rem; font-weight: 700; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(28rem, 1fr)); gap: 2.6rem; margin-top: 3rem; }
+  .field label { display: block; font-size: 1.4rem; font-weight: 700; margin-bottom: .8rem; line-height: 1.3; color: var(--text-on-dark); }
+  .field input { width: 100%; background: var(--panel); color: var(--text-on-dark); border: 1px solid var(--border-soft); border-radius: var(--r-row); padding: 1rem 1.2rem; font-size: 1.5rem; font-family: var(--font-body); line-height: 1.3; }
+  .field.is-focus input { outline: 2px solid var(--cyan); outline-offset: 1px; }
+  .field.is-error input { border-color: #e4737d; }
+  .field-msg { font-size: 1.2rem; line-height: 1.6; color: var(--text-muted); margin-top: .6rem; }
+  .field.is-error .field-msg { color: #e4737d; }
+
+  /* RADIUS / ELEVATION */
+  .radius-row { display: flex; gap: 2rem; flex-wrap: wrap; margin-top: 3rem; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 11rem; height: 6.8rem; background: var(--cyan); }
+  .radius-label { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-muted); margin-top: .7rem; }
+  .elev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr)); gap: 3rem; margin-top: 3rem; }
+  .elev { background: var(--card-fill); border: 1px solid var(--border-soft); border-radius: var(--r); padding: 2.8rem; text-align: center; color: var(--text-on-dark); }
+  .elev.e1 { box-shadow: rgba(0, 0, 0, 0.5) 0 0 2px 0; }
+  .elev-name { font-size: 1.6rem; font-weight: 700; line-height: 1.3; }
+  .elev-val { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-muted); margin-top: .8rem; }
+
+  /* LAYOUT */
+  .layout-demo { display: flex; flex-direction: column; gap: 1rem; align-items: center; margin-top: 3rem; }
+  .layout-bar { background: var(--surface-line); border-radius: var(--r-row); height: 3.6rem; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-on-dark); }
+
+  /* SUB PAGE（白地の本文面） */
+  .subpage { background: #ffffff; border-radius: var(--r); padding: 3.2rem; margin-top: 3rem; color: var(--text-body); }
+  .subpage-head { background: linear-gradient(0deg, var(--cyan) 0px, var(--sky) 100%); color: #ffffff; border-radius: var(--r) var(--r) 0 0; margin: -3.2rem -3.2rem 2.4rem; padding: 2.4rem 3.2rem; }
+  .subpage-title { font-family: var(--font-rounded); font-size: 4rem; letter-spacing: 4px; line-height: 1.3; }
+  .subpage-lead { font-size: 2.2rem; font-weight: 700; line-height: 1.6; }
+  .subpage-body { font-size: 1.5rem; line-height: 1.8; margin-top: 1.2rem; }
+  .subpage-caption { font-size: 1.2rem; color: var(--text-sub); line-height: 1.3; margin-top: 1rem; }
+
+  /* FOOTER */
+  .footer { background: var(--panel); color: var(--text-on-dark); padding: 4rem 2rem; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-head { font-size: 1.8rem; font-weight: 700; line-height: 1.3; }
+  .footer-links { display: flex; gap: 2.4rem; flex-wrap: wrap; margin-top: 1.4rem; }
+  .footer-links a { font-size: 1.5rem; color: var(--text-on-dark); text-decoration: none; line-height: 1.5; }
+  .footer-copy { font-size: 1.2rem; color: var(--text-muted); margin-top: 2.4rem; }
+
+  @media screen and (max-width: 767px) {
+    .type-row { grid-template-columns: 1fr; gap: .8rem; }
+    .demo-pair { grid-template-columns: 1fr; }
+    .hero-main { font-size: 7rem; }
+    .section-title { font-size: 2.4rem; }
+    .header-nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <span class="logo-mark">え</span>
+    <span class="logo-text">新江ノ島水族館</span>
+  </div>
+  <nav class="header-nav">
+    <a href="#">展示</a><a href="#">ショー・イベント</a><a href="#">タイムスケジュール</a><a href="#">営業案内料金</a><a href="#">アクセス</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-sup">With a</div>
+  <div class="hero-sup2">Peaceful mind,</div>
+  <div class="hero-toward">toward</div>
+  <div class="hero-main">Peace</div>
+  <div class="hero-ja">心穏やかに、平和へ向けて</div>
+  <div class="hero-anniv">22nd Anniversary</div>
+  <div class="hero-box">
+    <div class="hero-box-label">営業時間</div>
+    <div class="hero-box-time">10:00-17:00</div>
+  </div>
+</section>
+
+<section class="section" id="colors">
+  <div class="section-label">01 / Colors</div>
+  <span class="pill-title">Color Palette</span>
+  <h2 class="section-title">地は単色ではなくグラデーション</h2>
+  <p class="section-lead">下層の <code>pageBackground.resolved</code> は <b><code>linear-gradient(0deg, #09227c 0px, #34519d 100%)</code></b>。ヒーロー帯だけ上端が水色（<code>#6bc8f2</code>）になる。<b>上が明るく下が暗い</b>——海の深さをそのまま縦に写した設計。</p>
+
+  <div class="grad-row">
+    <div class="grad" style="background:linear-gradient(0deg,#09227c 0px,#34519d 100%)">ページの地：#09227c → #34519d</div>
+    <div class="grad" style="background:linear-gradient(0deg,#6bc8f2 0px,#34519d 100%)">ヒーロー帯：#6bc8f2 → #34519d</div>
+    <div class="grad" style="background:linear-gradient(0deg,#009be2 0px,#6bc8f2 100%)">下層の見出し帯：#009be2 → #6bc8f2</div>
+  </div>
+
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#09227c"></div><div class="swatch-body"><div class="swatch-name">深海ネイビー</div><div class="swatch-hex">#09227c</div><div class="swatch-use">★グラデーションの下端。見出し 5 要素／面 11 要素（alpha .2）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#34519d"></div><div class="swatch-body"><div class="swatch-name">ミドルブルー</div><div class="swatch-hex">#34519d</div><div class="swatch-use">グラデーションの上端</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#16246c"></div><div class="swatch-body"><div class="swatch-name">ミッドナイト</div><div class="swatch-hex">#16246c</div><div class="swatch-use">「お知らせ」ラベルの面（可視 11 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#2b4ca0"></div><div class="swatch-body"><div class="swatch-name">ロイヤルブルー</div><div class="swatch-hex">#2b4ca0</div><div class="swatch-use">導線カードの面（可視 4 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#009be2"></div><div class="swatch-body"><div class="swatch-name">えのすいシアン</div><div class="swatch-hex">#009be2</div><div class="swatch-use">★下層の見出し・リンク（可視 16 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#6bc8f2"></div><div class="swatch-body"><div class="swatch-name">スカイ</div><div class="swatch-hex">#6bc8f2</div><div class="swatch-use">ヒーロー帯のグラデーション上端</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#394169"></div><div class="swatch-body"><div class="swatch-name">Panel</div><div class="swatch-hex">#394169</div><div class="swatch-use">検索モーダル・フッターの面（可視 4 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#486b93"></div><div class="swatch-body"><div class="swatch-name">Slate</div><div class="swatch-hex">#486b93</div><div class="swatch-use">時間ラベルの面（可視 10 要素）</div></div></div>
+  </div>
+
+  <p class="note"><b>文字色は白が既定</b>（トップの可視 203 要素中 <b>167 要素</b>）。弱めるときは <code>rgba(255,255,255,.7)</code> / <code>.8</code> と alpha で落とす。<b>下層の白地の面だけ <code>body</code> の宣言色 <code>#446688</code></b>（可視 26 要素）を使う。</p>
+
+  <div class="cat-row">
+    <span style="color:#009be2">■ えのすいトリーター日誌 #009be2</span>
+    <span style="color:#6aa96d">■ フィールド活動 #6aa96d</span>
+    <span style="color:#917eb9">■ 研究発表 #917eb9</span>
+  </div>
+  <p class="note">下層の <code>記事一覧</code> は<b>文字色だけ</b>がカテゴリで変わる（各 1 要素）。面は変えない。</p>
+</section>
+
+<section class="section" id="typography">
+  <div class="section-label">02 / Typography</div>
+  <span class="pill-title">Typography</span>
+  <h2 class="section-title">3本しか読まず、4段書いている</h2>
+  <p class="section-lead">和文は <b>Noto Sans JP</b>。<code>@import</code> の指定は <b><code>wght@100;400;700</code> の 3 本だけ</b>なのに、CSS は <b>900 を 12 要素・500 を 4 要素</b>に当てている。実測すると描画は <b>3 面しかない</b>。</p>
+
+  <table class="weight-table">
+    <tr><th>指定した font-weight</th><th>実測の幅（欧文 100px）</th><th>実際に出る太さ</th></tr>
+    <tr><td>100 / 200 / 300</td><td>1115.11px</td><td>100 の面</td></tr>
+    <tr><td><b>400 / 500</b></td><td>1175.36px</td><td><b>400 の面 ← 500 と書いた 4 要素はここ</b></td></tr>
+    <tr><td><b>600 / 700 / 800 / 900</b></td><td>1235.63px</td><td><b>700 の面 ← 900 と書いた 12 要素はここ</b></td></tr>
+  </table>
+
+  <div class="scale-bar">
+    <span style="font-size:0.9rem">0.9</span><span style="font-size:1rem">1</span><span style="font-size:1.2rem">1.2</span>
+    <span style="font-size:1.3rem">1.3</span><span style="font-size:1.4rem">1.4</span><span style="font-size:1.5rem">1.5</span>
+    <span style="font-size:1.8rem">1.8</span><span style="font-size:2.2rem">2.2</span><span style="font-size:4rem">4</span>
+  </div>
+
+  <p class="note"><b><code>html { font-size: 62.5% }</code> ＝ 10px。</b>CSS は「px の 1/10 を rem」で書く（<code>1.5rem</code> = 15px、<code>1.2rem</code> = 12px）。<b>1920〜320px の 25 幅すべてで <code>html: 10px</code> / <code>body: 15px</code> から 1px も動かない。</b></p>
+
+  <div class="type-row"><div class="type-meta"><b>Hero ★</b>Kapakana / 200px<br>実テキスト（画像ではない）</div><div style="font-family:var(--font-kapakana);font-size:8rem;line-height:1;color:var(--text-on-dark)">Peace</div></div>
+  <div class="type-row"><div class="type-meta"><b>Hero Sub</b>Cinzel / 32px<br>ls 1.25px / wght@400 のみ</div><div style="font-family:var(--font-cinzel);font-size:3.2rem;letter-spacing:1.25px;line-height:1.2;color:var(--text-on-dark)">Peaceful mind,</div></div>
+  <div class="type-row"><div class="type-meta"><b>Hero 和文 ⚠</b>実サイトは serif 単独<br>ls 3px / 可視 2 要素</div><div style="font-family:var(--font-mincho);font-size:2rem;letter-spacing:3px;line-height:1.6;color:var(--text-on-dark)">心穏やかに、平和へ向けて</div></div>
+  <div class="type-row"><div class="type-meta"><b>下層ページ見出し ⚠</b>M PLUS Rounded 1c / 40px<br>ls 4px（= 0.1em）</div><div style="font-family:var(--font-rounded);font-size:4rem;letter-spacing:4px;line-height:1.3;color:var(--text-on-dark)">クラゲファンタジーホール</div></div>
+  <div class="type-row"><div class="type-meta"><b>下層リード</b>Noto Sans JP / 22px / 700<br>lh 1.6</div><div style="font-size:2.2rem;font-weight:700;line-height:1.6;color:var(--text-on-dark)">幻想的な癒やし空間</div></div>
+  <div class="type-row"><div class="type-meta"><b>導線カード</b>Noto Sans JP / 18px / 400<br>可視 16 要素</div><div style="font-size:1.8rem;line-height:1.3;color:var(--text-on-dark)">相模湾ゾーン　クラゲファンタジーホール</div></div>
+  <div class="type-row"><div class="type-meta"><b>Body ★</b>Noto Sans JP / 15px<br>lh <b style="display:inline">1.80</b> / ls normal</div><div style="font-size:1.5rem;line-height:1.8;color:var(--text-on-dark)">70年以上の飼育研究と展示手法で培われた経験を活かし、クラゲを美しく展示するために考案した球型水槽の中で漂わせています。</div></div>
+  <div class="type-row"><div class="type-meta"><b>見出しラベル</b>Noto Sans JP / 13px / 700<br>ls 1.3px（= 0.1em）</div><div style="font-size:1.3rem;font-weight:700;letter-spacing:1.3px;line-height:1.3;color:var(--text-on-dark)">営業時間</div></div>
+  <div class="type-row"><div class="type-meta"><b>News / Event ★</b>Noto Sans JP / 12px<br>lh 1.30 / 可視 50 要素（最多）</div><div style="font-size:1.2rem;line-height:1.3;color:var(--text-on-dark)">ENOSUI CHRISTMAS ～えのすいクリスマス～／特別展示 生き物タッチ</div></div>
+  <div class="type-row"><div class="type-meta"><b>Nav</b>Noto Sans JP / 10px<br>lh 1.10 / 可視 27 要素</div><div style="font-size:1rem;line-height:1.1;color:var(--text-on-dark)">展示　ショー・イベント　タイムスケジュール</div></div>
+  <div class="type-row"><div class="type-meta"><b>注記</b>Noto Sans JP / 9px<br>可視 10 要素</div><div style="font-size:.9rem;line-height:1.3;color:var(--text-on-dark)">毎回各15分　毎回各10分</div></div>
+
+  <p class="note"><b>⚠ ヒーローの和文サブコピーは <code>font-family: serif</code> 単独。</b>OS 既定の明朝に落ちる（実サイトの実測 2 要素）。この preview では具体名を並べて正しい形を見せている。<b>実サイトはこうだが、正しくは <code>游明朝, YuMincho, "Hiragino Mincho ProN", serif</code> と書く。</b></p>
+
+  <p class="note"><b>⚠ 下層の 40px 見出しは <code>"M PLUS Rounded 1c", sans-serif</code> と書かれているのに、<code>@font-face</code> も <code>&lt;link&gt;</code> も <code>@import</code> も無い。</b><code>document.fonts</code> にも載らず、<code>fonts.gstatic.com</code> から落ちてくるのは <code>notosansjp</code> だけ。<b>ページで一番大きな和文見出しが <code>sans-serif</code> に落ちている。</b>この preview では <code>&lt;link&gt;</code> で読み込んだ正しい状態を見せている。</p>
+
+  <h3 class="section-title" style="font-size:2.4rem">字間は飾りと見出しだけ</h3>
+  <p class="section-lead">トップは可視 203 要素中 <b>192 要素が <code>normal</code></b>、下層は 101/102 要素。字間を当てるのは<b>ヒーローの欧文・和文サブコピーとページ見出しだけ</b>。</p>
+
+  <div class="demo-pair">
+    <div class="demo"><div class="demo-cap">letter-spacing: normal（本文・既定）</div><div class="demo-text">海月・水母・久羅下＝クラゲ。</div></div>
+    <div class="demo"><div class="demo-cap">letter-spacing: 0.1em（ページ見出し・40px の 4px）</div><div class="demo-text" style="letter-spacing:.1em">海月・水母・久羅下＝クラゲ。</div></div>
+  </div>
+
+  <h3 class="section-title" style="font-size:2.4rem">palt は効くのに 0〜1 要素</h3>
+  <div class="demo-pair">
+    <div class="demo"><div class="demo-cap">font-feature-settings: normal（実サイトのほぼ全面）</div><div class="demo-text">「クラゲプラネット（海月の惑星）」</div></div>
+    <div class="demo"><div class="demo-cap">font-feature-settings: "palt"（料金表の見出しのみ）</div><div class="demo-text palt">「クラゲプラネット（海月の惑星）」</div></div>
+  </div>
+
+  <p class="note"><b>Noto Sans JP は <code>palt</code> を持っていて −8.56% 効く</b>（実測 40px・約物入りの実文で <code>normal</code> 1090.98px → <code>"palt"</code> 997.59px）。宣言は <code>.ffs_palt</code> と <code>.tbl_price div .head h4</code> の 2 か所だけで、実測はトップ 0 要素 / 下層 1 要素。<b><code>pkna</code> は持っていない</b>（<code>normal</code> と完全に同じ 1090.98px）。</p>
+</section>
+
+<section class="section" id="components">
+  <div class="section-label">03 / Components</div>
+  <span class="pill-title">Components</span>
+  <h2 class="section-title">塗らずに、半透明の枠で描く</h2>
+  <p class="section-lead">暗い地の上なので、ボタンやカードは面を塗るより<b>白の alpha で枠を引く</b>。枠は <code>rgba(255,255,255,.3)</code>（ニュース）と <code>.5</code>（日誌）の 2 段。</p>
+
+  <div class="btn-grid">
+    <a class="nav-card" href="#">貸切りでのご利用</a>
+    <a class="nav-card" href="#">ニュース</a>
+    <a class="nav-card" href="#">館内マップ</a>
+    <button class="arrow">‹</button>
+    <button class="arrow is-focus">›</button>
+    <span class="time-badge">毎回各<b>15</b>分</span>
+  </div>
+
+  <div class="news-list">
+    <a class="news-row" href="#"><span class="news-badge">お知らせ</span><span class="news-date">2026年12月08日</span><span class="news-title">フンボルトペンギン移動のお知らせ</span></a>
+    <a class="news-row" href="#"><span class="news-badge">お知らせ</span><span class="news-date">2026年12月02日</span><span class="news-title">「ゴジラ VS 江の島」一周年記念 企画のご案内</span></a>
+    <a class="news-row" href="#"><span class="news-badge">お知らせ</span><span class="news-date">2026年11月21日</span><span class="news-title">“えのすい” で叶えたい願いを募集します</span></a>
+  </div>
+
+  <div class="diary-grid">
+    <div class="diary"><div class="diary-photo"></div><div class="diary-date">2026年12月21日</div><div class="diary-title">閉館後の癒やし時間</div></div>
+    <div class="diary"><div class="diary-photo" style="background:linear-gradient(160deg,#17636f,#082f4a)"></div><div class="diary-date">2026年11月15日</div><div class="diary-title">えのすいecoデー Vol.194</div></div>
+    <div class="diary"><div class="diary-photo" style="background:linear-gradient(160deg,#2a4a86,#0b1f4f)"></div><div class="diary-date">2026年12月04日</div><div class="diary-title">相模湾鯨類調査</div></div>
+  </div>
+
+  <div class="form-grid">
+    <div class="field"><label for="g1">お名前</label><input id="g1" type="text" placeholder="江ノ島 太郎"><div class="field-msg">全角でご入力ください</div></div>
+    <div class="field is-focus"><label for="g2">メールアドレス（フォーカス）</label><input id="g2" type="text" value="info@example.jp"><div class="field-msg">確認のメールをお送りします</div></div>
+    <div class="field is-error"><label for="g3">ご来館予定日（エラー）</label><input id="g3" type="text" value="2026/13/45"><div class="field-msg">日付の形式が正しくありません</div></div>
+  </div>
+
+  <div class="subpage">
+    <div class="subpage-head"><div class="subpage-title">クラゲファンタジーホール</div></div>
+    <div class="subpage-lead">幻想的な癒やし空間</div>
+    <div class="subpage-body">クラゲの球型水槽「クラゲプラネット（海月の惑星）」をはじめ、世界で一番大きなクラゲの一つとされるパシフィックシーネットルなど、常時40種類前後のクラゲを展示しています。</div>
+    <div class="subpage-caption">ミズクラゲ／アカクラゲ／カラージェリー　※展示するクラゲは変動します。</div>
+  </div>
+  <p class="note"><b>下層の本文面だけが白地になり、文字色が <code>body</code> の宣言色 <code>#446688</code> に戻る。</b>キャプションは <code>#666666</code>（可視 9 要素）。</p>
+</section>
+
+<section class="section" id="depth">
+  <div class="section-label">04 / Depth &amp; Layout</div>
+  <span class="pill-title">Depth &amp; Layout</span>
+  <h2 class="section-title">影は実質0種</h2>
+  <p class="section-lead">トップに影は <b>CMP バーの 1 要素だけ</b>（サイトの設計ではない）。下層に <code>rgba(0,0,0,.5) 0 0 2px 0</code> が 2 要素あるのみ。<b>奥行きは影ではなく、背景のグラデーションと白の半透明の枠で作る。</b></p>
+
+  <div class="elev-grid">
+    <div class="elev"><div class="elev-name">面（既定）</div><div class="elev-val">box-shadow なし<br>border: 1px solid rgba(255,255,255,.3)</div></div>
+    <div class="elev e1"><div class="elev-name">下層の小さな浮き</div><div class="elev-val">rgba(0,0,0,.5) 0 0 2px 0<br>可視 2 要素</div></div>
+    <div class="elev"><div class="elev-name">トップ</div><div class="elev-val">サイト由来の影 0 種</div></div>
+  </div>
+
+  <div class="radius-row">
+    <div class="radius-item"><div class="radius-box" style="border-radius:10px"></div><div class="radius-label">10px（可視 22・最多）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:15px"></div><div class="radius-label">15px（導線カード・12）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:5px"></div><div class="radius-label">5px（リスト行・12）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:6px"></div><div class="radius-label">6px（日誌カード・4）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:40px"></div><div class="radius-label">40px（下層・2）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:50%"></div><div class="radius-label">50%（矢印・20）</div></div>
+  </div>
+
+  <div class="layout-demo">
+    <div class="layout-bar" style="width:100%">コンテナ 1024px（可視 8〜9 要素で最多）</div>
+    <div class="layout-bar" style="width:78%">800px</div>
+    <div class="layout-bar" style="width:92%">1200px</div>
+  </div>
+  <p class="note"><b>コンテナは 1024px。</b>近年の 1140〜1280px より狭く、12px / 10px の小さな文字で情報を詰める設計と釣り合っている。実測の <code>gap</code> は <code>16px</code> の 1 種だけ。</p>
+</section>
+
+<section class="section" id="responsive">
+  <div class="section-label">05 / Responsive</div>
+  <span class="pill-title">Responsive</span>
+  <h2 class="section-title">768pxの1点だけ</h2>
+  <p class="section-lead">ブレークポイントの実測は <code>screen and (max-width: 767px)</code> が <b>43 件</b>、<code>screen and (min-width: 768px)</code> が <b>26 件</b>。ほかに <code>print</code> 向けが 4〜6 件（施設情報を印刷させる想定）。</p>
+
+  <div class="type-row"><div class="type-meta"><b>1920px 〜 320px</b>25 幅すべて</div><div style="font-family:var(--font-mono);font-size:1.2rem;color:var(--text-on-dark)">html 10px ／ body 15px ／ line-height 27px ／ letter-spacing normal</div></div>
+
+  <p class="note"><b>ルートも <code>body</code> も完全固定。</b>流体も崖も無い。サイズを変えるのは <code>@media screen and (max-width: 767px)</code> の中で<b>要素ごとに書き直す</b>方式。<code>line-height: 1.8</code> は無単位なので、サイズを書き直せば行送りも自動で追従する。</p>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">新江ノ島水族館</div>
+    <div class="footer-links">
+      <a href="#">えのすいについて</a><a href="#">よくある質問</a><a href="#">採用情報</a><a href="#">リンク</a><a href="#">サイトマップ</a>
+    </div>
+    <div class="footer-copy">© Enoshima Aquarium.</div>
+  </div>
+</footer>
+
+</body>
+</html>

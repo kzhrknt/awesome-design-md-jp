@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: フジパン（FUJIPAN）</title>
+<style>
+  :root {
+    /* === Colors ===
+       CSS Custom Properties は 0 個（トップ・下層とも）。以下は computed style の実測値。2026-12-22 */
+    --red:        #e42a39;  /* ★フジパンレッド（現行）。トップの可視 9 面 */
+    --red-legacy: #cf160a;  /* 下層の沿革テーブル（可視 70 面） */
+    --red-nav:    #d73d3b;  /* 下層のグローバルナビ（可視 1 面） */
+
+    --text:        #333333;  /* ★本文。トップ 142 要素 / 下層 256 要素 */
+    --text-2:      #494949;  /* ナビ第2階層（可視 27 要素） */
+    --text-muted:  #8a8a8a;  /* ニュースの日付（可視 4 要素） */
+    --text-on-dark:#ffffff;  /* 黒帯・赤帯の上（可視 21 要素） */
+    --link-ua:     #0000ee;  /* ⚠ 下層が UA 既定のまま（可視 8 要素） */
+
+    --surface-dark:  #494949;  /* ユーティリティ帯（可視 22 面） */
+    --surface-darker:#333333;  /* フッター（可視 13 面） */
+    --surface-light: #f1f2f6;  /* セクションの地（可視 4 面） */
+    --surface-pager: #dbd7d6;  /* カルーセルの番号（可視 15 面） */
+    --surface-gray:  #ececec;
+    --table-pale:    #fae8e8;  /* 下層の沿革テーブル（可視 121 面） */
+    --heading-brown: #644510;  /* 下層の見出し（可視 6 要素） */
+    --bg:            #ffffff;
+
+    /* === Fonts ===
+       実サイトは Web フォントを 8 ファミリー読み込む URL を書いているが、
+       font-family に 1 度も出てこない（和文のフォント要求 0 件）。
+       実際に組んでいるのは OS ローカルの游ゴシック。この preview も同じ構成にしてある。
+       Medium はスタックの 3・4 番目にあるので macOS では使われない。 */
+    --font-body: "游ゴシック体", YuGothic, "游ゴシック Medium", "Yu Gothic Medium",
+                 "游ゴシック", "Yu Gothic", sans-serif;
+    /* 下層（別世代）のレガシースタック。実測 354/354 要素 */
+    --font-legacy: "ヒラギノ角ゴ Pro W3", "Hiragino Kaku Gothic Pro", メイリオ, Meiryo,
+                   Osaka, "ＭＳ Ｐゴシック", "MS PGothic", sans-serif;
+    /* ⚠ 実サイトのカルーセルは font-family: Arial 単独（受け皿なし） */
+    --font-latin: Arial, Helvetica, sans-serif;
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Radius: 3 種だけ === */
+    --r: 15px;         /* カルーセル番号（可視 17） */
+    --r-badge: 2px;    /* バッジ（可視 4） */
+
+    /* === 影: 1 種だけ。offset 0 0 でぼかしだけ === */
+    --shadow: 0 0 15px 0 rgba(47, 48, 48, 0.2);
+
+    --container: 1000px;  /* 可視 11 要素で最多 */
+  }
+
+  /* html は 1920〜320px の全幅で 10px 固定。body だけが 750px を境に跳ぶ */
+  html { font-size: 62.5%; line-height: 1.5; }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 1.4rem;      /* 14px */
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .utility { background: var(--surface-dark); }
+  .utility-inner { max-width: var(--container); margin: 0 auto; padding: 8px 20px; display: flex; gap: 20px; justify-content: flex-end; }
+  .utility a { font-size: 1.2rem; color: var(--text-on-dark); text-decoration: none; line-height: 1.5; }
+  .header { max-width: var(--container); margin: 0 auto; padding: 18px 20px; display: flex; align-items: center; gap: 28px; }
+  .logo { background: var(--red); color: var(--text-on-dark); font-size: 1.8rem; font-weight: 700; line-height: 1; padding: 10px 14px; border-radius: var(--r-badge); letter-spacing: .02em; }
+  .header-nav { margin-left: auto; display: flex; gap: 22px; }
+  .header-nav a { font-size: 1.4rem; color: var(--text); text-decoration: none; line-height: 1.5; padding: 0 0 5px; }
+  .header-nav a.sub { color: var(--text-2); padding: 0 0 2px; }
+
+  /* SECTIONS */
+  .section { max-width: var(--container); margin: 0 auto; padding: 56px 20px; }
+  .section-alt { background: var(--surface-light); }
+  .section-alt .inner { max-width: var(--container); margin: 0 auto; padding: 56px 20px; }
+  .section-label { font-family: var(--font-mono); font-size: 1.2rem; color: var(--text-muted); margin-bottom: 8px; }
+  /* 和欧二段見出し。欧文側が唯一の字間 0.1em */
+  .heading-ja { font-size: 3.2rem; font-weight: 700; line-height: 1; }
+  .heading-en { font-size: 1.2rem; font-weight: 700; line-height: 2.5; letter-spacing: 0.1em; }
+  .section-lead { font-size: 1.4rem; line-height: 1.5; margin-top: 16px; max-width: 760px; }
+  .note { font-size: 1.4rem; line-height: 1.625; margin-top: 20px; max-width: 760px; }
+  code { font-family: var(--font-mono); font-size: 1.2rem; background: var(--surface-gray); padding: 1px 5px; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 28px; }
+  .swatch { border: 1px solid var(--surface-gray); background: var(--bg); }
+  .swatch-chip { height: 76px; }
+  .swatch-body { padding: 12px; }
+  .swatch-name { font-size: 1.4rem; font-weight: 700; line-height: 1.5; }
+  .swatch-hex { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-muted); margin-top: 3px; }
+  .swatch-use { font-size: 1.2rem; line-height: 1.6; color: var(--text-2); margin-top: 6px; }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 230px 1fr; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--surface-gray); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-muted); line-height: 1.75; }
+  .type-meta b { display: block; font-family: var(--font-body); font-size: 1.3rem; font-weight: 700; color: var(--text); }
+  .scale-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; margin: 28px 0; }
+  .scale-bar span { background: var(--surface-light); padding: 8px 14px; line-height: 1.5; }
+
+  .weight-table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 1.4rem; }
+  .weight-table th, .weight-table td { border-bottom: 1px solid var(--surface-gray); padding: 9px 6px; text-align: left; line-height: 1.5; }
+  .weight-table th { font-weight: 700; }
+  .weight-table td { font-family: var(--font-mono); font-size: 1.2rem; color: var(--text-2); }
+
+  .demo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; }
+  .demo { border: 1px solid var(--surface-gray); padding: 16px; background: var(--bg); }
+  .demo-cap { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-muted); margin-bottom: 8px; }
+  .demo-text { font-size: 2.4rem; line-height: 1.5; }
+  .demo-text.palt { font-feature-settings: 'palt'; }
+
+  /* COMPONENTS */
+  .badge-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin-top: 28px; }
+  .badge { background: var(--red); color: var(--text-on-dark); border-radius: var(--r-badge); padding: 0.2em 0.8em; font-size: 1.2rem; line-height: 1; display: inline-block; font-feature-settings: 'palt'; }
+  .pager { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+  .pager span { background: var(--surface-pager); color: #000000; border-radius: var(--r); padding: 5px; font-family: var(--font-latin); font-size: 1.5rem; line-height: 1; min-width: 28px; text-align: center; }
+  .pager span.is-active { background: var(--red); color: var(--text-on-dark); }
+  .arrow { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.7); border: none; box-shadow: var(--shadow); font-family: var(--font-latin); font-size: 1.6rem; cursor: pointer; color: var(--text); }
+  .arrow.is-focus { outline: 2px solid var(--red); outline-offset: 2px; }
+
+  .news-list { margin-top: 24px; }
+  .news-row { display: flex; gap: 16px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--surface-gray); }
+  .news-date { font-size: 1.2rem; color: var(--text-muted); line-height: 1; white-space: nowrap; }
+  .news-title { font-size: 1.4rem; line-height: 1.5; }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; margin-top: 28px; }
+  .card { background: var(--bg); border: 1px solid var(--surface-gray); }
+  .card-photo { height: 130px; background: linear-gradient(150deg, #f7dfae, #e9b979); }
+  .card-body { padding: 14px; }
+  .card-cat { font-size: 1.638rem; line-height: 1.5; }
+  .card-title { font-size: 2rem; font-weight: 700; line-height: 1.47; margin-top: 6px; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; margin-top: 28px; }
+  .field label { display: block; font-size: 1.4rem; font-weight: 700; margin-bottom: 8px; line-height: 1.5; }
+  .field input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid #c9c9c9; border-radius: var(--r-badge); padding: 10px 12px; font-size: 1.4rem; font-family: var(--font-body); line-height: 1.5; }
+  .field.is-focus input { outline: 2px solid var(--red); outline-offset: 1px; }
+  .field.is-error input { border-color: var(--red); }
+  .field-msg { font-size: 1.2rem; line-height: 1.6; color: var(--text-muted); margin-top: 6px; }
+  .field.is-error .field-msg { color: var(--red); }
+
+  /* ELEVATION / RADIUS */
+  .elev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 28px; margin-top: 28px; }
+  .elev { background: var(--bg); border: 1px solid var(--surface-gray); padding: 26px; text-align: center; }
+  .elev.e1 { box-shadow: var(--shadow); border-color: transparent; }
+  .elev-name { font-size: 1.6rem; font-weight: 700; line-height: 1.5; }
+  .elev-val { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-muted); margin-top: 8px; }
+  .radius-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 28px; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 108px; height: 68px; background: var(--red); }
+  .radius-label { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-muted); margin-top: 7px; }
+
+  /* LAYOUT */
+  .layout-demo { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-top: 28px; }
+  .layout-bar { background: var(--surface-light); height: 36px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-2); }
+
+  /* 2世代の同居デモ */
+  .gen-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; }
+  .gen { border: 1px solid var(--surface-gray); padding: 18px; }
+  .gen-cap { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-muted); margin-bottom: 10px; }
+  .gen-modern { font-family: var(--font-body); font-size: 1.4rem; line-height: 1.5; }
+  .gen-legacy { font-family: var(--font-legacy); font-size: 1.4rem; line-height: normal; }
+  .gen-legacy a { color: var(--link-ua); }
+  .gen h4 { font-size: 2.8rem; font-weight: 700; line-height: inherit; color: var(--heading-brown); margin-bottom: 8px; }
+  .gen-modern h4 { color: var(--text); }
+  .history { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 1.4rem; }
+  .history th { background: var(--red-legacy); color: var(--text-on-dark); padding: 6px 10px; text-align: left; white-space: nowrap; font-weight: 400; }
+  .history td { background: var(--table-pale); padding: 6px 10px; }
+
+  /* FOOTER */
+  .footer { background: var(--surface-darker); color: var(--text-on-dark); padding: 40px 20px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-head { font-size: 1.8rem; font-weight: 700; line-height: 1.5; }
+  .footer-links { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 14px; }
+  .footer-links a { font-size: 1.4rem; color: var(--text-on-dark); text-decoration: none; line-height: 2; }
+  .footer-copy { font-size: 1rem; color: #999999; margin-top: 24px; }
+
+  /* モバイル：設計幅 750px。文字も余白も calc(N/750*100vw) で比例させる */
+  @media (max-width: 750px) {
+    body { font-size: calc(24/750*100vw); }
+    .heading-ja { font-size: calc(50/750*100vw); }
+    .heading-en { font-size: calc(20/750*100vw); }
+    .section, .section-alt .inner { padding: calc(60/750*100vw) calc(30/750*100vw); }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .demo-pair, .gen-pair { grid-template-columns: 1fr; }
+    .header-nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="utility">
+  <div class="utility-inner">
+    <a href="#">リンク集</a><a href="#">採用情報</a><a href="#">よくあるご質問</a><a href="#">ENGLISH</a>
+  </div>
+</div>
+<header class="header">
+  <span class="logo">フジパン</span>
+  <nav class="header-nav">
+    <a href="#">商品紹介</a><a href="#">キャンペーン</a><a href="#">取扱店検索</a>
+    <a href="#" class="sub">会社情報</a><a href="#" class="sub">CSR・サスティナビリティ</a><a href="#" class="sub">CMシアター</a>
+  </nav>
+</header>
+
+<section class="section" id="colors">
+  <div class="section-label">01 / Colors</div>
+  <div class="heading-en">COLOR PALETTE</div>
+  <h2 class="heading-ja">赤が3つに割れている</h2>
+  <p class="section-lead">トップのブランド赤は <b>#e42a39</b>（可視 9 面）。ところが会社情報ページは <b>#cf160a</b>（可視 70 面）と <b>#d73d3b</b>（ナビ 1 面）を使う。<b>2 世代の同居の跡。</b>新規実装では <code>#e42a39</code> に寄せる。</p>
+
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#e42a39"></div><div class="swatch-body"><div class="swatch-name">フジパンレッド（現行）</div><div class="swatch-hex">#e42a39</div><div class="swatch-use">★トップの可視 9 面。帯・バッジ</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#cf160a"></div><div class="swatch-body"><div class="swatch-name">Red（旧・下層）</div><div class="swatch-hex">#cf160a</div><div class="swatch-use">沿革テーブルの年（可視 70 面）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#d73d3b"></div><div class="swatch-body"><div class="swatch-name">Red（旧・ナビ）</div><div class="swatch-hex">#d73d3b</div><div class="swatch-use">下層のグローバルナビ（可視 1 面）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#333333"></div><div class="swatch-body"><div class="swatch-name">Text</div><div class="swatch-hex">#333333</div><div class="swatch-use">★本文。トップ 142 / 下層 256 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#494949"></div><div class="swatch-body"><div class="swatch-name">Text 2 / Surface Dark</div><div class="swatch-hex">#494949</div><div class="swatch-use">ナビ第2階層（27 要素）／ユーティリティ帯（22 面）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#8a8a8a"></div><div class="swatch-body"><div class="swatch-name">Muted</div><div class="swatch-hex">#8a8a8a</div><div class="swatch-use">ニュースの日付（可視 4 要素）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f1f2f6"></div><div class="swatch-body"><div class="swatch-name">Surface Light</div><div class="swatch-hex">#f1f2f6</div><div class="swatch-use">セクションの地（可視 4 面）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#dbd7d6"></div><div class="swatch-body"><div class="swatch-name">Pager</div><div class="swatch-hex">#dbd7d6</div><div class="swatch-use">カルーセルの番号（可視 15 面）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#fae8e8"></div><div class="swatch-body"><div class="swatch-name">Table Pale（下層）</div><div class="swatch-hex">#fae8e8</div><div class="swatch-use">沿革テーブルの行（可視 121 面）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#644510"></div><div class="swatch-body"><div class="swatch-name">Heading Brown（下層）</div><div class="swatch-hex">#644510</div><div class="swatch-use">「ごあいさつ」「沿革」の見出し（可視 6 要素）</div></div></div>
+  </div>
+</section>
+
+<section class="section-alt" id="typography">
+<div class="inner">
+  <div class="section-label">02 / Typography</div>
+  <div class="heading-en">TYPOGRAPHY</div>
+  <h2 class="heading-ja">8ファミリー読んで、1つも使わない</h2>
+  <p class="section-lead"><code>common.css</code> の <code>@import</code> は <b>M PLUS 1 / M PLUS Rounded 1c / Murecho / Noto Sans JP / Noto Serif JP / Shippori Mincho B1 / Shippori Mincho / Sorts Mill Goudy</b> を要求し、返ってくる CSS は <b>1,615,848 文字・<code>@font-face</code> 1,727 件</b>。ところが CSS 全文の <code>font-family</code> 宣言は <b><code>sans-serif</code> / <code>slick</code> / 游ゴシックスタック / <code>monospace</code> の 4 種だけ</b>で、<b>どれも呼び出していない</b>。フォントファイルの要求は <b>Roboto 1 本と slick 1 本の計 2 件</b>、和文は 1 バイトも落ちてこない。</p>
+
+  <p class="note"><b>実際に組んでいるのは OS ローカルの游ゴシック</b>（可視 194/215 要素）。スタックは <code>游ゴシック体, YuGothic, "游ゴシック Medium", "Yu Gothic Medium", 游ゴシック, "Yu Gothic", sans-serif</code> で、<b>Medium は 3・4 番目</b>。macOS では 1 番目の <code>游ゴシック体</code> が当たるので Medium は使われない。</p>
+
+  <table class="weight-table">
+    <tr><th>指定した font-weight</th><th>実測の幅（欧文 100px）</th><th>実際に出る太さ</th></tr>
+    <tr><td>100 / 200 / 300 / 400 / 500</td><td>1179.11px</td><td>Regular の面</td></tr>
+    <tr><td><b>600 / 700 / 800 / 900</b></td><td>1241.20px</td><td><b>Bold の面 ← 900 と書いた 6 要素はここ</b></td></tr>
+  </table>
+
+  <p class="note"><b>游ゴシック体は Regular と Bold の 2 本しか無い。</b><code>fontWeight</code> の実測は 400（138 要素）/ 700（71）/ 900（6）の 3 段だが、<b>描画は 2 面だけ</b>。</p>
+
+  <div class="scale-bar">
+    <span style="font-size:1.2rem">1.2</span><span style="font-size:1.4rem">1.4</span><span style="font-size:1.6rem">1.6</span>
+    <span style="font-size:1.638rem">1.638</span><span style="font-size:2rem">2</span><span style="font-size:2.8rem">2.8</span>
+    <span style="font-size:3.2rem;font-weight:700">3.2</span><span style="font-size:3.8rem;font-weight:700">3.8</span>
+  </div>
+
+  <p class="note"><b><code>html { font-size: 62.5% }</code> ＝ 10px、<code>body { font-size: 14px }</code>。</b>CSS は <code>font-size:12px; font-size:1.2rem;</code> と <b>px と rem を二重に書く</b>（古いブラウザ向けの保険）。</p>
+
+  <div class="type-row"><div class="type-meta"><b>Section Heading（和）★</b>游ゴシック / 3.2rem / 700<br>lh 1.0 / 可視 7 要素</div><div style="font-size:3.2rem;font-weight:700;line-height:1">プレスリリース</div></div>
+  <div class="type-row"><div class="type-meta"><b>Section Heading（欧）★</b>游ゴシック / 1.2rem / 700<br>lh 2.5 / <b style="display:inline">ls 1.2px = 0.1em</b></div><div style="font-size:1.2rem;font-weight:700;line-height:2.5;letter-spacing:.1em">NEWSRELEASE　CM THEATER　PICK UP</div></div>
+  <div class="type-row"><div class="type-meta"><b>Category Heading</b>游ゴシック / 2rem / 700<br>lh 1.47</div><div style="font-size:2rem;font-weight:700;line-height:1.47">三色サンドイッチ</div></div>
+  <div class="type-row"><div class="type-meta"><b>商品カテゴリ</b>游ゴシック / 1.638rem / 400<br>可視 6 要素</div><div style="font-size:1.638rem;line-height:1.5">今月の新商品　アンパンマンシリーズ　菓子パン</div></div>
+  <div class="type-row"><div class="type-meta"><b>小見出し</b>游ゴシック / 1.6rem / 700</div><div style="font-size:1.6rem;font-weight:700;line-height:1.5">&lt; 商品に関するお知らせ &gt;</div></div>
+  <div class="type-row"><div class="type-meta"><b>Body / Nav ★</b>游ゴシック / 1.4rem<br>lh <b style="display:inline">1.50</b> / 可視 115 要素</div><div style="font-size:1.4rem;line-height:1.5">とある朝。本仕込の焼き上がりを今か今かと待ち侘びていました。もっちりとした食感と、ふんわり広がる小麦の香り。</div></div>
+  <div class="type-row"><div class="type-meta"><b>注記 / ユーティリティ</b>游ゴシック / 1.2rem<br>可視 41 要素</div><div style="font-size:1.2rem;line-height:1.5">リンク集　採用情報　よくあるご質問　2026.11.20 新商品のご案内</div></div>
+  <div class="type-row"><div class="type-meta"><b>Latin ⚠</b>実サイトは font-family: Arial 単独<br>可視 21 要素（カルーセル）</div><div style="font-family:var(--font-latin);font-size:1.5rem;line-height:1.5">Previous　Next　1　2　3</div></div>
+
+  <p class="note"><b>⚠ カルーセルの欧文は <code>font-family: Arial</code> 単独で、受け皿の generic family が無い。</b>この preview では <code>Arial, Helvetica, sans-serif</code> と書いて正しい形を見せている。<b>実サイトはこうだが、正しくは受け皿を付ける。</b></p>
+
+  <h3 class="heading-ja" style="font-size:2.4rem;margin-top:40px">字間は見出しの欧文ラベルだけ</h3>
+  <p class="section-lead">実測は <code>normal</code> が <b>208/215 要素</b>。CSS 全文の宣言は <code>0.1em</code> と <code>0.01em</code> の 2 つだけで、実測で字間が付くのは<b>和欧二段見出しの欧文側 7 要素</b>（12px × 0.1em = 1.2px）のみ。</p>
+
+  <div class="demo-pair">
+    <div class="demo"><div class="demo-cap">letter-spacing: normal（本文・既定の 208 要素）</div><div class="demo-text" style="font-size:1.2rem;font-weight:700">NEWSRELEASE</div><div class="demo-text" style="font-size:1.4rem;margin-top:10px">「食」は人間の生活の基本です。</div></div>
+    <div class="demo"><div class="demo-cap">letter-spacing: 0.1em（見出しの欧文 7 要素）</div><div class="demo-text" style="font-size:1.2rem;font-weight:700;letter-spacing:.1em">NEWSRELEASE</div><div class="demo-text" style="font-size:1.4rem;letter-spacing:.1em;margin-top:10px">「食」は人間の生活の基本です。</div></div>
+  </div>
+
+  <h3 class="heading-ja" style="font-size:2.4rem;margin-top:40px">palt は効くのに5要素</h3>
+  <div class="demo-pair">
+    <div class="demo"><div class="demo-cap">font-feature-settings: normal（ほぼ全面）</div><div class="demo-text">「もっちりぶっちぎり」本仕込。</div></div>
+    <div class="demo"><div class="demo-cap">font-feature-settings: 'palt'（バッジと CM 見出しの 5 要素）</div><div class="demo-text palt">「もっちりぶっちぎり」本仕込。</div></div>
+  </div>
+
+  <p class="note"><b>游ゴシックは <code>palt</code> を持っていて −8.24% 効く</b>（実測 40px・約物入りの実文で <code>normal</code> 1089.69px → <code>"palt"</code> 999.92px）。宣言は <code>.palt</code> と <code>dl.news-release dt span</code> の 2 か所だけ。</p>
+</div>
+</section>
+
+<section class="section" id="generations">
+  <div class="section-label">03 / Two Generations</div>
+  <div class="heading-en">TWO GENERATIONS</div>
+  <h2 class="heading-ja">トップと会社情報が別世代</h2>
+  <p class="section-lead">同じサイトなのに、書体も行送りも角丸も赤も違う。<b>会社情報ページは行送りの宣言が届かず、354 要素中 350 要素が UA 既定の <code>normal</code> で組まれている。</b></p>
+
+  <div class="gen-pair">
+    <div class="gen gen-modern">
+      <div class="gen-cap">トップ（現行）／游ゴシック・lh 1.5・radius 15px・#e42a39</div>
+      <h4>プレスリリース</h4>
+      <p>品質のよい美味しいパンを、毎日の食卓へお届けします。</p>
+      <div class="badge" style="margin-top:10px">新商品のご案内</div>
+    </div>
+    <div class="gen gen-legacy">
+      <div class="gen-cap">会社情報（旧）／ヒラギノ角ゴ Pro W3・lh normal・radius 0・#cf160a</div>
+      <h4>ごあいさつGREETING</h4>
+      <p>「食」は人間の生活の基本です。―品質のよい美味しいパンをお届けすることが、私たちの使命です。</p>
+      <p style="margin-top:8px"><a href="#">トップページ</a>　<a href="#">サイトマップ</a>　<a href="#">当サイトのご利用に際して</a></p>
+      <table class="history">
+        <tr><th>創業</th><td>1922年5月1日</td></tr>
+        <tr><th>設立</th><td>1948年12月</td></tr>
+        <tr><th>本社</th><td>名古屋市</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <p class="note"><b>下層のレガシースタックは <code>"ヒラギノ角ゴ Pro W3", "Hiragino Kaku Gothic Pro", メイリオ, Meiryo, Osaka, "ＭＳ Ｐゴシック", "MS PGothic"</code></b>（実測 354/354 要素）。<b>リンクの色を宣言していないので <code>#0000ee</code> の UA 青がそのまま 8 要素</b>。角丸 0 種・影 0 種・CSS 変数 0 個。見出しには <code>COMPNAY INFORMATION</code>（<code>COMPANY</code> の誤記）が 2 か所ある。</p>
+</section>
+
+<section class="section-alt" id="components">
+<div class="inner">
+  <div class="section-label">04 / Components</div>
+  <div class="heading-en">COMPONENTS</div>
+  <h2 class="heading-ja">塗りボタンが1種もない</h2>
+  <p class="section-lead">導線は見出しのリンクとカルーセルで作る。<b>CTA らしい塗りボタンは実質 0 種</b>——面を持つのはバッジとカルーセルの番号だけ。</p>
+
+  <div class="badge-row">
+    <span class="badge">新商品のご案内</span>
+    <span class="badge">社会貢献活動のご案内</span>
+    <button class="arrow">‹</button>
+    <button class="arrow is-focus">›</button>
+  </div>
+  <div class="pager">
+    <span class="is-active">1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>11</span>
+  </div>
+
+  <p class="note"><b>バッジは <code>border-radius: 2px</code> / <code>padding: 0.2em 0.8em</code> / <code>line-height: 1</code> / <code>font-feature-settings: 'palt'</code>。</b>カルーセルの番号は <code>border-radius: 15px</code> / <code>padding: 5px</code>、面は <code>#dbd7d6</code>。</p>
+
+  <div class="news-list">
+    <div class="news-row"><span class="news-date">2026.11.20</span><span class="news-title">新商品のご案内</span></div>
+    <div class="news-row"><span class="news-date">2026.10.30</span><span class="news-title">新商品のご案内</span></div>
+    <div class="news-row"><span class="news-date">2026.12.04</span><span class="news-title">社会貢献活動のご案内</span></div>
+  </div>
+  <p class="note">ニュースのリスト行は <b><code>line-height: 1.00</code></b>（実測 69 要素）。本文の 1.50 と使い分けている。</p>
+
+  <div class="card-grid">
+    <div class="card"><div class="card-photo"></div><div class="card-body"><div class="card-cat">今月の新商品</div><div class="card-title">本仕込 厚切4枚</div></div></div>
+    <div class="card"><div class="card-photo" style="background:linear-gradient(150deg,#f6d9d9,#e8a6a6)"></div><div class="card-body"><div class="card-cat">菓子パン</div><div class="card-title">ネオバターロール</div></div></div>
+    <div class="card"><div class="card-photo" style="background:linear-gradient(150deg,#e4eedb,#b9d6a3)"></div><div class="card-body"><div class="card-cat">パンdeレシピ</div><div class="card-title">三色サンドイッチ</div></div></div>
+  </div>
+
+  <div class="form-grid">
+    <div class="field"><label for="h1">お名前</label><input id="h1" type="text" placeholder="富士 太郎"><div class="field-msg">全角でご入力ください</div></div>
+    <div class="field is-focus"><label for="h2">メールアドレス（フォーカス）</label><input id="h2" type="text" value="info@example.jp"><div class="field-msg">確認のメールをお送りします</div></div>
+    <div class="field is-error"><label for="h3">お問い合わせ区分（エラー）</label><input id="h3" type="text" value=""><div class="field-msg">必須項目です</div></div>
+  </div>
+</div>
+</section>
+
+<section class="section" id="depth">
+  <div class="section-label">05 / Depth &amp; Layout</div>
+  <div class="heading-en">DEPTH &amp; LAYOUT</div>
+  <h2 class="heading-ja">影は1種、角丸は3種</h2>
+  <p class="section-lead">影は <code>rgba(47,48,48,.2) 0 0 15px 0</code> の 1 種だけ（可視 4 要素）。<b>offset が <code>0 0</code> でぼかしだけ 15px</b> なので、真下ではなく全方向に広がる。<b>下層ページには影が 0 種。</b></p>
+
+  <div class="elev-grid">
+    <div class="elev"><div class="elev-name">面（既定）</div><div class="elev-val">box-shadow なし</div></div>
+    <div class="elev e1"><div class="elev-name">カルーセルの矢印</div><div class="elev-val">0 0 15px 0 rgba(47,48,48,.2)<br>可視 4 要素</div></div>
+    <div class="elev"><div class="elev-name">会社情報ページ</div><div class="elev-val">影 0 種・角丸 0 種</div></div>
+  </div>
+
+  <div class="radius-row">
+    <div class="radius-item"><div class="radius-box" style="border-radius:15px"></div><div class="radius-label">15px（可視 17・最多）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:2px"></div><div class="radius-label">2px（バッジ・4）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:50%"></div><div class="radius-label">50%（矢印・5）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:0"></div><div class="radius-label">0（下層は全部これ）</div></div>
+  </div>
+
+  <div class="layout-demo">
+    <div class="layout-bar" style="width:100%">コンテナ 1000px（可視 11 要素で最多）</div>
+    <div class="layout-bar" style="width:48%">475px</div>
+    <div class="layout-bar" style="width:44%">440px</div>
+  </div>
+  <p class="note">下層には <code>max-width</code> の宣言が無い。</p>
+</section>
+
+<section class="section-alt" id="responsive">
+<div class="inner">
+  <div class="section-label">06 / Responsive</div>
+  <div class="heading-en">RESPONSIVE</div>
+  <h2 class="heading-ja">751→750pxで1.714倍</h2>
+  <p class="section-lead"><code>html</code> は 1920〜320px の全幅で <b>10px 固定</b>。<code>body</code> だけが <b>750px を境に <code>calc(24/750*100vw)</code>（= 3.2vw）へ跳ぶ</b>。</p>
+
+  <div class="type-row"><div class="type-meta"><b>1920〜768px</b></div><div style="font-family:var(--font-mono);font-size:1.2rem">html 10px ／ body 14px ／ h2 32px</div></div>
+  <div class="type-row"><div class="type-meta"><b>751px ★</b>崖の直前</div><div style="font-family:var(--font-mono);font-size:1.2rem">html 10px ／ body <b>14px</b> ／ h2 32px</div></div>
+  <div class="type-row"><div class="type-meta"><b>750px ★</b>崖の直後（1.714倍）</div><div style="font-family:var(--font-mono);font-size:1.2rem">html 10px ／ body <b>24px</b> ／ h2 <b>49.1px</b></div></div>
+  <div class="type-row"><div class="type-meta"><b>600px</b></div><div style="font-family:var(--font-mono);font-size:1.2rem">html 10px ／ body 19.2px ／ h2 40px</div></div>
+  <div class="type-row"><div class="type-meta"><b>480px</b></div><div style="font-family:var(--font-mono);font-size:1.2rem">html 10px ／ body 15.36px ／ h2 32px</div></div>
+  <div class="type-row"><div class="type-meta"><b>375px</b></div><div style="font-family:var(--font-mono);font-size:1.2rem">html 10px ／ body <b>12px</b> ／ h2 25px</div></div>
+  <div class="type-row"><div class="type-meta"><b>320px</b></div><div style="font-family:var(--font-mono);font-size:1.2rem">html 10px ／ body 10.24px ／ h2 21.3px</div></div>
+
+  <p class="note"><b>分母の 750 が設計幅。</b>375px のデザインを 2 倍の原寸で描いた値をそのまま分子に置く書き方で、余白も <code>margin-top: calc(-100/750*100vw)</code> のように同じ分母で比例させる。<b>モバイル側の方が大きく始まり、375px でデスクトップより小さくなる。</b></p>
+
+  <p class="note"><b>規定の 4 幅（1440 / 1200 / 834 / 375px）では崖が見えない。</b>834px も 375px も素直に見える。ブレークポイントは <code>(max-width: 750px)</code> が 11 件・<code>screen and (max-width: 768px)</code> が 7 件と<b>2 つが混在</b>しているが、サイズが動くのは 750px。</p>
+</div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">フジパングループ本社株式会社</div>
+    <div class="footer-links">
+      <a href="#">会社情報</a><a href="#">事業内容</a><a href="#">拠点一覧・アクセス</a><a href="#">社会貢献活動</a><a href="#">採用情報</a>
+    </div>
+    <div class="footer-copy">© FUJI BAKING Group</div>
+  </div>
+</footer>
+
+</body>
+</html>

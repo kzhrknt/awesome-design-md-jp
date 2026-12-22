@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 浜松科学館 みらいーら</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       自社トークン 139 個のうち、実装に出てくるものだけを写した。2026-12-22 実測 */
+    --color-project-blue:   #189ec7;  /* ★ブランド。可視 20 面 / 文字 6。CSS で var() 151 回 */
+    --color-project-core:   #049cba;  /* みらいーらコア */
+    --color-black:          #0c1719;  /* ★本文の文字色。可視 85 要素。青みの寄った黒 */
+    --color-white:          #ffffff;  /* 可視 56 要素 */
+    --color-border:         #cfd7d9;  /* 罫線・2px 枠（= --color-project-gray） */
+    --color-dark-gray:      #cccccc;  /* 「予約不要」バッジの面（可視 9） */
+    --color-light-gray:     #f4f4f4;  /* ★下層ページの地色 */
+    --color-water:          #dcf5fa;  /* 「重要なお知らせ」バー */
+    --color-twilight:       #effcff;  /* 「ご来館前にお読みください」バー */
+    --color-bg:             #ffffff;  /* トップの地色（pageBackground / 根拠 body） */
+
+    /* ゾーンカラー：濃色と -pale が必ず対。CSS で各 9 回 */
+    --zone-force:  #c03342;  --zone-force-pale:  #f9ebec;
+    --zone-sound:  #ec6b2e;  --zone-sound-pale:  #f9e3d8;
+    --zone-light:  #f7b200;  --zone-light-pale:  #fcf4df;
+    --zone-nature: #7da110;  --zone-nature-pale: #e8eddb;
+    --zone-space:  #0e438f;  --zone-space-pale:  #dee7f4;
+    --zone-room:   #189ec7;  --zone-room-pale:   #e6f6fa;
+    --zone-core:   #049cba;  --zone-core-pale:   #dcf5fa;
+    --zone-other:  #4b7526;  --zone-other-pale:  #e4ecdd;
+
+    /* === Fonts ===
+       実サイトは Morisawa Fonts Web の UD新ゴ Pr6N を Regular / Medium / Bold の
+       3 ファミリーに分けている。ドメインライセンスなのでローカルでは出ない。
+       Zen Kaku Gothic New（モリサワ系・Google Fonts）で代替する。
+       実サイトの @font-face は 329 件すべて font-weight: 1 1000 なので、
+       font-weight をどう書いても字面は変わらない（実測で 100〜900 の 9 段すべて同幅）。
+       この preview では代替書体の 400 / 500 / 700 を 3 ファミリーの代わりに割り当てる。 */
+    --font-ud-r: "Zen Kaku Gothic New", "Hiragino Sans", "游ゴシック体", YuGothic, "游ゴシック", Meiryo, sans-serif;  /* 代替: MFW-PUDShinMGoPr6N-Regular */
+    --font-ud-m: "Zen Kaku Gothic New", "Hiragino Sans", "游ゴシック体", YuGothic, "游ゴシック", Meiryo, sans-serif;  /* 代替: MFW-PUDShinMGoPr6N-Medium */
+    --font-ud-b: "Zen Kaku Gothic New", "Hiragino Sans", "游ゴシック体", YuGothic, "游ゴシック", Meiryo, sans-serif;  /* 代替: MFW-PUDShinMGoPr6N-Bold */
+    --font-josefin: "Josefin Sans", sans-serif;   /* 欧文のみ。CJK は持たない */
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === 余白：2つの値から calc() で段を作る === */
+    --spacing-base:  1.75rem;
+    --spacing-break: 0.75rem;
+    --spacing-half:     calc(1.75rem * 0.5 + 0.75rem);
+    --spacing-one:      calc(1.75rem + 0.75rem);
+    --spacing-one-half: calc(1.75rem * 1.5 + 0.75rem);
+    --spacing-two:      calc(1.75rem * 2 + 0.75rem);
+
+    /* === 角丸 === */
+    --radius: 15px;          /* 可視 30 要素で最多 */
+    --radius-small: 5px;
+    --radius-large: 20px;
+    --radius-pill: 1440px;   /* 実サイトの書き方。9999px と同義 */
+
+    /* === 影：2種だけ。色はパレットから取る === */
+    --shadow-ui:   0 5px 5px 0 rgba(207, 215, 217, 0.4);  /* 色 = --color-border */
+    --shadow-card: 0 5px 5px 0 rgba(12, 23, 25, 0.2);     /* 色 = --color-black */
+
+    /* === 行間：トークンは 3 つとも 1.75（値が分かれていない） === */
+    --line-height: 1.75;
+
+    /* === 幅 === */
+    --content-max: 68.125rem;
+    --margin-side: 4vw;
+  }
+
+  /* ルートは clamp 1 本。737px 以上だけ流体、736px 以下は 100%（16px）。
+     実測: 1920px→18px / 1440px→16.5008px / 1024px→14px / 736px→16px */
+  html { font-size: clamp(0.875rem, 0.667vw + 0.431rem, 1.125rem); }
+  @media screen and (max-width: 736px) { html { font-size: 100%; } }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-black);
+    font-family: var(--font-ud-m);
+    font-weight: 500;
+    font-size: 1rem;
+    line-height: 1.3;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .header { padding: 1.25rem var(--margin-side); display: flex; align-items: center; gap: 1.5rem; }
+  .logo { display: flex; align-items: center; gap: 0.625rem; }
+  .logo-mark { width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--color-project-blue); color: var(--color-white); display: flex; align-items: center; justify-content: center; font-family: var(--font-ud-b); font-weight: 700; font-size: 1.125rem; }
+  .logo-text { font-family: var(--font-ud-b); font-weight: 700; font-size: 1.25rem; line-height: 1.3; }
+  .logo-sub { font-family: var(--font-josefin); font-size: 0.625rem; color: var(--color-black); opacity: .65; letter-spacing: .08em; }
+  .header-nav { margin-left: auto; display: flex; align-items: center; gap: 1.25rem; }
+  .header-nav a { font-size: 0.75rem; color: var(--color-black); text-decoration: none; line-height: 1.3; }
+  .pill-lang { display: inline-flex; align-items: center; gap: .4rem; background: var(--color-white); border-radius: var(--radius-pill); padding: 0.375rem 0.75rem; font-family: var(--font-josefin); font-weight: 700; font-size: 0.8125rem; box-shadow: var(--shadow-ui); }
+  .btn-menu { width: 3.4rem; height: 3.4rem; border-radius: 50%; background: var(--color-project-blue); color: var(--color-white); border: none; display: flex; align-items: center; justify-content: center; font-family: var(--font-josefin); font-weight: 700; font-size: 0.6875rem; cursor: pointer; box-shadow: var(--shadow-ui); }
+
+  /* SECTIONS */
+  .section { padding: var(--spacing-two) var(--margin-side); max-width: var(--content-max); margin: 0 auto; }
+  .section-alt { background: var(--color-light-gray); }
+  .section-alt .inner { padding: var(--spacing-two) var(--margin-side); max-width: var(--content-max); margin: 0 auto; }
+  .section-label { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--color-black); opacity: .55; margin-bottom: 0.5rem; }
+  .eyebrow { font-family: var(--font-josefin); font-weight: 600; font-size: 0.8125rem; letter-spacing: .1em; color: var(--color-project-blue); }
+  .section-title { font-family: var(--font-ud-b); font-weight: 700; font-size: 3.125rem; line-height: 1.25; margin: 0.5rem 0 0.75rem; }
+  .section-lead { font-family: var(--font-ud-r); font-weight: 400; font-size: 1rem; line-height: 1.87; letter-spacing: 0.05em; max-width: 52rem; }
+  .note { font-family: var(--font-ud-r); font-weight: 400; font-size: 0.875rem; line-height: 1.87; letter-spacing: 0.05em; margin-top: 1.25rem; max-width: 52rem; color: var(--color-black); }
+  code { font-family: var(--font-mono); font-size: 0.75rem; background: var(--color-twilight); padding: 1px 5px; border-radius: var(--radius-small); }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.75rem; margin-top: var(--spacing-one); }
+  .swatch { border-radius: var(--radius); overflow: hidden; background: var(--color-white); box-shadow: var(--shadow-card); }
+  .swatch-chip { height: 4.6rem; }
+  .swatch-body { padding: 0.75rem; }
+  .swatch-name { font-family: var(--font-ud-b); font-weight: 700; font-size: 0.875rem; line-height: 1.3; }
+  .swatch-hex { font-family: var(--font-mono); font-size: 0.6875rem; opacity: .6; margin-top: 2px; }
+  .swatch-use { font-family: var(--font-ud-r); font-weight: 400; font-size: 0.75rem; line-height: 1.6; margin-top: 0.4rem; opacity: .8; }
+
+  /* ZONES */
+  .zone-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.75rem; margin-top: var(--spacing-one); }
+  .zone { border-radius: var(--radius); overflow: hidden; }
+  .zone-head { padding: 0.625rem 0.875rem; color: var(--color-white); font-family: var(--font-ud-b); font-weight: 700; font-size: 1.25rem; line-height: 1.3; }
+  .zone-body { padding: 0.875rem; font-family: var(--font-ud-r); font-weight: 400; font-size: 0.75rem; line-height: 1.6; letter-spacing: 0.05em; color: var(--color-black); }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 15rem 1fr; gap: 1.5rem; padding: 1.25rem 0; border-bottom: 1px solid var(--color-border); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 0.6875rem; opacity: .65; line-height: 1.75; }
+  .type-meta b { display: block; font-family: var(--font-ud-b); font-weight: 700; font-size: 0.8125rem; opacity: 1; }
+  .scale-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: baseline; margin: var(--spacing-one) 0; }
+  .scale-bar span { background: var(--color-twilight); border-radius: var(--radius-small); padding: 0.4rem 0.75rem; line-height: 1.3; }
+
+  /* 比較デモ */
+  .demo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: var(--spacing-one); }
+  .demo { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius); padding: 1rem; }
+  .demo-cap { font-family: var(--font-mono); font-size: 0.6875rem; opacity: .65; margin-bottom: 0.5rem; }
+  .demo-text { font-size: 1.5rem; line-height: 1.6; }
+  .demo-text.palt { font-feature-settings: "palt" 1; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: var(--spacing-one); }
+  .btn { font-family: var(--font-ud-m); font-weight: 500; cursor: pointer; border: none; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+  .btn-primary { background: var(--color-project-blue); color: var(--color-white); border-radius: var(--radius-pill); padding: 0.375rem 0.75rem; font-size: 0.875rem; line-height: 1.3; }
+  .btn-outline { background: transparent; color: var(--color-black); border: 2px solid var(--color-border); border-radius: var(--radius-pill); padding: 0.625rem 3.75rem; font-size: 0.875rem; line-height: 1.3; }
+  .btn-link { background: none; color: var(--color-project-blue); padding: 0; font-size: 0.875rem; text-decoration: underline; }
+  .btn-icon { width: 3.4rem; height: 3.4rem; border-radius: 50%; background: var(--color-project-blue); color: var(--color-white); font-family: var(--font-josefin); font-weight: 700; font-size: 0.6875rem; }
+  .btn.is-focus { outline: 3px solid var(--color-project-core); outline-offset: 2px; }
+
+  /* BADGES */
+  .badge-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-start; margin-top: var(--spacing-one); }
+  .badge-new { background: var(--color-black); color: var(--color-white); border-radius: var(--radius-pill); font-family: var(--font-josefin); font-weight: 700; font-size: 0.625rem; padding: 5.1565px 10.313px 2.57825px; line-height: 1; }
+  .badge-free { background: var(--color-dark-gray); color: var(--color-black); border-radius: 20px 20px 0 0; padding: 0.625rem; font-size: 0.75rem; font-family: var(--font-ud-m); font-weight: 500; line-height: 1; }
+  .badge-resv { background: var(--color-project-blue); color: var(--color-white); border-radius: 20px 20px 0 0; padding: 0.625rem; font-size: 0.75rem; font-family: var(--font-ud-m); font-weight: 500; line-height: 1; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1.25rem; margin-top: var(--spacing-one); }
+  .card { background: var(--color-white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-card); }
+  .card-photo { height: 8rem; background: linear-gradient(140deg, #cfe9f2, #9fd4e6); }
+  .card-body { padding: 1rem; }
+  .card-title { font-family: var(--font-ud-b); font-weight: 700; font-size: 1.25rem; line-height: 1.3; }
+  .card-text { font-family: var(--font-ud-r); font-weight: 400; font-size: 0.875rem; line-height: 1.87; letter-spacing: 0.05em; margin-top: 0.5rem; }
+  .card-date { font-family: var(--font-ud-r); font-weight: 400; font-size: 0.6875rem; opacity: .7; margin-top: 0.75rem; }
+
+  /* NOTICE BARS */
+  .bar { display: flex; align-items: center; gap: 1rem; border-radius: var(--radius-pill); padding: 0.875rem 1.5rem; margin-top: 0.75rem; }
+  .bar-water { background: var(--color-water); }
+  .bar-twilight { background: var(--color-twilight); }
+  .bar-label { font-family: var(--font-ud-b); font-weight: 700; font-size: 1.125rem; line-height: 1.3; white-space: nowrap; }
+  .bar-text { font-family: var(--font-ud-r); font-weight: 400; font-size: 0.875rem; line-height: 1.5; letter-spacing: 0.05em; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.5rem; margin-top: var(--spacing-one); }
+  .field label { display: block; font-family: var(--font-ud-b); font-weight: 700; font-size: 0.875rem; margin-bottom: 0.5rem; line-height: 1.3; }
+  .field input, .field select { width: 100%; background: var(--color-white); color: var(--color-black); border: 1px solid var(--color-border); border-radius: var(--radius-small); padding: 0.625rem 0.75rem; font-size: 1rem; font-family: var(--font-ud-r); line-height: 1.3; }
+  .field.is-focus input { outline: 3px solid var(--color-project-blue); outline-offset: 1px; }
+  .field.is-error input { border-color: var(--zone-force); }
+  .field-msg { font-family: var(--font-ud-r); font-size: 0.75rem; line-height: 1.6; opacity: .7; margin-top: 0.4rem; }
+  .field.is-error .field-msg { color: var(--zone-force); opacity: 1; }
+
+  /* ELEVATION / RADIUS */
+  .elev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.875rem; margin-top: var(--spacing-one); }
+  .elev { background: var(--color-white); border-radius: var(--radius); padding: 1.75rem; text-align: center; }
+  .elev.e1 { box-shadow: var(--shadow-ui); }
+  .elev.e2 { box-shadow: var(--shadow-card); }
+  .elev-name { font-family: var(--font-ud-b); font-weight: 700; font-size: 1rem; line-height: 1.3; }
+  .elev-val { font-family: var(--font-mono); font-size: 0.6875rem; opacity: .65; margin-top: 0.5rem; }
+  .radius-row { display: flex; gap: 1.25rem; flex-wrap: wrap; margin-top: var(--spacing-one); }
+  .radius-item { text-align: center; }
+  .radius-box { width: 7rem; height: 4.4rem; background: var(--color-project-blue); }
+  .radius-label { font-family: var(--font-mono); font-size: 0.6875rem; opacity: .65; margin-top: 0.5rem; }
+
+  /* LAYOUT */
+  .layout-demo { display: flex; flex-direction: column; gap: 0.625rem; align-items: center; margin-top: var(--spacing-one); }
+  .layout-bar { background: var(--color-water); border-radius: var(--radius-small); height: 2.2rem; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.6875rem; }
+
+  /* FOOTER */
+  .footer { background: var(--color-black); color: var(--color-white); padding: var(--spacing-two) var(--margin-side); }
+  .footer-inner { max-width: var(--content-max); margin: 0 auto; }
+  .footer-head { font-family: var(--font-ud-b); font-weight: 700; font-size: 1.25rem; line-height: 1.3; }
+  .footer-addr { font-family: var(--font-ud-r); font-weight: 400; font-size: 0.8125rem; line-height: 2.07; letter-spacing: 0.05em; margin-top: 0.75rem; }
+  .footer-copy { font-family: var(--font-josefin); font-size: 0.625rem; color: rgba(255, 255, 255, 0.5); margin-top: 1.75rem; }
+
+  @media (max-width: 736px) {
+    .type-row { grid-template-columns: 1fr; gap: 0.5rem; }
+    .demo-pair { grid-template-columns: 1fr; }
+    .section-title { font-size: 2rem; }
+    .header-nav a { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <span class="logo-mark">み</span>
+    <span>
+      <span class="logo-text">浜松科学館 みらいーら</span><br>
+      <span class="logo-sub">HAMAMATSU SCIENCE MUSEUM</span>
+    </span>
+  </div>
+  <nav class="header-nav">
+    <a href="#">アクセス</a><a href="#">会員ログイン</a>
+    <span class="pill-lang">Language</span>
+    <button class="btn-menu">Menu</button>
+  </nav>
+</header>
+
+<section class="section" id="colors">
+  <div class="section-label">01 / Colors</div>
+  <div class="eyebrow">Color Palette</div>
+  <h2 class="section-title">シアン1色とゾーンの8色</h2>
+  <p class="section-lead">ブランド色は <b>#189ec7</b> ひとつで、CSS 全文の <code>var(--color-project-blue)</code> は <b>151 回</b>。本文の文字色は純黒ではなく青みの寄った <code>#0c1719</code>（可視 85 要素）。地はトップが白、下層が <code>#f4f4f4</code> と分かれている。</p>
+
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#189ec7"></div><div class="swatch-body"><div class="swatch-name">みらいーらシアン</div><div class="swatch-hex">#189ec7</div><div class="swatch-use">★可視 20 面 / 文字 6 要素。CSS で var() 151 回</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#049cba"></div><div class="swatch-body"><div class="swatch-name">Core Cyan</div><div class="swatch-hex">#049cba</div><div class="swatch-use">「みらいーらコア」の識別色</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#0c1719"></div><div class="swatch-body"><div class="swatch-name">Ink</div><div class="swatch-hex">#0c1719</div><div class="swatch-use">★本文。可視 85 要素。純黒ではない</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#cfd7d9"></div><div class="swatch-body"><div class="swatch-name">Border</div><div class="swatch-hex">#cfd7d9</div><div class="swatch-use">2px 枠・罫線。影の色にも使う</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f4f4f4"></div><div class="swatch-body"><div class="swatch-name">Light Gray</div><div class="swatch-hex">#f4f4f4</div><div class="swatch-use">★下層ページの地色（根拠 body）</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#dcf5fa"></div><div class="swatch-body"><div class="swatch-name">Water</div><div class="swatch-hex">#dcf5fa</div><div class="swatch-use">「重要なお知らせ」バーの面</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#effcff"></div><div class="swatch-body"><div class="swatch-name">Twilight</div><div class="swatch-hex">#effcff</div><div class="swatch-use">「ご来館前にお読みください」バーの面</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#cccccc"></div><div class="swatch-body"><div class="swatch-name">Dark Gray</div><div class="swatch-hex">#cccccc</div><div class="swatch-use">「予約不要」バッジの面（可視 9 要素）</div></div></div>
+  </div>
+
+  <p class="note"><b>常設展のゾーンは濃色と <code>-pale</code> の淡色が必ず対。</b>CSS 全文でそれぞれ <b>9 回ずつ</b>使われる。面は淡色、見出しは濃色。</p>
+
+  <div class="zone-grid">
+    <div class="zone" style="background:#f9ebec"><div class="zone-head" style="background:#c03342">力ゾーン</div><div class="zone-body">#c03342 / #f9ebec<br>force</div></div>
+    <div class="zone" style="background:#f9e3d8"><div class="zone-head" style="background:#ec6b2e">音ゾーン</div><div class="zone-body">#ec6b2e / #f9e3d8<br>sound</div></div>
+    <div class="zone" style="background:#fcf4df"><div class="zone-head" style="background:#f7b200">光ゾーン</div><div class="zone-body">#f7b200 / #fcf4df<br>light</div></div>
+    <div class="zone" style="background:#e8eddb"><div class="zone-head" style="background:#7da110">自然ゾーン</div><div class="zone-body">#7da110 / #e8eddb<br>nature</div></div>
+    <div class="zone" style="background:#dee7f4"><div class="zone-head" style="background:#0e438f">宇宙ゾーン</div><div class="zone-body">#0e438f / #dee7f4<br>space</div></div>
+    <div class="zone" style="background:#e6f6fa"><div class="zone-head" style="background:#189ec7">みらいーらルーム</div><div class="zone-body">#189ec7 / #e6f6fa<br>room</div></div>
+    <div class="zone" style="background:#dcf5fa"><div class="zone-head" style="background:#049cba">みらいーらコア</div><div class="zone-body">#049cba / #dcf5fa<br>core</div></div>
+    <div class="zone" style="background:#e4ecdd"><div class="zone-head" style="background:#4b7526">その他</div><div class="zone-body">#4b7526 / #e4ecdd<br>other</div></div>
+  </div>
+
+  <p class="note"><b>テンプレート由来の色は使わない。</b><code>--color-primary: #4a8eff</code> は CSS 全文で <b>31 回</b>書かれているのに<b>可視要素には 1 つも出てこない</b>。<code>--color-red</code> 〜 <code>--color-blue-grey</code> の Material 風ランプ 18 個も同様。<code>--color-project-yellow: #ffbf00</code> は <code>var()</code> 参照 <b>0 回</b>の死に変数。</p>
+</section>
+
+<section class="section-alt" id="typography">
+<div class="inner">
+  <div class="section-label">02 / Typography</div>
+  <div class="eyebrow">Typography</div>
+  <h2 class="section-title">太さは書体で切り替える</h2>
+  <p class="section-lead">和文は Morisawa Fonts Web の <b>UD新ゴ Pr6N</b> を <code>-Regular</code> / <code>-Medium</code> / <code>-Bold</code> の<b>3 ファミリー</b>に分けている。<code>@font-face</code> は <b>329 件すべて <code>font-weight: 1 1000</code></b> なので、<b><code>font-weight</code> を 100 にしても 900 にしても字面は 1px も変わらない</b>。</p>
+
+  <p class="note"><b>実測（実スタック・100px・和文）</b>:<br>
+  <code>-Medium</code> は 100 / 200 / 300 / 400 / 500 / 600 / 700 / 800 / 900 のすべてで <b>2828.70px</b>。<br>
+  <code>-Bold</code> は 9 段すべて <b>2839.31px</b>、<code>-Regular</code> は 9 段すべて <b>2823.50px</b>。<br>
+  欧文で測っても同じ（Medium 1316.50px 固定 / Bold 1338.31px 固定）。<b>3 ファミリーで値が違うのは、実体が別々に 3 本あることの証拠。</b></p>
+
+  <div class="scale-bar">
+    <span style="font-size:0.625rem">0.625</span><span style="font-size:0.6875rem">0.6875</span><span style="font-size:0.75rem">0.75</span>
+    <span style="font-size:0.8125rem">0.8125</span><span style="font-size:0.875rem">0.875</span><span style="font-size:1rem">1</span>
+    <span style="font-size:1.125rem">1.125</span><span style="font-size:1.25rem">1.25</span><span style="font-size:2rem">2</span>
+    <span style="font-size:3.125rem;font-family:var(--font-ud-b);font-weight:700">3.125</span>
+  </div>
+
+  <p class="note"><b>サイズはすべて <code>rem</code>。</b>1440px のとき <code>1rem = 16.5008px</code> なので、分布に出る <code>20.626 / 14.4382 / 12.3756 / 51.565px</code> は割ると <code>1.25 / 0.875 / 0.75 / 3.125rem</code> と整数に揃う。<b>px で直書きするとルートの <code>clamp</code> に追従しなくなる。</b></p>
+
+  <div class="type-row"><div class="type-meta"><b>Section Heading ★</b>ud-b / 3.125rem<br>1440px→51.565px / lh 1.25</div><div style="font-family:var(--font-ud-b);font-weight:700;font-size:3.125rem;line-height:1.25">プラネタリウム</div></div>
+  <div class="type-row"><div class="type-meta"><b>Page Heading</b>ud-b / 2rem<br>1440px→33.0016px / lh 1.3</div><div style="font-family:var(--font-ud-b);font-weight:700;font-size:2rem;line-height:1.3">当館がめざすもの</div></div>
+  <div class="type-row"><div class="type-meta"><b>Card Heading ★</b>ud-m / 1.25rem<br>1440px→20.626px / lh 1.6<br>可視 34 要素（最多）</div><div style="font-family:var(--font-ud-m);font-weight:500;font-size:1.25rem;line-height:1.6">冬の企画展「みんなで熱中！ものづくり」</div></div>
+  <div class="type-row"><div class="type-meta"><b>Lead</b>ud-m / 1.125rem<br>lh 1.3 / ls 0.05em</div><div style="font-family:var(--font-ud-m);font-weight:500;font-size:1.125rem;line-height:1.3;letter-spacing:0.05em">ご利用案内</div></div>
+  <div class="type-row"><div class="type-meta"><b>Body ★</b>ud-r / 1rem<br>lh <b style="display:inline">1.87</b> / ls 0.05em</div><div style="font-family:var(--font-ud-r);font-weight:400;font-size:1rem;line-height:1.87;letter-spacing:0.05em">浜松科学館は、ドーム径20ｍの大型プラネタリウムと、見て・触れて・体感できる常設展示を備えた総合科学館です。</div></div>
+  <div class="type-row"><div class="type-meta"><b>Body（詰め）</b>ud-r / 0.875rem<br>lh 2.0 / ls 0.05em</div><div style="font-family:var(--font-ud-r);font-weight:400;font-size:0.875rem;line-height:2;letter-spacing:0.05em">科学の入口へようこそ。体験や交流を通して、さまざまな「ふしぎ」に出会ってください。</div></div>
+  <div class="type-row"><div class="type-meta"><b>Label / Nav</b>ud-m / 0.75rem<br>lh 1.3 / 可視 33 要素</div><div style="font-family:var(--font-ud-m);font-weight:500;font-size:0.75rem;line-height:1.3">アクセス　会員ログイン　※入場受付は16:30まで</div></div>
+  <div class="type-row"><div class="type-meta"><b>Caption</b>ud-m / 0.625rem<br>lh 1.3</div><div style="font-family:var(--font-ud-m);font-weight:500;font-size:0.625rem;line-height:1.3">サイトのご利用について　サイトマップ</div></div>
+  <div class="type-row"><div class="type-meta"><b>Latin ★</b>Josefin Sans / 0.6875rem<br>可視 10 要素（トップ）</div><div style="font-family:var(--font-josefin);font-weight:700;font-size:0.6875rem;letter-spacing:.08em">MENU　NEWS　9:30 - 17:00</div></div>
+
+  <p class="note"><b>Josefin Sans は欧文専用。</b>CJK グリフを持たないので、和文に当てると OS 既定へ落ちる。<code>var(--font-family-josefin)</code> は CSS 全文で 16 回だが、当たるのは <code>Menu</code> <code>News</code> <code>9:30</code> <code>Copyright</code> など 10 要素だけ。</p>
+
+  <h3 class="section-title" style="font-size:2rem">字間は em で各要素に</h3>
+  <p class="section-lead">既定は <code>normal</code>（トップ 132/150 要素・下層 60/87 要素）。字間を当てているのは本文の長文とリードだけで、<b>継承ではなく各要素が <code>0.05em</code> を自分で持つ</b>。</p>
+
+  <div class="demo-pair">
+    <div class="demo"><div class="demo-cap">letter-spacing: normal（既定・大半の要素）</div><div class="demo-text" style="font-family:var(--font-ud-r);font-weight:400">科学の入口へようこそ。</div></div>
+    <div class="demo"><div class="demo-cap">letter-spacing: 0.05em（本文・リード）</div><div class="demo-text" style="font-family:var(--font-ud-r);font-weight:400;letter-spacing:0.05em">科学の入口へようこそ。</div></div>
+  </div>
+
+  <h3 class="section-title" style="font-size:2rem">palt は効くのに、ほぼ使っていない</h3>
+  <p class="section-lead">宣言は <code>.site-heading-simple</code> / <code>.site-form-content h2, h3</code> などの<b>コンポーネント単位</b>で、実測はトップ <b>0 要素</b> / 下層 <b>4 要素</b>。</p>
+
+  <div class="demo-pair">
+    <div class="demo"><div class="demo-cap">font-feature-settings: normal（実サイトの大半）</div><div class="demo-text" style="font-family:var(--font-ud-m);font-weight:500">「ふしぎ」を、見て・触れて。</div></div>
+    <div class="demo"><div class="demo-cap">font-feature-settings: "palt" 1（下層の 4 要素）</div><div class="demo-text palt" style="font-family:var(--font-ud-m);font-weight:500">「ふしぎ」を、見て・触れて。</div></div>
+  </div>
+
+  <p class="note"><b>UD新ゴは <code>palt</code> を実際に持っている。</b>実測（40px・約物入りの実文）で <code>normal</code> 1131.48px → <code>"palt"</code> <b>1051.81px（−7.04%）</b>、<code>"halt"</code> 1071.48px（−5.30%）、<code>"pkna"</code> 1105.00px（−2.34%）。<b>それでも実サイトは 0〜4 要素にしか当てていない。</b>全面に配ると別物になる。</p>
+</div>
+</section>
+
+<section class="section" id="components">
+  <div class="section-label">03 / Components</div>
+  <div class="eyebrow">Components</div>
+  <h2 class="section-title">ピル・2px枠・上だけ角丸</h2>
+
+  <div class="btn-grid">
+    <a class="btn btn-primary" href="#">表紙の1枚</a>
+    <a class="btn btn-primary" href="#">今月の星空</a>
+    <a class="btn btn-outline" href="#">詳しく見る</a>
+    <a class="btn btn-primary is-focus" href="#">フォーカス状態</a>
+    <a class="btn btn-link" href="#">アクセス詳細</a>
+    <button class="btn btn-icon">Menu</button>
+  </div>
+
+  <p class="note"><b>ピルは <code>border-radius: 1440px</code>。</b>高さより十分大きい値を入れて完全な半円にしている（<code>9999px</code> と同義）。アウトラインボタンの枠は <b><code>2px solid #cfd7d9</code></b>、padding は <code>0.625rem 3.75rem</code> と<b>横に長い</b>。</p>
+
+  <div class="badge-row">
+    <span class="badge-new">New</span>
+    <span class="badge-free">予約不要</span>
+    <span class="badge-resv">要予約</span>
+  </div>
+
+  <p class="note"><b><code>New</code> バッジの padding は <code>5.1565px 10.313px 2.57825px</code> と非対称</b>（下だけ詰める）。<b><code>予約不要</code> / <code>要予約</code> は <code>border-radius: 20px 20px 0 0</code> で上だけ角丸</b>——カードの上辺に差し込む形。</p>
+
+  <div class="card-grid">
+    <div class="card"><div class="card-photo"></div><div class="card-body"><div class="card-title">サイエンスショー</div><div class="card-text">空気のふしぎを、実験で確かめます。</div><div class="card-date">2026年12月22日</div></div></div>
+    <div class="card"><div class="card-photo" style="background:linear-gradient(140deg,#f7e2c9,#efc89b)"></div><div class="card-body"><div class="card-title">ワークショップ</div><div class="card-text">空気でふわふわパラシュートを作ります。</div><div class="card-date">2026年12月20日</div></div></div>
+    <div class="card"><div class="card-photo" style="background:linear-gradient(140deg,#d8e4f5,#a9bfe0)"></div><div class="card-body"><div class="card-title">今月の星空</div><div class="card-text">プラネタリウムではその日の夜空を解説します。</div><div class="card-date">2026年12月01日</div></div></div>
+  </div>
+
+  <div class="bar bar-water">
+    <span class="bar-label">重要なお知らせ</span>
+    <span class="bar-text">アプリ「コンパス」およびICカード「みらいーらカード」の会員向けサービスの停止について</span>
+  </div>
+  <div class="bar bar-twilight">
+    <span class="bar-label">ご来館前にお読みください</span>
+    <span class="bar-text">運用休止中の展示・設備等のお知らせ</span>
+  </div>
+
+  <div class="form-grid">
+    <div class="field"><label for="f1">お名前</label><input id="f1" type="text" placeholder="浜松 太郎"><div class="field-msg">全角でご入力ください</div></div>
+    <div class="field is-focus"><label for="f2">メールアドレス（フォーカス）</label><input id="f2" type="text" value="info@example.jp"><div class="field-msg">確認のメールをお送りします</div></div>
+    <div class="field is-error"><label for="f3">ご来館予定日（エラー）</label><input id="f3" type="text" value="2026/13/45"><div class="field-msg">日付の形式が正しくありません</div></div>
+  </div>
+</section>
+
+<section class="section-alt" id="depth">
+<div class="inner">
+  <div class="section-label">04 / Depth &amp; Layout</div>
+  <div class="eyebrow">Depth &amp; Layout</div>
+  <h2 class="section-title">影は2種、色はパレットから</h2>
+  <p class="section-lead">どちらも <code>0 5px 5px 0</code>（<b>ぼかし半径が offset と同じ</b>）で alpha は 0.2〜0.4。<b>影の色を黒に丸めない</b>——このサイトは罫線色と文字色をそのまま影に使う。下層ページには影が 1 要素も無い。</p>
+
+  <div class="elev-grid">
+    <div class="elev e1"><div class="elev-name">UI（Language / Menu）</div><div class="elev-val">0 5px 5px 0 rgba(207,215,217,.4)<br>= --color-border の alpha 版・可視 8 要素</div></div>
+    <div class="elev e2"><div class="elev-name">Card</div><div class="elev-val">0 5px 5px 0 rgba(12,23,25,.2)<br>= --color-black の alpha 版・可視 6 要素</div></div>
+    <div class="elev"><div class="elev-name">下層ページ</div><div class="elev-val">影 0 種</div></div>
+  </div>
+
+  <div class="radius-row">
+    <div class="radius-item"><div class="radius-box" style="border-radius:15px"></div><div class="radius-label">15px（--radius・可視 30）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:20px"></div><div class="radius-label">20px（導線カード・7）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:5px"></div><div class="radius-label">5px（--radius-small）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:20px 20px 0 0"></div><div class="radius-label">20px 20px 0 0（バッジ）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:1440px"></div><div class="radius-label">1440px（ピル）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:50px 0 0 50px"></div><div class="radius-label">50px 0 0 50px（左だけ丸い帯）</div></div>
+  </div>
+
+  <h3 class="section-title" style="font-size:2rem">余白は2つの値から calc() で</h3>
+  <p class="section-lead"><code>--spacing-base: 1.75rem</code> と <code>--spacing-break: 0.75rem</code> だけを持ち、<code>calc()</code> で段を作る。実測の <code>gap</code> も <code>72.191px</code>（4.375rem）/ <code>30.939px</code>（1.875rem）/ <code>20.626px</code>（1.25rem）/ <code>10.313px</code>（0.625rem）と rem に揃う。</p>
+
+  <div class="layout-demo">
+    <div class="layout-bar" style="width:100%">--content-max: 68.125rem（実測 1124.12px @1440px）</div>
+    <div class="layout-bar" style="width:92%">--content-primary: 63.875rem</div>
+    <div class="layout-bar" style="width:78%">--content-secondary: 53.75rem</div>
+    <div class="layout-bar" style="width:60%">実測 841.541px（= 51rem）</div>
+    <div class="layout-bar" style="width:48%">実測 670.345px</div>
+  </div>
+
+  <p class="note"><b>左右の余白は <code>--margin-side: 4vw</code>。</b>画面幅に比例するので、ルートの <code>clamp</code> と合わせて「全部が一緒に動く」。<code>--header-height: 8rem</code> / <code>--header-height-small: 5.625rem</code>。</p>
+</div>
+</section>
+
+<section class="section" id="responsive">
+  <div class="section-label">05 / Responsive</div>
+  <div class="eyebrow">Responsive</div>
+  <h2 class="section-title">clamp 1本と、737pxの崖</h2>
+  <p class="section-lead"><code>html { font-size: clamp(0.875rem, 0.667vw + 0.431rem, 1.125rem) }</code> は <b><code>@media screen and (min-width: 737px)</code> の中にしかない</b>。736px 以下は宣言が無く <code>html { font-size: 100% }</code> ＝ 16px が効く。</p>
+
+  <div class="type-row"><div class="type-meta"><b>1920px</b>上限に張り付く</div><div style="font-family:var(--font-mono);font-size:0.8125rem">html 18px ／ 本文 18px ／ 見出し 56.25px</div></div>
+  <div class="type-row"><div class="type-meta"><b>1440px</b>流体の途中</div><div style="font-family:var(--font-mono);font-size:0.8125rem">html 16.5008px ／ 本文 16.5008px ／ 見出し 51.565px</div></div>
+  <div class="type-row"><div class="type-meta"><b>1200px</b>流体の途中</div><div style="font-family:var(--font-mono);font-size:0.8125rem">html 14.9px ／ 本文 14.9px ／ 見出し 46.5625px</div></div>
+  <div class="type-row"><div class="type-meta"><b>1024px</b>下限に到達</div><div style="font-family:var(--font-mono);font-size:0.8125rem">html 14px ／ 本文 14px ／ 見出し 43.75px</div></div>
+  <div class="type-row"><div class="type-meta"><b>737px ★</b>崖の直前</div><div style="font-family:var(--font-mono);font-size:0.8125rem">html <b>14px</b> ／ 本文 14px ／ 見出し 43.75px</div></div>
+  <div class="type-row"><div class="type-meta"><b>736px ★</b>崖の直後（1.14倍）</div><div style="font-family:var(--font-mono);font-size:0.8125rem">html <b>16px</b> ／ 本文 16px ／ 見出し <b>32px</b></div></div>
+  <div class="type-row"><div class="type-meta"><b>375px</b>固定</div><div style="font-family:var(--font-mono);font-size:0.8125rem">html 16px ／ 本文 16px ／ 見出し 32px</div></div>
+
+  <p class="note"><b>上限 18px に達するのは約 1665px、下限 14px に達するのは約 1065px。</b>その間だけが流体。<b>737 → 736px で本文が 14px → 16px に増え（モバイルの方が大きい）、同時に見出しは 43.75px → 32px に減る</b>ので、見出しと本文の比が 3.125 倍から 2 倍に縮む。</p>
+
+  <p class="note"><b>文字サイズ切替のトークンは仕掛けだけ残っている。</b><code>--font-size-large: 112.5%</code> / <code>--font-size-medium: 93.75%</code> / <code>--font-size-small: 87.5%</code> は <code>var()</code> 参照 <b>0 回</b>で、切り替える UI もページに無い。一方 <code>--font-size-max-px: 18</code> / <code>--font-size-base-px: 16</code> / <code>--font-size-min-px: 14</code> は <code>clamp</code> の値とぴたり一致する。</p>
+
+  <p class="note"><b>ブレークポイントのトークン</b>: <code>--device-max: 1920px</code> / <code>--device-x-large: 1500px</code> / <code>--device-large: 1024px</code> / <code>--device-medium: 768px</code> / <code>--device-small: 736px</code>。<b>ルートの切り替えは <code>--device-small</code> の 736px。</b></p>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">浜松科学館 みらいーら</div>
+    <div class="footer-addr">〒430-0923 静岡県浜松市中央区北寺島町256番地の3</div>
+    <div class="footer-copy">Copyright (C) Hamamatsu Science Museum. All Rights Reserved.</div>
+  </div>
+</footer>
+
+</body>
+</html>
