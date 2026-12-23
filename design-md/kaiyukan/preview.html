@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 海遊館（KAIYUKAN）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトと同じ書体。Zen Kaku Gothic New は 400 と 700 の 2 本だけ -->
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<!-- ★実サイトが読んでいるものと同じ約物サブセット（本物）。約物を詰めているのはこれ -->
+<link href="https://cdn.jsdelivr.net/npm/yakuhanjp@4.1.1/dist/css/yakuhanjp_s.css" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       実サイトは :root に 78 宣言、.darkmode で 24 個を上書きする。
+       -fix の付いた別名は .darkmode でも上書きしない（反転させたくない場所で呼ぶ）。2026-12-23 実測 */
+    --color_brand-navy:  #0055b8;   /* ダークでも据え置き */
+    --color_brand-blue:  #00a6e2;   /* ダークでも据え置き */
+    --color_brand-red:   #df231d;   /* ダークでも据え置き */
+    --color_brand-black: #231815;
+
+    --color_white: #ffffff;  --color_black: #000000;
+    --color_gray-1: #f6f6f6; --color_gray-2: #eeeeee; --color_gray-3: #dddddd;
+    --color_gray-4: #cccccc; --color_gray-5: #999999; --color_gray-6: #666666; --color_gray-7: #333333;
+    --color_blue-1: #e7f6ff; --color_blue-2: #caecff; --color_blue-3: #85d2f8;
+    --color_blue-4: #00a6e2; --color_blue-5: #0c6cde; --color_blue-6: #0055b8;
+    --color_red-1: #ffeaea;  --color_red-2: #ffc2c2;  --color_red-3: #e96767; --color_red-4: #df231d;
+    --color_green-1: #f3ffe7; --color_green-2: #d3f5aa; --color_green-3: #24944a;
+    --color_yellow-1: #fff3cf; --color_yellow-2: #ffd877; --color_yellow-3: #c17b01;
+
+    /* -fix: モードで変えない別名（同じ値をもう 1 本持つ） */
+    --color_white-fix: #ffffff; --color_black-fix: #000000;
+    --color_gray-2-fix: #eeeeee; --color_gray-6-fix: #666666; --color_gray-7-fix: #333333;
+    --color_blue-1-fix: #e7f6ff; --color_blue-4-fix: #00a6e2; --color_blue-5-fix: #0c6cde;
+    --color_red-4-fix: #df231d;
+
+    /* === Fonts ===
+       順番が設計そのもの。約物 → 英数字 → 漢字かな と担当を割り当てている。 */
+    --font: YakuHanJPs, "Lato", "Zen Kaku Gothic New",
+            "ヒラギノ角ゴ ProN W3", "Hiragino Kaku Gothic ProN",
+            "游ゴシック", "Yu Gothic", "YuGothic", "メイリオ", Meiryo, sans-serif;
+    --font-mono: SFMono-Regular, Consolas, Menlo, monospace;
+
+    --container: 1272px;
+  }
+
+  /* 実サイトの .darkmode（24 宣言をそのまま写した） */
+  .darkmode {
+    --color_brand-black: #ffffff; --color_black: #ffffff; --color_white: #000000;
+    --color_gray-7: #f6f6f6; --color_gray-6: #cccccc; --color_gray-5: #999999;
+    --color_gray-4: #808080; --color_gray-3: #666666; --color_gray-2: #555555; --color_gray-1: #333333;
+    --color_blue-6: #00a6e2; --color_blue-5: #ffffff; --color_blue-4: #00a6e2;
+    --color_blue-3: #85d2f8; --color_blue-2: #caecff; --color_blue-1: #333333;
+    --color_red-4: #ff4b45; --color_red-2: #9d1d1d; --color_red-1: #5d1e1e;
+    --color_green-3: #04c746; --color_green-2: #437308; --color_green-1: #345a0f;
+    --color_yellow-2: #8f6600; --color_yellow-1: #665216;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* 実サイトと同じ。ルートも body も 10px、行送りも 10px。
+     各コンポーネントが font-size / line-height を必ず宣言し直す設計。 */
+  html { font-size: 10px; line-height: 10px; }
+
+  body {
+    background-color: var(--color_white);
+    color: var(--color_gray-7);
+    font-family: var(--font);
+    font-size: 10px;
+    line-height: 10px;
+    letter-spacing: normal;          /* 可視 210/230 要素が normal */
+    /* font-feature-settings: "palt" は書かない。
+       実測で Zen Kaku Gothic New には palt テーブルが無く、±0.00px で何も起きない。
+       約物を詰めているのはスタック先頭の YakuHanJPs（実測 −3.24%）。 */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: var(--container); margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- Header ---------- */
+  .topbar { background: var(--color_blue-1); font-size: 15px; font-weight: 700; line-height: 1.6; color: var(--color_gray-7); }
+  .topbar .wrap { padding-top: 12px; padding-bottom: 12px; }
+  .header { border-bottom: 1px solid var(--color_gray-3); background: var(--color_white); }
+  .header .wrap { display: flex; align-items: center; gap: 34px; padding-top: 16px; padding-bottom: 16px; }
+  .logo { font-size: 20px; font-weight: 700; line-height: 1.4; color: var(--color_brand-navy); }
+  .gnav { display: flex; gap: 26px; margin-left: auto; flex-wrap: wrap; }
+  .gnav a { font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--color_gray-7); text-decoration: none; }
+
+  /* ---------- Hero ---------- */
+  .hero { position: relative; border-radius: 0 0 0 88px; overflow: hidden; margin-bottom: 36px;
+    background-color: #0b2a44;
+    background-image: linear-gradient(rgba(0,0,0,.08), rgba(0,0,0,.45)),
+                      radial-gradient(circle at 22% 28%, #1e8ed1 0%, #0d4f86 38%, #061d33 100%);
+    min-height: 380px; display: flex; align-items: flex-end; }
+  .hero-inner { padding: 0 0 46px; max-width: var(--container); margin: 0 auto; width: 100%; padding-left: 24px; padding-right: 24px; }
+  .hero h1 { font-size: 36px; font-weight: 700; line-height: 1.4; color: var(--color_white-fix); letter-spacing: 1.4px; }
+  .hero p { font-size: 16px; font-weight: 400; line-height: 1.6; color: var(--color_white-fix); margin-top: 12px; max-width: 540px; }
+
+  /* ---------- Sections ---------- */
+  .section { padding: 54px 0; background: var(--color_white); }
+  .section-alt { padding: 54px 0; background: var(--color_gray-1); }
+  .section-label { font-family: var(--font-mono); font-size: 12px; line-height: 1.6; letter-spacing: 0.1em; color: var(--color_gray-6); margin-bottom: 8px; }
+  .section-title { font-size: 30px; font-weight: 700; line-height: 1.4; color: var(--color_brand-navy); margin-bottom: 14px; }
+  .section-lead { font-size: 16px; font-weight: 400; line-height: 1.6; max-width: 780px; margin-bottom: 28px; color: var(--color_gray-7); }
+  .note { font-size: 14px; font-weight: 400; line-height: 1.9; background: var(--color_white); border-left: 4px solid var(--color_brand-blue); padding: 14px 18px; margin-top: 20px; border-radius: 0 10px 10px 0; color: var(--color_gray-7); }
+  .section .note { background: var(--color_gray-1); }
+  code { font-family: var(--font-mono); font-size: 0.92em; line-height: 1.6; background: var(--color_blue-1); color: var(--color_gray-7); padding: 2px 6px; border-radius: 4px; }
+
+  /* ---------- Swatches ---------- */
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .sw { border: 1px solid var(--color_gray-3); border-radius: 10px; overflow: hidden; background: var(--color_white); }
+  .sw-chip { height: 64px; }
+  .sw-body { padding: 10px 14px; }
+  .sw-name { font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--color_gray-7); }
+  .sw-hex { font-family: var(--font-mono); font-size: 12px; line-height: 1.6; color: var(--color_gray-6); }
+
+  /* ---------- Type ---------- */
+  .type-row { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--color_gray-3); }
+  .type-meta { font-family: var(--font-mono); font-size: 12px; line-height: 1.7; color: var(--color_gray-6); }
+  .type-meta b { display: block; font-family: var(--font); font-size: 13px; line-height: 1.5; color: var(--color_brand-blue); }
+
+  /* ---------- Demo ---------- */
+  .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 8px; }
+  .demo-box { background: var(--color_white); border: 1px solid var(--color_gray-3); border-radius: 10px; padding: 18px 20px; }
+  .section .demo-box { background: var(--color_gray-1); }
+  .demo-cap { font-family: var(--font-mono); font-size: 12px; line-height: 1.6; color: var(--color_brand-blue); font-weight: 700; margin-bottom: 10px; }
+
+  table.spec { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; background: var(--color_white); }
+  table.spec th, table.spec td { border: 1px solid var(--color_gray-3); padding: 9px 12px; text-align: left; line-height: 1.6; color: var(--color_gray-7); }
+  table.spec th { background: var(--color_blue-1); font-weight: 700; }
+  table.spec td.num { font-family: var(--font-mono); }
+  table.spec td .chip { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; border: 1px solid var(--color_gray-4); }
+
+  /* ---------- Components ---------- */
+  .btn-row { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin-bottom: 26px; }
+  .btn { font-family: var(--font); font-size: 16px; font-weight: 700; line-height: 1.5;
+    color: var(--color_white-fix); background: var(--color_blue-4); border: 0; border-radius: 28px;
+    padding: 13px 32px; cursor: pointer; }
+  .btn-navy { background: var(--color_brand-navy); }
+  .btn.is-focus { outline: 3px solid var(--color_brand-red); outline-offset: 2px; }
+  .eticket { display: inline-block; font-size: 12px; font-weight: 700; line-height: 1;
+    color: var(--color_white-fix); background: var(--color_red-4); border-radius: 10px 0 0 10px;
+    padding: 14px 18px; box-shadow: rgba(0, 0, 0, 0.2) 0 2px 10px 0; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 34px; }
+  .card { border-radius: 88px; overflow: hidden; background: var(--color_white); box-shadow: color(srgb 0 0 0 / 0.15) 0 0 10px 0; }
+  .card .ph { height: 150px; background-image: linear-gradient(140deg, #4fc4ef 0%, #0a6fb0 100%); }
+  .card .body { padding: 20px 30px 26px; }
+  .card h4 { font-size: 18px; font-weight: 700; line-height: 1.4; color: var(--color_gray-7); }
+  .card p { font-size: 14px; font-weight: 400; line-height: 1.6; color: var(--color_gray-6); margin-top: 6px; }
+
+  .ribbon { display: inline-block; font-size: 14px; font-weight: 700; line-height: 1.4;
+    color: var(--color_white-fix); background: var(--color_brand-blue);
+    border-radius: 0 160px 32px 0; padding: 16px 70px 16px 26px; }
+  .photoband { border-radius: 300px; padding: 22px 26px; margin-bottom: 26px; display: flex; gap: 12px; flex-wrap: wrap;
+    background-color: #0a4f7d;
+    background-image: linear-gradient(120deg, #0d6fae 0%, #063552 100%); }
+  .pill-name { display: inline-block; font-size: 14px; font-weight: 700; line-height: 1.2;
+    color: var(--color_white-fix); background: color(srgb 0 0.65098 0.886275 / 0.8);
+    border-radius: 300px; padding: 8px 22px; }
+
+  /* ---------- Dark demo ---------- */
+  .darkdemo { background: var(--color_white); color: var(--color_gray-7); border-radius: 18px; padding: 26px 28px; border: 1px solid var(--color_gray-3); }
+  .darkdemo h4 { font-size: 18px; font-weight: 700; line-height: 1.4; color: var(--color_brand-blue); margin-bottom: 8px; }
+  .darkdemo p { font-size: 14px; font-weight: 400; line-height: 1.6; margin-bottom: 14px; }
+  .darkdemo .inner { background: var(--color_gray-1); border-radius: 10px; padding: 14px 16px; font-size: 14px; line-height: 1.6; color: var(--color_gray-7); }
+  .darkdemo .link { color: var(--color_blue-5); font-size: 14px; line-height: 1.6; }
+
+  /* ---------- Footer ---------- */
+  .footer { background: var(--color_brand-navy); color: var(--color_white-fix); padding: 40px 0 34px; }
+  .footer a { color: var(--color_white-fix); text-decoration: none; font-size: 14px; line-height: 2; }
+  .footer .flinks { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 14px; }
+  .footer .copy { font-size: 12px; line-height: 1.8; color: #c6def0; }
+
+  @media screen and (max-width: 1023px) { .swatches { grid-template-columns: repeat(2, 1fr); } .cards { grid-template-columns: 1fr 1fr; } }
+  @media screen and (max-width: 767px)  { .demo, .cards, .swatches { grid-template-columns: 1fr; } .type-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">12/19以降の営業時間を一部変更しました。詳しくは営業時間ページをご覧ください。</div></div>
+
+<header class="header">
+  <div class="wrap">
+    <div class="logo">海遊館</div>
+    <nav class="gnav"><a href="#colors">ご利用案内</a><a href="#mode">海遊館について</a><a href="#type">ツアー・体験</a><a href="#palt">生きものを知る</a><a href="#comp">食べる/遊ぶ/買う</a></nav>
+    <span class="eticket">eチケット発売中</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>さあ、生命をめぐる太平洋の旅へ</h1>
+    <p>太平洋をめぐる旅で出会う生きものたちとその環境を、14 の水槽でたどります。</p>
+  </div>
+</section>
+
+<section class="section" id="colors">
+  <div class="wrap">
+    <div class="section-label">01 / Colors</div>
+    <h2 class="section-title">ブランドの青は、モードを切り替えても変えない</h2>
+    <p class="section-lead">色は <b>78 個すべて <code>var(--color_*)</code> 経由</b>で呼ぶ。<code>.darkmode</code> クラスで 24 個が上書きされるが、<b>ブランドの青・ネイビー・赤は据え置き</b>。</p>
+
+    <div class="swatches">
+      <div class="sw"><div class="sw-chip" style="background:#00a6e2"></div><div class="sw-body"><div class="sw-name">Brand Blue</div><div class="sw-hex">#00a6e2 ／ ダークも同じ</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#0055b8"></div><div class="sw-body"><div class="sw-name">Brand Navy</div><div class="sw-hex">#0055b8 ／ ダークも同じ</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#df231d"></div><div class="sw-body"><div class="sw-name">Brand Red</div><div class="sw-hex">#df231d ／ ダークも同じ</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#231815"></div><div class="sw-body"><div class="sw-name">Brand Black</div><div class="sw-hex">#231815 → #ffffff</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#f6f6f6;border-bottom:1px solid #dddddd"></div><div class="sw-body"><div class="sw-name">gray-1（地に近い側）</div><div class="sw-hex">#f6f6f6 → #333333</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#333333"></div><div class="sw-body"><div class="sw-name">gray-7（文字に近い側）</div><div class="sw-hex">#333333 → #f6f6f6</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#e7f6ff"></div><div class="sw-body"><div class="sw-name">blue-1（面）</div><div class="sw-hex">#e7f6ff → #333333</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#0c6cde"></div><div class="sw-body"><div class="sw-name">blue-5（リンク）</div><div class="sw-hex">#0c6cde → #ffffff</div></div></div>
+    </div>
+
+    <p class="note"><b>グレーランプは明度の順序ごと入れ替わる。</b> <code>gray-1</code>（いちばん明るい）と <code>gray-7</code>（いちばん暗い）がダークで逆になるので、<b>「gray-1 は明るい面」と覚えて実装すると崩れる</b>。<code>gray-1</code> は常に「地に近い側」、<code>gray-7</code> は常に「文字に近い側」と読む。</p>
+  </div>
+</section>
+
+<section class="section-alt" id="mode">
+  <div class="wrap">
+    <div class="section-label">02 / Light &amp; Dark</div>
+    <h2 class="section-title">反転しない色は <code>-fix</code> という別名で持つ</h2>
+    <p class="section-lead"><code>--color_white</code> はダークで <code>#000000</code> になるが、<b><code>--color_white-fix</code> は両モードとも <code>#ffffff</code> のまま</b>。同じ値のペアを 2 本用意して、写真の上の白文字やブランドの帯では <code>-fix</code> の方を呼ぶ。</p>
+
+    <div class="demo">
+      <div class="demo-box">
+        <div class="demo-cap">ライト（既定）</div>
+        <div class="darkdemo">
+          <h4>海遊館ニュース</h4>
+          <p>生きものたちにも Merry Christmas！クリスマス限定の「夜のジンベエバックヤード」を開催します。</p>
+          <div class="inner">本日の営業時間　9:00 〜 20:00</div>
+          <div class="link" style="margin-top:10px">展示紹介を見る →</div>
+        </div>
+      </div>
+      <div class="demo-box darkmode" style="background:#000000;border-color:#666666">
+        <div class="demo-cap">.darkmode クラスを当てた</div>
+        <div class="darkdemo">
+          <h4>海遊館ニュース</h4>
+          <p>生きものたちにも Merry Christmas！クリスマス限定の「夜のジンベエバックヤード」を開催します。</p>
+          <div class="inner">本日の営業時間　9:00 〜 20:00</div>
+          <div class="link" style="margin-top:10px">展示紹介を見る →</div>
+        </div>
+      </div>
+    </div>
+
+    <table class="spec">
+      <tr><th>変数</th><th>ライト</th><th>ダーク</th><th>読み替えの型</th></tr>
+      <tr><td class="num">--color_white</td><td class="num"><span class="chip" style="background:#ffffff"></span>#ffffff</td><td class="num"><span class="chip" style="background:#000000"></span>#000000</td><td>白と黒を入れ替える</td></tr>
+      <tr><td class="num">--color_black</td><td class="num"><span class="chip" style="background:#000000"></span>#000000</td><td class="num"><span class="chip" style="background:#ffffff"></span>#ffffff</td><td>同上</td></tr>
+      <tr><td class="num">--color_gray-1</td><td class="num"><span class="chip" style="background:#f6f6f6"></span>#f6f6f6</td><td class="num"><span class="chip" style="background:#333333"></span>#333333</td><td>ランプの明度順序ごと反転</td></tr>
+      <tr><td class="num">--color_gray-7</td><td class="num"><span class="chip" style="background:#333333"></span>#333333</td><td class="num"><span class="chip" style="background:#f6f6f6"></span>#f6f6f6</td><td>同上</td></tr>
+      <tr><td class="num">--color_yellow-1</td><td class="num"><span class="chip" style="background:#fff3cf"></span>#fff3cf</td><td class="num"><span class="chip" style="background:#665216"></span>#665216</td><td>淡い面は暗い同系色へ</td></tr>
+      <tr><td class="num">--color_green-3</td><td class="num"><span class="chip" style="background:#24944a"></span>#24944a</td><td class="num"><span class="chip" style="background:#04c746"></span>#04c746</td><td>濃い文字色は明るい同系色へ</td></tr>
+      <tr><td class="num">--color_blue-5</td><td class="num"><span class="chip" style="background:#0c6cde"></span>#0c6cde</td><td class="num"><span class="chip" style="background:#ffffff"></span>#ffffff</td><td>リンクの青は白へ</td></tr>
+      <tr><td class="num">--color_blue-6</td><td class="num"><span class="chip" style="background:#0055b8"></span>#0055b8</td><td class="num"><span class="chip" style="background:#00a6e2"></span>#00a6e2</td><td>ネイビーは明るい青へ</td></tr>
+      <tr><td class="num">--color_brand-blue</td><td class="num"><span class="chip" style="background:#00a6e2"></span>#00a6e2</td><td class="num"><span class="chip" style="background:#00a6e2"></span>#00a6e2</td><td><b>据え置き</b></td></tr>
+      <tr><td class="num">--color_white-fix</td><td class="num"><span class="chip" style="background:#ffffff"></span>#ffffff</td><td class="num"><span class="chip" style="background:#ffffff"></span>#ffffff</td><td><b>据え置き（-fix）</b></td></tr>
+    </table>
+
+    <p class="note"><b><code>-fix</code> を持つのは 9 個。</b> <code>--color_white-fix</code> <code>--color_black-fix</code> <code>--color_gray-2-fix</code> <code>--color_gray-6-fix</code> <code>--color_gray-7-fix</code> <code>--color_blue-1-fix</code> <code>--color_blue-4-fix</code> <code>--color_blue-5-fix</code> <code>--color_red-4-fix</code>。<b>写真の上の白文字は必ず <code>-fix</code> 側で書く</b>（反転すると写真の上で黒くなって読めなくなる）。</p>
+  </div>
+</section>
+
+<section class="section" id="type">
+  <div class="wrap">
+    <div class="section-label">03 / Typography</div>
+    <h2 class="section-title">約物・英数字・漢字かなで担当を分ける</h2>
+    <p class="section-lead"><code>YakuHanJPs</code>（約物）→ <code>Lato</code>（英数字）→ <code>Zen Kaku Gothic New</code>（漢字かな）→ ヒラギノ → 游ゴシック → メイリオ。<b>この順番が設計そのもの。</b></p>
+
+    <div class="type-row"><div class="type-meta"><b>Page Title</b>Zen Kaku Gothic New / 68px / 700<br>lh 1.4</div><div style="font-size:48px;font-weight:700;line-height:1.4">展示紹介</div></div>
+    <div class="type-row"><div class="type-meta"><b>Hero Copy</b>36px / 700<br>lh 1.4 / ls 1.4px</div><div style="font-size:36px;font-weight:700;line-height:1.4;letter-spacing:1.4px">さあ、生命をめぐる太平洋の旅へ</div></div>
+    <div class="type-row"><div class="type-meta"><b>Section Heading</b>18px / 700<br>lh 1.6</div><div style="font-size:18px;font-weight:700;line-height:1.6">海遊館でしか味わえない体験でたくさんの感動に出会う</div></div>
+    <div class="type-row"><div class="type-meta"><b>CTA / Body</b>16px / 700・400<br>lh 1.5（24px）</div><div style="font-size:16px;font-weight:700;line-height:1.5">生きもの図鑑へ</div></div>
+    <div class="type-row"><div class="type-meta"><b>Notice</b>15px / 700<br>lh 1.6</div><div style="font-size:15px;font-weight:700;line-height:1.6">12/19以降の営業時間を一部変更しました。</div></div>
+    <div class="type-row"><div class="type-meta"><b>Nav / List ★</b>14px / 700<br>lh 1.4（可視 82 要素で最多）</div><div style="font-size:14px;font-weight:700;line-height:1.4">営業時間・休館日／入館料・その他チケット／交通アクセス・駐車場</div></div>
+    <div class="type-row"><div class="type-meta"><b>Caption</b>12px / 400<br>lh 1.3</div><div style="font-size:12px;line-height:1.3;color:var(--color_gray-6)">最終入館は閉館の1時間前まで</div></div>
+    <div class="type-row"><div class="type-meta"><b>Floor Label</b>13px / 700<br><b style="display:inline">ls 0.3em（4.2px）</b></div><div style="font-size:13px;font-weight:700;line-height:1.2;letter-spacing:0.3em">7F　6F　4F</div></div>
+
+    <h3 style="font-size:20px;font-weight:700;color:var(--color_brand-navy);margin:30px 0 8px;line-height:1.4">ウェイトは 400 と 700 の 2 段</h3>
+    <div class="demo">
+      <div class="demo-box">
+        <div class="demo-cap">font-weight: 400 と書いた</div>
+        <div style="font-size:22px;font-weight:400;line-height:1.5">ジンベエザメ「海くん」</div>
+      </div>
+      <div class="demo-box">
+        <div class="demo-cap">font-weight: 500 と書いた（400 で出る）</div>
+        <div style="font-size:22px;font-weight:500;line-height:1.5">ジンベエザメ「海くん」</div>
+      </div>
+    </div>
+    <p class="note"><b>左右は同じ太さで出る。</b> Zen Kaku Gothic New は 400 と 700 の 2 本しか読んでいないので、実測でも <b>100〜500 が 765.81px、600〜900 が 776.00px</b>（欧文 100px）と 2 面にしか割れない。<code>font-weight: 500</code> を当てないこと。</p>
+
+    <p class="note"><b><code>html</code> も <code>body</code> も <code>font-size: 10px</code> / <code>line-height: 10px</code>。</b> さらに <code>html, body, h1〜h6, p, ul, ol, li, dl, dt, dd, a, … { font-size: 100% }</code> のリセットが入っているので、<b>サイズと行送りを書き忘れた要素は 10px の文字が 10px の行送りで潰れる</b>。各コンポーネントで必ず両方を宣言する（1.6 / 1.5 / 1.4 / 1.2 の 4 段）。</p>
+  </div>
+</section>
+
+<section class="section-alt" id="palt">
+  <div class="wrap">
+    <div class="section-label">04 / OpenType</div>
+    <h2 class="section-title"><code>palt</code> は書いても何も起きない</h2>
+    <p class="section-lead">実サイトは <code>html</code> に <code>font-feature-settings: "palt"</code> を 1 行だけ書いて <b>可視 1905 要素</b>（トップ 701 要素）へ継承させている。<b>ところが 1 ピクセルも詰まっていない。</b></p>
+
+    <div class="demo">
+      <div class="demo-box">
+        <div class="demo-cap">font-feature-settings: normal（1074.84px）</div>
+        <div style="font-size:19px;line-height:1.6;font-feature-settings:normal">生きもの図鑑、「ジンベエザメ」（太平洋）。</div>
+      </div>
+      <div class="demo-box">
+        <div class="demo-cap">font-feature-settings: "palt"（1074.84px ／ ±0.00）</div>
+        <div style="font-size:19px;line-height:1.6;font-feature-settings:'palt'">生きもの図鑑、「ジンベエザメ」（太平洋）。</div>
+      </div>
+    </div>
+    <p class="note"><b>左右はまったく同じ幅になる。</b> 原因は書体で、Google Fonts 配信の Zen Kaku Gothic New が <code>palt</code> テーブルを持っていない。同じページのヒラギノなら <b>1113.00 → 1016.41px（−8.7%）</b>ときちんと効くので、書き方の問題ではない。</p>
+
+    <h3 style="font-size:20px;font-weight:700;color:var(--color_brand-navy);margin:30px 0 8px;line-height:1.4">詰めているのは YakuHanJPs（実測 −3.24%）</h3>
+    <div class="demo">
+      <div class="demo-box">
+        <div class="demo-cap">YakuHanJPs をスタックから外した（1110.84px）</div>
+        <div style="font-family:'Lato','Zen Kaku Gothic New','ヒラギノ角ゴ ProN W3',sans-serif;font-size:19px;line-height:1.6">生きもの図鑑、「ジンベエザメ」（太平洋）。</div>
+      </div>
+      <div class="demo-box">
+        <div class="demo-cap">実サイト: YakuHanJPs が先頭（1074.84px ／ −3.24%）</div>
+        <div style="font-size:19px;line-height:1.6">生きもの図鑑、「ジンベエザメ」（太平洋）。</div>
+      </div>
+    </div>
+    <p class="note"><b>読点・鉤括弧・丸括弧のアキが詰まる。</b> 約物だけを差し替えるサブセットフォントで、実サイトと同じものを CDN から読める（<code>https://cdn.jsdelivr.net/npm/yakuhanjp@4.1.1/dist/css/yakuhanjp_s.css</code>、ファミリー名 <code>YakuHanJPs</code>）。<b>このプレビューも本物を読み込んでいる。</b></p>
+
+    <table class="spec">
+      <tr><th>条件</th><th>幅（40px・約物入りの実文）</th><th>差</th></tr>
+      <tr><td>実スタック / normal</td><td class="num">1074.84px</td><td>—</td></tr>
+      <tr><td>実スタック / "palt"</td><td class="num"><b>1074.84px</b></td><td><b>±0.00</b></td></tr>
+      <tr><td>実スタック / "halt"</td><td class="num"><b>1074.84px</b></td><td><b>±0.00</b></td></tr>
+      <tr><td>YakuHanJPs を外して / normal</td><td class="num">1110.84px</td><td>—</td></tr>
+      <tr><td>Zen Kaku Gothic New 単体 / normal → "palt"</td><td class="num">1090.53 → 1090.53px</td><td><b>±0.00</b></td></tr>
+      <tr><td>（対照）ヒラギノ角ゴ ProN / normal → "palt"</td><td class="num">1113.00 → 1016.41px</td><td><b>−8.7%</b></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="comp">
+  <div class="wrap">
+    <div class="section-label">05 / Components</div>
+    <h2 class="section-title">角丸は大きく、4 隅を揃えない</h2>
+    <p class="section-lead"><code>border-radius: 88px</code> が下層で <b>212 要素</b>。<code>0 160px 32px 0</code> のように 1 隅だけ大きく落として、水が流れるような非対称を作る。</p>
+
+    <div class="btn-row">
+      <button class="btn">生きもの図鑑へ</button>
+      <button class="btn btn-navy">展示紹介を見る</button>
+      <button class="btn is-focus">フォーカス状態</button>
+      <span class="eticket">eチケット発売中</span>
+    </div>
+
+    <div style="margin-bottom:26px">
+      <span class="ribbon">アクアゲートにいる生きもの</span>
+    </div>
+    <div class="photoband">
+      <span class="pill-name">ブルージェリーフィッシュ</span>
+      <span class="pill-name">アカシュモクザメ</span>
+      <span class="pill-name">タカアシガニ</span>
+    </div>
+
+    <div class="cards">
+      <div class="card"><div class="ph"></div><div class="body"><h4>日本の森</h4><p>ニホンカワウソが暮らしていた森を再現します</p></div></div>
+      <div class="card"><div class="ph"></div><div class="body"><h4>アリューシャン列島</h4><p>岩場に暮らすラッコたち</p></div></div>
+      <div class="card"><div class="ph"></div><div class="body"><h4>モンタレー湾</h4><p>カリフォルニアアシカの群れ</p></div></div>
+    </div>
+
+    <table class="spec">
+      <tr><th>用途</th><th>border-radius</th><th>実測</th></tr>
+      <tr><td>展示紹介のカード</td><td class="num">88px</td><td class="num">下層 212 要素（最多）</td></tr>
+      <tr><td>水槽名の帯</td><td class="num">600px</td><td class="num">19 要素</td></tr>
+      <tr><td>生きものの名前</td><td class="num">300px</td><td class="num">12 要素</td></tr>
+      <tr><td>「◯◯にいる生きもの」</td><td class="num">0 160px 32px 0</td><td class="num">19 要素（右上だけ 160px）</td></tr>
+      <tr><td>お知らせカード</td><td class="num">60px 18px 0 ／ 80px 18px 18px</td><td class="num">5 要素ずつ</td></tr>
+      <tr><td>ボタン / メニュー / カード</td><td class="num">28px ／ 18px ／ 10px</td><td class="num">7 / 6 / 31 要素</td></tr>
+    </table>
+
+    <p class="note"><b>影は offset 0 の 4 種だけ。</b> カード <code>color(srgb 0 0 0 / 0.15) 0 0 10px 0</code>（25〜26 要素）／ 外部施設 <code>color(srgb 0 0 0 / 0.1) 0 0 20px 0</code>／ 言語メニュー <code>color(srgb 0 0 0 / 0.25) 0 0 10px 0</code>／ eチケット <code>rgba(0, 0, 0, 0.2) 0 2px 10px 0</code>。<b><code>color(srgb …)</code> 記法で書かれている</b>ので値をそのまま写す。方向（offset）は付けない。</p>
+    <p class="note"><b>半透明の面も <code>color(srgb …)</code> で書く。</b> 生きものカードの帯は <code>color(srgb 0 0.65098 0.886275 / 0.8)</code>（= <code>#00a6e2</code> の 80%、可視 12 要素）。</p>
+  </div>
+</section>
+
+<section class="section-alt" id="resp">
+  <div class="wrap">
+    <div class="section-label">06 / Responsive</div>
+    <h2 class="section-title">ルートは全幅固定、言語でサイズを変える</h2>
+    <table class="spec">
+      <tr><th>幅</th><th>html / body</th><th>line-height</th><th>a</th></tr>
+      <tr><td class="num">1920 〜 1024px</td><td class="num">10px</td><td class="num">10px</td><td class="num"><b>15px</b></td></tr>
+      <tr><td class="num">992 〜 320px</td><td class="num">10px</td><td class="num">10px</td><td class="num"><b>12px</b></td></tr>
+    </table>
+    <p class="note"><b>1920〜320px の 14 幅すべてで動かない。</b> 流体も崖もなく、幅で動くのは個々の要素の px 直書きだけ。ブレークポイントは <code>screen and (min-width: 1024px)</code> が <b>1063 件</b>で圧倒的多数の<b>モバイルファースト</b>。</p>
+
+    <div class="demo-box">
+      <div class="demo-cap">多言語（日本語・英語・韓国語・簡体字・繁体字・タイ語の 6 言語）</div>
+<pre style="font-family:var(--font-mono);font-size:13px;line-height:1.8;white-space:pre-wrap;color:var(--color_gray-7)">html[lang="en"] .access-map__state { font-size: 0.9rem; }
+@media screen and (min-width: 768px)  { html[lang="en"] .access-map__state { font-size: 1.5rem; } }
+@media screen and (min-width: 1200px) { html[lang="en"] .access-map__state { font-size: 2rem; } }</pre>
+    </div>
+    <p class="note"><b><code>html[lang]</code> で言語別にサイズを調整する。</b> 和文より横に伸びる言語を縮めるための仕組みで、<code>en</code> と <code>th</code> に専用の値が入っている。</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="flinks"><a href="#">ご利用案内</a><a href="#">海遊館について</a><a href="#">ツアー・体験</a><a href="#">生きものを知る</a><a href="#">食べる/遊ぶ/買う</a><a href="#">Online Shop</a></div>
+    <div class="copy">このページは DESIGN.md のプレビューです（実測 2026-12-23）。フッターの地はブランドのネイビー #0055b8 で、ダークモードでも変わらない。</div>
+  </div>
+</footer>
+
+</body>
+</html>

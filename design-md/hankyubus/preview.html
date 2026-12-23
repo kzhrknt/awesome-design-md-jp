@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 阪急バス（Hankyu Bus）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトと同じ URL。M PLUS Rounded 1c は wght@700 の 1 本だけ（400 を当てても 700 で出るのを再現する） -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@700&display=swap" rel="stylesheet">
+<style>
+  /* 実サイトは CSS 変数を :root ではなく @property の initial-value で定義している。
+     ここでも同じ形で書く（--colorMain: … という通常宣言は実サイトの CSS に 0 件）。2026-12-23 実測 */
+  @property --colorMain  { syntax: "<color>"; inherits: true; initial-value: #1d50a2; }
+  @property --colorMain2 { syntax: "<color>"; inherits: true; initial-value: #d4af6f; }
+  @property --colorSub   { syntax: "<color>"; inherits: true; initial-value: #e4f4f9; }
+  @property --colorLink  { syntax: "<color>"; inherits: true; initial-value: #d9f1f8; }
+  @property --colorTxt   { syntax: "<color>"; inherits: true; initial-value: #000000; }
+  @property --colorW     { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+  @property --colorB     { syntax: "<color>"; inherits: true; initial-value: #000000; }
+  @property --colorGray  { syntax: "<color>"; inherits: true; initial-value: #9099a7; }
+  @property --colorBorder{ syntax: "<color>"; inherits: true; initial-value: #7f9fc8; }
+  @property --colorRed   { syntax: "<color>"; inherits: true; initial-value: #ff3b3b; }
+  @property --colorOrange{ syntax: "<color>"; inherits: true; initial-value: #ef8200; }
+  @property --colorImportant { syntax: "<color>"; inherits: true; initial-value: #fff1f1; }
+
+  :root {
+    /* @property で定義していない実装値（実サイトは直書き） */
+    --footer:   #2f3676;   /* フッターの濃紺。--colorMain とは別の色（可視 14 要素） */
+    --bar:      #ceeae2;   /* 運行情報バー */
+    --badge:    #e9d7b7;   /* 理念バッジ 安全・感謝・尊重（可視 5 要素） */
+    --surface:  #f6f9fc;   /* 淡い面（可視 16 要素） */
+    --surface2: #f4f7f9;
+    --muted:    #7796c7;   /* カードの補足文（可視 3 要素） */
+    --hero:     linear-gradient(#d0f3ff 0%, #ffffff 70%);
+
+    /* === Fonts ===
+       実サイトと同じ Google Fonts。Noto Sans JP は wght@400;500;700、
+       M PLUS Rounded 1c は wght@700 の 1 本だけ。 */
+    --font1: Roboto, "Noto Sans JP", sans-serif;          /* 本文（可視 68 要素） */
+    --font2: "M PLUS Rounded 1c", sans-serif;             /* ナビ・導線（可視 33 要素） */
+    --font-mono: SFMono-Regular, Consolas, Menlo, monospace;
+
+    /* === Metrics === */
+    --lh-body: 1.75;   /* body に無単位で宣言（可視 34 要素） */
+    --lh-prose: 2.0;   /* 下層の本文（可視 9 要素） */
+    --lh-ui: 1.3;      /* 「もっと見る」系 */
+    --ls: 0.04em;      /* body に 1 回。0.64px という絶対値で全子孫へ降りる（可視 61 要素） */
+
+    /* === Radius: 押せるものほど大きい === */
+    --r-tag: 3px; --r-sns: 6px; --r-btn: 10px; --r-card: 15px; --r-bar: 28px; --r-pill: 54px;
+
+    /* === Shadow: すべて blur 0 === */
+    --sh-card: rgba(29, 80, 162, 0.2) -8px -8px 0 0 inset, #1d50a2 0 15px 0 0;
+    --sh-btn:  rgba(29, 80, 162, 0.2) -6px -6px 0 0 inset, #1d50a2 0 15px 0 0;
+    --sh-side: #c9ebf5 6px 6px 0 0;
+    --sh-nav:  rgba(217, 241, 248, 0.7) 0 3px 6px 0;   /* 唯一ぼかす影 */
+
+    --container: 1100px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { font-size: 10px; }   /* 実サイトと同じ。rem は 10 倍して読む */
+
+  body {
+    background: #ffffff;
+    color: var(--colorTxt);
+    font-family: var(--font1);
+    font-size: 1.6rem;              /* = 16px */
+    font-weight: 400;
+    line-height: var(--lh-body);
+    letter-spacing: var(--ls);      /* 0.64px として全子孫へ降りる */
+    font-feature-settings: "palt";  /* 実測 −8.47%。可視 329 要素へ継承 */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: var(--container); margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- Header ---------- */
+  .infobar { background: var(--bar); font-size: 1.4rem; font-weight: 700; color: var(--colorMain); }
+  .infobar .wrap { display: flex; gap: 14px; align-items: center; padding-top: 10px; padding-bottom: 10px; }
+  .header { border-bottom: 1px solid #e3ecf6; }
+  .header .wrap { display: flex; align-items: center; gap: 30px; padding-top: 14px; padding-bottom: 14px; }
+  .logo { font-family: var(--font2); font-size: 2.4rem; font-weight: 700; color: var(--colorMain); letter-spacing: 0.05em; line-height: 1.2; }
+  .gnav { display: flex; gap: 24px; margin-left: auto; }
+  .gnav a { font-family: var(--font2); font-size: 1.6rem; font-weight: 700; letter-spacing: 0.05em; color: var(--colorMain); text-decoration: none; line-height: 1; }
+  .menu { font-family: var(--font2); font-size: 1.6rem; font-weight: 700; letter-spacing: 0.05em; color: var(--colorW); background: var(--colorMain); padding: 16px 22px; border-radius: var(--r-btn); line-height: 1; }
+
+  /* ---------- Hero ---------- */
+  .hero { background: var(--hero); padding: 54px 0 70px; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+  .card {
+    font-family: var(--font2);
+    font-size: 2.6rem; font-weight: 700; line-height: 1.35; letter-spacing: 0.05em;
+    color: var(--colorMain); background: #ffffff;
+    border: 4px solid var(--colorMain); border-radius: var(--r-card);
+    box-shadow: var(--sh-card);
+    padding: 34px 18px 30px; text-align: center;
+  }
+  .card .ico { display: block; width: 54px; height: 54px; margin: 0 auto 16px; border-radius: 50%; background: var(--colorLink); }
+
+  /* ---------- Sections ---------- */
+  .section { padding: 64px 0; }
+  .section-alt { background: var(--surface); padding: 64px 0; }
+  .section-label { font-family: var(--font-mono); font-size: 1.2rem; color: var(--muted); letter-spacing: 0.1em; margin-bottom: 8px; }
+  .section-title { font-size: 3.2rem; font-weight: 700; line-height: 1.3; color: var(--colorMain); margin-bottom: 14px; }
+  .section-lead { font-size: 1.6rem; line-height: var(--lh-body); margin-bottom: 30px; max-width: 760px; }
+  .note { font-size: 1.4rem; line-height: 1.9; background: #ffffff; border-left: 4px solid var(--colorMain); padding: 14px 18px; margin-top: 22px; }
+  .section-alt .note { background: #ffffff; }
+  code { font-family: var(--font-mono); font-size: 0.92em; background: var(--colorSub); padding: 2px 6px; border-radius: var(--r-tag); }
+
+  /* ---------- Swatches ---------- */
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .sw { border: 1px solid #dde7f3; border-radius: var(--r-btn); overflow: hidden; background: #ffffff; }
+  .sw-chip { height: 72px; }
+  .sw-body { padding: 12px 14px; }
+  .sw-name { font-size: 1.4rem; font-weight: 700; line-height: 1.4; }
+  .sw-hex { font-family: var(--font-mono); font-size: 1.2rem; color: var(--muted); line-height: 1.6; }
+  .sw-use { font-size: 1.2rem; line-height: 1.6; color: #44536b; margin-top: 4px; }
+
+  /* ---------- Type ---------- */
+  .type-row { display: grid; grid-template-columns: 230px 1fr; gap: 24px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid #dde7f3; }
+  .type-meta { font-family: var(--font-mono); font-size: 1.2rem; line-height: 1.7; color: #44536b; }
+  .type-meta b { display: block; font-family: var(--font1); font-size: 1.3rem; color: var(--colorMain); }
+
+  /* ---------- Demo ---------- */
+  .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 8px; }
+  .demo-box { background: #ffffff; border: 1px solid #dde7f3; border-radius: var(--r-btn); padding: 18px 20px; }
+  .section .demo-box { background: var(--surface); }
+  .demo-cap { font-family: var(--font-mono); font-size: 1.2rem; color: var(--colorMain); font-weight: 700; margin-bottom: 10px; letter-spacing: 0.04em; }
+
+  table.spec { width: 100%; border-collapse: collapse; font-size: 1.4rem; margin-top: 10px; background: #ffffff; }
+  table.spec th, table.spec td { border: 1px solid #dde7f3; padding: 9px 12px; text-align: left; line-height: 1.6; }
+  table.spec th { background: var(--colorSub); font-weight: 700; color: var(--colorMain); }
+  table.spec td.num { font-family: var(--font-mono); }
+
+  /* ---------- Buttons ---------- */
+  .btn-row { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 30px; }
+  .btn-fill {
+    font-size: 1.6rem; font-weight: 700; line-height: 1; letter-spacing: 0.05em;
+    color: var(--colorB); background: var(--colorLink);
+    border: 0; border-radius: var(--r-btn); box-shadow: var(--sh-btn);
+    padding: 20px 28px; cursor: pointer; font-family: var(--font1);
+  }
+  .btn-outline {
+    font-size: 1.6rem; font-weight: 700; line-height: 1.3; letter-spacing: var(--ls);
+    color: var(--colorMain); background: #ffffff;
+    border: 2px solid var(--colorMain); border-radius: var(--r-btn);
+    padding: 14px 26px; cursor: pointer; font-family: var(--font1);
+  }
+  .btn-outline.is-focus { outline: 3px solid var(--colorOrange); outline-offset: 2px; }
+  .pill { display: inline-block; font-size: 1.6rem; font-weight: 700; line-height: 1; color: var(--colorMain); background: var(--badge); border-radius: var(--r-pill); padding: 16px 30px; }
+  .side-card { background: #ffffff; border-radius: var(--r-card); box-shadow: var(--sh-side); padding: 22px 24px; max-width: 420px; }
+  .side-card h4 { font-size: 1.8rem; font-weight: 700; line-height: 1.4; color: var(--colorMain); }
+  .side-card p { font-size: 1.4rem; color: var(--muted); line-height: 1.7; margin-top: 6px; }
+
+  /* ---------- Footer ---------- */
+  .footer { background: var(--footer); color: var(--colorW); padding: 44px 0 36px; }
+  .footer a { color: var(--colorW); text-decoration: none; font-size: 1.4rem; line-height: 2; }
+  .footer .flinks { display: flex; gap: 26px; flex-wrap: wrap; margin-bottom: 18px; }
+  .footer .copy { font-size: 1.2rem; color: #c3c8e6; line-height: 1.8; }
+  .fbtns { display: flex; gap: 22px; flex-wrap: wrap; margin-bottom: 26px; }
+
+  @media screen and (max-width: 1200px) { html { font-size: 0.833333vw; } }
+  @media screen and (max-width: 767px)  { html { font-size: 2.66667vw; } .cards { grid-template-columns: repeat(2, 1fr); } .swatches, .demo { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="infobar"><div class="wrap"><span>運行情報</span><span>復旧：【伊丹市】【桃源台線】</span></div></div>
+
+<header class="header">
+  <div class="wrap">
+    <div class="logo">阪急バス</div>
+    <nav class="gnav"><a href="#colors">路線バス</a><a href="#type">運賃・乗車券</a><a href="#cta">よくあるご質問</a><a href="#resp">採用情報</a></nav>
+    <span class="menu">メニュー</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="cards">
+      <div class="card"><span class="ico"></span>経路<br>運賃</div>
+      <div class="card"><span class="ico"></span>時刻表<br>のりば</div>
+      <div class="card"><span class="ico"></span>発着時刻表</div>
+      <div class="card"><span class="ico"></span>接近情報</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="colors">
+  <div class="wrap">
+    <div class="section-label">01 / Colors</div>
+    <h2 class="section-title">阪急ネイビー 1 色と、空色の面</h2>
+    <p class="section-lead">ブランド色は <b>#1d50a2</b> ひとつ。文字色 43 要素・塗り面 25 要素でどちらも最多。<b>フッターだけ別の濃紺 #2f3676</b> を使うので、どちらか一方に丸めないこと。</p>
+
+    <div class="swatches">
+      <div class="sw"><div class="sw-chip" style="background:#1d50a2"></div><div class="sw-body"><div class="sw-name">阪急ネイビー</div><div class="sw-hex">#1d50a2</div><div class="sw-use">★--colorMain。文字 43 要素 / 面 25 要素</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#2f3676"></div><div class="sw-body"><div class="sw-name">Footer Navy</div><div class="sw-hex">#2f3676</div><div class="sw-use">フッター専用（可視 14 要素）</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#d9f1f8"></div><div class="sw-body"><div class="sw-name">Link（面）</div><div class="sw-hex">#d9f1f8</div><div class="sw-use">--colorLink。導線ボタンの面</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#e4f4f9"></div><div class="sw-body"><div class="sw-name">Sub（面）</div><div class="sw-hex">#e4f4f9</div><div class="sw-use">--colorSub。下層の見出しブロック</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#ceeae2"></div><div class="sw-body"><div class="sw-name">運行情報バー</div><div class="sw-hex">#ceeae2</div><div class="sw-use">最上部の帯。変数化されていない</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#e9d7b7"></div><div class="sw-body"><div class="sw-name">理念バッジ</div><div class="sw-hex">#e9d7b7</div><div class="sw-use">安全・感謝・尊重（可視 5 要素）</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#ff3b3b"></div><div class="sw-body"><div class="sw-name">Important</div><div class="sw-hex">#ff3b3b</div><div class="sw-use">--colorRed。「重要なお知らせ」1 要素</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#7f9fc8"></div><div class="sw-body"><div class="sw-name">Border</div><div class="sw-hex">#7f9fc8</div><div class="sw-use">--colorBorder</div></div></div>
+    </div>
+
+    <p class="note"><b>ヒーローの地は <code>linear-gradient(#d0f3ff 0%, #ffffff 70%)</code>。</b> 70% で白に着地させて、下に続く白いセクションへつなぐ。<code>background-attachment</code> は付けない。</p>
+    <p class="note"><b><code>--colorMain2</code>（#d4af6f）と <code>--colorOrange</code>（#ef8200）は宣言だけで可視 0 要素。</b> 実装の根拠にしないこと。</p>
+  </div>
+</section>
+
+<section class="section-alt" id="property">
+  <div class="wrap">
+    <div class="section-label">02 / CSS Variables</div>
+    <h2 class="section-title">変数は <code>@property</code> で定義する</h2>
+    <p class="section-lead"><b><code>--colorMain: #1d50a2;</code> のような通常の宣言は、CSS 全文に 1 件も無い</b>（実測 0 件）。<code>:root</code> にも <code>html</code> にも <code>body</code> にも書かれていない。14 個すべてが <code>@property</code> の <code>initial-value</code> で決まっている。</p>
+
+    <div class="demo">
+      <div class="demo-box">
+        <div class="demo-cap">実サイトの書き方</div>
+<pre style="font-family:var(--font-mono);font-size:1.3rem;line-height:1.8;white-space:pre-wrap">@property --colorMain {
+  syntax: "&lt;color&gt;";
+  inherits: true;
+  initial-value: #1d50a2;
+}</pre>
+      </div>
+      <div class="demo-box">
+        <div class="demo-cap">ありがちな書き方（実サイトには無い）</div>
+<pre style="font-family:var(--font-mono);font-size:1.3rem;line-height:1.8;white-space:pre-wrap">:root {
+  --colorMain: #1d50a2;
+}</pre>
+      </div>
+    </div>
+
+    <p class="note"><b><code>inherits: true</code> なのでドキュメント全体に降りる。</b> <code>getComputedStyle(document.documentElement)</code> には 14 個とも現れるので、<code>var(--colorMain)</code> は普通に使える。<b>違いは「型を持つ」こと</b>で、<code>syntax: "&lt;color&gt;"</code> と宣言した変数は色として補間できる（トランジションがかかる）。</p>
+    <p class="note"><b>ただし <code>@property</code> を解釈しないブラウザでは変数そのものが存在しない。</b> 実サイトはフォールバックを添えていないが、<code>var(--colorMain, #1d50a2)</code> と書いておく方が安全。</p>
+  </div>
+</section>
+
+<section class="section" id="type">
+  <div class="wrap">
+    <div class="section-label">03 / Typography</div>
+    <h2 class="section-title">本文は Noto Sans JP、押せるものは丸ゴシック</h2>
+    <p class="section-lead">本文 <code>--font1: Roboto, 'Noto Sans JP', sans-serif</code>（可視 68 要素）、ナビと導線カード <code>--font2: 'M PLUS Rounded 1c', sans-serif</code>（可視 33 要素）。<b>丸ゴシックは「押せるもの」にだけ使う。</b></p>
+
+    <div class="type-row"><div class="type-meta"><b>Section Heading</b>Noto Sans JP / 32px / 700<br>lh 1.3 / ls 0.64px</div><div style="font-size:3.2rem;font-weight:700;line-height:1.3">お知らせ・お役立ち情報</div></div>
+    <div class="type-row"><div class="type-meta"><b>Nav Card ★</b>M PLUS Rounded 1c / 26px / 700<br>lh 1.35 / ls 0.05em（1.3px）</div><div style="font-family:var(--font2);font-size:2.6rem;font-weight:700;line-height:1.35;letter-spacing:0.05em;color:#1d50a2">経路・運賃／時刻表・のりば</div></div>
+    <div class="type-row"><div class="type-meta"><b>Lower Heading</b>Noto Sans JP / 28px / 700<br>lh 1.3</div><div style="font-size:2.8rem;font-weight:700;line-height:1.3">行動規範・安全宣言・環境宣言</div></div>
+    <div class="type-row"><div class="type-meta"><b>Sub Heading</b>Noto Sans JP / 20px / 700<br>lh 1.4 / color #ff3b3b</div><div style="font-size:2rem;font-weight:700;line-height:1.4;color:#ff3b3b">重要なお知らせ</div></div>
+    <div class="type-row"><div class="type-meta"><b>Lead</b>Noto Sans JP / 18px / 400<br>lh 2.0</div><div style="font-size:1.8rem;line-height:2.0">私たちは、まごころをこめた「ありがとうございます」を、すべてのお客様にお届けします。</div></div>
+    <div class="type-row"><div class="type-meta"><b>Body ★</b>Noto Sans JP / 16px / 400<br>lh <b style="display:inline">1.75</b> / ls 0.64px</div><div style="font-size:1.6rem;line-height:1.75">まごころのこもったサービスをご提供することにより、ひととまちに優しい阪急バスをめざします。「輸送の安全の確保」は、社会に対する最大の責務です。</div></div>
+    <div class="type-row"><div class="type-meta"><b>Date</b>Noto Sans JP / 16px / 500<br>lh 1.75</div><div style="font-size:1.6rem;font-weight:500;line-height:1.75">2026.12.04</div></div>
+    <div class="type-row"><div class="type-meta"><b>Caption</b>Noto Sans JP / 14px / 400<br>lh 1.75 / color #7796c7</div><div style="font-size:1.4rem;line-height:1.75;color:#7796c7">地域のイベントをご紹介しています</div></div>
+
+    <h3 style="font-size:2.2rem;font-weight:700;color:#1d50a2;margin:34px 0 10px;line-height:1.4">M PLUS Rounded 1c は 700 の 1 本しか読んでいない</h3>
+    <div class="demo">
+      <div class="demo-box">
+        <div class="demo-cap">font-weight: 400 と書いた</div>
+        <div style="font-family:var(--font2);font-size:2.6rem;font-weight:400;line-height:1.35;letter-spacing:0.05em;color:#1d50a2">発着時刻表</div>
+      </div>
+      <div class="demo-box">
+        <div class="demo-cap">font-weight: 700 と書いた</div>
+        <div style="font-family:var(--font2);font-size:2.6rem;font-weight:700;line-height:1.35;letter-spacing:0.05em;color:#1d50a2">発着時刻表</div>
+      </div>
+    </div>
+    <p class="note"><b>左右はまったく同じ太さで出る。</b> Google Fonts の URL が <code>M+PLUS+Rounded+1c:wght@700</code> なので、ほかのウェイトは配信されていない。実測でも <b>100 から 900 まで 9 段すべて 848.61px</b>（欧文 100px）と同じ幅になる。<b>細い丸ゴシックが要るなら別の書体を足すしかない。</b></p>
+
+    <table class="spec">
+      <tr><th>書体</th><th>読み込んだウェイト</th><th>実測の幅（欧文 100px）</th><th>実体の段数</th></tr>
+      <tr><td>Noto Sans JP</td><td class="num">400 / 500 / 700</td><td class="num">100〜400 → 785.78px ／ 500 → 790.91px ／ 600〜900 → 795.23px</td><td><b>3 段</b></td></tr>
+      <tr><td>M PLUS Rounded 1c</td><td class="num">700 のみ</td><td class="num">100〜900 すべて 848.61px</td><td><b>1 段</b></td></tr>
+    </table>
+    <p class="note"><b>Noto Sans JP に 600 / 800 / 900 を当てない。</b> 700 に丸まる。</p>
+  </div>
+</section>
+
+<section class="section-alt" id="ls">
+  <div class="wrap">
+    <div class="section-label">04 / Letter Spacing</div>
+    <h2 class="section-title">字間は <code>0.64px</code> という絶対値で降りる</h2>
+    <p class="section-lead"><code>body { letter-spacing: 0.04em }</code> が <b>16px × 0.04 = 0.64px</b> として全子孫に降りる（可視 61/103 要素・下層 54/69 要素）。<b>32px の見出しでも 0.64px のまま</b>なので、文字が大きいほど字間は相対的に消える。</p>
+
+    <div class="demo">
+      <div class="demo-box">
+        <div class="demo-cap">実サイト: body から 0.64px を継承（32px で 0.02em 相当）</div>
+        <div style="font-size:3.2rem;font-weight:700;line-height:1.3;letter-spacing:0.64px;color:#1d50a2">阪急バスのお知らせ</div>
+      </div>
+      <div class="demo-box">
+        <div class="demo-cap">誤り: 各要素に 0.04em を書き直した（32px で 1.28px）</div>
+        <div style="font-size:3.2rem;font-weight:700;line-height:1.3;letter-spacing:0.04em;color:#1d50a2">阪急バスのお知らせ</div>
+      </div>
+    </div>
+
+    <p class="note"><b>実サイトは <code>body</code> の同じルールの中に <code>letter-spacing</code> を 2 回書いている</b>（<code>letter-spacing: 0</code> のあとに <code>letter-spacing: 0.04em</code>）。後勝ちで <code>0.04em</code> が効くが、片方だけ読むと誤読する。</p>
+    <p class="note"><b>字間を足し直すのは 4 箇所だけ。</b> ナビ・ボタン <code>0.05em</code>（0.8px）／導線カード <code>0.05em</code>（26px で 1.3px）／「もっと見る」系 <code>0.05em</code>（18px で 0.9px）／下層の <code>使命 理想像 価値観</code> <code>0.1em</code>（26px で 2.6px）。</p>
+
+    <h3 style="font-size:2.2rem;font-weight:700;color:#1d50a2;margin:34px 0 10px;line-height:1.4"><code>palt</code> は効いている（実測 −8.47%）</h3>
+    <div class="demo">
+      <div class="demo-box">
+        <div class="demo-cap">font-feature-settings: normal（1102.80px）</div>
+        <div style="font-size:2.2rem;line-height:1.75;font-feature-settings:normal;letter-spacing:0">バス停「阪急梅田」（大阪府）、運賃・乗車券。</div>
+      </div>
+      <div class="demo-box">
+        <div class="demo-cap">font-feature-settings: "palt"（1009.41px / −8.47%）</div>
+        <div style="font-size:2.2rem;line-height:1.75;font-feature-settings:'palt';letter-spacing:0">バス停「阪急梅田」（大阪府）、運賃・乗車券。</div>
+      </div>
+    </div>
+    <p class="note"><b>詰めてから <code>0.04em</code> で空け直すのが型。</b> 片方だけ再現すると別物になる。</p>
+  </div>
+</section>
+
+<section class="section" id="cta">
+  <div class="wrap">
+    <div class="section-label">05 / Components</div>
+    <h2 class="section-title">影をぼかさずに厚みを作る</h2>
+    <p class="section-lead">6 種類ある影のうち <b>5 種が <code>blur: 0</code></b>。<code>inset</code> の影を左上に、実体の影を真下に置くと、紙が持ち上がったように見える。</p>
+
+    <div class="btn-row">
+      <button class="btn-fill">バス時刻・経路検索</button>
+      <button class="btn-fill">よくあるご質問</button>
+      <button class="btn-outline">お問い合わせ</button>
+      <button class="btn-outline is-focus">フォーカス状態</button>
+      <span class="pill">安全</span><span class="pill">感謝</span><span class="pill">尊重</span>
+    </div>
+
+    <div class="side-card">
+      <h4>ひと・まちインフォメーション</h4>
+      <p>地域のイベントをご紹介しています</p>
+    </div>
+
+    <table class="spec">
+      <tr><th>用途</th><th>box-shadow</th><th>実測</th></tr>
+      <tr><td>導線カード（大）</td><td class="num">rgba(29,80,162,.2) -8px -8px 0 0 inset, #1d50a2 0 15px 0 0</td><td class="num">4 要素</td></tr>
+      <tr><td>導線ボタン（小）</td><td class="num">rgba(29,80,162,.2) -6px -6px 0 0 inset, #1d50a2 0 15px 0 0</td><td class="num">8 要素</td></tr>
+      <tr><td>カードの右下</td><td class="num">#c9ebf5 6px 6px 0 0</td><td class="num">3 要素</td></tr>
+      <tr><td>ナビ（唯一ぼかす）</td><td class="num">rgba(217,241,248,.7) 0 3px 6px 0</td><td class="num">1 要素</td></tr>
+    </table>
+    <p class="note"><b>角丸は押せるものほど大きい。</b> タグ 3px → SNS 6px → ボタン 10px → カード 15px → バー 28px → <b>バッジ 54px（完全な丸）</b>。</p>
+  </div>
+</section>
+
+<section class="section-alt" id="resp">
+  <div class="wrap">
+    <div class="section-label">06 / Responsive</div>
+    <h2 class="section-title">768 → 767px で 3.19 倍に跳ぶ</h2>
+    <p class="section-lead">ルートは 3 段の <code>vw</code> 流体。<b>デスクトップ側の最小は 768px の 6.4px</b>（本文 10.24px）で、1px またぐと 20.4533px（本文 28.63px）になる。<b>タブレット帯でいちばん小さく、スマートフォンでいちばん大きい。</b></p>
+
+    <div class="demo-box" style="margin-bottom:18px">
+      <div class="demo-cap">実サイトの宣言</div>
+<pre style="font-family:var(--font-mono);font-size:1.3rem;line-height:1.8;white-space:pre-wrap">html { font-size: 10px; }                                    /* 1201px 以上 */
+@media screen and (max-width: 1200px) { html { font-size: 0.833333vw; } }  /* = 100vw / 120、設計幅 1200px */
+@media screen and (max-width: 767px)  { html { font-size: 2.66667vw; } }   /* = 100vw / 37.5、設計幅 375px */</pre>
+    </div>
+
+    <table class="spec">
+      <tr><th>幅</th><th>1rem</th><th>body（1.6rem）</th><th>h2（3.2rem）</th></tr>
+      <tr><td class="num">1920px</td><td class="num">10px</td><td class="num">16px</td><td class="num">32px</td></tr>
+      <tr><td class="num">1200px</td><td class="num">10px</td><td class="num">16px</td><td class="num">32px</td></tr>
+      <tr><td class="num">1024px</td><td class="num">8.5333px</td><td class="num">13.6533px</td><td class="num">27.3067px</td></tr>
+      <tr><td class="num">834px</td><td class="num">6.95px</td><td class="num">11.12px</td><td class="num">22.24px</td></tr>
+      <tr><td class="num"><b>768px</b></td><td class="num"><b>6.4px（最小）</b></td><td class="num"><b>10.24px</b></td><td class="num"><b>20.48px</b></td></tr>
+      <tr><td class="num"><b>767px</b></td><td class="num"><b>20.4533px</b></td><td class="num"><b>28.6347px</b></td><td class="num"><b>40.9067px</b></td></tr>
+      <tr><td class="num">600px</td><td class="num">16px</td><td class="num">22.4px</td><td class="num">32px</td></tr>
+      <tr><td class="num">375px</td><td class="num">10px</td><td class="num">14px</td><td class="num">20px</td></tr>
+      <tr><td class="num">320px</td><td class="num">8.5333px</td><td class="num">11.9467px</td><td class="num">17.0667px</td></tr>
+    </table>
+    <p class="note"><b>規定の 4 幅（1440 / 1200 / 834 / 375px）では崖も最小も見えない。</b> 境界の ±1px を測ること。サイズ・余白・gap をすべて <code>rem</code> で書いているので、ルートの切り替えだけで一括追従する。</p>
+  </div>
+</section>
+
+<section class="section" id="chars">
+  <div class="wrap">
+    <div class="section-label">07 / Character Hygiene</div>
+    <h2 class="section-title">本文に康熙部首が混入している</h2>
+    <p class="section-lead">下層で <b>36 文字・18 種</b>、トップで 7 文字・5 種。<b>字形はほぼ同じなので目では気づけない</b>が、検索・コピー・読み上げが壊れる。</p>
+
+    <table class="spec">
+      <tr><th>実サイトの表記</th><th>混入している文字</th><th>符号位置</th><th>正しい文字</th><th>正しい符号位置</th></tr>
+      <tr><td>運賃‧乗⾞券</td><td class="num">⾞</td><td class="num">U+2F9E（康熙部首）</td><td class="num">車</td><td class="num">U+8ECA</td></tr>
+      <tr><td>路線バスの乗り⽅</td><td class="num">⽅</td><td class="num">U+2F45</td><td class="num">方</td><td class="num">U+65B9</td></tr>
+      <tr><td>⼤切に考える</td><td class="num">⼤</td><td class="num">U+2F24</td><td class="num">大</td><td class="num">U+5927</td></tr>
+      <tr><td>⼀人ひとり</td><td class="num">⼀</td><td class="num">U+2F00</td><td class="num">一</td><td class="num">U+4E00</td></tr>
+      <tr><td>厳正な執務を⾏います</td><td class="num">⾏</td><td class="num">U+2F8F</td><td class="num">行</td><td class="num">U+884C</td></tr>
+      <tr><td>⾔葉</td><td class="num">⾔</td><td class="num">U+2F94</td><td class="num">言</td><td class="num">U+8A00</td></tr>
+    </table>
+    <p class="note"><b>InDesign / Illustrator からのコピー事故。</b> このほかに <code>⼈</code>(U+2F08) <code>⽴</code>(U+2F74) <code>⻑</code>(U+2ED1) <code>⾒</code>(U+2F92) など計 18 種。<b>再現しないこと</b>——生成するときは通常の漢字で書く。</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="fbtns">
+      <button class="btn-fill">バス時刻・経路検索</button>
+      <button class="btn-fill">お忘れ物について</button>
+    </div>
+    <div class="flinks"><a href="#">企業情報</a><a href="#">企業理念</a><a href="#">会社概要</a><a href="#">事業所一覧</a><a href="#">グループ一覧</a><a href="#">採用情報</a></div>
+    <div class="copy">このページは DESIGN.md のプレビューです（実測 2026-12-23）。フッターの地は #2f3676 で、ヘッダーの #1d50a2 とは別の色。</div>
+  </div>
+</footer>
+
+</body>
+</html>

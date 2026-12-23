@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 飛騨高山旅ガイド（Hida Takayama）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトと同じ書体。Noto Serif JP は 400 と 500 だけ読む（700 を当てても 500 で出るのを再現する） -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500&family=Shippori+Mincho:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors === 実サイトの :root に 41 個（うち 15 個はアイコンの SVG data URI）。2026-12-23 実測 */
+    --color-theme:     #d25037;   /* ★朱色。塗り面 可視 16 → 12 要素で最多 */
+    --color-theme-rgb: 210, 80, 55;
+    --color-theme2:    #8a8480;   /* 石色。「もっと見る」の面（可視 10 要素） */
+    --color:           #242424;   /* ★本文。可視 139 → 197 要素 */
+    --color-rgb:       36, 36, 36;
+    --color-sub:       #3b3b3b;   /* 記事本文（可視 8 → 42 要素） */
+    --color-link:      #008fb3;   /* 記事中のリンク（可視 11 要素） */
+    --color-border:    #b0b4ba;
+    --color-white:     #ffffff;
+
+    /* エリア色 10 色 */
+    --color-area01: #9b5a31;  /* 市街地 */
+    --color-area02: #e2ab3a;  /* 丹生川 */
+    --color-area03: #80bf28;  /* 清見 */
+    --color-area04: #8fa2ac;  /* 荘川 */
+    --color-area05: #ec6f2c;  /* 一之宮 */
+    --color-area06: #ec7c62;  /* 久々野 */
+    --color-area07: #59983f;
+    --color-area08: #ec9d66;
+    --color-area09: #ed80b0;
+    --color-area10: #20b6b8;
+
+    /* === Fonts === 明朝 2 系統。ゴシックは宣言だけで可視 1 要素 */
+    --font:      "Noto Serif JP", serif;      /* 本文・ナビ・ボタン（可視 166 → 252 要素） */
+    --font-min:  "Shippori Mincho", serif;    /* ヒーロー・記事見出し（可視 25 → 28 要素） */
+    --font-sans: "Noto Sans JP", sans-serif;  /* 宣言のみ・可視 1 要素 */
+    --font-mono: SFMono-Regular, Consolas, Menlo, monospace;
+
+    /* === Metrics === */
+    --lh: 1.65;        /* body に無単位で宣言。可視 180 → 258 要素 */
+    --ls-hero: 0.14em; /* 36px で 5.04px。字空けはここだけ */
+    --ls-tab:  0.2em;  /* 縦組みタブ（14px で 2.8px） */
+    --ls-en:   0.4em;  /* 欧文ラベル（16px で 6.4px） */
+
+    /* === Container === 幅と左右余白を 1 変数に畳む */
+    --wrap-space: min(8.53vw, 32px);                    /* 8.53vw = 32 / 375 */
+    --wrap-fit:   calc(100% - (var(--wrap-space) * 2));
+    --wrap-max:   1140px;
+    --wrap:       min(var(--wrap-fit), var(--wrap-max));
+    --column:     700px;   /* 記事本文 */
+
+    /* === Radius === 影は 1 つも使わない */
+    --r: 8px; --r-tag: 14px; --r-area: 24px; --r-btn: 40px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { font-size: 16px; }   /* 1920〜320px の全幅で固定 */
+
+  body {
+    background: var(--color-white);
+    color: var(--color);
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: var(--lh);        /* 無単位。16px → 26.4px、36px → 59.4px */
+    letter-spacing: normal;        /* 可視 272/281 要素が normal */
+    word-break: break-all;         /* ★禁則処理を無効にする */
+    font-feature-settings: "palt"; /* 実測 −8.67%。可視 865 要素 */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { width: var(--wrap); margin-inline: auto; }
+
+  /* ---------- Header ---------- */
+  .header { border-bottom: 1px solid var(--color-border); }
+  .header .wrap { display: flex; align-items: center; gap: 32px; padding: 20px 0; }
+  .logo { font-family: var(--font-min); font-size: 24px; line-height: 1.4; letter-spacing: 0.1em; color: var(--color-theme); }
+  .gnav { display: flex; gap: 24px; margin-left: auto; flex-wrap: wrap; }
+  .gnav a { font-size: 15.84px; line-height: var(--lh); color: var(--color); text-decoration: none; }
+  .gnav a.is-current { color: var(--color-theme); }
+
+  /* ---------- Hero ---------- */
+  .hero { position: relative; border-radius: 0 0 0 12px; overflow: hidden;
+    background-color: #4a5a63;
+    background-image: linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.52)),
+                      linear-gradient(160deg, #8fa2ac 0%, #5c6f79 42%, #2f3b42 100%);
+    min-height: 420px; display: flex; align-items: flex-end; }
+  .hero-inner { padding: 0 0 56px; width: var(--wrap); margin-inline: auto; }
+  .hero dt { font-family: var(--font-min); font-size: 36px; font-weight: 400;
+    line-height: var(--lh);         /* 59.4px */
+    letter-spacing: var(--ls-hero); /* 5.04px */
+    color: var(--color-white); }
+  .hero dd { font-size: 16px; line-height: var(--lh); color: var(--color-white); margin-top: 10px; letter-spacing: normal; }
+
+  .alertbar { background: var(--color-theme); color: var(--color-white); border-radius: var(--r-btn);
+    padding: 20px 28px; margin: 32px auto; width: var(--wrap); font-size: 16px; line-height: var(--lh); }
+
+  /* ---------- Sections ---------- */
+  .section { padding: 56px 0; }
+  .section-alt { background: #f7f5f2; padding: 56px 0; }
+  .section-label { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; color: #7a7570; margin-bottom: 8px; }
+  .section-title { font-family: var(--font-min); font-size: 32px; font-weight: 500; line-height: 1.5; margin-bottom: 14px; letter-spacing: 0.05em; }
+  .section-lead { font-size: 16px; line-height: var(--lh); max-width: 760px; margin-bottom: 28px; }
+  .note { font-size: 14px; line-height: 1.9; background: var(--color-white); border-left: 4px solid var(--color-theme); padding: 14px 18px; margin-top: 20px; border-radius: 0 var(--r) var(--r) 0; }
+  .section .note { background: #f7f5f2; }
+  code { font-family: var(--font-mono); font-size: 0.92em; background: #efece8; padding: 2px 6px; border-radius: 4px; word-break: keep-all; }
+
+  /* ---------- Swatches ---------- */
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .sw { border: 1px solid var(--color-border); border-radius: var(--r); overflow: hidden; background: var(--color-white); }
+  .sw-chip { height: 68px; }
+  .sw-body { padding: 10px 14px; }
+  .sw-name { font-size: 14px; font-weight: 500; line-height: 1.5; }
+  .sw-hex { font-family: var(--font-mono); font-size: 12px; color: #6d6862; line-height: 1.6; }
+
+  .areas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .area { font-size: 14px; font-weight: 500; line-height: var(--lh); color: var(--color-white); border-radius: var(--r-area); padding: 6px 18px; }
+
+  /* ---------- Type ---------- */
+  .type-row { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--color-border); }
+  .type-meta { font-family: var(--font-mono); font-size: 12px; line-height: 1.7; color: #6d6862; word-break: keep-all; }
+  .type-meta b { display: block; font-family: var(--font); font-size: 13px; color: var(--color-theme); }
+
+  /* ---------- Demo ---------- */
+  .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 8px; }
+  .demo-box { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--r); padding: 18px 20px; }
+  .section .demo-box { background: #f7f5f2; }
+  .demo-cap { font-family: var(--font-mono); font-size: 12px; color: var(--color-theme); margin-bottom: 10px; letter-spacing: 0.04em; word-break: keep-all; }
+  .narrow { width: 230px; border: 1px dashed var(--color-border); padding: 8px; }
+
+  table.spec { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; background: var(--color-white); }
+  table.spec th, table.spec td { border: 1px solid var(--color-border); padding: 9px 12px; text-align: left; line-height: 1.6; }
+  table.spec th { background: #efece8; font-weight: 500; }
+  table.spec td.num { font-family: var(--font-mono); word-break: keep-all; }
+
+  /* ---------- Components ---------- */
+  .btn-row { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+  .btn { font-family: var(--font); font-size: 16px; font-weight: 500; line-height: var(--lh);
+    color: var(--color-white); background: var(--color-theme2); border: 0; border-radius: var(--r-btn);
+    padding: 12px 34px; cursor: pointer; letter-spacing: normal; }
+  .btn-theme { background: var(--color-theme); }
+  .btn.is-focus { outline: 3px solid var(--color-link); outline-offset: 2px; }
+  .tag { display: inline-block; font-size: 14px; font-weight: 500; line-height: var(--lh); color: var(--color-white); background: var(--color-theme); border-radius: var(--r-tag); padding: 2px 14px; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 10px; }
+  .card { border-radius: var(--r); overflow: hidden; border: 1px solid var(--color-border); background: var(--color-white); }
+  .card .ph { height: 150px; background: linear-gradient(135deg, #c9bda9 0%, #9b8f7c 100%); }
+  .card .body { padding: 14px 16px 18px; }
+  .card h4 { font-size: 24px; font-weight: 500; line-height: var(--lh); margin-bottom: 6px; }
+  .card p { font-size: 14px; font-weight: 500; line-height: var(--lh); color: var(--color-sub); }
+
+  /* ---------- Vertical tab ---------- */
+  .tabwrap { display: flex; justify-content: flex-end; }
+  .area-tab { writing-mode: vertical-rl; font-family: var(--font); font-size: 14px;
+    line-height: var(--lh); letter-spacing: var(--ls-tab);
+    background: var(--color-theme); color: var(--color-white);
+    border-radius: 4px 0 0 4px; padding: 20px 10px; }
+
+  .en-label { font-size: 16px; letter-spacing: var(--ls-en); line-height: var(--lh); }
+
+  /* ---------- Footer ---------- */
+  .footer { background: var(--color); color: var(--color-white); padding: 40px 0 34px; }
+  .footer a { color: var(--color-white); text-decoration: none; font-size: 14px; line-height: 2; }
+  .footer .flinks { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 14px; }
+  .footer .addr { font-size: 14px; line-height: 2; letter-spacing: 0.05em; color: #d8d4d0; }
+
+  @media (max-width: 991px) { .swatches { grid-template-columns: repeat(2, 1fr); } .cards { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 767px) { .section-title { font-size: 28.8px; } .demo, .cards, .swatches { grid-template-columns: 1fr; } .type-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="wrap">
+    <div class="logo">飛騨高山旅ガイド</div>
+    <nav class="gnav">
+      <a href="#colors" class="is-current">スポット</a><a href="#type">イベント</a><a href="#ls">グルメ・お土産</a>
+      <a href="#comp">体験</a><a href="#resp">宿泊</a><a href="#resp">アクセス</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <dl>
+      <dt>飛騨山脈に抱かれて</dt>
+      <dd>標高 2,156m の絶景へ。粉雪舞う古い町並から、奥飛騨温泉郷の雪見露天風呂まで。</dd>
+    </dl>
+  </div>
+</section>
+
+<div class="alertbar">国道158号の土砂崩れに伴う通行止めについて</div>
+
+<section class="section" id="colors">
+  <div class="wrap">
+    <div class="section-label">01 / Colors</div>
+    <h2 class="section-title">朱と石の 2 色、そしてエリア色 10 色</h2>
+    <p class="section-lead">ブランド色は <b>#d25037（朱）</b>。対になる無彩色寄りの <b>#8a8480（石）</b>が「もっと見る」の面を担う。本文は純黒ではなく <b>#242424</b>。</p>
+
+    <div class="swatches">
+      <div class="sw"><div class="sw-chip" style="background:#d25037"></div><div class="sw-body"><div class="sw-name">朱色（--color-theme）</div><div class="sw-hex">#d25037</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#8a8480"></div><div class="sw-body"><div class="sw-name">石色（--color-theme2）</div><div class="sw-hex">#8a8480</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#242424"></div><div class="sw-body"><div class="sw-name">Text（--color）</div><div class="sw-hex">#242424</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#008fb3"></div><div class="sw-body"><div class="sw-name">Link</div><div class="sw-hex">#008fb3</div></div></div>
+    </div>
+
+    <h3 style="font-family:var(--font-min);font-size:22px;font-weight:500;margin:30px 0 8px;line-height:1.5">エリア色（--color-area01 〜 10）</h3>
+    <div class="areas">
+      <span class="area" style="background:var(--color-area01)">市街地エリア</span>
+      <span class="area" style="background:var(--color-area02)">丹生川エリア</span>
+      <span class="area" style="background:var(--color-area03)">清見エリア</span>
+      <span class="area" style="background:var(--color-area04)">荘川エリア</span>
+      <span class="area" style="background:var(--color-area05)">一之宮エリア</span>
+      <span class="area" style="background:var(--color-area06)">久々野エリア</span>
+      <span class="area" style="background:var(--color-area07)">エリア07</span>
+      <span class="area" style="background:var(--color-area08)">エリア08</span>
+      <span class="area" style="background:var(--color-area09)">エリア09</span>
+      <span class="area" style="background:var(--color-area10)">エリア10</span>
+    </div>
+
+    <p class="note"><b>朱色は 2 形で持つ。</b> <code>--color-theme: #d25037</code> と <code>--color-theme-rgb: 210, 80, 55</code>。透明度が要る場面は後者を <code>rgba(var(--color-theme-rgb), .12)</code> のように使う。本文色も同じく <code>--color-rgb: 36, 36, 36</code> がある。</p>
+    <p class="note"><b><code>:root</code> には 41 個あるが、うち 15 個はアイコンの SVG を <code>url('data:image/svg+xml;…')</code> で持つ変数</b>（<code>--icon-category_01</code> 〜）。地紋も <code>--pattern</code> / <code>--pattern-theme</code> として同じ形で入っている。</p>
+  </div>
+</section>
+
+<section class="section-alt" id="type">
+  <div class="wrap">
+    <div class="section-label">02 / Typography</div>
+    <h2 class="section-title">サイト全体を明朝で組む</h2>
+    <p class="section-lead">本文もナビもボタンの中の文字も <b>Noto Serif JP</b>（可視 166 → 252 要素）。<b>Shippori Mincho はヒーローと記事見出しだけ</b>（可視 25 → 28 要素）。ゴシック（<code>--font-sans</code>）は宣言されているが<b>可視 1 要素</b>しかない。</p>
+
+    <div class="type-row"><div class="type-meta"><b>Hero Copy ★</b>Shippori Mincho / 36px / 400<br>lh 1.65（59.4px）/ <b style="display:inline">ls 0.14em（5.04px）</b></div><div style="font-family:var(--font-min);font-size:36px;line-height:1.65;letter-spacing:0.14em">飛騨山脈に抱かれて</div></div>
+    <div class="type-row"><div class="type-meta"><b>Spot Title</b>Shippori Mincho / 36px<br>ls 0.025em（0.9px）</div><div style="font-family:var(--font-min);font-size:36px;line-height:1.65;letter-spacing:0.025em">飛騨高山 古い町並</div></div>
+    <div class="type-row"><div class="type-meta"><b>Section Heading</b>Noto Serif JP / 48px / 400<br>lh 1.65 / ≤1024px で 32px</div><div style="font-size:48px;line-height:1.65">おすすめの特集</div></div>
+    <div class="type-row"><div class="type-meta"><b>Article Heading</b>Noto Serif JP / 24px / 500<br>lh 1.65（39.6px）</div><div style="font-size:24px;font-weight:500;line-height:1.65">江戸時代の面影を今に残す、歴史と文化の宝庫</div></div>
+    <div class="type-row"><div class="type-meta"><b>English Label</b>Noto Serif JP / 16px<br><b style="display:inline">ls 0.4em（6.4px）</b></div><div class="en-label">INFORMATION ／ Movie</div></div>
+    <div class="type-row"><div class="type-meta"><b>Body ★</b>Noto Serif JP / 16px / 400<br>lh <b style="display:inline">1.65</b>（26.4px）/ ls normal</div><div style="font-size:16px;line-height:1.65">飛騨高山の古い町並は、江戸時代の城下町、商人町として栄えた面影を今に残しています。造り酒屋の杉玉、格子戸の町家、用水の流れ。四季それぞれの表情があります。</div></div>
+    <div class="type-row"><div class="type-meta"><b>Nav</b>Noto Serif JP / 15.84px<br>lh 1.65</div><div style="font-size:15.84px;line-height:1.65">スポット／イベント／グルメ・お土産</div></div>
+    <div class="type-row"><div class="type-meta"><b>Card Label ★</b>Noto Serif JP / 14px / 500<br>lh 1.65（23.1px）</div><div style="font-size:14px;font-weight:500;line-height:1.65">お天気なんて気にしない！飛騨高山の屋内観光スポット</div></div>
+
+    <h3 style="font-family:var(--font-min);font-size:22px;font-weight:500;margin:30px 0 8px;line-height:1.5">Noto Serif JP の 700 は合成太字になる</h3>
+    <div class="demo">
+      <div class="demo-box">
+        <div class="demo-cap">Noto Serif JP / 500（本物）</div>
+        <div style="font-size:24px;font-weight:500;line-height:1.65">飛騨高山の定番観光スポット</div>
+        <div class="demo-cap" style="margin-top:14px">Noto Serif JP / 700（合成太字）</div>
+        <div style="font-size:24px;font-weight:700;line-height:1.65">飛騨高山の定番観光スポット</div>
+      </div>
+      <div class="demo-box">
+        <div class="demo-cap">Shippori Mincho / 500（本物）</div>
+        <div style="font-family:var(--font-min);font-size:24px;font-weight:500;line-height:1.65">飛騨高山の定番観光スポット</div>
+        <div class="demo-cap" style="margin-top:14px">Shippori Mincho / 700（本物の Bold）</div>
+        <div style="font-family:var(--font-min);font-size:24px;font-weight:700;line-height:1.65">飛騨高山の定番観光スポット</div>
+      </div>
+    </div>
+    <p class="note"><b>左の 700 は本物の Bold ではない。</b> Google Fonts の URL が <code>Noto+Serif+JP:wght@400;500</code> なので 700 のファイルが存在せず、<b>500 のファイルにブラウザが合成太字をかけている</b>（線を機械的に太らせるので明朝の筆致が崩れる）。右の Shippori Mincho は 700 を読み込んでいるので本物。<b>実サイトは下層で 127 要素に Noto Serif JP の 700 を当てている。</b></p>
+
+    <table class="spec">
+      <tr><th>書体</th><th>読み込んだウェイト（loaded）</th><th>700 を当てたとき</th></tr>
+      <tr><td>Noto Serif JP</td><td class="num">400 / 500</td><td><b>合成太字</b>（500 のファイルを機械的に太らせる）</td></tr>
+      <tr><td>Shippori Mincho</td><td class="num">400 / 500 / 700</td><td><b>本物の Bold</b></td></tr>
+      <tr><td>Noto Sans JP</td><td class="num">500</td><td>可視 1 要素のみ</td></tr>
+    </table>
+
+    <p class="note"><b>和文のウェイトは幅の実測では判定できない。</b> CJK のグリフは等幅なので、合成太字がかかっても字幅が 1px も動かない。欧文の測定用 <code>&lt;span&gt;</code> で測ると 500 と 700 がどちらも 830.30px になるが、これは<b>その span の欧文サブセットが未ロードで generic に落ちている</b>ためで、根拠にならない。<b>判定は実ページにウェイト違いを並べてスクリーンショットを撮る。</b></p>
+  </div>
+</section>
+
+<section class="section" id="ls">
+  <div class="wrap">
+    <div class="section-label">03 / Spacing & Breaking</div>
+    <h2 class="section-title">字間は原則 normal。空けるのは写真の上だけ</h2>
+    <p class="section-lead">可視 272/281 要素が <code>letter-spacing: normal</code>。CSS 全文の宣言は <b>0.05em / 0.1em / 0.14em / 0.2em の 4 種</b>だけで、本文には 1 つも当たっていない。</p>
+
+    <div class="demo">
+      <div class="demo-box">
+        <div class="demo-cap">実サイト: 本文は normal</div>
+        <div style="font-size:16px;line-height:1.65;letter-spacing:normal">造り酒屋の杉玉、格子戸の町家、用水の流れ。</div>
+      </div>
+      <div class="demo-box">
+        <div class="demo-cap">誤り: 本文に 0.14em を広げた</div>
+        <div style="font-size:16px;line-height:1.65;letter-spacing:0.14em">造り酒屋の杉玉、格子戸の町家、用水の流れ。</div>
+      </div>
+    </div>
+
+    <h3 style="font-family:var(--font-min);font-size:22px;font-weight:500;margin:30px 0 8px;line-height:1.5"><code>word-break: break-all</code> を body に書いている</h3>
+    <div class="demo">
+      <div class="demo-box">
+        <div class="demo-cap">実サイト: break-all（欧文語が行末で割れる）</div>
+        <div class="narrow" style="font-size:16px;line-height:1.65;word-break:break-all">新しい価値の創造 Life-changing な毎日へ</div>
+      </div>
+      <div class="demo-box">
+        <div class="demo-cap">既定: normal（Life- / changing で折れる）</div>
+        <div class="narrow" style="font-size:16px;line-height:1.65;word-break:normal">新しい価値の創造 Life-changing な毎日へ</div>
+      </div>
+    </div>
+    <p class="note"><b>和文だけの例文では差が出ない。</b> CJK は <code>normal</code> でも既定でどこでも折れるため、違いが出るのは欧文の単語が行末に掛かったときだけ。上の 2 つは <code>Life-changin / g</code> と <code>Life- / changing</code> で割れる。<b>一部のコンポーネントは <code>word-break: keep-all</code> で戻している。</b></p>
+
+    <h3 style="font-family:var(--font-min);font-size:22px;font-weight:500;margin:30px 0 8px;line-height:1.5"><code>palt</code> は効いている（実測 −8.67%）</h3>
+    <div class="demo">
+      <div class="demo-box">
+        <div class="demo-cap">font-feature-settings: normal（1101.28px）</div>
+        <div style="font-size:19px;line-height:1.65;font-feature-settings:normal">古い町並、こんな楽しみ方も。「高山陣屋」（岐阜県）</div>
+      </div>
+      <div class="demo-box">
+        <div class="demo-cap">font-feature-settings: "palt"（1005.83px / −8.67%）</div>
+        <div style="font-size:19px;line-height:1.65;font-feature-settings:'palt'">古い町並、こんな楽しみ方も。「高山陣屋」（岐阜県）</div>
+      </div>
+    </div>
+    <p class="note"><b>詰めっぱなしで、空け直さない。</b> 字間は <code>normal</code> のままなので、<code>palt</code> の −8.67% がそのまま字面に出る。</p>
+  </div>
+</section>
+
+<section class="section-alt" id="comp">
+  <div class="wrap">
+    <div class="section-label">04 / Components</div>
+    <h2 class="section-title">面と角丸だけ。影は 1 つも使わない</h2>
+    <p class="section-lead">両ページとも <code>box-shadow</code> は <b>0 種</b>。階層は面の色と 8px の角丸、1px の罫線（#b0b4ba）だけで作る。</p>
+
+    <div class="btn-row">
+      <button class="btn">もっと見る</button>
+      <button class="btn btn-theme">マイリストに登録</button>
+      <button class="btn is-focus">フォーカス状態</button>
+      <span class="tag">注目</span><span class="tag">ブログ</span><span class="tag">hidabito</span>
+    </div>
+
+    <div class="cards">
+      <div class="card"><div class="ph"></div><div class="body"><h4>冬の極上なひととき</h4><p>奥飛騨温泉郷の雪見露天風呂</p></div></div>
+      <div class="card"><div class="ph"></div><div class="body"><h4>飛騨高山の初詣</h4><p>神社仏閣特集</p></div></div>
+      <div class="card"><div class="ph"></div><div class="body"><h4>屋内観光スポット</h4><p>お天気なんて気にしない！</p></div></div>
+    </div>
+
+    <table class="spec">
+      <tr><th>用途</th><th>border-radius</th><th>実測</th></tr>
+      <tr><td>カード・基本</td><td class="num">8px</td><td class="num">下層 118 要素（最多）</td></tr>
+      <tr><td>カテゴリタグ</td><td class="num">14px</td><td class="num">19 要素</td></tr>
+      <tr><td>エリアバッジ</td><td class="num">24px</td><td class="num">10 色ぶん</td></tr>
+      <tr><td>ボタン</td><td class="num">40px</td><td class="num">7 要素</td></tr>
+      <tr><td>ヒーロー</td><td class="num">0 0 0 12px</td><td class="num">左下だけ落とす（10 要素）</td></tr>
+    </table>
+
+    <h3 style="font-family:var(--font-min);font-size:22px;font-weight:500;margin:30px 0 8px;line-height:1.5">縦組みは右端のサイドタブ 1 要素だけ</h3>
+    <div class="tabwrap"><div class="area-tab">各エリアの紹介へ</div></div>
+    <p class="note"><code>writing-mode: vertical-rl</code> / 14px / <code>line-height: 1.65</code>（23.1px）/ <code>letter-spacing: 0.2em</code>（2.8px）/ <code>border-radius: 4px 0 0 4px</code>。<b>縦に積むだけなので、素の <code>display: flex</code> でよい</b>（<code>row-reverse</code> は要らない）。</p>
+  </div>
+</section>
+
+<section class="section" id="resp">
+  <div class="wrap">
+    <div class="section-label">05 / Layout & Responsive</div>
+    <h2 class="section-title">コンテナ幅と余白を 1 変数に畳む</h2>
+
+    <div class="demo-box" style="margin-bottom:18px">
+      <div class="demo-cap">実サイトの :root</div>
+<pre style="font-family:var(--font-mono);font-size:13px;line-height:1.8;white-space:pre-wrap">--wrap-space: min(8.53vw, 32px);                        /* 8.53vw = 32 / 375 */
+--wrap-fit:   calc(100% - (var(--wrap-space) * 2));
+--wrap-max:   1140px;
+--wrap:       min(var(--wrap-fit), var(--wrap-max));</pre>
+    </div>
+    <p class="note"><b>375px では左右 32px ずつ、768px 以上でも 32px で頭打ち</b>、内容は最大 1140px。記事本文だけ <code>max-width: 700px</code> に絞る。<code>gap</code> は 8 / 16 / 24 / 32 / 40px の 8px 刻み。</p>
+
+    <h3 style="font-family:var(--font-min);font-size:22px;font-weight:500;margin:30px 0 8px;line-height:1.5">ルートは全幅固定。動くのは h2 だけ</h3>
+    <table class="spec">
+      <tr><th>幅</th><th>html / body</th><th>line-height</th><th>h2</th></tr>
+      <tr><td class="num">1920 / 1440 / 1200px</td><td class="num">16px</td><td class="num">26.4px</td><td class="num"><b>48px</b></td></tr>
+      <tr><td class="num">1024 / 992 / 834 / 768 / 767px</td><td class="num">16px</td><td class="num">26.4px</td><td class="num"><b>32px</b></td></tr>
+      <tr><td class="num">600px</td><td class="num">16px</td><td class="num">26.4px</td><td class="num">28.8px</td></tr>
+      <tr><td class="num">480 / 375 / 320px</td><td class="num">16px</td><td class="num">26.4px</td><td class="num">28px</td></tr>
+    </table>
+    <p class="note"><b>1920〜320px の 14 幅すべてで <code>html</code> も <code>body</code> も 16px から 1px も動かない。</b> 可変なのはコンテナ余白（<code>min(8.53vw, 32px)</code>）と <code>h2</code> だけ。ブレークポイントは <code>(min-width: 1200px)</code> が 28 件で最多の<b>モバイルファースト</b>。</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="flinks"><a href="#">スポット</a><a href="#">イベント</a><a href="#">グルメ・お土産</a><a href="#">体験</a><a href="#">宿泊</a><a href="#">モデルコース</a><a href="#">アクセス</a></div>
+    <div class="addr">（一社）飛騨・高山観光コンベンション協会　〒506-0011 岐阜県高山市本町1丁目2番地</div>
+    <div class="addr">このページは DESIGN.md のプレビューです（実測 2026-12-23）。</div>
+  </div>
+</footer>
+
+</body>
+</html>

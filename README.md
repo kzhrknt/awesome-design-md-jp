@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (735 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (738 sites)</a>
 </p>
 
 <table>
@@ -1154,6 +1154,11 @@
 <td align="center"><strong>新江ノ島水族館</strong><br><img src="design-md/enosui/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>フジパン</strong><br><img src="design-md/fujipan/preview-screenshot.png" width="120"></td>
 </tr>
+<tr>
+<td align="center"><strong>阪急バス</strong><br><img src="design-md/hankyubus/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>飛騨高山旅ガイド</strong><br><img src="design-md/hidatakayama/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>海遊館</strong><br><img src="design-md/kaiyukan/preview-screenshot.png" width="120"></td>
+</tr>
 </table>
 
 ### テンプレートの使い方
@@ -1949,11 +1954,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [浜松科学館 みらいーら (Hamamatsu Science Museum)](https://www.mirai-ra.jp/) | Museum / Science | [DESIGN.md](design-md/mirai-ra/DESIGN.md) | [preview.html](design-md/mirai-ra/preview.html) |
 | [新江ノ島水族館 (Enoshima Aquarium)](https://www.enosui.com/) | Aquarium / Leisure | [DESIGN.md](design-md/enosui/DESIGN.md) | [preview.html](design-md/enosui/preview.html) |
 | [フジパン (FUJIPAN)](https://www.fujipan.co.jp/) | Food / Bakery | [DESIGN.md](design-md/fujipan/DESIGN.md) | [preview.html](design-md/fujipan/preview.html) |
+| [阪急バス (Hankyu Bus)](https://www.hankyubus.co.jp/) | Transport / Bus | [DESIGN.md](design-md/hankyubus/DESIGN.md) | [preview.html](design-md/hankyubus/preview.html) |
+| [飛騨高山旅ガイド (Hida Takayama)](https://www.hidatakayama.or.jp/) | Tourism / Travel Guide | [DESIGN.md](design-md/hidatakayama/DESIGN.md) | [preview.html](design-md/hidatakayama/preview.html) |
+| [海遊館 (KAIYUKAN)](https://www.kaiyukan.com/) | Aquarium / Leisure | [DESIGN.md](design-md/kaiyukan/DESIGN.md) | [preview.html](design-md/kaiyukan/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (735 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (738 sites)</a>
 </p>
 
 <table>
@@ -3072,6 +3080,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 <td align="center"><strong>浜松科学館 みらいーら</strong><br><img src="design-md/mirai-ra/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>新江ノ島水族館</strong><br><img src="design-md/enosui/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>フジパン</strong><br><img src="design-md/fujipan/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>阪急バス</strong><br><img src="design-md/hankyubus/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>飛騨高山旅ガイド</strong><br><img src="design-md/hidatakayama/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>海遊館</strong><br><img src="design-md/kaiyukan/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
