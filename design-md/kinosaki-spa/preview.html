@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 城崎温泉観光協会（KINOSAKI ONSEN）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&family=Montserrat:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       自社トークンは 24 個（残り 79 個は WordPress / Gutenberg 由来）。
+       色の変数は --c_navy と --c_blue の 2 つだけ。2026-12-24 実測 */
+    --c_navy:    #1d1c3f;   /* ★body の文字色。帯・枠・見出しにも。実測 20 要素 */
+    --c_blue:    #2b5f80;   /* 検索ボタンの面。実測 1 要素 */
+    --navy-75:   rgba(29, 28, 63, .75);   /* 画面右端の縦タブ */
+    --black:     #000000;   /* 見出し・リンクの既定色。可視 98 要素 */
+    --white:     #ffffff;   /* 写真の上の文字。可視 52 要素 */
+    --muted:     #979797;   /* フッターの補助リンク。可視 7 要素 */
+    --highlight: #ffeb80;   /* カレンダーの「今日」 */
+    --grid:      #111111;   /* カレンダーの日付セル。可視 30 要素 */
+    --bg:        #f7f7f7;   /* ★ページ背景。純白ではない（body background） */
+    --surface:   #ffffff;
+
+    /* === Fonts ===
+       実サイトは @font-face が CSS に 0 件。Adobe Fonts が動的に注入する。
+       貂明朝（ten-mincho）はドメインライセンスのためローカルでは出ないので
+       Shippori Mincho で代替する。本文の游明朝は OS フォントなので macOS では実サイトと同一。 */
+    --mincho:    "游明朝体", YuMincho, "YuMincho", "游明朝", "Yu Mincho",
+                 "ヒラギノ明朝 Pro", "Hiragino Mincho Pro", serif;
+    --tenmincho: "Shippori Mincho", "游明朝体", YuMincho, "ヒラギノ明朝 Pro", serif;  /* 代替: ten-mincho */
+    --gothic:    "游ゴシック体", YuGothic, "YuGothic", "游ゴシック", "Yu Gothic",
+                 "メイリオ", Meiryo, sans-serif;   /* 実サイトではコピーライト 1 要素だけ */
+    --mono:      SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Size tokens ===
+       実サイトは 17 個すべて clamp()。ルートは html { font-size: 62.5% } = 10px 固定。
+       ここでは 1rem = 10px を再現するため html に 62.5% を当てている。 */
+    --fz13: clamp(1.1rem, .9vw, 1.3rem);
+    --fz15: clamp(1.3rem, 1vw, 1.5rem);    /* ★body。1440px で 14.4px */
+    --fz16: clamp(1.4rem, 1.1vw, 1.6rem);
+    --fz18: clamp(1.6rem, 1.2vw, 1.8rem);
+    --fz19: clamp(1.6rem, 1.3vw, 1.9rem);
+    --fz21: clamp(1.8rem, 1.4vw, 2.1rem);
+    --fz24: clamp(1.9rem, 1.6vw, 2.4rem);
+    --fz26: clamp(2rem, 1.8vw, 2.6rem);
+    --fz27: clamp(2rem, 1.8vw, 2.7rem);
+    --fz28: clamp(2.1rem, 1.9vw, 2.8rem);
+    --fz36: clamp(2.8rem, 2.5vw, 3.6rem);
+    --fz38: clamp(2.9rem, 2.6vw, 3.8rem);
+
+    /* === Line height / letter spacing ===
+       body は line-height 1.7 / letter-spacing 0。字間は見出し側が em で持つ */
+    --lh-body:  1.7;    /* 実測 81 要素で最多 */
+    --lh-tight: 1;      /* 大見出し */
+    --lh-mid:   1.4;    /* 縦組みの施設名・下層の見出し */
+
+    --r: 0px;           /* 既定。角丸を付けない */
+    --shadow-white: 0 0 15px rgba(255, 255, 255, .75);   /* トップに 4 要素だけ。白い影 */
+
+    --container: 1320px;
+    --column:    1180px;
+    --narrow:    510px;
+  }
+
+  /* 狭い幅ではトークンの式ごと差し替える（実サイトと同じ設計） */
+  @media only screen and (max-width: 768px) {
+    :root {
+      --fz13: clamp(1rem, 3.1vw, 1.3rem);
+      --fz15: clamp(1rem, 3.3vw, 1.4rem);
+      --fz19: clamp(1rem, 3.6vw, 1.5rem);
+      --fz21: clamp(1rem, 3.3vw, 1.4rem);
+      --fz24: clamp(1rem, 3.8vw, 1.6rem);
+      --fz27: clamp(1rem, 4.3vw, 1.8rem);
+      --fz28: clamp(1rem, 4.8vw, 2rem);
+      --fz36: clamp(1rem, 7.2vw, 3rem);
+    }
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { font-size: 62.5%; }   /* 1rem = 10px */
+
+  body {
+    position: relative;
+    width: 100%;
+    background: var(--bg);
+    color: var(--c_navy);
+    font-family: var(--mincho);
+    font-size: var(--fz15);
+    font-weight: 300;              /* ★このサイトの印象は文字の細さでできている */
+    line-height: var(--lh-body);
+    letter-spacing: 0;
+    /* font-feature-settings は実サイトで 0 件。palt は効くが使っていない（足すと約 1 割詰まる） */
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--black); text-decoration: none; }
+
+  /* HEADER */
+  .header { background: var(--navy-75); }
+  .header-inner { display: flex; align-items: center; gap: 2.4rem; max-width: var(--container); margin: 0 auto; padding: 1.6rem 2rem; }
+  .logo { font-family: var(--tenmincho); font-size: var(--fz28); font-weight: 400; color: var(--white); letter-spacing: .15em; }
+  .logo small { display: block; font-family: var(--mincho); font-size: var(--fz13); font-weight: 300; letter-spacing: .1em; }
+  .header-nav { display: flex; gap: 2.6rem; margin-left: auto; }
+  .header-nav a { color: var(--white); font-size: var(--fz18); font-weight: 300; letter-spacing: .05em; }
+
+  /* HERO */
+  .hero { position: relative; min-height: 420px; display: flex; align-items: center; background-color: #3b4756; background-image: linear-gradient(200deg, rgba(0,0,0,.52) 0%, rgba(0,0,0,.15) 55%, rgba(0,0,0,.6) 100%), linear-gradient(140deg, #8fa3b4 0%, #5c6d7e 40%, #2f3a46 100%); }
+  .hero-copy { writing-mode: vertical-rl; font-family: var(--tenmincho); font-size: clamp(2.8rem, 3.4vw, 4.6rem); font-weight: 400; color: var(--white); line-height: 1.5; letter-spacing: .3em; margin: 4rem 0 4rem 6rem; }
+  .hero-note { margin-left: auto; margin-right: 4rem; align-self: flex-end; margin-bottom: 3rem; font-size: var(--fz13); color: var(--white); font-family: var(--mono); letter-spacing: .08em; opacity: .85; }
+
+  /* SECTIONS */
+  .section { padding: 7rem 2rem; max-width: var(--container); margin: 0 auto; }
+  .section-alt { background: var(--surface); }
+  .section-alt .section-inner { padding: 7rem 2rem; max-width: var(--container); margin: 0 auto; }
+  .section-label { font-family: var(--mono); font-size: 1.2rem; color: var(--muted); letter-spacing: .14em; margin-bottom: 1.2rem; }
+  .section-title { font-family: var(--tenmincho); font-size: var(--fz36); font-weight: 400; line-height: var(--lh-tight); letter-spacing: .3em; margin-bottom: 2.4rem; }
+  .section-lead { font-size: var(--fz16); line-height: var(--lh-body); max-width: 86rem; margin-bottom: 3.6rem; }
+  .note { font-size: var(--fz15); line-height: 1.9; color: #4a4a4a; margin-top: 2.4rem; max-width: 86rem; }
+  code { font-family: var(--mono); font-size: 1.2rem; background: #ececec; padding: .1rem .5rem; }
+  b { font-weight: 400; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: 1.4rem; }
+  .swatch { border: 1px solid #d6d6d6; background: var(--surface); }
+  .swatch-chip { height: 8rem; }
+  .swatch-body { padding: 1.3rem; }
+  .swatch-name { font-size: var(--fz15); font-weight: 400; }
+  .swatch-hex { font-family: var(--mono); font-size: 1.1rem; color: var(--muted); margin-top: .4rem; }
+  .swatch-use { font-size: 1.2rem; line-height: 1.6; color: #555; margin-top: .7rem; }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 25rem 1fr; gap: 2.6rem; padding: 2.2rem 0; border-bottom: 1px solid #ddd; align-items: baseline; }
+  .type-meta { font-family: var(--mono); font-size: 1.1rem; color: var(--muted); line-height: 1.8; }
+  .type-meta b { display: block; font-family: var(--mincho); font-size: 1.3rem; font-weight: 400; color: var(--c_navy); }
+  .scale-bar { display: flex; gap: .8rem; flex-wrap: wrap; align-items: baseline; margin-bottom: 3rem; }
+  .scale-bar span { background: #ececec; padding: .8rem 1.4rem; line-height: 1.4; }
+
+  /* 比較デモ */
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2.4rem; }
+  .cmp-box { border: 1px solid #d6d6d6; background: var(--surface); padding: 2rem; }
+  .cmp-cap { font-family: var(--mono); font-size: 1.1rem; color: var(--muted); margin-bottom: 1rem; line-height: 1.7; }
+  .cmp-sample { font-size: 2.4rem; line-height: 1.6; }
+  .cmp-sample.palt { font-feature-settings: "palt"; }
+
+  /* 縦組み（横に並べるときは row-reverse。素の flex だと読む向きと逆になる） */
+  .tate-wrap { display: flex; flex-direction: row-reverse; justify-content: flex-start; gap: 3.2rem; padding: 2rem 0 3rem; }
+  .tate { writing-mode: vertical-rl; font-family: var(--tenmincho); font-size: var(--fz27); font-weight: 400; line-height: var(--lh-mid); letter-spacing: .25em; color: var(--c_navy); height: 26rem; }
+  .tate-lg { writing-mode: vertical-rl; font-family: var(--tenmincho); font-size: 3.6rem; font-weight: 400; line-height: var(--lh-body); letter-spacing: .3em; color: var(--c_navy); height: 26rem; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 1.8rem; align-items: center; margin-bottom: 2.6rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; font-family: var(--mincho); cursor: pointer; text-decoration: none; border-radius: var(--r); font-size: var(--fz18); font-weight: 300; letter-spacing: .2em; padding: .9rem 2.4rem; }
+  .btn-outline { background: var(--surface); color: var(--c_navy); border: 1px solid var(--c_navy); }
+  .btn-outline:hover { background: var(--c_navy); color: var(--white); }
+  .btn-search { background: var(--c_blue); color: var(--white); border: none; letter-spacing: .5em; padding-left: 3.4rem; }
+  .btn-circle { width: 11rem; height: 11rem; border-radius: 50%; background: var(--surface); border: 1px solid var(--c_navy); font-family: var(--tenmincho); font-size: var(--fz28); letter-spacing: .1em; padding: 0; }
+  .on-photo { background-color: #3f4b58; background-image: linear-gradient(135deg, #6c7d8d 0%, #39434e 100%); padding: 3.2rem 2.4rem; }
+  .on-photo .btn-ghost { background: transparent; color: var(--white); border: 1px solid var(--white); }
+
+  /* SIDE TAB（画面右端の縦タブ） */
+  .sidetab { display: inline-flex; align-items: center; justify-content: center; writing-mode: vertical-rl; background: var(--navy-75); color: var(--white); border-radius: 10px 0 0 10px; font-size: var(--fz21); font-weight: 300; letter-spacing: .1em; padding: 3rem 1.2rem; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr)); gap: 2.5rem; }
+  .card { background: transparent; border: none; }   /* 枠も影も付けない */
+  .card-img { height: 17rem; background-color: #9aa7b2; background-image: linear-gradient(145deg, #c2cdd6 0%, #7d8d9b 100%); }
+  .card-title { font-family: var(--tenmincho); font-size: var(--fz19); font-weight: 400; line-height: 1.45; letter-spacing: .1em; margin-top: 1.2rem; }
+  .card-date { font-size: var(--fz13); line-height: 1.6; letter-spacing: .1em; color: var(--muted); margin-top: .6rem; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr)); gap: 2.4rem; max-width: var(--narrow); }
+  .field label { display: block; font-size: var(--fz15); font-weight: 400; margin-bottom: .8rem; letter-spacing: .05em; }
+  .field input, .field select { width: 100%; background: var(--surface); color: var(--c_navy); border: 1px solid var(--c_navy); border-radius: var(--r); padding: 1rem; font-size: 1.4rem; font-family: var(--mincho); line-height: 1.7; }
+  .field.is-focus input { outline: 2px solid var(--c_blue); outline-offset: 1px; }
+  .field-msg { font-size: 1.2rem; color: var(--muted); margin-top: .7rem; }
+
+  /* ELEVATION */
+  .elev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr)); gap: 3rem; }
+  .elev { background: #2f3a46; color: var(--white); padding: 3rem; text-align: center; }
+  .elev.e1 { box-shadow: var(--shadow-white); }
+  .elev-name { font-size: var(--fz16); }
+  .elev-val { font-family: var(--mono); font-size: 1.1rem; opacity: .75; margin-top: .8rem; }
+
+  /* RADIUS */
+  .radius-row { display: flex; gap: 2.4rem; flex-wrap: wrap; margin-top: 2.4rem; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 11rem; height: 7rem; background: #c9ced9; border: 1px solid var(--c_navy); }
+  .radius-label { font-family: var(--mono); font-size: 1.1rem; color: var(--muted); margin-top: .8rem; }
+
+  /* TABLE */
+  .tbl { width: 100%; border-collapse: collapse; margin-top: 1.6rem; }
+  .tbl th, .tbl td { font-size: 1.3rem; line-height: 1.8; text-align: left; padding: .8rem 1.6rem .8rem 0; border-bottom: 1px solid #ddd; vertical-align: top; }
+  .tbl th { font-weight: 400; color: var(--c_navy); white-space: nowrap; }
+  .tbl td { color: #4a4a4a; }
+  .tbl code { white-space: nowrap; }
+
+  /* FOOTER */
+  .footer { background: var(--c_navy); color: var(--white); padding: 5rem 2rem; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-head { font-family: var(--tenmincho); font-size: var(--fz26); font-weight: 400; letter-spacing: .25em; }
+  .footer-links { display: flex; gap: 3.2rem; margin-top: 2rem; flex-wrap: wrap; }
+  .footer-links a { color: var(--muted); font-size: var(--fz15); font-weight: 300; }
+  .footer-copy { font-family: var(--gothic); font-size: 1.2rem; margin-top: 3rem; opacity: .7; }
+
+  @media (max-width: 720px) {
+    .section, .section-alt .section-inner { padding: 4.4rem 1.6rem; }
+    .type-row { grid-template-columns: 1fr; gap: .8rem; }
+    .cmp { grid-template-columns: 1fr; }
+    .header-nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">城崎温泉<small>きのさき温泉観光協会公式サイト</small></div>
+    <nav class="header-nav"><a href="#">城崎温泉のキホン</a><a href="#">宿</a><a href="#">グルメ</a><a href="#">アクセス</a></nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-copy">カランコロンと下駄の音。</div>
+  <div class="hero-note">全画面ヒーロー（1440×899）／ 地色は body の #f7f7f7</div>
+</div>
+
+<section class="section" id="colors">
+  <div class="section-label">01 / Colors</div>
+  <h2 class="section-title">紺と白と写真</h2>
+  <p class="section-lead">色の CSS 変数は <code>--c_navy</code> と <code>--c_blue</code> の 2 つだけ。本文の文字色は黒ではなく、わずかに紫みのある紺 <b>#1d1c3f</b>。ページ地は純白ではなく <b>#f7f7f7</b>。状態色（エラー・警告・成功）は実サイトに存在しない。</p>
+
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#1d1c3f"></div><div class="swatch-body"><div class="swatch-name">Navy</div><div class="swatch-hex">#1d1c3f</div><div class="swatch-use">★body の文字色（--c_navy）。帯・枠・見出し。可視 20 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#2b5f80"></div><div class="swatch-body"><div class="swatch-name">Blue</div><div class="swatch-hex">#2b5f80</div><div class="swatch-use">--c_blue。検索ボタンの面。実測 1 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#000000"></div><div class="swatch-body"><div class="swatch-name">Black</div><div class="swatch-hex">#000000</div><div class="swatch-use">見出し・リンクの既定色（a { color: #000000 }）。可視 98 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f7f7f7"></div><div class="swatch-body"><div class="swatch-name">Background</div><div class="swatch-hex">#f7f7f7</div><div class="swatch-use">★ページ背景。純白にしない</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#979797"></div><div class="swatch-body"><div class="swatch-name">Muted</div><div class="swatch-hex">#979797</div><div class="swatch-use">フッターの補助リンク。可視 7 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#ffeb80"></div><div class="swatch-body"><div class="swatch-name">Highlight</div><div class="swatch-hex">#ffeb80</div><div class="swatch-use">カレンダーの「今日」。淡い黄</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#111111"></div><div class="swatch-body"><div class="swatch-name">Calendar Grid</div><div class="swatch-hex">#111111</div><div class="swatch-use">カレンダーの日付セル。可視 30 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:rgba(29,28,63,.75)"></div><div class="swatch-body"><div class="swatch-name">Navy 75%</div><div class="swatch-hex">rgba(29, 28, 63, .75)</div><div class="swatch-use">画面右端に固定された縦タブの面</div></div></div>
+  </div>
+</section>
+
+<section class="section-alt" id="typography">
+<div class="section-inner">
+  <div class="section-label">02 / Typography</div>
+  <h2 class="section-title">明朝だけで組む</h2>
+  <p class="section-lead">和文は明朝 2 層。本文・ナビは OS ローカルの<b>游明朝スタック</b>（可視 108 要素）、見出し・施設名・季節は Adobe Fonts の<b>貂明朝 <code>ten-mincho</code></b>（可視 67 要素）。ゴシックは <code>--gothic</code> として変数に用意されているが、実際に当たるのは<b>フッターのコピーライト 1 要素だけ</b>。このプレビューでは貂明朝が配信されないため Shippori Mincho で代替している。</p>
+
+  <div class="scale-bar">
+    <span style="font-size:1.296rem">12.96</span><span style="font-size:1.44rem">14.4</span><span style="font-size:1.584rem">15.84</span>
+    <span style="font-size:1.728rem">17.28</span><span style="font-size:1.872rem">18.72</span><span style="font-size:2.016rem">20.16</span>
+    <span style="font-size:2.304rem">23.04</span><span style="font-size:2.592rem">25.92</span><span style="font-size:2.736rem">27.36</span>
+    <span style="font-family:var(--tenmincho);font-size:3.6rem;font-weight:400">36</span>
+  </div>
+
+  <div class="type-row"><div class="type-meta"><b>Section Title ★</b>ten-mincho / var(--fz36)<br>36px @1440 / w400<br>lh 1 / ls .3em</div><div style="font-family:var(--tenmincho);font-size:3.6rem;font-weight:400;line-height:1;letter-spacing:.3em">城崎の四季</div></div>
+  <div class="type-row"><div class="type-meta"><b>Sub Page Title</b>ten-mincho / var(--fz38)<br>37.44px @1440<br>lh 1.4</div><div style="font-family:var(--tenmincho);font-size:3.744rem;font-weight:400;line-height:1.4">城崎温泉のキホン</div></div>
+  <div class="type-row"><div class="type-meta"><b>Facility Name</b>ten-mincho / var(--fz27)<br>25.92px @1440<br>lh 1.4 / ls .25em（縦組み）</div><div style="font-family:var(--tenmincho);font-size:2.592rem;font-weight:400;line-height:1.4;letter-spacing:.25em">炭味火処 和る</div></div>
+  <div class="type-row"><div class="type-meta"><b>Body ★</b>游明朝 / var(--fz15)<br>14.4px @1440 / w300<br>lh 1.7 / ls 0</div><div style="font-size:1.44rem;font-weight:300;line-height:1.7;letter-spacing:0">湯巡りが楽しい城崎温泉の外湯はそれぞれ趣が異なり、ゆかたに着替え下駄を履き、ノスタルジックな街並みをそぞろ歩く。開湯 1300 年の湯のまちを、七つの外湯でめぐる。</div></div>
+  <div class="type-row"><div class="type-meta"><b>Nav Label</b>游明朝 / 15.84px<br>w300 / <b style="display:inline">ls −0.08em</b><br>（負の字間。可視 10 要素）</div><div style="font-size:1.584rem;font-weight:300;letter-spacing:-.08em">浴衣とかに王国パスポート</div></div>
+  <div class="type-row"><div class="type-meta"><b>Date</b>游明朝 / 12.96px<br>w300 / ls .1em</div><div style="font-size:1.296rem;font-weight:300;letter-spacing:.1em">2026.12.11</div></div>
+
+  <h3 style="font-family:var(--tenmincho);font-size:2.4rem;letter-spacing:.2em;margin:4.4rem 0 1.2rem">1. サイズは 17 個の clamp トークン</h3>
+  <p class="section-lead" style="margin-bottom:1.6rem">ルートは <code>html { font-size: 62.5% }</code> ＝ <b>10px 固定</b>（1920〜320px の 23 幅すべてで動かない）。サイズは <code>--fz*</code> に集約され、<b><code>@media (max-width: 768px)</code> の中で 9 個が式ごと差し替わる</b>。</p>
+  <table class="tbl">
+    <tr><th>トークン</th><th>既定（≥769px）</th><th>≤768px</th><th>1440px 実測</th></tr>
+    <tr><th>--fz15（body）</th><td><code>clamp(1.3rem, 1vw, 1.5rem)</code></td><td><code>clamp(1rem, 3.3vw, 1.4rem)</code></td><td>14.4px</td></tr>
+    <tr><th>--fz19</th><td><code>clamp(1.6rem, 1.3vw, 1.9rem)</code></td><td><code>clamp(1rem, 3.6vw, 1.5rem)</code></td><td>18.72px</td></tr>
+    <tr><th>--fz27</th><td><code>clamp(2rem, 1.8vw, 2.7rem)</code></td><td><code>clamp(1rem, 4.3vw, 1.8rem)</code></td><td>25.92px</td></tr>
+    <tr><th>--fz36</th><td><code>clamp(2.8rem, 2.5vw, 3.6rem)</code></td><td><code>clamp(1rem, 7.2vw, 3rem)</code></td><td>36px</td></tr>
+  </table>
+  <p class="note"><b>本文は 769px で 13px、768px で 14px と逆に大きくなる。</b>この崖はトークンの差し替えで起きる。なお実サイトには宣言の事故が 3 つある — <code>--fz14</code> の中央値が <code>9.7vw</code>（他は 0.9〜2.6vw。おそらく <code>.97vw</code> の誤り）、<code>--fz100</code> の上限が <code>100rem</code>＝1000px（<code>10rem</code> の誤り）、<code>--fz36</code> が同じ値で 2 回宣言されている。<b>真似しないこと。</b></p>
+
+  <h3 style="font-family:var(--tenmincho);font-size:2.4rem;letter-spacing:.2em;margin:4.4rem 0 1.2rem">2. palt は効くのに使っていない</h3>
+  <div class="cmp">
+    <div class="cmp-box">
+      <div class="cmp-cap">実サイトどおり（font-feature-settings なし）<br>游明朝スタック・40px の実測で <b>1082.53px</b></div>
+      <div class="cmp-sample">開湯 1300 年、「外湯」を巡る。</div>
+    </div>
+    <div class="cmp-box">
+      <div class="cmp-cap"><b>禁止</b>：font-feature-settings: "palt"<br>同条件の実測で <b>976.53px（−9.8%）</b>。貂明朝なら −10.2%</div>
+      <div class="cmp-sample palt">開湯 1300 年、「外湯」を巡る。</div>
+    </div>
+  </div>
+  <p class="note">実サイトの CSS に <code>font-feature-settings</code> は <b>1 件も無い</b>。書体が対応していないのではなく、できるのに使っていない。親切のつもりで足すと約 1 割詰まって別物になる。</p>
+
+  <h3 style="font-family:var(--tenmincho);font-size:2.4rem;letter-spacing:.2em;margin:4.4rem 0 1.2rem">3. 貂明朝はウェイトが 1 本しか無い</h3>
+  <div class="cmp">
+    <div class="cmp-box">
+      <div class="cmp-cap">ten-mincho / font-weight: 300<br>実サイト実測（100px・欧文）: <b>1132.50px</b></div>
+      <div class="cmp-sample" style="font-family:var(--tenmincho);font-weight:300">城崎の宿 Handgloves</div>
+    </div>
+    <div class="cmp-box">
+      <div class="cmp-cap">ten-mincho / font-weight: 900<br>実サイト実測: <b>1132.50px（±0.00）</b>。合成太字も起きない<br><b style="display:inline">※このプレビューは代替書体のため差が出ることがある</b></div>
+      <div class="cmp-sample" style="font-family:var(--tenmincho);font-weight:900">城崎の宿 Handgloves</div>
+    </div>
+  </div>
+  <p class="note">貂明朝は 100 / 200 / 300 / 400 / 500 / 600 / 700 / 800 / 900 のすべてが実測 <b>1132.50px</b> で同値。<code>font-weight</code> を当てても字面は変わらない。一方、本文の游明朝スタックは <b>100〜500 → 1098.70px / 600 → 1133.20px / 700〜900 → 1182.50px の 3 面</b>で、<code>font-weight: 300</code> は Regular で出る。<b>実サイトに 700 以上は 1 要素も無い。</b></p>
+</div>
+</section>
+
+<section class="section" id="vertical">
+  <div class="section-label">03 / Vertical Writing</div>
+  <h2 class="section-title">縦組みは実テキスト</h2>
+  <p class="section-lead">トップの施設名・見出し <b>32 要素</b>が <code>writing-mode: vertical-rl</code>。画像に焼き込んでいない。すべて貂明朝で、<b>横に並べるときは <code>flex-direction: row-reverse</code></b>（素の <code>flex</code> だと DOM 順に左→右へ置かれ、読む向きと逆になる）。</p>
+  <div class="tate-wrap">
+    <div class="tate-lg">外湯</div>
+    <div class="tate-lg">そぞろ歩き</div>
+    <div class="tate">うえむら</div>
+    <div class="tate">すけ六</div>
+    <div class="tate">炭味火処 和る</div>
+  </div>
+  <p class="note">大きい方は 36px / <code>line-height: 1.7</code>（61.2px）/ <code>letter-spacing: .3em</code>（10.8px）。施設名は 25.92px / <code>line-height: 1.4</code>（36.288px）/ <code>letter-spacing: .25em</code>（6.48px）。下層ページには縦組みが 1 要素も無い。</p>
+</section>
+
+<section class="section-alt" id="buttons">
+<div class="section-inner">
+  <div class="section-label">04 / Components</div>
+  <h2 class="section-title">白地と一本の枠</h2>
+  <p class="section-lead">面を塗るボタンがほとんど無い。既定は<b>白地 ＋ 1px の枠 ＋ 字間 0.2em</b>、角丸は <code>0</code>。面を塗るのは検索の実行ボタン（<code>#2b5f80</code>）だけ。</p>
+  <div class="btn-grid">
+    <button class="btn btn-outline">全ての宿を見る</button>
+    <button class="btn btn-search">検　索</button>
+    <button class="btn btn-circle">風呂</button>
+    <button class="btn btn-circle">客室</button>
+    <span class="sidetab">現在の外湯</span>
+  </div>
+  <div class="on-photo">
+    <div class="btn-grid" style="margin-bottom:0">
+      <button class="btn btn-ghost">城崎の宿をもっと見る</button>
+      <button class="btn btn-ghost">町内おすすめスポット</button>
+    </div>
+  </div>
+  <p class="note">写真の上に置くときは面を透明にして枠と文字を白にする。円形ボタン（一覧 / 風呂 / 客室 / 料理 / 特色）だけ <code>border-radius: 50%</code>（33 要素）、画面右端の縦タブは <code>10px 0 0 10px</code> と左側だけ丸める。</p>
+
+  <h3 style="font-family:var(--tenmincho);font-size:2.4rem;letter-spacing:.2em;margin:4.4rem 0 1.6rem">カード：枠も影も付けない</h3>
+  <div class="card-grid">
+    <div class="card"><div class="card-img"></div><div class="card-title">城崎温泉観光センター</div><div class="card-date">2026.12.11</div></div>
+    <div class="card"><div class="card-img"></div><div class="card-title">コーヒーショップ ノヴァ</div><div class="card-date">2026.12.08</div></div>
+    <div class="card"><div class="card-img"></div><div class="card-title">きのさきジュース菜果</div><div class="card-date">2026.11.01</div></div>
+    <div class="card"><div class="card-img"></div><div class="card-title">おけしょう鮮魚の海中苑</div><div class="card-date">2026.10.28</div></div>
+  </div>
+
+  <h3 style="font-family:var(--tenmincho);font-size:2.4rem;letter-spacing:.2em;margin:4.4rem 0 1.6rem">入力欄</h3>
+  <div class="form-grid">
+    <div class="field"><label for="f1">宿泊日</label><input id="f1" type="text" value="2026/12/24"><div class="field-msg">白地 ＋ 1px solid #1d1c3f ／ 角丸なし</div></div>
+    <div class="field is-focus"><label for="f2">人数（フォーカス）</label><input id="f2" type="text" value="2人"><div class="field-msg">フォーカスリングは #2b5f80</div></div>
+  </div>
+</div>
+</section>
+
+<section class="section" id="elevation">
+  <div class="section-label">05 / Depth &amp; Layout</div>
+  <h2 class="section-title">白い影がひとつだけ</h2>
+  <div class="elev-grid">
+    <div class="elev"><div class="elev-name">影なし（既定）</div><div class="elev-val">box-shadow: none ／ 下層ページは 0 件</div></div>
+    <div class="elev e1"><div class="elev-name">写真の上の浮き</div><div class="elev-val">0 0 15px rgba(255, 255, 255, .75)<br>トップに 4 要素だけ</div></div>
+  </div>
+  <p class="note">影は<b>白い影 1 種類</b>だけ。濃い写真の上に置いた要素を、黒ではなく白で浮かせる。</p>
+
+  <div class="radius-row">
+    <div class="radius-item"><div class="radius-box" style="border-radius:0"></div><div class="radius-label">0（既定）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:50%"></div><div class="radius-label">50%（円形ボタン・33 要素）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:10px 0 0 10px"></div><div class="radius-label">10px 0 0 10px（縦タブ）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:20px"></div><div class="radius-label">20px（下層のボタン）</div></div>
+  </div>
+
+  <table class="tbl" style="margin-top:4rem">
+    <tr><th>コンテナ</th><td><code>1320px</code>（メイン）／ <code>1180px</code> <code>1120px</code>（下層本文）／ <code>510px</code> <code>475px</code>（検索）／ <code>94%</code> <code>92%</code>（狭い幅）</td></tr>
+    <tr><th>gap</th><td><code>25px</code>（施設一覧）</td></tr>
+    <tr><th>ブレークポイント</th><td><code>min-width: 560px</code> 14 件 ／ <code>max-width: 768px</code> 13 件 ／ <code>min-width: 768px</code> 13 件 ／ <code>max-width: 767px</code> 7 件</td></tr>
+  </table>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">城崎温泉</div>
+    <div class="footer-links"><a href="#">おしらせ</a><a href="#">プライバシーポリシー</a><a href="#">お問い合わせ</a></div>
+    <div class="footer-copy">© KINOSAKI Hotspring Office — このコピーライト行が、サイト内で游ゴシックが当たる唯一の要素</div>
+  </div>
+</footer>
+
+</body>
+</html>

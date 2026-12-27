@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (738 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (741 sites)</a>
 </p>
 
 <table>
@@ -1159,6 +1159,11 @@
 <td align="center"><strong>飛騨高山旅ガイド</strong><br><img src="design-md/hidatakayama/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>海遊館</strong><br><img src="design-md/kaiyukan/preview-screenshot.png" width="120"></td>
 </tr>
+<tr>
+<td align="center"><strong>認定NPO法人カタリバ</strong><br><img src="design-md/katariba/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>川島織物セルコン</strong><br><img src="design-md/kawashimaselkon/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>城崎温泉</strong><br><img src="design-md/kinosaki-spa/preview-screenshot.png" width="120"></td>
+</tr>
 </table>
 
 ### テンプレートの使い方
@@ -1957,11 +1962,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [阪急バス (Hankyu Bus)](https://www.hankyubus.co.jp/) | Transport / Bus | [DESIGN.md](design-md/hankyubus/DESIGN.md) | [preview.html](design-md/hankyubus/preview.html) |
 | [飛騨高山旅ガイド (Hida Takayama)](https://www.hidatakayama.or.jp/) | Tourism / Travel Guide | [DESIGN.md](design-md/hidatakayama/DESIGN.md) | [preview.html](design-md/hidatakayama/preview.html) |
 | [海遊館 (KAIYUKAN)](https://www.kaiyukan.com/) | Aquarium / Leisure | [DESIGN.md](design-md/kaiyukan/DESIGN.md) | [preview.html](design-md/kaiyukan/preview.html) |
+| [認定NPO法人カタリバ (KATARIBA)](https://www.katariba.or.jp/) | NPO / Education | [DESIGN.md](design-md/katariba/DESIGN.md) | [preview.html](design-md/katariba/preview.html) |
+| [川島織物セルコン (KAWASHIMA SELKON TEXTILES)](https://www.kawashimaselkon.co.jp/) | Textiles / Interior | [DESIGN.md](design-md/kawashimaselkon/DESIGN.md) | [preview.html](design-md/kawashimaselkon/preview.html) |
+| [城崎温泉 (Kinosaki Onsen)](https://kinosaki-spa.gr.jp/) | Tourism / Hot Spring | [DESIGN.md](design-md/kinosaki-spa/DESIGN.md) | [preview.html](design-md/kinosaki-spa/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (738 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (741 sites)</a>
 </p>
 
 <table>
@@ -3085,6 +3093,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 <td align="center"><strong>阪急バス</strong><br><img src="design-md/hankyubus/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>飛騨高山旅ガイド</strong><br><img src="design-md/hidatakayama/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>海遊館</strong><br><img src="design-md/kaiyukan/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>認定NPO法人カタリバ</strong><br><img src="design-md/katariba/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>川島織物セルコン</strong><br><img src="design-md/kawashimaselkon/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>城崎温泉</strong><br><img src="design-md/kinosaki-spa/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

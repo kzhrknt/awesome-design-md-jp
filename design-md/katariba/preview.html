@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 認定NPO法人カタリバ（KATARIBA）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,700;1,500&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       実サイトに CSS 変数は 1 つも無い（:root / body / @property すべて 0 件）。
+       以下は computed style と CSS 全文の実測値。2026-12-24 */
+    --green:     #00ab8d;   /* ★カタリバグリーン。第一 CTA・見出しの地・バッジ。可視 22 要素 */
+    --coral:     #f85d62;   /* 第二 CTA（寄付で応援）・PICK UP バッジ */
+    --important: #df0006;   /* 「重要」のお知らせ帯。CTA の coral とは別の赤 */
+    --link:      #30a2dc;   /* 記事カテゴリのリンク。可視 10 要素 */
+    --text:      #333333;   /* ★body の文字色 */
+    --black:     #000000;   /* 見出し・ナビ。可視 77 要素 */
+    --gray:      #979797;   /* 欧文の添え字（About KATARIBA / Outline）。可視 53 要素 */
+    --gray-l:    #bcbcbc;   /* 著者名・日付。可視 20 要素 */
+    --gray-d:    #989898;   /* メニュー内のサブ項目 */
+    --border:    #cccccc;
+    --bg:        #ffffff;
+    --surface:   #f5f5f5;   /* メガメニュー・言語切替の面 */
+    --dark:      #2b2b2b;   /* フッター・全画面メニュー。可視 16 要素 */
+
+    /* === Fonts ===
+       和文 = Morisawa Fonts Web（morisawafonts.net）、欧文 = Adobe Fonts。
+       どちらもドメインライセンスのためローカルでは出ない。
+         MFW-PA1GothicStdN（A1ゴシック StdN） → Zen Kaku Gothic New で代替
+         MFW-YuGoPr6N（游ゴシック Pr6N）      → OS の游ゴシックで代替（macOS は実サイトに近い）
+         brandon-grotesque                     → Poppins で代替
+         futura-pt-condensed                   → Oswald で代替
+       ★スタックは必ず欧文を先頭に置く。これがこのサイトの字面の芯。 */
+    --a1:     "Poppins", "Zen Kaku Gothic New", sans-serif;              /* 代替: brandon-grotesque + MFW-PA1GothicStdN-Medium */
+    --a1-reg: "Poppins", "Zen Kaku Gothic New", sans-serif;              /* 代替: … -Regular */
+    --yugo:   "游ゴシック体", YuGothic, "Yu Gothic", "Zen Kaku Gothic New", sans-serif;  /* 代替: MFW-YuGoPr6N-Medium */
+    --en:     "Poppins", sans-serif;                                     /* 代替: brandon-grotesque */
+    --cond:   "Oswald", sans-serif;                                      /* 代替: futura-pt-condensed */
+    --mono:   SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Radius ===
+       8 種類を役割で使い分ける。影は 2 ページとも 0 種 */
+    --r-badge: 2px;
+    --r-pill:  9999px;
+    --r-btn:   25px;
+
+    --container: 1200px;
+    --column:    846px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ★html ではなく body に 62.5% を書く。html は UA 既定の 16px のまま。
+     結果 1em = 10px / 1rem = 16px の 2 基準になる。CSS は全要素 em で書く。 */
+  body {
+    font-size: 62.5%;
+    line-height: 1;                   /* 無単位 1。10px が全子孫に降りる */
+    color: var(--text);
+    background: var(--bg);
+    font-family: var(--yugo);
+    font-weight: normal;
+    font-variant-ligatures: none;     /* 欧文の合字を切る */
+    text-align: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { text-decoration: none; color: inherit; }
+
+  /* HEADER */
+  .header { border-bottom: 1px solid var(--surface); }
+  .header-inner { display: flex; align-items: center; gap: 2.4em; max-width: var(--container); margin: 0 auto; padding: 1.8em 2em; text-align: left; }
+  .logo { font-family: var(--en); font-size: 2.6em; font-weight: 700; letter-spacing: .04em; color: var(--black); }
+  .logo em { display: block; font-size: .42em; font-style: italic; font-weight: 500; letter-spacing: .05em; color: var(--green); line-height: 1.6; }
+  .header-nav { display: flex; gap: 2.2em; margin-left: auto; align-items: center; }
+  .header-nav a { font-family: var(--a1); font-weight: 700; font-size: 1.4em; color: var(--black); }
+  .lang { font-family: var(--en); font-weight: 700; font-size: 1em; letter-spacing: .05em; color: var(--green); background: var(--surface); padding: .8em 1.2em; }
+
+  /* HERO */
+  .hero { position: relative; min-height: 380px; display: flex; align-items: center; justify-content: center; background-color: #4c5d55; background-image: linear-gradient(115deg, rgba(0,0,0,.5) 0%, rgba(0,0,0,.18) 58%, rgba(0,0,0,.45) 100%), linear-gradient(135deg, #7f9a8e 0%, #4a5b53 48%, #2c3732 100%); clip-path: polygon(0 4%, 100% 0, 100% 96%, 0 100%); }
+  .hero-inner { text-align: center; color: #ffffff; padding: 3em 2em; }
+  .hero-en { font-family: var(--en); font-style: italic; font-weight: 500; font-size: 1.4em; letter-spacing: .05em; line-height: 1.6; opacity: .9; }
+  .hero-ja { font-family: var(--a1); font-weight: 700; font-size: 4.4em; line-height: 1.45; margin-top: .4em; }
+  .hero-note { font-family: var(--mono); font-size: 1.1em; line-height: 1.8; margin-top: 1.6em; opacity: .85; }
+
+  /* SECTIONS */
+  .section { padding: 7em 2em; max-width: var(--container); margin: 0 auto; text-align: left; }
+  .section-alt { background: var(--surface); }
+  .section-alt .section-inner { padding: 7em 2em; max-width: var(--container); margin: 0 auto; text-align: left; }
+  .section-label { font-family: var(--mono); font-size: 1.2em; color: var(--gray); letter-spacing: .12em; margin-bottom: 1em; }
+  .section-en { font-family: var(--en); font-style: italic; font-weight: 500; font-size: 1.4em; letter-spacing: .05em; color: var(--gray); line-height: 1.6; }
+  .section-title { font-family: var(--a1); font-weight: 700; font-size: 3.2em; line-height: 1.43; margin: .2em 0 .6em; color: var(--black); }
+  .section-lead { font-size: 1.5em; line-height: 1.8; max-width: 58em; margin-bottom: 2.6em; }
+  .note { font-size: 1.4em; line-height: 1.9; color: #555; margin-top: 2em; max-width: 62em; }
+  code { font-family: var(--mono); font-size: .92em; background: #e9e9e9; padding: .1em .4em; }
+  b { font-weight: 700; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(20em, 1fr)); gap: 1.2em; }
+  .swatch { border: 1px solid var(--border); background: var(--bg); border-radius: var(--r-badge); overflow: hidden; }
+  .swatch-chip { height: 7.6em; }
+  .swatch-body { padding: 1.2em; }
+  .swatch-name { font-family: var(--a1); font-size: 1.4em; font-weight: 700; line-height: 1.43; }
+  .swatch-hex { font-family: var(--mono); font-size: 1.1em; color: var(--gray); margin-top: .3em; }
+  .swatch-use { font-size: 1.2em; line-height: 1.6; color: #555; margin-top: .6em; }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 24em 1fr; gap: 2.4em; padding: 2em 0; border-bottom: 1px solid var(--border); align-items: baseline; }
+  .type-meta { font-family: var(--mono); font-size: 1.1em; color: var(--gray); line-height: 1.75; }
+  .type-meta b { display: block; font-family: var(--a1); font-size: 1.2em; font-weight: 700; color: var(--black); }
+  .scale-bar { display: flex; gap: .8em; flex-wrap: wrap; align-items: baseline; margin-bottom: 2.6em; }
+  .scale-bar span { background: #e9e9e9; padding: .6em 1em; line-height: 1.5; }
+
+  /* 比較デモ */
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 2em; margin-top: 2em; }
+  .cmp-box { border: 1px solid var(--border); background: var(--bg); border-radius: var(--r-badge); padding: 2em; }
+  .section-alt .cmp-box { background: var(--bg); }
+  .cmp-cap { font-family: var(--mono); font-size: 1.1em; color: var(--gray); line-height: 1.75; margin-bottom: 1em; }
+  .cmp-sample { font-size: 2.4em; line-height: 1.6; }
+
+  /* 縦組み（英語見出しを縦に流す装飾） */
+  .tate-wrap { display: flex; flex-direction: row-reverse; justify-content: flex-start; gap: 3em; padding: 1.6em 0 2.4em; }
+  .tate { writing-mode: vertical-rl; font-family: var(--cond); font-weight: 500; font-size: 1.8em; line-height: 1; letter-spacing: normal; height: 16em; color: var(--black); }
+  .tate .combine { text-combine-upright: all; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 1.6em; align-items: center; margin-bottom: 2em; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; font-family: var(--a1); font-weight: 700; font-size: 1.4em; cursor: pointer; border: none; }
+  .btn-green { background: var(--green); color: #ffffff; border-radius: var(--r-pill); padding: .9em 1.6em; }
+  .btn-coral { background: var(--coral); color: #ffffff; border-radius: var(--r-pill); padding: .9em 1.6em; }
+  .btn-dark  { background: var(--black); color: #ffffff; border-radius: 30px; padding: 1em 2.2em; font-size: 1.6em; }
+  .btn-outline { background: transparent; color: var(--black); border: 1px solid var(--black); border-radius: var(--r-btn); padding: 1em 2.2em; font-size: 1.6em; }
+  .on-dark { background: var(--dark); padding: 2.6em 2em; border-radius: var(--r-badge); }
+  .on-dark .btn-ghost { background: transparent; color: #ffffff; border: 1px solid #ffffff; border-radius: 28px; padding: 1em 2.2em; }
+
+  /* BADGES */
+  .badge-row { display: flex; gap: 1em; flex-wrap: wrap; align-items: center; }
+  .badge { display: inline-block; font-family: var(--a1); font-weight: 700; color: #ffffff; background: var(--green); border-radius: var(--r-badge); font-size: 1.1em; line-height: 1.8; padding: .3em 1.2em; }
+  .badge--important { background: var(--important); border-radius: 0; font-size: 1.4em; }
+  .badge--pickup { background: var(--coral); }
+  .date-block { display: inline-flex; flex-direction: column; overflow: hidden; border-radius: var(--r-badge); }
+  .date-block .y { background: var(--dark); color: #ffffff; font-family: var(--en); font-size: 1.2em; font-weight: 500; line-height: 2; padding: 0 1.6em; }
+  .date-block .d { background: var(--surface); color: var(--black); font-family: var(--en); font-size: 1.8em; font-weight: 700; line-height: 1.8; padding: 0 1em; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(24em, 1fr)); gap: 2em; }
+  .card { background: var(--bg); border: none; box-shadow: none; }   /* 影を使わない */
+  .card-img { height: 15em; background-color: #8d9c95; background-image: linear-gradient(140deg, #b9c7c0 0%, #6f8079 100%); }
+  .card-cat { font-family: var(--a1); font-weight: 700; font-size: 1.2em; color: var(--link); margin-top: 1.2em; line-height: 1.5; }
+  .card-title { font-family: var(--yugo); font-size: 1.5em; line-height: 1.57; margin-top: .6em; color: var(--black); }
+  .card-meta { font-family: var(--en); font-size: 1.2em; font-weight: 500; letter-spacing: .05em; color: var(--gray-l); margin-top: 1em; line-height: 1.6; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(26em, 1fr)); gap: 2.2em; }
+  .field-label { display: inline-block; background: var(--green); color: #ffffff; font-family: var(--a1); font-weight: 700; font-size: 1.4em; border-radius: var(--r-badge); padding: .5em 1.4em .5em 1.4em; margin-bottom: .8em; }
+  .field input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-badge); padding: 1em; font-size: 1.5em; font-family: var(--yugo); line-height: 1.5; }
+  .field.is-focus input { outline: 2px solid var(--green); outline-offset: 1px; }
+  .field-msg { font-size: 1.2em; color: var(--gray); margin-top: .6em; line-height: 1.6; }
+
+  /* RADIUS */
+  .radius-row { display: flex; gap: 2em; flex-wrap: wrap; margin-top: 2em; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 11em; height: 7em; background: #c9d8d3; border: 1px solid var(--green); }
+  .radius-label { font-family: var(--mono); font-size: 1.1em; color: var(--gray); margin-top: .7em; line-height: 1.6; }
+
+  /* TABLE */
+  .tbl { width: 100%; border-collapse: collapse; margin-top: 1.4em; }
+  .tbl th, .tbl td { font-size: 1.3em; line-height: 1.8; text-align: left; padding: .7em 1.4em .7em 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .tbl th { font-family: var(--a1); font-weight: 700; color: var(--black); white-space: nowrap; }
+  .tbl td { color: #555; }
+
+  /* FOOTER */
+  .footer { background: var(--dark); color: #ffffff; padding: 5em 2em; text-align: left; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-head { font-family: var(--en); font-size: 2.4em; font-weight: 700; letter-spacing: .04em; }
+  .footer-links { display: flex; gap: 2.6em; margin-top: 1.6em; flex-wrap: wrap; }
+  .footer-links a { font-family: var(--a1); font-weight: 700; font-size: 1.4em; color: #ffffff; opacity: .85; }
+  .footer-copy { font-family: var(--en); font-size: 1.1em; font-weight: 500; letter-spacing: .05em; margin-top: 2.6em; opacity: .7; line-height: 1.8; }
+
+  @media screen and (max-width: 600px) {
+    .section, .section-alt .section-inner { padding: 4.4em 1.6em; }
+    .section-title { font-size: 2.4em; }
+    .type-row { grid-template-columns: 1fr; gap: .8em; }
+    .cmp { grid-template-columns: 1fr; }
+    .header-nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">KATARiBA<em>Shape the Future</em></div>
+    <nav class="header-nav">
+      <a href="#">NPOカタリバとは</a><a href="#">団体概要</a><a href="#">活動紹介</a><a href="#">採用</a>
+      <span class="lang">JP / EN</span>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-en">Motivation and Creativity for All Teens.</div>
+    <div class="hero-ja">意欲と創造性を<br>すべての10代へ</div>
+    <div class="hero-note">実サイトではこの大見出しは SVG 画像（top_main_copy_ja.svg・279×92）／ 背後に mainvisual.mp4 ／ 帯は斜めに切る</div>
+  </div>
+</div>
+
+<section class="section" id="colors">
+  <div class="section-label">01 / Colors</div>
+  <div class="section-en">Color Palette</div>
+  <h2 class="section-title">緑と赤で役割を分ける</h2>
+  <p class="section-lead">CSS 変数は <b>1 つも無い</b>（<code>:root</code> / <code>body</code> / <code>@property</code> すべて 0 件）。値はすべて直書き。CTA は<b>緑 #00ab8d（主）</b>と<b>赤 #f85d62（副）</b>の 2 色で、お知らせの「重要」だけ別の赤 <code>#df0006</code> を使う。</p>
+
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#00ab8d"></div><div class="swatch-body"><div class="swatch-name">KATARIBA Green</div><div class="swatch-hex">#00ab8d</div><div class="swatch-use">★第一 CTA・見出しの地・バッジ。可視 22 要素で最多</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f85d62"></div><div class="swatch-body"><div class="swatch-name">Coral</div><div class="swatch-hex">#f85d62</div><div class="swatch-use">第二 CTA（寄付で応援）・PICK UP バッジ</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#df0006"></div><div class="swatch-body"><div class="swatch-name">Important</div><div class="swatch-hex">#df0006</div><div class="swatch-use">「重要」のお知らせ帯。CTA の coral とは別の赤</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#30a2dc"></div><div class="swatch-body"><div class="swatch-name">Link</div><div class="swatch-hex">#30a2dc</div><div class="swatch-use">記事カテゴリのリンク。可視 10 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#333333"></div><div class="swatch-body"><div class="swatch-name">Text</div><div class="swatch-hex">#333333</div><div class="swatch-use">★body の文字色</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#979797"></div><div class="swatch-body"><div class="swatch-name">Gray</div><div class="swatch-hex">#979797</div><div class="swatch-use">欧文の添え字（About KATARIBA / Outline）。可視 53 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#bcbcbc"></div><div class="swatch-body"><div class="swatch-name">Gray Light</div><div class="swatch-hex">#bcbcbc</div><div class="swatch-use">著者名・日付。可視 20 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#2b2b2b"></div><div class="swatch-body"><div class="swatch-name">Dark Surface</div><div class="swatch-hex">#2b2b2b</div><div class="swatch-use">フッター・全画面メニューの面。可視 16 要素</div></div></div>
+  </div>
+</section>
+
+<section class="section-alt" id="typography">
+<div class="section-inner">
+  <div class="section-label">02 / Typography</div>
+  <div class="section-en">Typography</div>
+  <h2 class="section-title">欧文を先頭に置いた和欧二層</h2>
+  <p class="section-lead">すべての <code>font-family</code> が <b><code>'brandon-grotesque', 'MFW-…', sans-serif</code></b> の順。欧文は Adobe Fonts、和文は Morisawa Fonts Web と、2 つのベンダーから別々に調達して重ねている。このプレビューでは Poppins / Zen Kaku Gothic New / Oswald で代替している。</p>
+
+  <div class="scale-bar">
+    <span style="font-size:1em">10</span><span style="font-size:1.1em">11</span><span style="font-size:1.2em">12</span>
+    <span style="font-size:1.3em">13</span><span style="font-size:1.4em">14</span><span style="font-size:1.5em">15</span>
+    <span style="font-size:1.6em">16</span><span style="font-size:1.8em">18</span>
+    <span style="font-family:var(--a1);font-size:3.2em;font-weight:700">32</span>
+  </div>
+
+  <div class="type-row"><div class="type-meta"><b>Nav / Heading ★</b>brandon-grotesque +<br>MFW-PA1GothicStdN-Medium<br>1.4em = 14px / w700 / lh 1.43</div><div style="font-family:var(--a1);font-size:1.4em;font-weight:700;line-height:1.43">初めてカタリバを知る人はこちら</div></div>
+  <div class="type-row"><div class="type-meta"><b>Section Title</b>同上 / 1.8em = 18px<br>w700 / lh 1.43</div><div style="font-family:var(--a1);font-size:1.8em;font-weight:700;line-height:1.43">10代に関わるコラム・活動レポート</div></div>
+  <div class="type-row"><div class="type-meta"><b>Body ★</b>MFW-YuGoPr6N-Medium<br>1.5em = 15px<br>lh 1.57 を必ず宣言する</div><div style="font-family:var(--yugo);font-size:1.5em;line-height:1.57">たくさんのものを失った被災地の子も、貧しい家庭環境に育つ子も、すべての 10 代が意欲と創造性を持てる社会をつくる。</div></div>
+  <div class="type-row"><div class="type-meta"><b>English Label</b>brandon-grotesque のみ<br>1.4em / w500 / <i>italic</i><br>ls 0.05em / #979797</div><div style="font-family:var(--en);font-size:1.4em;font-weight:500;font-style:italic;letter-spacing:.05em;color:#979797;line-height:1.6">About KATARIBA</div></div>
+  <div class="type-row"><div class="type-meta"><b>Caption / Date</b>1.2em = 12px<br>w500 / ls 0.05em / #bcbcbc</div><div style="font-family:var(--en);font-size:1.2em;font-weight:500;letter-spacing:.05em;color:#bcbcbc;line-height:1.6">2026.12.18　赤池 悠</div></div>
+
+  <h3 style="font-family:var(--a1);font-weight:700;font-size:2.2em;margin:3.6em 0 .6em">1. font-size: 62.5% は html ではなく body に書く</h3>
+  <p class="section-lead" style="margin-bottom:1.4em"><code>html</code> は UA 既定の 16px のまま。結果 <b><code>1em = 10px</code> / <code>1rem = 16px</code> の 2 基準</b>になる。CSS は全要素 <code>em</code> で書く。<b><code>rem</code> に読み替えると全サイズが 1.6 倍になる。</b></p>
+  <table class="tbl">
+    <tr><th>役割</th><th>宣言</th><th>実測</th></tr>
+    <tr><th>見出し（h2 / .ttl_rl）</th><td><code>1.8em</code></td><td>18px（≤600px で 16px、≤374px で 14.4128px）</td></tr>
+    <tr><th>本文</th><td><code>1.5em</code></td><td>15px</td></tr>
+    <tr><th>ナビ・見出しの和文</th><td><code>1.4em</code></td><td>14px</td></tr>
+    <tr><th>サブナビ・キャプション</th><td><code>1.2em</code></td><td>12px</td></tr>
+    <tr><th>日付・添え字</th><td><code>1em</code></td><td>10px（可視 79 要素で最多）</td></tr>
+  </table>
+  <p class="note"><code>html</code> 16px / <code>body</code> 10px は 1920〜320px の 23 幅すべてで固定。<b>流体タイポグラフィは一切ない。</b></p>
+
+  <h3 style="font-family:var(--a1);font-weight:700;font-size:2.2em;margin:3.6em 0 .6em">2. 同じ font-weight が欧文にだけ効く</h3>
+  <div class="cmp">
+    <div class="cmp-box">
+      <div class="cmp-cap">和文（MFW-YuGoPr6N-Medium）<br>実サイト実測（100px）: 100 / 300 / 500 / 700 / 900 が<br><b>すべて 1140.61px で同値</b>。合成太字も起きない</div>
+      <div class="cmp-sample" style="font-family:var(--yugo);font-weight:400">未来は、つくれる。</div>
+      <div class="cmp-sample" style="font-family:var(--yugo);font-weight:700">未来は、つくれる。</div>
+    </div>
+    <div class="cmp-box">
+      <div class="cmp-cap">欧文（brandon-grotesque）<br>実サイト実測（100px）: 100〜400 → <b>1012.11px</b> /<br>500 → <b>1016.81px</b> / 600・700 → <b>1023.61px</b> の 3 面</div>
+      <div class="cmp-sample" style="font-family:var(--en);font-weight:400">Shape the Future</div>
+      <div class="cmp-sample" style="font-family:var(--en);font-weight:700">Shape the Future</div>
+    </div>
+  </div>
+  <p class="note">Morisawa Fonts Web の <code>@font-face</code> はどれも <b><code>font-weight: 1 1000</code></b> なので、和文はどの値でも同じファイルが返る。だから<b>太さはファミリー名で切り替える</b>（<code>-Regular</code> ↔ <code>-Medium</code>）。それでも <code>font-weight: 700</code> を書いたままにするのは、先頭の Brandon Grotesque に効いているから。<b>欧文に 800 / 900 は当てない</b> — <code>brandon-grotesque 900</code> は <code>unloaded</code> で、スタックの次の候補に落ちて字面が変わる。<code>@font-face</code> は CSS 全文に 271 件あるが、件数は調達の証拠にならない。</p>
+
+  <h3 style="font-family:var(--a1);font-weight:700;font-size:2.2em;margin:3.6em 0 .6em">3. palt / pkna はコンポーネント単位で 6 箇所だけ</h3>
+  <div class="cmp">
+    <div class="cmp-box">
+      <div class="cmp-cap">MFW-YuGoPr6N-Medium の実測（40px）<br>normal <b>1089.69px</b> → "palt" <b>999.92px（−8.2%）</b><br>→ "pkna" 1059.92px（−2.7%）</div>
+      <div class="cmp-sample" style="font-family:var(--yugo)">「寄付」で、10代を応援する。</div>
+      <div class="cmp-sample" style="font-family:var(--yugo);font-feature-settings:'palt'">「寄付」で、10代を応援する。</div>
+    </div>
+    <div class="cmp-box">
+      <div class="cmp-cap">MFW-PA1GothicStdN-Medium の実測（40px）<br>normal <b>1074.77px</b> → "palt" <b>1009.97px（−6.0%）</b><br>→ "pkna" <b>1074.77px（±0.00）</b></div>
+      <div class="cmp-sample" style="font-family:var(--a1);font-weight:700">「寄付」で、10代を応援する。</div>
+      <div class="cmp-sample" style="font-family:var(--a1);font-weight:700;font-feature-settings:'palt'">「寄付」で、10代を応援する。</div>
+    </div>
+  </div>
+  <p class="note"><b><code>pkna</code> は A1ゴシック側では 1px も効かない。</b>当てる先の書体で可否が変わるので、<code>palt</code> に置き換えずそのまま写す。実測は <code>"palt"</code> が 4 要素、<code>"pkna"</code> が 2 要素。<code>body</code> には配らない。</p>
+
+  <h3 style="font-family:var(--a1);font-weight:700;font-size:2.2em;margin:3.6em 0 .6em">4. body { line-height: 1 } の 10px が降りる</h3>
+  <div class="cmp">
+    <div class="cmp-box">
+      <div class="cmp-cap"><b>禁止</b>：line-height を宣言し忘れた段落<br>body の無単位 1 ＝ 10px が降りて行が潰れる</div>
+      <div style="font-family:var(--yugo);font-size:1.5em">カタリバは 2013 年から、高校生の探究学習をサポートしてきた。意欲と創造性をすべての 10 代へ。</div>
+    </div>
+    <div class="cmp-box">
+      <div class="cmp-cap">正しい：本文ブロックは必ず宣言する<br>実測の内訳 1.43（35 要素）/ 1.8（17）/ 1.57（13）</div>
+      <div style="font-family:var(--yugo);font-size:1.5em;line-height:1.57">カタリバは 2013 年から、高校生の探究学習をサポートしてきた。意欲と創造性をすべての 10 代へ。</div>
+    </div>
+  </div>
+  <p class="note">行間比 <b>1.00 が可視 272 要素中 128 要素</b>（47%）。ラベル・ナビ・日付は行送りを持たない設計で、本文ブロックだけが自分で宣言し直す。字間も同じ考え方で、<code>normal</code> が 190 要素の既定、<b><code>0.05em</code> を当てるのは欧文の要素だけ</b>。</p>
+</div>
+</section>
+
+<section class="section" id="vertical">
+  <div class="section-label">03 / Vertical Writing</div>
+  <div class="section-en">Vertical</div>
+  <h2 class="section-title">縦組みは英語見出しの装飾</h2>
+  <p class="section-lead"><code>writing-mode: vertical-rl</code> は 7 要素。和文の縦組みではなく、<b>Futura PT Condensed の英語見出しを縦に流す装飾</b>。数字には <code>text-combine-upright: all</code>（縦中横）を当てる。横に並べるときは <code>flex-direction: row-reverse</code>。</p>
+  <div class="tate-wrap">
+    <div class="tate">About KATARIBA</div>
+    <div class="tate">Report</div>
+    <div class="tate">Interview</div>
+    <div class="tate"><span class="combine">20</span>26 Activity</div>
+  </div>
+  <p class="note">18px / <code>line-height: 18px</code>（＝1）/ <code>letter-spacing: normal</code>。≤600px で 16px、≤374px で 14.4128px に落ちる。</p>
+</section>
+
+<section class="section-alt" id="components">
+<div class="section-inner">
+  <div class="section-label">04 / Components</div>
+  <div class="section-en">Components</div>
+  <h2 class="section-title">ピル型の 2 色と角丸 2px のバッジ</h2>
+  <div class="btn-grid">
+    <button class="btn btn-green">サポートを受ける</button>
+    <button class="btn btn-coral">寄付で応援</button>
+    <button class="btn btn-dark">1ページでわかる KATARIBA</button>
+    <button class="btn btn-outline">もっと見る</button>
+  </div>
+  <div class="on-dark">
+    <div class="btn-grid" style="margin-bottom:0">
+      <button class="btn btn-ghost">KATARIBAマガジンを読む</button>
+      <button class="btn btn-ghost">採用情報を見る</button>
+    </div>
+  </div>
+  <p class="note">ヘッダーの 2 CTA は <code>border-radius: 9999px</code>、黒の面は <code>30px</code>、枠線ボタンは <code>25px</code> / <code>28px</code> と揺れがある。<b>影は 2 ページとも 0 種</b>で、浮きは使わず面の色と斜めの切り取りで層を分ける。</p>
+
+  <h3 style="font-family:var(--a1);font-weight:700;font-size:2.2em;margin:3.6em 0 1em">バッジ・日付ブロック</h3>
+  <div class="badge-row">
+    <span class="badge">お知らせ</span>
+    <span class="badge">メディア掲載</span>
+    <span class="badge">プレスリリース</span>
+    <span class="badge badge--pickup">PICK UP</span>
+    <span class="badge badge--important">重要</span>
+    <span class="date-block"><span class="y">2026</span><span class="d">12/18（金）</span></span>
+  </div>
+  <p class="note">日付ブロックは上下で角丸を分ける（<code>2px 2px 0 0</code> ／ <code>0 0 2px 2px</code>）。「重要」だけ角丸を落として <code>#df0006</code>。</p>
+
+  <h3 style="font-family:var(--a1);font-weight:700;font-size:2.2em;margin:3.6em 0 1em">記事カード（影なし）</h3>
+  <div class="card-grid">
+    <div class="card"><div class="card-img"></div><div class="card-cat">活動レポート</div><div class="card-title">「全然足りない」から始まる次の25年。立場の異なる大人たちと考えた。</div><div class="card-meta">2026.12.18　高木 佳</div></div>
+    <div class="card"><div class="card-img"></div><div class="card-cat">インタビュー</div><div class="card-title">「相談」を「社会を変える声」に。オンライン相談から見えたもの。</div><div class="card-meta">2026.12.17　赤池 悠</div></div>
+    <div class="card"><div class="card-img"></div><div class="card-cat">活動レポート</div><div class="card-title">「令和8年熊本地震」「戦後最大の公立高校改革」など。</div><div class="card-meta">2026.12.14　編集部</div></div>
+  </div>
+
+  <h3 style="font-family:var(--a1);font-weight:700;font-size:2.2em;margin:3.6em 0 1em">寄付フォーム</h3>
+  <div class="form-grid">
+    <div class="field"><span class="field-label">ご住所</span><input type="text" value="東京都杉並区高円寺南"><div class="field-msg">ラベルは #00ab8d の帯（border-radius 2px）</div></div>
+    <div class="field is-focus"><span class="field-label">メールアドレス</span><input type="text" value="example@katariba.or.jp"><div class="field-msg">フォーカスリングは #00ab8d</div></div>
+  </div>
+</div>
+</section>
+
+<section class="section" id="layout">
+  <div class="section-label">05 / Layout</div>
+  <div class="section-en">Layout</div>
+  <h2 class="section-title">角丸は 8 種類を役割で使い分ける</h2>
+  <div class="radius-row">
+    <div class="radius-item"><div class="radius-box" style="border-radius:2px"></div><div class="radius-label">2px（バッジ・27 要素）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:50%"></div><div class="radius-label">50%（ページャ・7 要素）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:25px"></div><div class="radius-label">25px（枠線ボタン）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:9999px"></div><div class="radius-label">9999px（ヘッダー CTA）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:2px 2px 0 0"></div><div class="radius-label">2px 2px 0 0（日付の上）</div></div>
+  </div>
+  <table class="tbl" style="margin-top:3em">
+    <tr><th>コンテナ</th><td><code>1200px</code>（メイン）／ <code>846px</code>（本文カラム）／ フッターは <code>calc(50% - 480px)</code> 基点＝960px</td></tr>
+    <tr><th>gap</th><td><code>20px</code> / <code>10px</code> / <code>40px 0</code></td></tr>
+    <tr><th>ブレークポイント</th><td><code>screen and (max-width: 600px)</code> 114 件 ／ <code>(any-hover: hover) and (min-width: 601px)</code> 27 件 ／ <code>max-width: 374px</code> 1 件。<b>600 / 601px の 1 本が主軸で、768px は使っていない</b></td></tr>
+    <tr><th>text-align</th><td><code>body { text-align: center }</code> が効いている。左寄せにしたい箇所は個別に戻す</td></tr>
+  </table>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">KATARiBA</div>
+    <div class="footer-links"><a href="#">NPOカタリバとは</a><a href="#">団体概要</a><a href="#">活動紹介</a><a href="#">採用</a><a href="#">お問い合わせ</a></div>
+    <div class="footer-copy">© 2026 認定NPO法人カタリバ — CSS 変数は 1 つも無く、値はすべて直書き</div>
+  </div>
+</footer>
+
+</body>
+</html>
