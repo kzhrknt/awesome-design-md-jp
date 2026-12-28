@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 京都水族館（KYOTO AQUARIUM）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400..900&family=Prompt:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* 実サイトはここに別名を 1 本置いている（OS に Noto Sans JP があればダウンロードを省く仕掛け）:
+       @font-face { font-family: "Local Noto Sans JP"; src: local("Noto Sans JP"); }
+     src が local() だけなので、その名前のフォントが無い端末では document.fonts の status が
+     error になる（＝壊れているのではなく「この端末には無い」の意味）。
+     preview では lint を通すために宣言を省き、スタックからも外している。
+     実装するときは上の 1 行を復活させ、スタックの 2 番目に戻す。 */
+
+  :root {
+    /* === Colors ===
+       実サイトの :root は自社トークン 88 個（プラットフォーム由来 0）。
+       そのうち「京都」系だけを写した。「すみだ」系（すみだ水族館と共有）は除いている。
+       実測日 2026-12-28 */
+    --kyoto-50:   #d4fbff;  /* ★ページの地。可視 563 要素（body の背景） */
+    --kyoto-100:  #b1f8ff;  /* 淡い面。可視 10 要素 */
+    --kyoto-200:  #71ecf9;  /* 強調面。可視 3 要素 */
+    --kyoto-300:  #3ee2f3;  /* セクション見出しの面。可視 2 要素 */
+    --kyoto-400:  #22cddf;
+    --kyoto-500:  #13bed0;  /* バッジ。可視 2 要素 */
+    --kyoto-600:  #08acbd;
+    --kyoto-900:  #007ea8;
+    --kyoto-1100: #015176;
+    /* ★ランプは 9 段。700 / 800 / 1000 は存在しない（連番で補間しない） */
+
+    --navy:       #003366;  /* ★文字 96 要素 / 塗り面 32 要素。CSS では #036 と 3 桁で書かれている */
+    --navy-hover: #1762ac;  /* CTA のホバー。グラデーションの上端と同じ色 */
+    --navy-deep:  #022141;  /* グラデーションの下端 */
+    --white:      #ffffff;  /* 反転文字。可視 48 要素 */
+    --alert-bg:   #fbebe9;  /* 最上部の休館告知 1 要素のみ */
+    --bg:         var(--kyoto-50);
+
+    /* === Fonts ===
+       和文スタックの 1・2 番目は「同じ書体への別の行き方」。
+       macOS では 3 番目の Google Fonts 版が当たる（CDP 実測で Noto Sans JP）。 */
+    --font-primary-ja: "Noto Sans CJK JP", "Noto Sans JP", sans-serif;  /* 実装では 2 番目に "Local Noto Sans JP" を挟む */
+    --font-primary-en: "Prompt", sans-serif;   /* 数字と英字ラベル専用。可視 33 要素 */
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Font size ===
+       実サイトは clamp(基準×0.75, min(基準rem, 基準px/1512*100 vw), 基準rem) を 274 箇所。
+       設計幅 1512px。ここでも同じ式で書く。 */
+    --fs-10: clamp(0.625rem,  min(0.625rem,  0.661376vw), 0.625rem);   /* 10px 固定 */
+    --fs-12: clamp(0.5625rem, min(0.75rem,   0.793651vw), 0.75rem);
+    --fs-14: clamp(0.65625rem,min(0.875rem,  0.925926vw), 0.875rem);
+    --fs-16: clamp(0.75rem,   min(1rem,      1.0582vw),   1rem);
+    --fs-18: clamp(0.84375rem,min(1.125rem,  1.19048vw),  1.125rem);
+    --fs-24: clamp(1.125rem,  min(1.5rem,    1.5873vw),   1.5rem);
+    --fs-32: clamp(1.5rem,    min(2rem,      2.1164vw),   2rem);
+    --fs-40: clamp(1.875rem,  min(2.5rem,    2.6455vw),   2.5rem);
+    --fs-80: clamp(3.75rem,   min(5rem,      5.291vw),    5rem);
+
+    /* === Letter spacing: body は normal ではなく 0px。各要素が em で持つ === */
+    --ls-body:    0.01em;
+    --ls-label:   0.08em;
+    --ls-en:      0.12em;
+    --ls-hero:   -0.02em;   /* 唯一の負値。ヒーローの大きなコピー */
+
+    /* === Line height: 無単位。px にも em にも直さない === */
+    --lh-tight: 1.0;    /* 数字 */
+    --lh-nav:   1.29;   /* ナビの短い項目 */
+    --lh-card:  1.5;    /* カードの説明文 */
+    --lh-body:  2.22;   /* 長い本文 */
+
+    --r:      0.5rem;    /* 8px。可視 78 要素 */
+    --r-sm:   0.25rem;   /* 4px */
+    --r-pill: 9999px;    /* 実装は 33554432px という極大値 */
+
+    /* 影は 1 種類だけ。色は黒ではなく青みのグレー */
+    --shadow: rgba(61, 63, 69, 0.24) 1px 2px 8px 0px;
+
+    --container: 1352px;
+    --narrow:    1080px;
+    --gap:    1rem;    /* 16px */
+    --gap-sm: 0.5rem;  /* 8px */
+    --gap-lg: 2rem;    /* 32px */
+    --gap-xl: 5rem;    /* 80px */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--navy);
+    font-family: var(--font-primary-ja);
+    font-size: var(--fs-16);
+    font-weight: 400;
+    letter-spacing: 0px;   /* ★実サイトは normal ではなく明示的な 0px */
+    /* font-feature-settings は書かない。実サイトは 0 件（palt は効くが使っていない） */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .header { background: var(--kyoto-100); }
+  .header-inner { display: flex; align-items: center; gap: var(--gap-lg); max-width: var(--container); margin: 0 auto; padding: 14px 24px; }
+  .logo { display: flex; align-items: center; gap: 10px; color: var(--navy); text-decoration: none; }
+  .logo-mark { width: 34px; height: 34px; border-radius: var(--r-pill); background: var(--navy); color: var(--white); display: flex; align-items: center; justify-content: center; font-family: var(--font-primary-en); font-size: var(--fs-16); font-weight: 700; }
+  .logo-text { font-size: var(--fs-18); font-weight: 700; line-height: var(--lh-nav); }
+  .header-nav { display: flex; gap: var(--gap); margin-left: auto; }
+  .header-nav a { font-size: var(--fs-14); font-weight: 700; line-height: var(--lh-nav); color: var(--navy); text-decoration: none; letter-spacing: var(--ls-body); }
+
+  .alertbar { background: var(--alert-bg); color: var(--navy); font-size: 1.17rem; font-weight: 700; padding: 10px 24px; text-align: center; }
+
+  /* HERO */
+  .hero { background: linear-gradient(var(--navy-hover), var(--navy), var(--navy-deep)); color: var(--white); padding: 76px 24px; }
+  .hero-inner { max-width: var(--container); margin: 0 auto; }
+  .hero-copy { font-size: var(--fs-40); font-weight: 700; line-height: var(--lh-card); letter-spacing: var(--ls-hero); max-width: 20em; }
+  .hero-sub { font-size: var(--fs-16); line-height: var(--lh-card); margin-top: 18px; letter-spacing: var(--ls-body); opacity: .92; }
+  .hero-clock { display: inline-flex; align-items: baseline; gap: 12px; margin-top: 28px; background: rgba(255,255,255,.12); border-radius: var(--r); padding: 14px 22px; }
+  .hero-clock .label { font-size: var(--fs-14); font-weight: 700; letter-spacing: 0.08em; }
+  .hero-clock .time { font-family: var(--font-primary-en); font-size: var(--fs-32); font-weight: 700; line-height: var(--lh-tight); }
+
+  /* SECTIONS */
+  .section { padding: var(--gap-xl) 24px; max-width: var(--container); margin: 0 auto; }
+  .section-alt { background: var(--kyoto-100); }
+  .section-alt .section-inner { padding: var(--gap-xl) 24px; max-width: var(--container); margin: 0 auto; }
+  .section-label { font-family: var(--font-mono); font-size: 12px; color: var(--kyoto-900); margin-bottom: 10px; }
+  .eyebrow { font-family: var(--font-primary-en); font-size: var(--fs-18); font-weight: 900; line-height: 0.75; letter-spacing: var(--ls-en); color: var(--navy); }
+  .section-title { font-size: var(--fs-32); font-weight: 700; line-height: var(--lh-nav); letter-spacing: var(--ls-label); margin: 14px 0 16px; }
+  .section-lead { font-size: var(--fs-18); line-height: var(--lh-body); letter-spacing: var(--ls-body); max-width: 56em; margin-bottom: var(--gap-lg); }
+  .note { font-size: var(--fs-14); line-height: 1.9; letter-spacing: var(--ls-body); margin-top: 20px; max-width: 56em; }
+  code { font-family: var(--font-mono); font-size: 12px; background: var(--white); padding: 1px 5px; border-radius: 3px; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .swatch { background: var(--white); border-radius: var(--r); overflow: hidden; }
+  .swatch-chip { height: 76px; }
+  .swatch-body { padding: 12px; }
+  .swatch-name { font-size: var(--fs-14); font-weight: 700; line-height: var(--lh-nav); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 11px; color: var(--kyoto-900); margin-top: 3px; }
+  .swatch-use { font-size: 12px; line-height: 1.6; margin-top: 6px; }
+
+  /* TYPE */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--kyoto-200); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 11px; color: var(--kyoto-900); line-height: 1.75; }
+  .type-meta b { display: block; font-family: var(--font-primary-ja); font-size: 13px; font-weight: 700; color: var(--navy); }
+  .scale-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; margin-bottom: 26px; }
+  .scale-bar span { background: var(--white); border-radius: var(--r-sm); padding: 8px 14px; line-height: var(--lh-nav); }
+  .w-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .w-cell { background: var(--white); border-radius: var(--r-sm); padding: 12px 14px; }
+  .w-cell .k { font-family: var(--font-mono); font-size: 11px; color: var(--kyoto-900); }
+  .w-cell .v { font-size: var(--fs-18); margin-top: 4px; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--gap); }
+  .card { background: var(--white); border-radius: var(--r); padding: 22px; color: var(--navy); text-decoration: none; display: block; }
+  .card-en { font-family: var(--font-primary-en); font-size: var(--fs-14); font-weight: 700; letter-spacing: var(--ls-en); line-height: var(--lh-tight); }
+  .card-title { font-size: var(--fs-24); font-weight: 700; line-height: var(--lh-nav); letter-spacing: var(--ls-label); margin-top: 10px; }
+  .card-desc { font-size: var(--fs-14); line-height: var(--lh-card); letter-spacing: var(--ls-body); margin-top: 10px; }
+  .card-more { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-primary-en); font-size: var(--fs-12); font-weight: 700; letter-spacing: 0.08em; line-height: 2; margin-top: 14px; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 26px; }
+  .btn { font-family: var(--font-primary-ja); font-size: var(--fs-16); font-weight: 400; line-height: 1.4; letter-spacing: var(--ls-body); padding: 13px 26px; border-radius: var(--r); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; }
+  .btn-primary { background: var(--navy); color: var(--white); }
+  .btn-primary:hover { background: var(--navy-hover); }
+  .btn-secondary { background: var(--kyoto-100); color: var(--navy); }
+  .btn-ghost { background: var(--kyoto-50); color: var(--navy); border-color: var(--navy); }
+  .btn-pill { background: var(--kyoto-200); color: var(--navy); border-radius: var(--r-pill); padding: 9px 22px; font-size: var(--fs-14); }
+  .badge { display: inline-block; background: var(--kyoto-500); color: var(--navy); font-size: var(--fs-12); font-weight: 700; line-height: 1; letter-spacing: var(--ls-body); padding: 6px 11px; border-radius: var(--r-sm); }
+  .btn.is-focus { box-shadow: var(--navy) 0 0 0 2px; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 26px; }
+  .field label { display: block; font-size: var(--fs-14); font-weight: 700; line-height: var(--lh-nav); letter-spacing: var(--ls-body); margin-bottom: 8px; }
+  .field input { width: 100%; background: var(--white); color: var(--navy); border: 1px solid var(--kyoto-200); border-radius: var(--r); padding: 12px 14px; font-size: var(--fs-16); font-family: var(--font-primary-ja); letter-spacing: var(--ls-body); }
+  .field.is-focus input { box-shadow: var(--navy) 0 0 0 2px; border-color: var(--navy); }
+  .field-msg { font-size: var(--fs-12); line-height: 1.6; margin-top: 7px; }
+
+  /* ELEVATION */
+  .elev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+  .elev { background: var(--white); border-radius: var(--r); padding: 26px; text-align: center; }
+  .elev.e1 { box-shadow: var(--shadow); }
+  .elev-name { font-size: var(--fs-16); font-weight: 700; line-height: var(--lh-nav); }
+  .elev-val { font-family: var(--font-mono); font-size: 11px; color: var(--kyoto-900); margin-top: 8px; }
+
+  /* LAYOUT */
+  .layout-demo { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .layout-bar { background: var(--kyoto-200); border-radius: var(--r-sm); height: 36px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; color: var(--navy); }
+  .radius-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 30px; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 112px; height: 70px; background: var(--kyoto-300); }
+  .radius-label { font-family: var(--font-mono); font-size: 11px; color: var(--kyoto-900); margin-top: 7px; }
+
+  /* FOOTER */
+  .footer { background: var(--navy); color: var(--white); padding: 44px 24px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-head { font-family: var(--font-primary-en); font-size: var(--fs-24); font-weight: 800; letter-spacing: var(--ls-en); line-height: var(--lh-nav); }
+  .footer-cols { display: flex; gap: 48px; margin-top: 20px; flex-wrap: wrap; }
+  .footer-col-title { font-size: var(--fs-16); font-weight: 700; line-height: var(--lh-nav); }
+  .footer-col a { display: block; font-size: var(--fs-14); line-height: 2; color: var(--white); text-decoration: none; letter-spacing: var(--ls-body); }
+  .footer-copy { font-family: var(--font-primary-en); font-size: 12px; font-weight: 400; line-height: var(--lh-card); margin-top: 28px; letter-spacing: 0.04em; }
+
+  @media (max-width: 959px) {
+    .section, .section-alt .section-inner { padding: 44px 16px; }
+    .hero-copy { font-size: var(--fs-24); }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .header-nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="alertbar">【お知らせ】「山紫水明」エリアは2027年3月中旬まで閉鎖中です。</div>
+<header class="header">
+  <div class="header-inner">
+    <a href="#" class="logo"><span class="logo-mark">K</span><span class="logo-text">京都水族館</span></a>
+    <nav class="header-nav">
+      <a href="#">水族館について</a><a href="#">営業時間・アクセス</a><a href="#">ご利用料金</a><a href="#">イベント・体験</a><a href="#">フロア案内</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <p class="hero-copy">近づくと、もっと好きになる。</p>
+    <p class="hero-sub">365日、いきものと一緒に皆さまをお待ちしております。約200種10,000点の海や川のいきものたちが暮らしています。</p>
+    <div class="hero-clock">
+      <span class="label">本日の営業時間</span>
+      <span class="time">10:00</span><span class="label">▸▸▸</span><span class="time">18:00</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="colors">
+  <div class="section-label">01 / Colors</div>
+  <div class="eyebrow">COLOR PALETTE</div>
+  <h2 class="section-title">水色の地に、紺の文字</h2>
+  <p class="section-lead">ページ全面が <code>#d4fbff</code>（可視 563 要素）で、文字・罫・塗りボタンは <b>#003366 の 1 色</b>。白地を使わない。ランプは <b>9 段</b>（50 / 100 / 200 / 300 / 400 / 500 / 600 / 900 / 1100）で、<b>700・800・1000 は存在しない</b>ので連番で補間しない。</p>
+
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#d4fbff"></div><div class="swatch-body"><div class="swatch-name">kyoto-50（地）</div><div class="swatch-hex">#d4fbff</div><div class="swatch-use">★body の背景。可視 563 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#003366"></div><div class="swatch-body"><div class="swatch-name">Navy</div><div class="swatch-hex">#003366</div><div class="swatch-use">★文字 96 要素 / 塗り面 32 要素。CSS は #036</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#b1f8ff"></div><div class="swatch-body"><div class="swatch-name">kyoto-100</div><div class="swatch-hex">#b1f8ff</div><div class="swatch-use">淡い面。可視 10 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#71ecf9"></div><div class="swatch-body"><div class="swatch-name">kyoto-200</div><div class="swatch-hex">#71ecf9</div><div class="swatch-use">強調面。可視 3 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#3ee2f3"></div><div class="swatch-body"><div class="swatch-name">kyoto-300</div><div class="swatch-hex">#3ee2f3</div><div class="swatch-use">セクション見出しの面。可視 2 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#13bed0"></div><div class="swatch-body"><div class="swatch-name">kyoto-500</div><div class="swatch-hex">#13bed0</div><div class="swatch-use">バッジ。可視 2 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:linear-gradient(#1762ac,#003366,#022141)"></div><div class="swatch-body"><div class="swatch-name">Hero Gradient</div><div class="swatch-hex">#1762ac → #003366 → #022141</div><div class="swatch-use">角度なしの縦 3 停止。上端は CTA のホバー色</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#fbebe9"></div><div class="swatch-body"><div class="swatch-name">Alert</div><div class="swatch-hex">#fbebe9</div><div class="swatch-use">最上部の休館告知 1 要素のみ</div></div></div>
+  </div>
+  <p class="note"><b>「すみだ」系のトークンを京都のページで使わない。</b>実サイトの <code>:root</code> には <code>--color-primitive-sumida-*</code> / <code>--color-semantic-sumida-*</code> が同居している（同じ運営のすみだ水族館と 1 つのデザインシステムを共有しているため）。京都側は水色、すみだ側は濃紺。</p>
+</section>
+
+<section class="section-alt" id="typography">
+<div class="section-inner">
+  <div class="section-label">02 / Typography</div>
+  <div class="eyebrow">TYPOGRAPHY</div>
+  <h2 class="section-title">和文は Noto Sans JP、数字は Prompt</h2>
+  <p class="section-lead">和文スタックの 3 段は<b>「同じ書体への 3 通りの行き方」</b>で、別の書体を並べているのではない。2 番目の <code>"Local Noto Sans JP"</code> は <code>@font-face { src: local("Noto Sans JP") }</code> の別名で、OS にあればダウンロードを省く。<b>src が local() だけなので document.fonts では永久に unloaded。これが正常。</b></p>
+
+  <div class="scale-bar">
+    <span style="font-size:var(--fs-80);font-weight:700">80</span>
+    <span style="font-size:var(--fs-40);font-weight:700">40</span>
+    <span style="font-size:var(--fs-32);font-weight:700">32</span>
+    <span style="font-size:var(--fs-24);font-weight:700">24</span>
+    <span style="font-size:var(--fs-18)">18</span>
+    <span style="font-size:var(--fs-16)">16</span>
+    <span style="font-size:var(--fs-14)">14</span>
+    <span style="font-size:var(--fs-12)">12</span>
+  </div>
+
+  <div class="type-row">
+    <div class="type-meta"><b>和文（既定）</b>--font-primary-ja<br>可視 111 要素<br>CDP 実測 → Noto Sans JP</div>
+    <div style="font-size:var(--fs-18);line-height:var(--lh-body);letter-spacing:var(--ls-body)">京都の川に生息するオオサンショウウオ、人の暮らしとつながる里山。「水と共につながる、いのち。」という展示コンセプトで組んでいます。</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>欧文・数字</b>Prompt, sans-serif<br>可視 33 要素<br>letter-spacing 0.12em</div>
+    <div style="font-family:var(--font-primary-en);font-size:var(--fs-32);font-weight:700;letter-spacing:var(--ls-en);line-height:var(--lh-tight)">10:00 ▸▸▸ 18:00 / READ MORE</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>大見出し</b>基準 80px<br>clamp(3.75rem, min(5rem, 5.291vw), 5rem)<br>設計幅 1512px</div>
+    <div style="font-family:var(--font-primary-en);font-size:var(--fs-80);font-weight:900;letter-spacing:var(--ls-en);line-height:0.75">PICK UP!</div>
+  </div>
+
+  <h3 style="font-size:var(--fs-24);font-weight:700;margin:34px 0 14px;letter-spacing:var(--ls-label)">font-weight は 400 未満がすべて 400 で出る</h3>
+  <p class="note" style="margin-top:0">Google Fonts の URL は <code>Noto+Sans+JP:wght@400..900</code> の可変フォント 1 本。<b>可変軸の下限が 400 なので、100〜300 を書いても 400 で出る</b>（欧文 100px の実測幅：100 / 200 / 300 / 400 がすべて 1351.39px、500 が 1380.86、600 が 1399.92、700 が 1418.98、800 が 1438.05、900 が 1457.11px）。900 まで連続して太るので合成太字は起きない。</p>
+  <div class="w-grid" style="margin-top:16px">
+    <div class="w-cell"><div class="k">font-weight: 300 → 実際は 400</div><div class="v" style="font-weight:300">いきものと一緒に 2026</div></div>
+    <div class="w-cell"><div class="k">font-weight: 400</div><div class="v" style="font-weight:400">いきものと一緒に 2026</div></div>
+    <div class="w-cell"><div class="k">font-weight: 600（可視 3 要素）</div><div class="v" style="font-weight:600">いきものと一緒に 2026</div></div>
+    <div class="w-cell"><div class="k">font-weight: 700（可視 92 要素・最多）</div><div class="v" style="font-weight:700">いきものと一緒に 2026</div></div>
+    <div class="w-cell"><div class="k">font-weight: 900（可視 6 要素）</div><div class="v" style="font-weight:900">いきものと一緒に 2026</div></div>
+  </div>
+
+  <h3 style="font-size:var(--fs-24);font-weight:700;margin:34px 0 14px;letter-spacing:var(--ls-label)">palt は効くのに使っていない</h3>
+  <p class="note" style="margin-top:0"><code>font-feature-settings</code> の宣言は CSS 全文で <b>0 件</b>。ただし Noto Sans JP は <code>palt</code> を持っていて、同じスタック・40px・約物入りの実文で測ると <b>normal 1090.98px → "palt" 997.59px（−8.6%）</b>と効く。<b>足すと実サイトより 1 割近く詰まって別物になる。</b></p>
+  <div class="w-grid" style="margin-top:16px">
+    <div class="w-cell"><div class="k">実サイトどおり（宣言なし）</div><div class="v">いのちのつながり、「水と共に」。</div></div>
+    <div class="w-cell"><div class="k">"palt" を足した場合（やらない）</div><div class="v" style="font-feature-settings:'palt'">いのちのつながり、「水と共に」。</div></div>
+  </div>
+</div>
+</section>
+
+<section class="section" id="sizing">
+  <div class="section-label">03 / Sizing</div>
+  <div class="eyebrow">TWO-LAYER CLAMP</div>
+  <h2 class="section-title">clamp と min の二重入れ子、設計幅 1512px</h2>
+  <p class="section-lead">CSS 全文に <code>clamp(</code> が <b>274 箇所</b>。形はすべて同じで、<code>min(基準rem, Nvw)</code> が「1512px 以上は基準で頭打ち、それ未満は vw で縮む」を作り、外側の clamp の第 1 引数が「基準の 75% で床を打つ」。<code>N</code> は常に <b>基準px ÷ 1512 × 100</b>。</p>
+  <div class="card-grid">
+    <div class="card"><div class="card-en">BASE 18px</div><div class="card-title" style="font-size:var(--fs-18)">clamp(0.84375rem, min(1.125rem, 1.19048vw), 1.125rem)</div><div class="card-desc">1512px 以上 18px／1440px で 17.14px／下限 13.5px</div></div>
+    <div class="card"><div class="card-en">BASE 40px</div><div class="card-title" style="font-size:var(--fs-40)">40</div><div class="card-desc">clamp(1.875rem, min(2.5rem, 2.6455vw), 2.5rem)</div></div>
+    <div class="card"><div class="card-en">BASE 80px</div><div class="card-title" style="font-size:var(--fs-80);line-height:0.9">80</div><div class="card-desc">1440px で 76.1905px（= 80 × 1440/1512）。1134px 以下で 60px に張り付く</div></div>
+  </div>
+  <p class="note"><b>1440px で測った px をそのまま書かない。</b>すべての数字が 0.95238 倍（= 1440/1512）になるので、<code>16px → 15.2381px</code>・<code>8px → 7.61905px</code> のように端数が出る。DESIGN.md には「基準 rem」と「設計幅 1512px」で持つ。</p>
+</section>
+
+<section class="section-alt" id="cards">
+<div class="section-inner">
+  <div class="section-label">04 / Cards</div>
+  <div class="eyebrow">CARDS</div>
+  <h2 class="section-title">白い面、角丸 8px、欧文ラベルの頭出し</h2>
+  <p class="section-lead">水色の地の上に白い面を <code>gap: 16px</code> で並べる。カードの頭に Prompt の欧文ラベルを置き、その下に和文の見出しと説明を重ねる。</p>
+  <div class="card-grid">
+    <a href="#" class="card"><div class="card-en">FLOOR MAP</div><div class="card-title">フロア案内</div><div class="card-desc">京都水族館の見どころを館内マップでご案内します。</div><div class="card-more">READ MORE →</div></a>
+    <a href="#" class="card"><div class="card-en">TOUR GUIDE</div><div class="card-title">おすすめツアーガイド</div><div class="card-desc">京都水族館の多彩な楽しみ方をご紹介します。</div><div class="card-more">READ MORE →</div></a>
+    <a href="#" class="card"><div class="card-en">COLUMN</div><div class="card-title">コラム</div><div class="card-desc">当館スタッフによる、水族館のことがもっと好きになる読みもの。</div><div class="card-more">READ MORE →</div></a>
+  </div>
+</div>
+</section>
+
+<section class="section" id="buttons">
+  <div class="section-label">05 / Buttons</div>
+  <div class="eyebrow">COMPONENTS</div>
+  <h2 class="section-title">角丸 8px、タグだけピル</h2>
+  <p class="section-lead">罫線のボタンでも<b>文字色は常に #003366</b>。グレーの文字を使わない。タグの角丸は実装では <code>33554432px</code> という極大値で、<code>9999px</code> と同じ結果になる。</p>
+  <div class="btn-grid">
+    <a href="#" class="btn btn-primary">チケットを購入する</a>
+    <a href="#" class="btn btn-secondary">営業時間・アクセス</a>
+    <a href="#" class="btn btn-ghost">ご利用料金</a>
+    <a href="#" class="btn btn-pill">すべてのコラム</a>
+    <span class="badge">特典いろいろ</span>
+    <a href="#" class="btn btn-primary is-focus">フォーカス時（box-shadow 2px）</a>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label for="d">来館予定日</label><input id="d" type="text" value="2026年12月28日"><div class="field-msg">前売りチケットは当日 9:00 まで購入できます</div></div>
+    <div class="field is-focus"><label for="n">お名前</label><input id="n" type="text" value="京都 みなも"><div class="field-msg">フォーカスは #003366 の 2px の輪郭で示す</div></div>
+  </div>
+</section>
+
+<section class="section-alt" id="elevation">
+<div class="section-inner">
+  <div class="section-label">06 / Elevation</div>
+  <div class="eyebrow">DEPTH</div>
+  <h2 class="section-title">影は 1 種類、色は青みのグレー</h2>
+  <p class="section-lead">トップ全体で <code>box-shadow</code> は 1 要素だけ。色は黒ではなく <b>rgba(61, 63, 69, .24)</b>。<b>黒に丸めない。</b>奥行きは水色の地の上に白と淡い水色の面を置くことで作る。</p>
+  <div class="elev-grid">
+    <div class="elev"><div class="elev-name">面だけ（既定）</div><div class="elev-val">box-shadow: none</div></div>
+    <div class="elev e1"><div class="elev-name">唯一の影</div><div class="elev-val">rgba(61,63,69,.24) 1px 2px 8px</div></div>
+    <div class="elev" style="box-shadow:var(--navy) 0 0 0 2px"><div class="elev-name">フォーカス / ホバー</div><div class="elev-val">#003366 0 0 0 2px</div></div>
+  </div>
+</div>
+</section>
+
+<section class="section" id="layout">
+  <div class="section-label">07 / Layout</div>
+  <div class="eyebrow">LAYOUT</div>
+  <h2 class="section-title">1352px / 1080px と 8px グリッド</h2>
+  <p class="section-lead">コンテナは 1440px・1352px・1080px の 3 段。gap は 16px と 8px が二大で、セクション間は 80px。<b>設計幅 1512px に対する vw なので、1440px で測ると 8 の倍数にならない。</b></p>
+  <div class="layout-demo">
+    <div class="layout-bar" style="width:100%">1440px — full</div>
+    <div class="layout-bar" style="width:94%">1352px — container（実測 1287.62px @1440）</div>
+    <div class="layout-bar" style="width:75%">1080px — narrow（実測 1028.57px @1440）</div>
+  </div>
+  <div class="radius-row">
+    <div class="radius-item"><div class="radius-box" style="border-radius:0.5rem"></div><div class="radius-label">8px（可視 78 要素）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:0.25rem"></div><div class="radius-label">4px</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:9999px"></div><div class="radius-label">pill（実装 33554432px）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:50%;width:70px"></div><div class="radius-label">50%</div></div>
+  </div>
+  <p class="note"><b>縦組みを実装しない。</b>実サイトで <code>writing-mode: vertical-rl</code> は 4〜5 要素返るが、<b>全部 talkappi のチャットウィジェット</b>（幅 20px の「チャット」タブ）で、サイト本体に縦組みは無い。</p>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">KYOTO AQUARIUM</div>
+    <div class="footer-cols">
+      <div class="footer-col"><div class="footer-col-title">水族館について</div><a href="#">営業時間・アクセス</a><a href="#">ご利用料金</a><a href="#">フロア案内</a></div>
+      <div class="footer-col"><div class="footer-col-title">楽しむ</div><a href="#">イベント・体験</a><a href="#">いきものたち</a><a href="#">カフェ・ショップ</a></div>
+      <div class="footer-col"><div class="footer-col-title">わたしたちの想い</div><a href="#">AQTION!</a><a href="#">調査・研究</a><a href="#">コラム</a></div>
+    </div>
+    <div class="footer-copy">Copyright © KYOTO AQUARIUM All Rights Reserved.</div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (741 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (744 sites)</a>
 </p>
 
 <table>
@@ -1164,6 +1164,11 @@
 <td align="center"><strong>川島織物セルコン</strong><br><img src="design-md/kawashimaselkon/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>城崎温泉</strong><br><img src="design-md/kinosaki-spa/preview-screenshot.png" width="120"></td>
 </tr>
+<tr>
+<td align="center"><strong>京都水族館</strong><br><img src="design-md/kyoto-aquarium/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>増永眼鏡</strong><br><img src="design-md/masunaga-opt/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>ミカサ</strong><br><img src="design-md/mikasa-sports/preview-screenshot.png" width="120"></td>
+</tr>
 </table>
 
 ### テンプレートの使い方
@@ -1965,11 +1970,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [認定NPO法人カタリバ (KATARIBA)](https://www.katariba.or.jp/) | NPO / Education | [DESIGN.md](design-md/katariba/DESIGN.md) | [preview.html](design-md/katariba/preview.html) |
 | [川島織物セルコン (KAWASHIMA SELKON TEXTILES)](https://www.kawashimaselkon.co.jp/) | Textiles / Interior | [DESIGN.md](design-md/kawashimaselkon/DESIGN.md) | [preview.html](design-md/kawashimaselkon/preview.html) |
 | [城崎温泉 (Kinosaki Onsen)](https://kinosaki-spa.gr.jp/) | Tourism / Hot Spring | [DESIGN.md](design-md/kinosaki-spa/DESIGN.md) | [preview.html](design-md/kinosaki-spa/preview.html) |
+| [京都水族館 (KYOTO AQUARIUM)](https://www.kyoto-aquarium.com/) | Aquarium / Leisure | [DESIGN.md](design-md/kyoto-aquarium/DESIGN.md) | [preview.html](design-md/kyoto-aquarium/preview.html) |
+| [増永眼鏡 (MASUNAGA OPTICAL)](https://www.masunaga-opt.co.jp/) | Eyewear / Manufacturing | [DESIGN.md](design-md/masunaga-opt/DESIGN.md) | [preview.html](design-md/masunaga-opt/preview.html) |
+| [ミカサ (MIKASA)](https://mikasasports.co.jp/) | Sporting Goods / Manufacturing | [DESIGN.md](design-md/mikasa-sports/DESIGN.md) | [preview.html](design-md/mikasa-sports/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (741 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (744 sites)</a>
 </p>
 
 <table>
@@ -3098,6 +3106,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 <td align="center"><strong>認定NPO法人カタリバ</strong><br><img src="design-md/katariba/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>川島織物セルコン</strong><br><img src="design-md/kawashimaselkon/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>城崎温泉</strong><br><img src="design-md/kinosaki-spa/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>京都水族館</strong><br><img src="design-md/kyoto-aquarium/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>増永眼鏡</strong><br><img src="design-md/masunaga-opt/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>ミカサ</strong><br><img src="design-md/mikasa-sports/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: ミカサ（MIKASA）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  html { font-size: 62.5%; }   /* = 10px。CSS では「px の 1/10」を rem で書ける */
+
+  :root {
+    /* === Colors ===
+       実サイトの :root にある 60 個は すべて WordPress（Gutenberg 49 / admin 11）の既定値で、
+       自社トークンは 0 個。以下は computed style と CSS 全文の実測値。2026-12-28 */
+    --red:       #dd000a;  /* ★ブランド赤。CSS 全文で 77 回。可視要素の面としては 0 件 */
+    --red-dark:  #b60112;  /* ★トップで実際に塗られている赤。可視 2 要素だけ */
+    --text:      #222222;  /* ★body の color。文字 47 要素（純黒にしない） */
+    --text-muted:#ababab;  /* 和文の補助読み専用。文字 28 要素 */
+    --text-2:    #808080;  /* ラベル。文字 4 / 面 8 要素 */
+    --white:     #ffffff;
+    --surface:   #f2f4f6;  /* カードの面。塗り面 13 要素 */
+    --rule:      #dde0e6;  /* ★高さ 1px の面として置いて罫線にする。塗り面 8 要素 */
+    --border:    #c8c8c8;  /* アウトラインボタンの罫 */
+    --footer:    #2d2d2d;
+    --footer-2:  #1c1c1c;
+    --bg:        #ffffff;
+
+    /* === Fonts ===
+       和文は Medium を Regular より前に置いて Windows の游ゴシック問題を回避する。
+       CSS 1 行で済む代わりに、macOS（3 番目の YuGothic が当たる）と Windows で太さが揃わない。
+       欧文は Adobe Fonts の din-2014。ローカルでは出ないので Barlow で代替する
+       （DIN の影響を受けた低コントラストのグロテスク。400/600/700/800 が揃う）。 */
+    --font-ja: "Yu Gothic Medium", "游ゴシック Medium", YuGothic, 游ゴシック体,
+               "ヒラギノ角ゴ Pro W3", メイリオ, sans-serif;
+    --font-en: "Barlow", sans-serif;   /* 代替: din-2014 (Adobe Fonts) */
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Letter spacing: body は normal。各要素が em で持つ（7 段） === */
+    --ls-01:  0.01em;
+    --ls-025: 0.025em;
+    --ls-03:  0.03em;
+    --ls-05:  0.05em;
+    --ls-07:  0.07em;
+    --ls-075: 0.075em;
+    --ls-1:   0.1em;
+
+    --r:    0.2rem;   /* ★2px。可視 16 要素（既定） */
+    --r-md: 0.5rem;   /* 5px。セクション見出しだけ */
+    /* box-shadow は両ページとも実測 0 種。影の変数を持たない */
+
+    --container: 110rem;   /* 1100px */
+    --wide:      117rem;   /* 1170px */
+    --widest:    140rem;   /* 1400px */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ja);
+    font-size: 1.6em;               /* = 16px。em なので絶対値 */
+    font-weight: 500;               /* ★macOS では 400 と同じに出る（和文は 2 面しかない） */
+    line-height: 2;                 /* ★無単位。各要素が自分のサイズで再計算する */
+    font-feature-settings: "palt";  /* 実測 180 要素へ継承。−8.24% 効いている */
+    letter-spacing: normal;         /* ★body は normal。字間は各要素が em で持つ */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .header { border-bottom: 1px solid var(--rule); }
+  .header-inner { display: flex; align-items: center; gap: 2.4rem; max-width: var(--widest); margin: 0 auto; padding: 1.6rem 2.4rem; }
+  .logo { display: flex; align-items: baseline; gap: 0.8rem; text-decoration: none; }
+  .logo-mark { font-family: var(--font-en); font-size: 3.2rem; font-weight: 800; color: var(--red); letter-spacing: var(--ls-025); line-height: 1.25; }
+  .logo-sub { font-family: var(--font-en); font-size: 1.1rem; font-weight: 600; color: var(--text-2); letter-spacing: var(--ls-1); }
+  .header-nav { display: flex; gap: 2.2rem; margin-left: auto; }
+  .header-nav a { font-size: 1.4rem; font-weight: 700; line-height: 1.4; color: var(--text); text-decoration: none; }
+  .header-util { display: flex; gap: 1.6rem; }
+  .header-util a { font-size: 1.2rem; font-weight: 500; line-height: 1.6; color: var(--text-2); text-decoration: none; }
+  .header-util .en { font-family: var(--font-en); font-size: 1.3rem; font-weight: 700; color: var(--text-2); border: 1px solid var(--border); padding: 0.2rem 0.8rem; }
+
+  /* NOTICE */
+  .notice { max-width: var(--container); margin: 2.4rem auto 0; display: flex; align-items: stretch; }
+  .notice-head { background: var(--red-dark); color: var(--white); font-size: 1.6rem; font-weight: 500; line-height: 2; padding: 0.4rem 1.6rem; display: flex; align-items: center; }
+  .notice-body { flex: 1; border: 1px solid var(--rule); border-left: none; padding: 0.4rem 1.6rem; font-size: 1.5rem; display: flex; align-items: center; }
+
+  /* SECTIONS */
+  .section { padding: 6.4rem 2.4rem; max-width: var(--container); margin: 0 auto; }
+  .section-alt { background: var(--surface); }
+  .section-alt .section-inner { padding: 6.4rem 2.4rem; max-width: var(--container); margin: 0 auto; }
+  .section-label { font-family: var(--font-mono); font-size: 1.2rem; color: var(--text-2); margin-bottom: 1rem; }
+  .eyebrow { font-family: var(--font-en); font-size: 1.4rem; font-weight: 700; letter-spacing: var(--ls-075); line-height: 1.25; color: var(--text-2); }
+  .section-title { font-size: 2.2rem; font-weight: 700; line-height: 2; margin: 0.6rem 0 1.2rem; }
+  .section-lead { font-size: 1.5rem; line-height: 1.65; letter-spacing: var(--ls-025); max-width: 60em; margin-bottom: 3rem; }
+  .note { font-size: 1.4rem; line-height: 1.9; letter-spacing: var(--ls-025); margin-top: 2rem; max-width: 60em; }
+  code { font-family: var(--font-mono); font-size: 1.2rem; background: var(--surface); padding: 0.1rem 0.5rem; }
+  .section-alt code { background: var(--white); }
+  .hr { height: 1px; background: var(--rule); margin: 3rem 0; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 1.2rem; }
+  .swatch { background: var(--white); border: 1px solid var(--rule); border-radius: var(--r); overflow: hidden; }
+  .swatch-chip { height: 7.6rem; }
+  .swatch-body { padding: 1.2rem; }
+  .swatch-name { font-size: 1.4rem; font-weight: 700; line-height: 1.4; }
+  .swatch-hex { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-2); margin-top: 0.3rem; }
+  .swatch-use { font-size: 1.2rem; line-height: 1.6; color: var(--text-2); margin-top: 0.6rem; }
+
+  /* TYPE */
+  .type-row { display: grid; grid-template-columns: 25rem 1fr; gap: 2.4rem; padding: 2rem 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-2); line-height: 1.75; }
+  .type-meta b { display: block; font-family: var(--font-ja); font-size: 1.3rem; font-weight: 700; color: var(--text); }
+  .scale-bar { display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: baseline; margin-bottom: 2.6rem; }
+  .scale-bar span { background: var(--surface); border-radius: var(--r); padding: 0.8rem 1.4rem; line-height: 1.25; }
+  .section-alt .scale-bar span { background: var(--white); }
+  .w-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr)); gap: 1rem; }
+  .w-cell { background: var(--white); border: 1px solid var(--rule); border-radius: var(--r); padding: 1.2rem 1.4rem; }
+  .w-cell .k { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-2); }
+  .w-cell .v { font-size: 2rem; margin-top: 0.4rem; line-height: 1.5; }
+
+  /* CATEGORY CARDS — このサイトの主役 */
+  .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr)); gap: 1.2rem; }
+  .cat { background: var(--surface); padding: 2.4rem 2rem; text-decoration: none; color: var(--text); display: block; position: relative; }
+  .cat-en { font-family: var(--font-en); font-size: 2.2rem; font-weight: 700; letter-spacing: var(--ls-075); line-height: 1.25; }
+  .cat-ja { font-size: 1.3rem; letter-spacing: var(--ls-05); line-height: 1.25; color: var(--text-muted); margin-top: 0.4rem; }
+  .cat-new { position: absolute; top: 0; left: 0; background: var(--red-dark); color: var(--white); font-family: var(--font-en); font-size: 1.4rem; font-weight: 700; letter-spacing: var(--ls-01); line-height: 1.25; padding: 0.2rem 1rem; border-radius: 0 0 0.5rem 0; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 1.6rem; align-items: center; margin-bottom: 2.6rem; }
+  .btn { font-family: var(--font-ja); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: var(--r); }
+  .btn-red { background: var(--red-dark); color: var(--white); font-size: 1.6rem; font-weight: 500; line-height: 2; padding: 0.6rem 2.4rem; }
+  .btn-red-brand { background: var(--red); color: var(--white); font-size: 1.6rem; font-weight: 500; line-height: 2; padding: 0.6rem 2.4rem; }
+  .btn-outline { background: transparent; color: var(--text-2); border-color: var(--border); font-family: var(--font-en); font-size: 1.3rem; font-weight: 700; line-height: 1.6; padding: 0.6rem 2rem; border-radius: 0; }
+  .btn-section { background: var(--white); color: #000000; border-color: var(--rule); font-size: 2.2rem; font-weight: 700; line-height: 2; padding: 0.4rem 2rem; border-radius: var(--r-md); }
+  .label { background: var(--text-2); color: var(--white); font-size: 1.2rem; font-weight: 700; line-height: 1.7; padding: 0.1rem 1rem; border-radius: var(--r); display: inline-flex; }
+
+  /* NEWS */
+  .news { display: grid; grid-template-columns: repeat(auto-fill, minmax(28rem, 1fr)); gap: 2rem; }
+  .news-item { text-decoration: none; color: var(--text); display: block; }
+  .news-meta { display: flex; gap: 1rem; align-items: center; }
+  .news-date { font-size: 1.3rem; letter-spacing: var(--ls-03); color: var(--text-2); line-height: 1.7; }
+  .news-title { font-size: 1.5rem; line-height: 1.38; letter-spacing: var(--ls-025); margin-top: 0.8rem; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(28rem, 1fr)); gap: 2.6rem; }
+  .field label { display: block; font-size: 1.4rem; font-weight: 700; line-height: 1.4; margin-bottom: 0.8rem; }
+  .field input { width: 100%; background: var(--white); color: var(--text); border: 1px solid var(--border); border-radius: var(--r); padding: 1.2rem 1.4rem; font-size: 1.6rem; font-family: var(--font-ja); }
+  .field.is-focus input { border-color: var(--red); outline: 2px solid var(--red); }
+  .field-msg { font-size: 1.2rem; line-height: 1.6; color: var(--text-2); margin-top: 0.7rem; }
+
+  /* LAYOUT */
+  .layout-demo { display: flex; flex-direction: column; gap: 1rem; align-items: center; }
+  .layout-bar { background: var(--surface); border-radius: var(--r); height: 3.6rem; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-2); }
+  .section-alt .layout-bar { background: var(--white); }
+  .radius-row { display: flex; gap: 2rem; flex-wrap: wrap; margin-top: 3rem; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 11.2rem; height: 7rem; background: var(--red-dark); }
+  .radius-label { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-2); margin-top: 0.7rem; }
+
+  /* FOOTER */
+  .footer { background: var(--footer); color: var(--white); padding: 4.4rem 2.4rem 0; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-head { font-family: var(--font-en); font-size: 2.6rem; font-weight: 800; letter-spacing: var(--ls-025); line-height: 1.25; }
+  .footer-cols { display: flex; gap: 4.8rem; margin-top: 2rem; flex-wrap: wrap; }
+  .footer-col-title { font-size: 1.5rem; font-weight: 700; line-height: 2; }
+  .footer-col a { display: block; font-size: 1.3rem; line-height: 2; color: #cccccc; text-decoration: none; letter-spacing: var(--ls-025); }
+  .footer-copy { background: var(--footer-2); color: #cccccc; font-family: var(--font-en); font-size: 1.2rem; line-height: 2; margin: 3rem -2.4rem 0; padding: 0.8rem 2.4rem; text-align: center; }
+
+  /* ★ブレークポイントはサイズを変えず、段組みと表示・非表示だけを切り替える */
+  @media screen and (max-width: 959px) {
+    .header-nav { display: none; }
+    .type-row { grid-template-columns: 1fr; gap: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="#" class="logo"><span class="logo-mark">MIKASA</span><span class="logo-sub">FASTER THAN EMOTION</span></a>
+    <nav class="header-nav">
+      <a href="#">スポーツから探す</a><a href="#">サポート</a><a href="#">ギャラリー</a><a href="#">新着情報</a><a href="#">オンラインショップ</a>
+    </nav>
+    <div class="header-util"><a href="#">会社案内</a><a href="#">採用情報</a><a href="#" class="en">EN</a></div>
+  </div>
+</header>
+
+<div class="notice">
+  <div class="notice-head">安全にご使用いただくために</div>
+  <div class="notice-body">ボール製品は空気を入れすぎた状態でご使用・保管されると危険です！</div>
+</div>
+
+<section class="section" id="colors">
+  <div class="section-label">01 / Colors</div>
+  <div class="eyebrow">COLOR</div>
+  <h2 class="section-title">赤が 2 つあるのは実装の実態</h2>
+  <p class="section-lead">ブランド赤 <code>#dd000a</code> は CSS 全文に <b>77 回</b>あるのに、<b>可視要素の面としては 0 件</b>（ホバー状態とメガメニューの中にだけ出る）。トップで実際に塗られているのは <b>#b60112 の 2 要素だけ</b>。本文は純黒ではなく <code>#222222</code>。</p>
+
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#dd000a"></div><div class="swatch-body"><div class="swatch-name">ミカサレッド</div><div class="swatch-hex">#dd000a</div><div class="swatch-use">CSS 77 回。可視要素の面としては 0 件</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#b60112"></div><div class="swatch-body"><div class="swatch-name">Dark Red</div><div class="swatch-hex">#b60112</div><div class="swatch-use">★実際に見える赤。可視 2 要素だけ</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#222222"></div><div class="swatch-body"><div class="swatch-name">Text Primary</div><div class="swatch-hex">#222222</div><div class="swatch-use">★body の color。文字 47 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#ababab"></div><div class="swatch-body"><div class="swatch-name">Text Muted</div><div class="swatch-hex">#ababab</div><div class="swatch-use">和文の補助読み専用。文字 28 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#808080"></div><div class="swatch-body"><div class="swatch-name">Text Secondary</div><div class="swatch-hex">#808080</div><div class="swatch-use">ラベル。文字 4 / 面 8 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f2f4f6"></div><div class="swatch-body"><div class="swatch-name">Surface</div><div class="swatch-hex">#f2f4f6</div><div class="swatch-use">カードの面。塗り面 13 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#dde0e6"></div><div class="swatch-body"><div class="swatch-name">Rule</div><div class="swatch-hex">#dde0e6</div><div class="swatch-use">★高さ 1px の面として置いて罫線にする。8 要素</div></div></div>
+  </div>
+</section>
+
+<section class="section-alt" id="typography">
+<div class="section-inner">
+  <div class="section-label">02 / Typography</div>
+  <div class="eyebrow">TYPOGRAPHY</div>
+  <h2 class="section-title">和文は 2 面、欧文は 4 段</h2>
+  <p class="section-lead">和文スタックは <b>Medium を Regular より前に置いて</b> Windows の游ゴシック問題を回避する。CSS 1 行で済む代わりに、<b>macOS と Windows で太さが揃わない</b>。欧文は Adobe Fonts の <code>din-2014</code> で、こちらは <code>@font-face</code> を 4 本（400 / 600 / 700 / 800）持つ。</p>
+
+  <div class="scale-bar">
+    <span style="font-size:3.3rem;font-weight:700">33</span>
+    <span style="font-size:2.2rem;font-weight:700">22</span>
+    <span style="font-size:1.7rem">17</span>
+    <span style="font-size:1.6rem">16</span>
+    <span style="font-size:1.5rem">15</span>
+    <span style="font-size:1.4rem">14</span>
+    <span style="font-size:1.3rem">13</span>
+    <span style="font-size:1.2rem">12</span>
+  </div>
+
+  <div class="type-row">
+    <div class="type-meta"><b>和文（既定）</b>游ゴシック Medium スタック<br>可視 86 要素<br>CDP 実測 → YuGothic</div>
+    <div style="font-size:1.6rem;line-height:2">ミカサのボールやスポーツグッズなどが購入できるオンラインストアです。FIVB と MIKASA が新たなエアバレーボール専用球を開発しました。</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>欧文</b>din-2014（代替 Barlow）<br>可視 22 要素<br>letter-spacing 0.075em</div>
+    <div style="font-family:var(--font-en);font-size:2.2rem;font-weight:700;letter-spacing:var(--ls-075);line-height:1.25">BEACH VOLLEYBALL / APPAREL</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>行送り</b>line-height: 2（無単位）<br>行間比 2.00 が 63 要素<br>px に直さない</div>
+    <div><div style="font-size:1.3rem;line-height:2">13px の本文 → 26px</div><div style="font-size:2.2rem;line-height:2">22px の見出し → 44px</div></div>
+  </div>
+
+  <h3 style="font-size:2.2rem;font-weight:700;margin:3.4rem 0 1.4rem;line-height:2">和文と欧文でウェイトの挙動が割れる</h3>
+  <p class="note" style="margin-top:0">和文スタックは macOS で 3 番目の <code>YuGothic</code> に落ちるため、実測は <b>100〜500 → 788.41px / 600〜900 → 828.41px の 2 面だけ</b>。つまり <code>body { font-weight: 500 }</code>（55 要素・最多）は <b>400 と同じに出る</b>。一方 <code>din-2014</code> は <b>717.50 / 725.70 / 732.20 / 739.41px と 4 段きちんと割れる</b>。</p>
+  <div class="w-grid" style="margin-top:1.6rem">
+    <div class="w-cell"><div class="k">和文 400</div><div class="v" style="font-weight:400">ボールとスポーツ用品</div></div>
+    <div class="w-cell"><div class="k">和文 500（可視 55 要素・400 と同じ）</div><div class="v" style="font-weight:500">ボールとスポーツ用品</div></div>
+    <div class="w-cell"><div class="k">和文 700（可視 44 要素）</div><div class="v" style="font-weight:700">ボールとスポーツ用品</div></div>
+  </div>
+  <div class="w-grid" style="margin-top:1rem">
+    <div class="w-cell"><div class="k">欧文 400</div><div class="v" style="font-family:var(--font-en);font-weight:400">VOLLEYBALL 2026</div></div>
+    <div class="w-cell"><div class="k">欧文 600</div><div class="v" style="font-family:var(--font-en);font-weight:600">VOLLEYBALL 2026</div></div>
+    <div class="w-cell"><div class="k">欧文 700（可視 22 要素の既定）</div><div class="v" style="font-family:var(--font-en);font-weight:700">VOLLEYBALL 2026</div></div>
+    <div class="w-cell"><div class="k">欧文 800（宣言だけ・トップで 0 要素）</div><div class="v" style="font-family:var(--font-en);font-weight:800">VOLLEYBALL 2026</div></div>
+  </div>
+
+  <h3 style="font-size:2.2rem;font-weight:700;margin:3.4rem 0 1.4rem;line-height:2">palt は body に 1 行（−8.24%）</h3>
+  <div class="w-grid">
+    <div class="w-cell"><div class="k">実サイトどおり（"palt" あり）</div><div class="v">用品は、「競技者」のもの。</div></div>
+    <div class="w-cell"><div class="k">"palt" を外した場合（やらない）</div><div class="v" style="font-feature-settings:normal">用品は、「競技者」のもの。</div></div>
+  </div>
+  <p class="note">実スタック・40px・約物入りの実文で <code>normal</code> 1089.69px → <code>"palt"</code> 999.92px。<code>halt</code> なら −5.5%、<code>pkna</code> なら −2.7% なので <b>palt で正しい</b>。字間は <code>body</code> が <code>normal</code> で、各要素が <b>em</b> で持つ（0.01 / 0.025 / 0.03 / 0.05 / 0.07 / 0.075 / 0.1em の 7 段）。<b>実測の px を書き写さない。</b></p>
+</div>
+</section>
+
+<section class="section" id="cards">
+  <div class="section-label">03 / Category Cards</div>
+  <div class="eyebrow">CARDS</div>
+  <h2 class="section-title">欧文が主、和文が従</h2>
+  <p class="section-lead">このサイトの主役。<b>欧文 22px / 700 / 0.075em / #222222</b> の下に <b>和文 13px / 0.05em / #ababab</b> を置く二段見出しで、<b>和文はグレーに落として読み添えにする</b>。</p>
+  <div class="cat-grid">
+    <a href="#" class="cat"><span class="cat-new">New Arrival</span><div class="cat-en" style="margin-top:1.6rem">APPAREL</div><div class="cat-ja">アパレル</div></a>
+    <a href="#" class="cat"><div class="cat-en">VOLLEYBALL</div><div class="cat-ja">バレーボール</div></a>
+    <a href="#" class="cat"><div class="cat-en">BEACH VOLLEYBALL</div><div class="cat-ja">ビーチバレーボール</div></a>
+    <a href="#" class="cat"><div class="cat-en">SOCCER・FUTSAL</div><div class="cat-ja">サッカー・フットサル</div></a>
+  </div>
+
+  <div class="hr"></div>
+
+  <div class="news">
+    <a href="#" class="news-item"><div class="news-meta"><span class="label">プレスリリース</span><span class="news-date">2026年12月10日</span></div><div class="news-title">Mikasa × Volleyball World 新たなパートナーシップを開始</div></a>
+    <a href="#" class="news-item"><div class="news-meta"><span class="label">プレスリリース</span><span class="news-date">2026年12月1日</span></div><div class="news-title">FIVB と MIKASA が新たなエアバレーボール専用球を開発</div></a>
+    <a href="#" class="news-item"><div class="news-meta"><span class="label">プレスリリース</span><span class="news-date">2026年11月23日</span></div><div class="news-title">ハンドボール新製品のご案内</div></a>
+  </div>
+</section>
+
+<section class="section-alt" id="buttons">
+<div class="section-inner">
+  <div class="section-label">04 / Components</div>
+  <div class="eyebrow">COMPONENTS</div>
+  <h2 class="section-title">角丸 2px が既定、影は 0 件</h2>
+  <p class="section-lead">角丸は <b>4 種だけ</b>（2px が 16 要素で既定、5px が 3 要素、右下だけの <code>0 0 5px 0</code> が 1 要素、100% が 1 要素）。<b>box-shadow は両ページとも実測 0 種。</b></p>
+  <div class="btn-grid">
+    <a href="#" class="btn btn-red">詳しく見る</a>
+    <a href="#" class="btn btn-red-brand">ブランド赤（ホバー時）</a>
+    <a href="#" class="btn btn-outline">MORE</a>
+    <a href="#" class="btn btn-section">特設ページ</a>
+    <span class="label">プレスリリース</span>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label for="q">商品名で探す</label><input id="q" type="text" value="バレーボール 5号"><div class="field-msg">入力欄の角丸も 2px</div></div>
+    <div class="field is-focus"><label for="m">お問い合わせ</label><input id="m" type="text" value="info@example.com"><div class="field-msg">フォーカスはブランド赤の 2px の輪郭で示す</div></div>
+  </div>
+</div>
+</section>
+
+<section class="section" id="layout">
+  <div class="section-label">05 / Layout &amp; Responsive</div>
+  <div class="eyebrow">LAYOUT</div>
+  <h2 class="section-title">文字は 1 ミリも動かない</h2>
+  <p class="section-lead"><code>html { font-size: 62.5% }</code>（10px）と <code>body { font-size: 1.6em }</code>（16px）が固定で、<b>1920〜320px のすべてで html 10px・body 16px・h1 16px・h3 15px・p 13px から 1px も動かない</b>。<code>vw</code> も <code>clamp()</code> も使っていない。<code>body { min-width: 1200px }</code> なので、1200px を下回る画面では<b>横スクロールになる</b>。</p>
+  <div class="layout-demo">
+    <div class="layout-bar" style="width:100%">1400px — widest</div>
+    <div class="layout-bar" style="width:84%">1170px — wide</div>
+    <div class="layout-bar" style="width:79%">1100px — container（既定）</div>
+  </div>
+  <div class="radius-row">
+    <div class="radius-item"><div class="radius-box" style="border-radius:0.2rem"></div><div class="radius-label">2px（可視 16 要素・既定）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:0.5rem"></div><div class="radius-label">5px（セクション見出し）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:0 0 0.5rem 0"></div><div class="radius-label">0 0 5px 0（New Arrival）</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:50%;width:7rem"></div><div class="radius-label">100%</div></div>
+  </div>
+  <p class="note"><b>ヒーローのコピーを Web フォントで実装しない。</b>実サイトのトップのスライドは <code>top_handball_2026.png</code> などの <b>1440×495px のバナー画像</b>（alt は「ハンドボール」のような一語）で、<code>GRIP FIRST. SIMPLE BY DESIGN.</code> も和文コピーも画像に焼き込まれている。</p>
+  <div class="hr"></div>
+  <p class="note" style="margin-top:0">区切りは罫線プロパティではなく <b>高さ 1px の <code>#dde0e6</code> の面</b>で引く（実測 8 要素）。上の線がそれ。</p>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">MIKASA</div>
+    <div class="footer-cols">
+      <div class="footer-col"><div class="footer-col-title">スポーツから探す</div><a href="#">バレーボール</a><a href="#">サッカー・フットサル</a><a href="#">ハンドボール</a></div>
+      <div class="footer-col"><div class="footer-col-title">サポート</div><a href="#">安全にご使用いただくために</a><a href="#">よくあるご質問</a><a href="#">お問い合わせ</a></div>
+      <div class="footer-col"><div class="footer-col-title">会社情報</div><a href="#">会社案内</a><a href="#">採用情報</a><a href="#">ギャラリー</a></div>
+    </div>
+  </div>
+  <div class="footer-copy">© 2026 Mikasa Corporation.</div>
+</footer>
+
+</body>
+</html>
