@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 名鉄バス（Meitetsu Bus）</title>
+<style>
+  :root {
+    /* === Colors ===
+       CSS Custom Properties は実サイトに 0 個（:root / html / body のどこにも無い）。
+       以下は computed style と CSS 全文 134,367 文字の実測値。2026-12-29 */
+    --blue:        #004193;   /* ★名鉄ブルー（面）。可視 11 要素 */
+    --blue-cta:    #0356a7;   /* CTA 専用。可視 2 要素だけ */
+    --blue-head:   #134393;   /* 下層ページの見出し文字。可視 10 要素（面には使わない） */
+    --tint:        #f1f5fa;   /* 検索タイルの地。可視 11 要素 / 下層 18 要素 */
+    --text:        #333333;   /* html に宣言。可視 39 要素 */
+    --text-tile:   #222222;   /* タイル内のラベル。可視 15 要素 */
+    --white:       #ffffff;   /* 青面・写真の上。可視 34 要素 */
+    --border:      #e8e8e8;   /* タイルの罫線 */
+    --border-card: #dddddd;   /* 下層カードの罫線（2〜3px） */
+    --gray:        #cccccc;   /* 非選択タブ */
+    --alert:       #ee2200;   /* 「重要」バッジの文字。可視 2 要素だけ */
+    --muted:       #a4a4a4;   /* 欧文ラベル「NEWS」 */
+    --bg:          #ffffff;   /* html に宣言 */
+
+    /* === Fonts ===
+       実サイトは和文 Web フォントを 1 バイトも調達していない。
+       <link> は存在するが URL の family 名が全部小文字（family=noto+sans+jp）で
+       HTTP 400 が返るため、@font-face は 1 件も届かない。
+       → ここでもスタックの先頭から "Noto Sans JP" を外し、実サイトの実態（OS ローカル）を再現する。
+       Medium を Regular より前に置く並びは実サイトのまま。 */
+    --font-body: "游ゴシック Medium", "Yu Gothic Medium", 游ゴシック体, "Yu Gothic", YuGothic,
+                 "ヒラギノ角ゴシック Pro", "Hiragino Kaku Gothic Pro",
+                 メイリオ, Meiryo, "ＭＳ Ｐゴシック", "MS PGothic", sans-serif;
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === 行間：html の無単位 1.4 が全体に降りる（実測 行間比 1.40 が 80 要素） === */
+    --lh:       1.4;
+    --lh-news:  1.75;   /* ニュース一覧（8 要素） */
+    --lh-title: 1.8;    /* 記事タイトル（5 要素） */
+    --lh-badge: 1.1;    /* カテゴリバッジ（5 要素） */
+
+    /* === 字間：normal が既定（可視 106 要素中 100 要素）。宣言は 4 種だけ === */
+    --ls:       normal;
+    --ls-hero:  0.2em;    /* ヒーローの h1 → 47px で 9.4px */
+    --ls-badge: -0.03em;  /* カテゴリバッジ → 15px で -0.48px */
+
+    /* === radius：3 値しか無い（下層で 15px が加わる） === */
+    --r-tile:  5px;
+    --r-pill:  50px;
+    --r-card:  15px;
+
+    /* === 影：1 種類だけ。offset を持たない＝浮きではなく面のにじみ === */
+    --shadow:      rgba(0, 0, 0, 0.05) 0 0 15px 0;
+    --shadow-card: rgba(0, 0, 0, 0.125) 0 2px 10px 0;   /* 下層のみ */
+
+    /* === ヒーローの白文字：半透明の黒を 2 枚重ねる === */
+    --text-shadow: rgba(0, 0, 0, 0.5) 0 0 5px, rgba(0, 0, 0, 0.5) 0 0 15px;
+
+    --container: 1000px;
+    --wide: 1440px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: var(--lh);        /* 実サイトは html に宣言。無単位 */
+    letter-spacing: var(--ls);
+    /* font-feature-settings は body に書かない。実サイトは 2 セレクタだけ（26 要素） */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .section { max-width: var(--container); margin: 0 auto; padding: 56px 20px; }
+  .section-wide { max-width: var(--wide); margin: 0 auto; padding: 56px 20px; }
+  .label { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .eyebrow { font-size: 20px; color: var(--muted); line-height: var(--lh); }
+  .h2 { font-size: 36px; font-weight: 700; line-height: var(--lh-news); margin: 2px 0 18px; color: var(--text); }
+  .lead { font-size: 16px; line-height: 1.8; margin-bottom: 30px; max-width: 760px; }
+  .note { font-size: 14px; line-height: 1.9; color: #555555; margin-top: 18px; max-width: 820px; }
+  code { font-family: var(--font-mono); font-size: 12px; background: #f3f3f3; padding: 1px 5px; }
+
+  /* ========== HERO ==========
+     写真の代役は要素自身の background-image に 2 枚重ねる（兄弟の絶対配置にしない）。
+     background-attachment は既定の scroll のまま（fixed にすると fullPage 撮影で下が白くなる）。 */
+  .hero {
+    position: relative;
+    min-height: 420px;
+    display: flex; align-items: center; justify-content: center;
+    background-color: #28405c;
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.34)),
+      radial-gradient(circle at 22% 28%, #5d7fa8 0%, rgba(93,127,168,0) 46%),
+      radial-gradient(circle at 78% 70%, #3c5f86 0%, rgba(60,95,134,0) 52%),
+      linear-gradient(160deg, #1f3550 0%, #335072 48%, #22384f 100%);
+  }
+  .hero h1 {
+    color: var(--white);
+    font-size: 47px;
+    font-weight: 600;
+    line-height: var(--lh);
+    letter-spacing: var(--ls-hero);
+    font-feature-settings: "palt";          /* ★実サイトで palt が当たる 2 セレクタのうちの 1 つ */
+    text-shadow: var(--text-shadow);        /* ★二重。1 枚では写真の明度差に負ける */
+    text-align: center;
+  }
+  .hero-note {
+    position: absolute; left: 0; right: 0; bottom: 14px;
+    text-align: center; color: var(--white); font-size: 12px;
+    text-shadow: rgba(0,0,0,.6) 0 0 6px;
+  }
+
+  /* ========== NAV（青の帯） ========== */
+  .gnav { background: var(--blue); }
+  .gnav ul { max-width: var(--wide); margin: 0 auto; display: flex; list-style: none; }
+  .gnav li { flex: 1; }
+  .gnav a {
+    display: block; text-align: center; color: var(--white); text-decoration: none;
+    font-size: 18.04px; font-weight: 500; line-height: var(--lh); padding: 22px 10px;
+    border-left: 1px solid rgba(255,255,255,.28);
+  }
+  .gnav li:first-child a { border-left: none; }
+
+  /* ========== 検索タイル ========== */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 2%; }   /* ★gap は % */
+  .tile {
+    background: var(--tint); color: var(--text-tile);
+    border: 1px solid var(--border); border-radius: var(--r-tile);
+    padding: 15px 30px; text-align: center; text-decoration: none;
+    font-size: 16px; font-weight: 500; line-height: var(--lh);
+  }
+
+  /* ========== CTA ========== */
+  .cta {
+    display: block; background: var(--blue-cta); color: var(--white);
+    padding: 32px; text-align: center; text-decoration: none;
+    font-size: 36px; font-weight: 700; line-height: var(--lh-news);
+  }
+  .ghost-row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .ghost {
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--white); border-radius: var(--r-pill);
+    color: var(--white); background: transparent;
+    padding: 20px 44px; font-size: 16px; font-weight: 500; text-decoration: none;
+    font-family: var(--font-body); cursor: pointer;
+  }
+  .on-blue { background: var(--blue); padding: 36px 24px; border-radius: var(--r-tile); }
+  .tabs { display: flex; gap: 2px; }
+  .tab {
+    border: none; cursor: pointer; font-family: var(--font-body);
+    padding: 16px 30px; font-size: 16px; font-weight: 500; line-height: var(--lh);
+    background: var(--gray); color: var(--white);
+  }
+  .tab.is-active { background: var(--blue); }
+  .tab.is-focus { outline: 2px solid var(--blue-cta); outline-offset: 2px; }
+
+  /* ========== ニュース ========== */
+  .news { list-style: none; }
+  .news li { border-bottom: 1px solid var(--border); }
+  .news a {
+    display: flex; align-items: center; gap: 24px;
+    padding: 18px 4px; text-decoration: none; color: var(--text);
+  }
+  .news .date { font-size: 16px; line-height: var(--lh); flex-shrink: 0; }
+  .category {
+    width: 158px;                      /* ★固定幅。文字数で伸びない */
+    flex-shrink: 0;
+    padding: 0.25em;
+    border: 1px solid var(--blue);
+    color: var(--blue);
+    font-size: 15px;
+    line-height: var(--lh-badge);
+    letter-spacing: var(--ls-badge);
+    font-feature-settings: "palt";     /* ★palt が当たるもう 1 つのセレクタ（25 要素） */
+    text-align: center;
+  }
+  .category.is-alert { color: var(--alert); border-color: var(--alert); }
+  .news .title { font-size: 16px; line-height: var(--lh-title); }
+
+  /* ========== 下層カード ========== */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 2%; }
+  .card {
+    border: 3px solid var(--border-card); border-radius: var(--r-card);
+    box-shadow: var(--shadow-card);
+    padding: 26px 18px; text-align: center; text-decoration: none;
+    color: var(--blue-head); font-size: 28px; font-weight: 600; line-height: 1.2;
+    background: var(--white);
+  }
+  .card small { display: block; margin-top: 8px; font-size: 14px; font-weight: 400; color: var(--text); line-height: var(--lh); }
+
+  /* ========== 見本の体裁 ========== */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .sw { border: 1px solid var(--border); border-radius: var(--r-tile); overflow: hidden; background: var(--white); }
+  .sw .chip { height: 70px; }
+  .sw .body { padding: 11px 12px 13px; }
+  .sw .nm { font-size: 14px; font-weight: 600; line-height: var(--lh); }
+  .sw .hex { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .sw .use { font-size: 12px; line-height: 1.65; color: #555555; margin-top: 6px; }
+
+  .row { display: grid; grid-template-columns: 250px 1fr; gap: 22px; padding: 18px 0; border-bottom: 1px solid var(--border); align-items: baseline; }
+  .meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  .meta b { display: block; font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--text); }
+
+  .box { border: 1px solid var(--border); border-radius: var(--r-tile); padding: 20px 22px; background: var(--white); }
+  .box + .box { margin-top: 14px; }
+  .cap { font-size: 12px; color: #555555; line-height: 1.7; margin-top: 8px; }
+  .shadow-demo { display: flex; gap: 22px; flex-wrap: wrap; }
+  .shadow-demo div { width: 220px; height: 96px; border-radius: var(--r-tile); background: var(--white); display: flex; align-items: center; justify-content: center; font-size: 13px; color: #555555; }
+  .s1 { box-shadow: var(--shadow); }
+  .s2 { box-shadow: var(--shadow-card); }
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <h1>きょうも、あなたと</h1>
+  <p class="hero-note">47px / weight 600 / letter-spacing 0.2em（= 9.4px）/ font-feature-settings: "palt" / text-shadow 2 枚</p>
+</section>
+
+<nav class="gnav">
+  <ul>
+    <li><a href="#">路線バス</a></li>
+    <li><a href="#">高速バス</a></li>
+    <li><a href="#">空港バス</a></li>
+    <li><a href="#">採用情報</a></li>
+  </ul>
+</nav>
+
+<!-- ============ 1. 方針 ============ -->
+<section class="section">
+  <p class="label">01 — VISUAL THEME</p>
+  <p class="eyebrow">OVERVIEW</p>
+  <h2 class="h2">1 枚の全画面写真と、その上の一行だけ</h2>
+  <p class="lead">
+    青の面ナビと白地で組み、装飾をほとんど持たない。トップの可視テキストは 106 要素。
+    和文 Web フォントは 1 バイトも調達されておらず、描画されるのは OS ローカルの游ゴシック等。
+    CSS Custom Properties は 0 個で、値はすべて直書きされている。
+  </p>
+  <div class="box">
+    <b>Web フォントが届かない理由</b>
+    <p class="cap">
+      実サイトの <code>&lt;link&gt;</code> は
+      <code>https://fonts.googleapis.com/css2?family=noto+sans+jp:wght@400;500;700;900</code>。
+      Google Fonts v2 の family 名は大文字小文字を区別するため、この URL は <b>HTTP 400</b> を返す
+      （正しく <code>family=Noto+Sans+JP</code> と書くと 200 / <code>@font-face</code> 496 件が返る。実測）。
+      読み込み失敗はコンソールにしか出ずページは普通に表示されるので、
+      判定は <b>フォントファイルの取得件数</b>で行う — 実測は slick の 1 件だけ。
+    </p>
+  </div>
+</section>
+
+<!-- ============ 2. 色 ============ -->
+<section class="section">
+  <p class="label">02 — COLOR PALETTE</p>
+  <h2 class="h2">青が 3 つある</h2>
+  <p class="lead">面・CTA・下層の見出し文字で別の青を使っている。実装の実態なので、既存ページと並べるときは 3 色あることを前提にする。</p>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#004193"></div><div class="body"><div class="nm">名鉄ブルー（面）</div><div class="hex">#004193</div><div class="use">可視 11 要素。ナビの帯、メニュー、タブの選択状態、バッジの罫線</div></div></div>
+    <div class="sw"><div class="chip" style="background:#0356a7"></div><div class="body"><div class="nm">CTA ブルー</div><div class="hex">#0356a7</div><div class="use">可視 2 要素だけ。検索の大ボタンとその親カード</div></div></div>
+    <div class="sw"><div class="chip" style="background:#134393"></div><div class="body"><div class="nm">見出しブルー</div><div class="hex">#134393</div><div class="use">下層の見出し文字 10 要素。面には使わない</div></div></div>
+    <div class="sw"><div class="chip" style="background:#f1f5fa;border-bottom:1px solid #e8e8e8"></div><div class="body"><div class="nm">Surface Tint</div><div class="hex">#f1f5fa</div><div class="use">検索タイルの地。可視 11 要素（下層 18 要素）</div></div></div>
+    <div class="sw"><div class="chip" style="background:#333333"></div><div class="body"><div class="nm">Text Primary</div><div class="hex">#333333</div><div class="use">html に宣言。可視 39 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:#222222"></div><div class="body"><div class="nm">Text（タイル）</div><div class="hex">#222222</div><div class="use">タイル内のラベル。可視 15 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:#ee2200"></div><div class="body"><div class="nm">Alert Red</div><div class="hex">#ee2200</div><div class="use">「重要」バッジの文字色。可視 2 要素だけ</div></div></div>
+    <div class="sw"><div class="chip" style="background:#e8e8e8"></div><div class="body"><div class="nm">Border</div><div class="hex">#e8e8e8</div><div class="use">タイルの罫線（下層カードは #dddddd の 2〜3px）</div></div></div>
+  </div>
+</section>
+
+<!-- ============ 3. タイポグラフィ ============ -->
+<section class="section">
+  <p class="label">03 — TYPOGRAPHY</p>
+  <h2 class="h2">字間は normal が既定、宣言は 4 種だけ</h2>
+
+  <div class="row">
+    <div class="meta"><b>Hero Copy</b>47px / 600 / 1.4<br>letter-spacing 0.2em<br>palt あり</div>
+    <div style="font-size:47px;font-weight:600;line-height:1.4;letter-spacing:.2em;font-feature-settings:'palt'">きょうも、あなたと</div>
+  </div>
+  <div class="row">
+    <div class="meta"><b>Section Heading</b>36px / 700 / 1.75<br>letter-spacing normal</div>
+    <div style="font-size:36px;font-weight:700;line-height:1.75">お知らせ・企業情報</div>
+  </div>
+  <div class="row">
+    <div class="meta"><b>Nav Label</b>18.04px / 500 / 1.4</div>
+    <div style="font-size:18.04px;font-weight:500;line-height:1.4">路線バス／高速バス／空港バス</div>
+  </div>
+  <div class="row">
+    <div class="meta"><b>Body</b>16px / 500 / 1.4<br>可視 59 要素で最多</div>
+    <div style="font-size:16px;font-weight:500;line-height:1.4">時刻・運賃検索、路線図、きっぷ、のりば案内、営業所案内</div>
+  </div>
+  <div class="row">
+    <div class="meta"><b>Badge</b>15px / 500 / 1.1<br>letter-spacing -0.03em<br>palt あり</div>
+    <div style="font-size:15px;font-weight:500;line-height:1.1;letter-spacing:-.03em;font-feature-settings:'palt'">路線バス・高速バス・空港バス</div>
+  </div>
+  <div class="row">
+    <div class="meta"><b>Caption</b>14px / 600 / 1.4</div>
+    <div style="font-size:14px;font-weight:600;line-height:1.4">よくあるご質問／お問い合わせ</div>
+  </div>
+
+  <h3 style="font-size:20px;font-weight:600;margin:38px 0 12px;line-height:1.4">ウェイトは 4 段で書かれているが、実機では 2 段にしか見えない</h3>
+  <div class="box">
+    <div style="font-size:26px;font-weight:400;line-height:1.5">400 — きょうも、あなたと Handgloves</div>
+    <div style="font-size:26px;font-weight:500;line-height:1.5">500 — きょうも、あなたと Handgloves</div>
+    <div style="font-size:26px;font-weight:600;line-height:1.5">600 — きょうも、あなたと Handgloves</div>
+    <div style="font-size:26px;font-weight:700;line-height:1.5">700 — きょうも、あなたと Handgloves</div>
+    <p class="cap">
+      実サイトの CSS は 500（55 要素）／ 400（39）／ 600（7）／ 700（5）の 4 段を使う。
+      ところが Web フォントが届かないので描画は游ゴシック等の OS 書体になり、<b>実在するウェイトは 2 本だけ</b>。
+      欧文 60px・実スタックで幅を測ると <b>100〜500 が 735.19px、600〜900 が 773.64px</b> で、
+      <b>500 は 400 と、700 は 600 と区別がつかない</b>。
+      ※ この見本を開いた端末にローカルの Noto Sans JP が入っていると 4 段に見えることがあるが、
+      実サイトの一般環境では 2 段にしかならない。
+    </p>
+  </div>
+
+  <h3 style="font-size:20px;font-weight:600;margin:38px 0 12px;line-height:1.4">font-feature-settings: "palt" は 2 セレクタだけ</h3>
+  <div class="box">
+    <div style="font-size:30px;line-height:1.6">palt なし — 「名鉄バス」の、運行情報。（normal 1090.98px）</div>
+    <div style="font-size:30px;line-height:1.6;font-feature-settings:'palt'">palt あり — 「名鉄バス」の、運行情報。（"palt" 997.59px）</div>
+    <p class="cap">
+      実スタック・40px・約物入りの実文で測ると <b>normal 1090.98px → "palt" 997.59px（−8.56%）</b>、
+      <code>"halt"</code> なら 1030.98px（−5.5%）。<b>効くからこそ本文に足してはいけない。</b>
+      実サイトで palt が当たるのはヒーローの <code>h1</code> 1 件とカテゴリバッジ 25 件の計 26 要素だけ。
+    </p>
+  </div>
+</section>
+
+<!-- ============ 4. 部品 ============ -->
+<section class="section">
+  <p class="label">04 — COMPONENTS</p>
+  <h2 class="h2">radius は 3 値、影は 1 種類</h2>
+
+  <div class="tiles">
+    <a class="tile" href="#">時刻・運賃検索</a>
+    <a class="tile" href="#">路線図</a>
+    <a class="tile" href="#">きっぷ</a>
+    <a class="tile" href="#">のりば案内</a>
+  </div>
+  <p class="cap">検索タイル：<code>#f1f5fa</code> / radius 5px / padding 15px 30px / 1px solid #e8e8e8。gap は <code>0 2%</code>（px ではない）</p>
+
+  <div style="margin-top:28px"><a class="cta" href="#">路線バス運賃・時刻検索はこちら</a></div>
+  <p class="cap">Primary CTA：<code>#0356a7</code> / padding 32px / 36px・weight 700。角丸を持たない</p>
+
+  <div class="on-blue" style="margin-top:28px">
+    <div class="ghost-row">
+      <a class="ghost" href="#">詳しくみる</a>
+      <a class="ghost" href="#">会社案内</a>
+      <a class="ghost" href="#">採用情報</a>
+    </div>
+  </div>
+  <p class="cap">写真・青面の上のボタン：透明 ＋ <code>1px solid #ffffff</code> ＋ radius 50px ＋ padding 20px</p>
+
+  <div class="tabs" style="margin-top:28px">
+    <button class="tab is-active">全て</button>
+    <button class="tab">路線バス</button>
+    <button class="tab is-focus">高速バス（フォーカス）</button>
+    <button class="tab">空港バス</button>
+  </div>
+  <p class="cap">タブ：選択＝<code>#004193</code>、非選択＝<code>#cccccc</code>。padding 16px</p>
+
+  <h3 style="font-size:20px;font-weight:600;margin:38px 0 12px;line-height:1.4">ニュース一覧とカテゴリバッジ</h3>
+  <ul class="news">
+    <li><a href="#"><span class="date">2026.12.25</span><span class="category">路線バス</span><span class="title">【臨時バス】知立駅⇔弘法前（遍照院）2027年の運行について</span></a></li>
+    <li><a href="#"><span class="date">2026.12.24</span><span class="category is-alert">重要</span><span class="title">ホームページの緊急メンテナンスについて</span></a></li>
+    <li><a href="#"><span class="date">2026.12.23</span><span class="category">高速バス</span><span class="title">年末年始の運行ダイヤについて</span></a></li>
+  </ul>
+  <p class="cap">バッジは面を塗らず、罫線と文字色だけ。<b>width: 158px 固定</b>なので文字数で伸びない</p>
+
+  <h3 style="font-size:20px;font-weight:600;margin:38px 0 12px;line-height:1.4">下層のカード</h3>
+  <div class="cards">
+    <a class="card" href="#">会社案内<small>COMPANY</small></a>
+    <a class="card" href="#">安心安全への取組<small>SAFETY</small></a>
+    <a class="card" href="#">健康経営の取り組み<small>HEALTH</small></a>
+  </div>
+  <p class="cap">radius 15px / <code>3px solid #dddddd</code> / 文字は <code>#134393</code> / 影は <code>rgba(0,0,0,0.125) 0 2px 10px 0</code></p>
+</section>
+
+<!-- ============ 5-6. レイアウトと影 ============ -->
+<section class="section">
+  <p class="label">05 / 06 — LAYOUT &amp; ELEVATION</p>
+  <h2 class="h2">影は 1 種類だけ</h2>
+  <div class="shadow-demo">
+    <div class="s1">トップ：rgba(0,0,0,.05) 0 0 15px 0</div>
+    <div class="s2">下層：rgba(0,0,0,.125) 0 2px 10px 0</div>
+  </div>
+  <p class="note">
+    offset を持たないトップの影（<code>0 0 15px</code>）は、浮きではなく<b>面のにじみ</b>。下層だけ <code>0 2px</code> で下に落とす。
+    コンテナは 1440px（ヒーロー帯）と 1000px（本文）の 2 段。gap は <code>2%</code> / <code>3%</code> / <code>0 2%</code> と
+    <b>すべて %</b> で、px ではなくコンテナ幅に比例する。<code>body { min-width: 1200px }</code> のため
+    デスクトップは 1200px 未満に縮まない。
+  </p>
+
+  <h3 style="font-size:20px;font-weight:600;margin:38px 0 12px;line-height:1.4">写真の上の白文字は text-shadow を 2 枚重ねる</h3>
+  <div class="hero" style="min-height:220px;border-radius:5px">
+    <h1 style="font-size:38px">きょうも、あなたと</h1>
+  </div>
+  <p class="note">
+    <code>text-shadow: rgba(0,0,0,0.5) 0 0 5px, rgba(0,0,0,0.5) 0 0 15px;</code> ——
+    近い 5px と遠い 15px の 2 枚。写真の明度はどこでも変わるので 1 枚では足りない、という判断。
+    <code>box-shadow</code> の分布には出てこないので、写真の上の白文字を再現するときは必ずこれを入れる。
+  </p>
+</section>
+
+<!-- ============ 8. レスポンシブ ============ -->
+<section class="section">
+  <p class="label">08 — RESPONSIVE</p>
+  <h2 class="h2">崖は 768 / 767px の 1 箇所</h2>
+  <div class="box">
+    <table style="width:100%;border-collapse:collapse;font-size:14px;line-height:1.8">
+      <tr style="border-bottom:1px solid #e8e8e8"><th style="text-align:left;padding:6px 10px 6px 0">幅</th><th style="text-align:left;padding:6px 10px 6px 0">html</th><th style="text-align:left;padding:6px 10px 6px 0">body</th><th style="text-align:left;padding:6px 10px 6px 0">h1</th><th style="text-align:left;padding:6px 0">h1 の字間</th></tr>
+      <tr style="border-bottom:1px solid #e8e8e8"><td style="padding:6px 10px 6px 0">1920〜768px</td><td style="padding:6px 10px 6px 0"><b>16px</b></td><td style="padding:6px 10px 6px 0">16px</td><td style="padding:6px 10px 6px 0"><b>47px</b></td><td style="padding:6px 0">9.4px</td></tr>
+      <tr><td style="padding:6px 10px 6px 0">767〜320px</td><td style="padding:6px 10px 6px 0"><b>14px</b></td><td style="padding:6px 10px 6px 0">14px</td><td style="padding:6px 10px 6px 0"><b>28px</b></td><td style="padding:6px 0">5.6px</td></tr>
+    </table>
+    <p class="cap">
+      10 幅（1920 / 1440 / 1200 / 1024 / 834 / 768 / 767 / 480 / 375 / 320px）で実測。
+      デスクトップ側は 1920px まで完全固定で、流体の仕組みを持たない。
+      字間は <code>0.2em</code> のまま追従して 9.4 → 5.6px。<code>scroll-padding-top</code> も 190 → 80px に変わる。
+    </p>
+  </div>
+</section>
+
+</body>
+</html>

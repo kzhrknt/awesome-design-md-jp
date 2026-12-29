@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 武蔵野文化生涯学習事業団（Musashino Culture）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトと同じ 1 本の URL（family= を全部に付けた正しい v2 の書き方）。
+     Kaisei Tokumin は実サイトが 800 の 1 本しか読んでいないので、ここでも 800 だけを要求する。 -->
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Tokumin:wght@800&family=Noto+Sans+JP:wght@400;700&family=Oooh+Baby&family=Zen+Antique&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       CSS Custom Properties は実サイトに 0 個。default.css は 16 本の @import だけ（509 バイト）で、
+       実体は 16 ファイル・合計 414,453 文字に分散し、値はそこに直書きされている。2026-12-29 */
+    --navy:        #002976;   /* ★事業団ネイビー。面 9 要素 ＋ 文字 60 要素 */
+    --blue:        #0062b8;   /* 施設カードの面・スキップリンク。10 要素 */
+    --veil:        rgba(0, 35, 114, 0.8);  /* 写真に重ねる半透明の紺。9 要素（RGB が navy と別） */
+    --table-tint:  #dae8f7;   /* ★一覧の見出しセル。可視 308 要素で最多 */
+    --panel-tint:  #e7eff8;   /* 「目的別検索」のパネル・施設タブ。14 要素 */
+    --util-bg:     #fff8d6;   /* ユーティリティボタン 4 つ（青の系統から外れる唯一の面） */
+    --util-text:   #655b00;   /* その文字。オリーブ */
+    --neutral:     #f7f7f7;   /* 閲覧支援・サイトマップ・LANGUAGE */
+    --accent-tint: #f4e7f3;   /* 「やりたいことで探す」の淡い紫（1 要素） */
+    --text:        #222222;   /* 本文。可視 360 要素 */
+    --white:       #ffffff;
+    --muted:       #666666;
+    --border:      #dddddd;
+    --border-util: #e2e2e2;
+    --bg:          #ffffff;
+
+    /* === Fonts ===
+       4 ファミリーを役割で使い分ける。本文のフォーム部品まで並べるのが実サイトの肝。 */
+    --font-body:   'Noto Sans JP', sans-serif;
+    --font-head:   'Kaisei Tokumin', serif;    /* ★実サイトは 11 要素で serif を省いている（真似しない） */
+    --font-en:     'Oooh Baby', cursive;       /* [lang="en"] の欧文だけ */
+    --font-footer: 'Zen Antique', serif;
+    --font-mono:   SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === 行間：body にも html にも宣言が無い。要素ごとに当てる === */
+    --lh-list: 1.2;   /* 一覧・見出し（実測 316 要素で最多） */
+    --lh-ui:   1.5;   /* ユーティリティ・フッター（80 要素） */
+    --lh-body: 1.8;   /* 本文ブロック（34 要素） */
+    --lh-lbl:  1.3;   /* 「やりたいことで探す」のラベル（14 要素） */
+
+    /* === 字間：normal が既定（可視 465 要素中 458 要素） === */
+    --ls:      normal;
+    --ls-util: -0.0375em;   /* ユーティリティナビの 7 要素だけ */
+
+    /* === radius：6 系統。上下を割った角丸でカードを 1 枚に見せる === */
+    --r-card:   10px;
+    --r-btn:    15px;
+    --r-sm:     5px;
+    --r-bottom: 0 0 10px 10px;
+    --r-top:    15px 15px 0 0;
+    --r-8:      8px;
+
+    /* === 影：色を rgba ではなく不透明の灰で指定する === */
+    --shadow:       rgb(204, 204, 204) 0 0 3px 0;        /* 既定。33 要素 */
+    --shadow-inset: rgb(239, 239, 239) 0 -3px 5px 0 inset;  /* タブの沈み。3 要素 */
+    --shadow-drop:  rgba(0, 0, 0, 0.3) 0 2px 3px 0;      /* ドロップダウン。1 要素 */
+
+    --container: 1200px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ★実サイトの肝：フォーム部品まで並べる。body だけに書くと検索窓とボタンが UA 既定に戻る */
+  body, input, select, textarea, button {
+    font-family: var(--font-body);
+    font-feature-settings: "palt";   /* 実サイトはここに 1 行。継承で可視 1,096 要素に降りる */
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-size: 100%;            /* ルートは 16px 固定。サイズはすべて % の入れ子で作る */
+    letter-spacing: var(--ls);
+    /* line-height は宣言しない（実サイトも html / body ともに宣言を持たない） */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .section { max-width: var(--container); margin: 0 auto; padding: 54px 20px; }
+  .label { font-family: var(--font-mono); font-size: 75%; color: var(--muted); margin-bottom: 8px; line-height: var(--lh-ui); }
+  .h2 { font-family: var(--font-head); font-size: 225%; font-weight: 700; line-height: var(--lh-list); color: var(--navy); margin-bottom: 16px; }
+  .h2 .en { display: block; font-family: var(--font-en); font-weight: normal; font-size: 65%; line-height: var(--lh-list); }
+  .h3 { font-family: var(--font-head); font-size: 130%; font-weight: 700; line-height: var(--lh-ui); color: var(--navy); margin: 34px 0 12px; }
+  .lead { font-size: 100%; line-height: var(--lh-body); margin-bottom: 26px; max-width: 760px; }
+  .note { font-size: 87.5%; line-height: var(--lh-body); color: #555555; margin-top: 16px; max-width: 820px; }
+  code { font-family: var(--font-mono); font-size: 75%; background: #f1f1f1; padding: 1px 5px; }
+
+  /* ========== HEADER ========== */
+  .util { background: var(--neutral); }
+  .util-inner { max-width: var(--container); margin: 0 auto; display: flex; gap: 10px; padding: 10px 20px; justify-content: flex-end; }
+  .util a {
+    background: var(--neutral); color: var(--text); text-decoration: none;
+    border: 1px solid var(--border); border-radius: var(--r-sm);
+    padding: 6px 10px 8px; font-size: 76%; line-height: var(--lh-ui);
+    letter-spacing: var(--ls-util);     /* ★字間を動かす唯一の場所 */
+    box-shadow: var(--shadow);
+  }
+  .util-yellow { display: flex; gap: 10px; }
+  .util-yellow a {
+    background: var(--util-bg); color: var(--util-text);
+    border: 1px solid var(--border-util); border-radius: 0;
+    padding: 12px 14px; font-size: 87.5%; text-decoration: none;
+    line-height: var(--lh-ui); box-shadow: var(--shadow);
+  }
+
+  /* ========== GLOBAL NAV ========== */
+  .gnav { background: var(--navy); }
+  .gnav ul { max-width: var(--container); margin: 0 auto; display: flex; list-style: none; }
+  .gnav li { flex: 1; }
+  .gnav button {
+    width: 100%; margin: 0; padding: 10px 0; border: none; cursor: pointer;
+    background: transparent; color: var(--white);
+    font-family: var(--font-head); font-weight: 800; font-size: 105%;
+    line-height: var(--lh-list);
+  }
+  .gnav button .en {
+    display: block;                       /* ★ナビでは和文の下に改行して置く */
+    font-family: var(--font-en); font-weight: normal; line-height: var(--lh-list);
+  }
+  .gnav button.is-focus { outline: 2px solid var(--white); outline-offset: -4px; }
+
+  /* ========== HERO ========== */
+  .hero {
+    min-height: 330px; display: flex; align-items: center; justify-content: center;
+    background-color: #9a8a74;
+    background-image:
+      linear-gradient(rgba(0, 0, 0, .10), rgba(0, 0, 0, .22)),
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,.78) 0 142px, rgba(255,255,255,0) 143px),
+      linear-gradient(104deg, #b79f7f 0 48%, #8a8f96 48% 100%);
+  }
+  .hero p {
+    font-family: var(--font-head); font-size: 175%; line-height: 1.9;
+    color: #3a2d1c; text-align: center;
+  }
+  .hero-cap { font-size: 75%; color: #555555; text-align: center; padding: 10px 20px 0; line-height: var(--lh-ui); }
+
+  /* ========== 目的別の大ボタン ========== */
+  .purpose { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .purpose a {
+    background: var(--navy); color: var(--white); text-decoration: none;
+    border-radius: var(--r-btn); padding: 50px 10px 12px;   /* 上 50px はアイコンの逃げ */
+    text-align: center; font-size: 100%; line-height: var(--lh-lbl);
+    box-shadow: var(--shadow);
+  }
+
+  /* ========== 施設カード ========== */
+  .facilities { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .fac {
+    border-radius: var(--r-card); overflow: hidden; text-decoration: none; display: block;
+    box-shadow: var(--shadow);
+  }
+  .fac .pic {
+    height: 150px; display: flex; align-items: flex-end;
+    background-color: #5d6f86;
+    background-image:
+      linear-gradient(rgba(0,0,0,0) 0 54%, rgba(0, 35, 114, .8) 54% 100%),
+      linear-gradient(140deg, #7e93ad 0%, #4c627e 60%, #3d5370 100%);
+  }
+  .fac .pic span {
+    color: var(--white); font-family: var(--font-head); font-size: 120%;
+    line-height: var(--lh-list); padding: 0 14px 12px; display: block;
+  }
+  .fac .body { display: block; background: var(--panel-tint); color: var(--text); padding: 12px 14px; font-size: 87.5%; line-height: var(--lh-ui); border-radius: var(--r-bottom); }
+
+  /* ========== タブ＋テーブル ========== */
+  .tabs { display: flex; gap: 4px; }
+  .tabs button {
+    border: none; cursor: pointer; padding: 12px 24px;
+    background: var(--panel-tint); color: var(--navy);
+    border-radius: var(--r-top); box-shadow: var(--shadow-inset);
+    font-size: 100%; line-height: var(--lh-ui);
+  }
+  .tabs button.is-active { background: var(--navy); color: var(--white); box-shadow: none; }
+  table.ev { width: 100%; border-collapse: collapse; }
+  table.ev th, table.ev td { padding: 11px 14px; font-size: 100%; line-height: var(--lh-list); text-align: left; border-bottom: 1px solid var(--white); }
+  table.ev th { background: var(--table-tint); width: 150px; font-weight: 400; }
+  table.ev td { background: #fbfcfe; }
+
+  /* ========== 見本の体裁 ========== */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .sw { border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; background: var(--white); box-shadow: var(--shadow); }
+  .sw .chip { height: 70px; }
+  .sw .b { padding: 11px 12px 13px; }
+  .sw .nm { font-size: 87.5%; font-weight: 700; line-height: var(--lh-ui); }
+  .sw .hex { font-family: var(--font-mono); font-size: 69%; color: var(--muted); margin-top: 3px; line-height: var(--lh-ui); }
+  .sw .use { font-size: 75%; line-height: 1.65; color: #555555; margin-top: 6px; }
+
+  .row { display: grid; grid-template-columns: 250px 1fr; gap: 22px; padding: 18px 0; border-bottom: 1px solid var(--border); align-items: baseline; }
+  .meta { font-family: var(--font-mono); font-size: 69%; color: var(--muted); line-height: 1.75; }
+  .meta b { display: block; font-family: var(--font-body); font-size: 118%; font-weight: 700; color: var(--text); }
+  .box { border: 1px solid var(--border); border-radius: var(--r-8); padding: 20px 22px; background: var(--white); box-shadow: var(--shadow); }
+  .cap { font-size: 75%; color: #555555; line-height: 1.75; margin-top: 10px; }
+  .shadows { display: flex; gap: 20px; flex-wrap: wrap; }
+  .shadows div { width: 230px; height: 92px; border-radius: var(--r-card); background: var(--white); display: flex; align-items: center; justify-content: center; font-size: 75%; color: #555555; text-align: center; padding: 0 12px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<div class="util">
+  <div class="util-inner">
+    <a href="#">閲覧支援</a>
+    <a href="#">サイトマップ</a>
+    <a href="#">LANGUAGE</a>
+    <span class="util-yellow">
+      <a href="#">交通・アクセス</a>
+      <a href="#">チケット購入</a>
+      <a href="#">施設予約</a>
+      <a href="#">講座等申込</a>
+    </span>
+  </div>
+</div>
+
+<nav class="gnav">
+  <ul>
+    <li><button>イベント情報<span class="en" lang="en">Events</span></button></li>
+    <li><button>管理施設<span class="en" lang="en">Institution</span></button></li>
+    <li><button class="is-focus">採用情報<span class="en" lang="en">Recruit</span></button></li>
+    <li><button>SNS<span class="en" lang="en">Social Networking Service</span></button></li>
+    <li><button>事業団について<span class="en" lang="en">About</span></button></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <p>楽しむ、<br>出会う、<br>わかちあう</p>
+</section>
+<p class="hero-cap">実サイトではこのコピーは写真（mainwide_01a.png 1440×464）に焼き込まれており、実テキストではない</p>
+
+<!-- ============ 1. 方針 ============ -->
+<section class="section">
+  <p class="label">01 — VISUAL THEME</p>
+  <h2 class="h2">Google Fonts 4 書体を役割で使い分ける<span class="en" lang="en">Overview</span></h2>
+  <p class="lead">
+    紺（#002976）と淡い水色（#dae8f7）だけで組んだ公共施設のポータル。
+    本文＝Noto Sans JP（417 要素）／見出し＝Kaisei Tokumin（33 要素）／
+    欧文＝Oooh Baby（12 要素）／フッター＝Zen Antique（3 要素）。装飾書体まで含めて 4 系統が同居する。
+  </p>
+  <div class="box">
+    <b>和文見出しの欧文だけを <code>[lang="en"]</code> で差し替える</b>
+    <p class="cap">
+      上のグローバルナビがその実装。和文は Kaisei Tokumin、<code>&lt;span lang="en"&gt;</code> で囲んだ欧文だけが
+      Oooh Baby（筆記体）になる。書体の切り替えをマークアップの言語属性に任せているので、
+      <code>lang</code> を省くと和文書体のまま出る。
+    </p>
+  </div>
+</section>
+
+<!-- ============ 2. 色 ============ -->
+<section class="section">
+  <p class="label">02 — COLOR PALETTE</p>
+  <h2 class="h2">紺が 3 つ、面を占めるのは淡い水色<span class="en" lang="en">Colors</span></h2>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#002976"></div><div class="b"><div class="nm">事業団ネイビー</div><div class="hex">#002976</div><div class="use">面 9 要素 ＋ 文字 60 要素。ナビ、目的別ボタン、見出し</div></div></div>
+    <div class="sw"><div class="chip" style="background:#0062b8"></div><div class="b"><div class="nm">リンクブルー</div><div class="hex">#0062b8</div><div class="use">施設カードの面、スキップリンク。10 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:rgba(0,35,114,.8)"></div><div class="b"><div class="nm">カードのベール</div><div class="hex">rgba(0, 35, 114, 0.8)</div><div class="use">写真に重ねる半透明の紺。9 要素。<b>RGB が navy と別</b></div></div></div>
+    <div class="sw"><div class="chip" style="background:#dae8f7"></div><div class="b"><div class="nm">Table Tint</div><div class="hex">#dae8f7</div><div class="use"><b>可視 308 要素で最多</b>。一覧の見出しセル</div></div></div>
+    <div class="sw"><div class="chip" style="background:#e7eff8"></div><div class="b"><div class="nm">Panel Tint</div><div class="hex">#e7eff8</div><div class="use">「目的別検索」のパネル、施設タブ。14 要素</div></div></div>
+    <div class="sw"><div class="chip" style="background:#fff8d6"></div><div class="b"><div class="nm">Utility Yellow</div><div class="hex">#fff8d6</div><div class="use">ユーティリティ 4 つ。青の系統から外れる唯一の面</div></div></div>
+    <div class="sw"><div class="chip" style="background:#655b00"></div><div class="b"><div class="nm">Utility Olive</div><div class="hex">#655b00</div><div class="use">その文字色。黄の面にオリーブという組み合わせ</div></div></div>
+    <div class="sw"><div class="chip" style="background:#222222"></div><div class="b"><div class="nm">Text Primary</div><div class="hex">#222222</div><div class="use">本文。可視 360 要素</div></div></div>
+  </div>
+</section>
+
+<!-- ============ 3. タイポグラフィ ============ -->
+<section class="section">
+  <p class="label">03 — TYPOGRAPHY</p>
+  <h2 class="h2">サイズはすべて % の入れ子<span class="en" lang="en">Typography</span></h2>
+
+  <div class="row">
+    <div class="meta"><b>Section Heading</b>Kaisei Tokumin<br>36px (225%) / 1.20</div>
+    <div style="font-family:'Kaisei Tokumin',serif;font-size:225%;line-height:1.2">やりたいことで探す</div>
+  </div>
+  <div class="row">
+    <div class="meta"><b>Sub Heading</b>Kaisei Tokumin<br>20.8px (130%) / 1.50</div>
+    <div style="font-family:'Kaisei Tokumin',serif;font-size:130%;line-height:1.5">吉祥寺美術館・吉祥寺シアター</div>
+  </div>
+  <div class="row">
+    <div class="meta"><b>Nav English</b>Oooh Baby<br>16.8px (105%)</div>
+    <div style="font-family:'Oooh Baby',cursive;font-size:105%;line-height:1.2" lang="en">Events / Institution / Recruit</div>
+  </div>
+  <div class="row">
+    <div class="meta"><b>Footer Heading</b>Zen Antique<br>32px (200%)</div>
+    <div style="font-family:'Zen Antique',serif;font-size:200%;line-height:1.3">公益財団法人武蔵野文化生涯学習事業団</div>
+  </div>
+  <div class="row">
+    <div class="meta"><b>List Title</b>Noto Sans JP<br>19.2px (120%) / 1.20</div>
+    <div style="font-size:120%;line-height:1.2">【受講生募集中！】パイプオルガン・スクール</div>
+  </div>
+  <div class="row">
+    <div class="meta"><b>Body</b>Noto Sans JP<br>16px / 1.80<br>可視 348 要素で最多</div>
+    <div style="font-size:100%;line-height:1.8">武蔵野市内の文化施設・体育施設・図書館を運営し、イベントや講座を企画しています。</div>
+  </div>
+
+  <h3 class="h3">Kaisei Tokumin のウェイトは 1 本しか存在しない</h3>
+  <div class="box">
+    <div style="font-family:'Kaisei Tokumin',serif;font-weight:400;font-size:150%;line-height:1.45">400 — 武蔵野文化生涯学習事業団 Musashino</div>
+    <div style="font-family:'Kaisei Tokumin',serif;font-weight:700;font-size:150%;line-height:1.45">700 — 武蔵野文化生涯学習事業団 Musashino</div>
+    <div style="font-family:'Kaisei Tokumin',serif;font-weight:800;font-size:150%;line-height:1.45">800 — 武蔵野文化生涯学習事業団 Musashino</div>
+    <div style="font-family:'Kaisei Tokumin',serif;font-weight:900;font-size:150%;line-height:1.45">900 — 武蔵野文化生涯学習事業団 Musashino</div>
+    <p class="cap">
+      Google Fonts の URL が <code>Kaisei+Tokumin:wght@800</code> で 800 だけを要求しているので、
+      何を指定しても 800 で出る。実ページで 400〜900 を測ると<b>すべて 828.31px</b>で、合成太字も起きない
+      （<code>serif 400 = 816.31px</code> / <code>serif 700 = 859.75px</code> とは別の値なので書体自体は当たっている）。
+      <b>実サイトが <code>h2</code> に書いている <code>font-weight: 700</code> は 1px も字面を変えていない。</b>
+      ——一方 Noto Sans JP は 400（791.30px）/ 500（809.59px）/ 700（833.30px）と割れる。書体ごとに事情が違う。
+    </p>
+  </div>
+
+  <h3 class="h3">受け皿（generic family）の有無で挙動が変わる</h3>
+  <div class="box">
+    <div style="font-family:'Kaisei Tokumin',serif;font-size:140%;line-height:1.5">'Kaisei Tokumin', serif —— 受け皿あり（実サイトの 22 要素）</div>
+    <div style="font-family:'Kaisei Tokumin';font-size:140%;line-height:1.5">"Kaisei Tokumin" —— 受け皿なし（実サイトの 11 要素）</div>
+    <p class="cap">
+      書体が届いている間は同じに見えるが、<b>Kaisei Tokumin が落ちると後者には受け皿が無く、
+      ブラウザ既定の書体に落ちる</b>（<code>body</code> の <code>'Noto Sans JP'</code> には戻らない）。
+      再現するときは <code>, serif</code> を足す。
+    </p>
+  </div>
+
+  <h3 class="h3">font-size は % の入れ子で階層を作る</h3>
+  <div class="box">
+    <p style="font-size:95%;line-height:1.5">95% → 15.2px（フッター・キャプション）</p>
+    <p style="font-size:105%;line-height:1.5">105% → 16.8px（グローバルナビ）</p>
+    <p style="font-size:120%;line-height:1.2">120% → 19.2px（一覧のタイトル・50 要素）</p>
+    <p style="font-size:130%;line-height:1.5">130% → 20.8px（サブ見出し）</p>
+    <p style="font-size:225%;line-height:1.2">225% → 36px（セクション見出し）</p>
+    <p class="cap">
+      CSS 全文の <code>font-size</code> は <b>% が 195 箇所、px が 1 箇所、em が 1 箇所</b>。
+      ルートは 16px 固定なので、<code>95% × 80% = 12.16px</code> のように入れ子で掛け算された端数が出る。
+      <b>px に書き換えると、ブラウザのズームとユーザーの文字サイズ設定への追従が壊れる。</b>
+      ヘッダーの「閲覧支援」は文字拡大の手順を案内するページへのリンクで、JavaScript の切替ボタンではない。
+    </p>
+  </div>
+
+  <h3 class="h3">行間は要素ごとに宣言する（body にも html にも宣言が無い）</h3>
+  <div class="box">
+    <p style="line-height:1.2">1.20（316 要素・最多）— 一覧の項目、見出し。武蔵野プレイス、吉祥寺図書館、武蔵野総合体育館、自然の村／野外活動センター</p>
+    <p style="line-height:1.5;margin-top:12px">1.50（80 要素）— ユーティリティナビ、フッター。武蔵野プレイス、吉祥寺図書館、武蔵野総合体育館、自然の村／野外活動センター</p>
+    <p style="line-height:1.8;margin-top:12px">1.80（34 要素）— 本文ブロック。武蔵野プレイス、吉祥寺図書館、武蔵野総合体育館、自然の村／野外活動センター</p>
+    <p class="cap">宣言を書き忘れた 16 要素は UA 既定の <code>normal</code> で組まれる。本文 1.80 と一覧 1.20 で倍近い差を付けている。</p>
+  </div>
+</section>
+
+<!-- ============ 4. 部品 ============ -->
+<section class="section">
+  <p class="label">04 — COMPONENTS</p>
+  <h2 class="h2">角丸は上下を割って使う<span class="en" lang="en">Components</span></h2>
+
+  <div class="purpose">
+    <a href="#">カラダを<br>動かしたい</a>
+    <a href="#">いろんな活動に<br>出会いたい</a>
+    <a href="#">新しいことを<br>学びたい</a>
+    <a href="#">本を<br>楽しみたい</a>
+    <a href="#">芸術・文化を<br>楽しみたい</a>
+  </div>
+  <p class="cap">目的別の大ボタン：<code>#002976</code> / radius 15px / padding 50px 10px 12px（上 50px はアイコンの逃げ）</p>
+
+  <h3 class="h3">施設カード</h3>
+  <div class="facilities">
+    <a class="fac" href="#"><span class="pic"><span>吉祥寺美術館</span></span><span class="body">企画展・常設展のご案内</span></a>
+    <a class="fac" href="#"><span class="pic"><span>吉祥寺シアター</span></span><span class="body">公演スケジュール</span></a>
+    <a class="fac" href="#"><span class="pic"><span>武蔵野プレイス</span></span><span class="body">図書・市民活動・生涯学習</span></a>
+  </div>
+  <p class="cap">写真の下半分を <code>rgba(0,35,114,0.8)</code> のベールで覆い、白文字を載せる。本体 radius 10px、下端だけ <code>0 0 10px 10px</code></p>
+
+  <h3 class="h3">タブと一覧</h3>
+  <div class="tabs">
+    <button class="is-active">芸術文化</button>
+    <button>スポーツ・野外活動</button>
+    <button>生涯学習</button>
+    <button>その他</button>
+  </div>
+  <table class="ev">
+    <tr><th>開催日</th><td>2027年1月10日（日）</td></tr>
+    <tr><th>開催場所</th><td>武蔵野市民文化会館 小ホール</td></tr>
+    <tr><th>申込方法</th><td>武蔵野文化生涯学習事業団ウェブサイトからお申し込みください</td></tr>
+  </table>
+  <p class="cap">タブ：radius <code>15px 15px 0 0</code> ＋ inset の影 <code>rgb(239,239,239) 0 -3px 5px 0</code>。一覧の見出しセルが <code>#dae8f7</code>（可視 308 要素で最多）</p>
+</section>
+
+<!-- ============ 6. 影 ============ -->
+<section class="section">
+  <p class="label">06 — ELEVATION</p>
+  <h2 class="h2">影の色を rgba ではなく不透明の灰で指定する<span class="en" lang="en">Shadows</span></h2>
+  <div class="shadows">
+    <div style="box-shadow:rgb(204,204,204) 0 0 3px 0">rgb(204,204,204) 0 0 3px 0<br>既定・33 要素</div>
+    <div style="box-shadow:rgb(239,239,239) 0 -3px 5px 0 inset">rgb(239,239,239) 0 -3px 5px 0 inset<br>タブの沈み・3 要素</div>
+    <div style="box-shadow:rgba(0,0,0,.3) 0 2px 3px 0">rgba(0,0,0,0.3) 0 2px 3px 0<br>ドロップダウン・1 要素</div>
+    <div style="box-shadow:rgb(85,86,87) 0 0 3px 0">rgb(85,86,87) 0 0 3px 0<br>カレンダーのボタン・1 要素</div>
+  </div>
+  <p class="note">
+    offset は 0 が基本で、浮かせるのではなく輪郭をにじませる。<b>6 種類あるが実質 1 種類で足りている。</b>
+  </p>
+</section>
+
+<!-- ============ 8. レスポンシブ ============ -->
+<section class="section">
+  <p class="label">08 — RESPONSIVE</p>
+  <h2 class="h2">ルートは 1920px から 320px まで完全固定<span class="en" lang="en">Responsive</span></h2>
+  <div class="box">
+    <p style="line-height:1.8">
+      10 幅（1920 / 1440 / 1200 / 1024 / 834 / 768 / 767 / 480 / 375 / 320px）で実測して、
+      <code>html</code> も <code>body</code> も <code>1rem</code> も<b>すべて 16px</b>。流体の仕組みを持たない。
+    </p>
+    <p class="cap">
+      サイズが変わるのは個別のコンポーネントだけで、見出しは 480〜767px の間で 27.36px → 24.48px に落ちる。
+      <b>% の入れ子なので、ユーザーがブラウザのズームや最小フォントサイズを変えると全体が比例して動く。</b>
+      ヘッダーの「閲覧支援」はその手順を案内するページへのリンク。
+    </p>
+  </div>
+</section>
+
+</body>
+</html>

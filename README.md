@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (744 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (747 sites)</a>
 </p>
 
 <table>
@@ -1169,6 +1169,11 @@
 <td align="center"><strong>増永眼鏡</strong><br><img src="design-md/masunaga-opt/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>ミカサ</strong><br><img src="design-md/mikasa-sports/preview-screenshot.png" width="120"></td>
 </tr>
+<tr>
+<td align="center"><strong>名鉄バス</strong><br><img src="design-md/meitetsu-bus/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>武蔵野文化生涯学習事業団</strong><br><img src="design-md/musashino-place/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>JAPAN 47 GO</strong><br><img src="design-md/nihon-kankou/preview-screenshot.png" width="120"></td>
+</tr>
 </table>
 
 ### テンプレートの使い方
@@ -1973,11 +1978,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [京都水族館 (KYOTO AQUARIUM)](https://www.kyoto-aquarium.com/) | Aquarium / Leisure | [DESIGN.md](design-md/kyoto-aquarium/DESIGN.md) | [preview.html](design-md/kyoto-aquarium/preview.html) |
 | [増永眼鏡 (MASUNAGA OPTICAL)](https://www.masunaga-opt.co.jp/) | Eyewear / Manufacturing | [DESIGN.md](design-md/masunaga-opt/DESIGN.md) | [preview.html](design-md/masunaga-opt/preview.html) |
 | [ミカサ (MIKASA)](https://mikasasports.co.jp/) | Sporting Goods / Manufacturing | [DESIGN.md](design-md/mikasa-sports/DESIGN.md) | [preview.html](design-md/mikasa-sports/preview.html) |
+| [名鉄バス (Meitetsu Bus)](https://www.meitetsu-bus.co.jp/) | Transport / Bus | [DESIGN.md](design-md/meitetsu-bus/DESIGN.md) | [preview.html](design-md/meitetsu-bus/preview.html) |
+| [武蔵野文化生涯学習事業団 (Musashino Culture)](https://www.musashino.or.jp/) | Public Facility / Culture | [DESIGN.md](design-md/musashino-place/DESIGN.md) | [preview.html](design-md/musashino-place/preview.html) |
+| [JAPAN 47 GO (日本観光振興協会)](https://www.japan47go.travel/ja) | Travel / Tourism | [DESIGN.md](design-md/nihon-kankou/DESIGN.md) | [preview.html](design-md/nihon-kankou/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (744 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (747 sites)</a>
 </p>
 
 <table>
@@ -3111,6 +3119,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 <td align="center"><strong>京都水族館</strong><br><img src="design-md/kyoto-aquarium/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>増永眼鏡</strong><br><img src="design-md/masunaga-opt/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>ミカサ</strong><br><img src="design-md/mikasa-sports/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>名鉄バス</strong><br><img src="design-md/meitetsu-bus/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>武蔵野文化生涯学習事業団</strong><br><img src="design-md/musashino-place/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>JAPAN 47 GO</strong><br><img src="design-md/nihon-kankou/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
