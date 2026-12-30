@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 名古屋港水族館（Port of Nagoya Public Aquarium）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css?family=Montserrat:300,500,600,700|Noto+Sans+JP:400,500,700|Oswald:400,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       実サイトは CSS Custom Properties を 1 個も持たない。
+       以下は computed style と CSS 全文の実測値。2026-12-30 */
+    --navy:    #1c4e6a;   /* ★本文・見出し。可視 95 要素（トップ）/ 96 要素（下層）で最多 */
+    --teal:    #0095a1;   /* ★アクセント。日付・リンク・見出しの下線。可視 53 要素 */
+    --blue:    #005ca1;   /* 深い青。グラデーションの両端 */
+    --orange:  #f6963f;   /* 「イベント紹介を見る」CTA */
+    --surface: #d9e7ef;   /* ヘッダーのユーティリティ面（文字サイズ切替ボタンの地） */
+    --surface-table: #f2fafa;   /* イベント表の地 */
+    --surface-foot:  #eefafd;   /* フッターの地 */
+    --white:   #ffffff;
+    --cta: linear-gradient(to right, #005ca1 0%, #0095a1 51%, #005ca1 100%);  /* ★停止位置 51% */
+    --card-bg: linear-gradient(87deg, #f1faff, #e3f7f6 100%);
+    --band-bg: linear-gradient(#f1faff 0%, #f1faff 0.71%, #eaf9fb 51.35%, #e3f7f6 100%);
+
+    /* === カラーユニバーサルデザイン（配色切替の色）===
+       Okabe-Ito パレットの Blue / Yellow。ブランド色を明るくしたものではない。 */
+    --cud-blue:   #0072b2;
+    --cud-yellow: #f0e442;
+    --cud-black:  #000000;
+
+    /* === Fonts ===
+       Google Fonts v1 の | 区切りで 4 ファミリー（実際に叩くと 200 / 526 @font-face が返る）。
+       Noto Serif JP:600 も読んでいるが unloaded・可視 0 要素なので preview では読まない。 */
+    --font: "Noto Sans JP", 游ゴシック, YuGothic, "ヒラギノ角ゴ Pro",
+            "Hiragino Kaku Gothic Pro", メイリオ, Meiryo, sans-serif;
+    --font-num:  Oswald, sans-serif;        /* 数値（営業時間・日付）27 要素 */
+    --font-en:   Montserrat, sans-serif;    /* 英字ラベル 6 要素 */
+    --font-mono: SFMono-Regular, Consolas, Menlo, Courier, monospace;
+
+    /* === Letter spacing: em で各要素に当てる。基調 0.05em === */
+    --ls:       0.05em;   /* 本文・ラベル。13px→0.65px / 16px→0.8px / 18px→0.9px */
+    --ls-head:  0.15em;   /* 見出し */
+    --ls-nav:   0.1em;
+    --ls-hero:  0.3em;    /* ヒーロー見出し（45px → 13.5px） */
+    --ls-tab:   0.4em;    /* 館のタブ（20px → 8px） */
+
+    /* === 角丸 === */
+    --r:      5px;     /* ボタン・ユーティリティ。52 要素で最多 */
+    --r-card: 8px;     /* ニュースカード。14 要素 */
+    --r-box:  10px;    /* 営業時間のボックス */
+    --r-pill: 100px;
+
+    --shadow: rgba(0, 149, 161, 0.1) 10px 10px 40px 0px;   /* ★X/Y に 10px ずつずらす */
+    --shadow-box: rgba(0, 0, 0, 0.1) 0px 2px 7px 2px;
+
+    --container: 1280px;
+    --column:    1060px;   /* 下層 4 要素 */
+  }
+
+  /* === 配色切替（実サイトは <html class="theme-*"> で面と文字色を丸ごと差し替える） === */
+  html.theme-yellow { --navy: #000000; --teal: #000000; --surface: #f0e442; --white: #f0e442; }
+  html.theme-blue   { --navy: #ffffff; --teal: #ffffff; --surface: #0072b2; --white: #0072b2; }
+  html.theme-black  { --navy: #ffffff; --teal: #ffffff; --surface: #000000; --white: #000000; }
+
+  /* === 文字サイズ切替（ルートを 1.152 倍にするだけで全体が連動する） === */
+  html.enlarged { font-size: 11.52px; }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { font-size: 62.5%; }   /* = 10px。1920〜320px の 24 幅すべてで固定 */
+
+  body {
+    /* 実サイトは body に font-size の宣言が無く、html の 10px がそのまま降りている。
+       各要素は px を直書きする。preview では rem で書き、文字サイズ切替に追従させる。 */
+    background: var(--white);
+    color: var(--navy);
+    font-family: var(--font);
+    font-size: 1.6rem;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: var(--ls);
+    /* font-feature-settings は書かない。実サイトは全 1,524 要素が normal */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .topbar { font-size: 1rem; letter-spacing: var(--ls); padding: 6px 20px; max-width: var(--container); margin: 0 auto; }
+  .header { border-bottom: 1px solid var(--surface); }
+  .header-inner { display: flex; align-items: center; gap: 20px; max-width: var(--container); margin: 0 auto; padding: 12px 20px; }
+  .logo { display: flex; align-items: center; gap: 10px; color: var(--navy); text-decoration: none; }
+  .logo-mark { width: 36px; height: 36px; border-radius: var(--r); background: var(--navy); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700; letter-spacing: 0; }
+  .logo-text { font-size: 2rem; font-weight: 500; letter-spacing: var(--ls-nav); }
+  .header-util { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+  .util-label { font-size: 1.4rem; letter-spacing: normal; }
+  .size-btn { background: var(--surface); color: var(--navy); border: 1px solid var(--surface); border-radius: var(--r); font-size: 1.4rem; padding: 4px 12px; cursor: pointer; font-family: var(--font); letter-spacing: normal; }
+  .size-btn.is-active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+  .iconnav { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--surface); }
+  .iconnav a { padding: 16px 8px; text-align: center; font-size: 1.4rem; font-weight: 500; letter-spacing: var(--ls); color: var(--navy); text-decoration: none; border-right: 1px solid var(--surface); line-height: 1.29; }
+  .iconnav a:last-child { border-right: none; }
+
+  /* HERO */
+  .hero { position: relative; color: var(--white); padding: 0;
+          background-color: #1a3a6b;
+          background-image: linear-gradient(140deg, #123a7a 0%, #1f5fa8 45%, #0f7d8c 100%); }
+  .hero-inner { max-width: var(--container); margin: 0 auto; padding: 88px 20px 72px; display: flex; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+  .hero-ttl { font-size: 4.5rem; font-weight: 500; letter-spacing: var(--ls-hero); line-height: 1.77; flex: 1 1 420px; }
+  .hero-card { background: var(--white); color: var(--navy); border-radius: var(--r-box); box-shadow: var(--shadow-box); padding: 22px 26px; width: 320px; }
+  .hero-card h4 { font-size: 1.6rem; font-weight: 400; letter-spacing: var(--ls); }
+  .hero-card .time { font-family: var(--font-num); font-size: 2.5rem; letter-spacing: 0.05em; color: var(--blue); margin-top: 10px; display: block; }
+  .hero-card .sub { font-size: 1.2rem; letter-spacing: var(--ls); color: var(--blue); background: var(--surface-table); padding: 6px 10px; margin-top: 10px; border-radius: var(--r); }
+  .hero-card .go { display: block; margin-top: 14px; background: var(--cta); color: #ffffff; text-align: center; border-radius: var(--r); font-size: 1.4rem; font-weight: 500; letter-spacing: var(--ls); padding: 12px; text-decoration: none; }
+
+  /* SECTIONS */
+  .section { padding: 64px 20px; max-width: var(--container); margin: 0 auto; }
+  .section-alt { background: var(--band-bg); }
+  .section-alt .section-inner { padding: 64px 20px; max-width: var(--container); margin: 0 auto; }
+  .section-label { font-family: var(--font-mono); font-size: 1.2rem; color: var(--teal); letter-spacing: normal; margin-bottom: 10px; }
+  .section-title { font-size: 2.4rem; font-weight: 700; letter-spacing: var(--ls-head); line-height: 1.33; margin-bottom: 16px; }
+  .section-lead { font-size: 1.6rem; letter-spacing: var(--ls); line-height: 1.6; max-width: 900px; margin-bottom: 34px; }
+  .note { font-size: 1.4rem; letter-spacing: var(--ls); line-height: 1.9; color: var(--navy); margin-top: 22px; max-width: 900px; }
+  code { font-family: var(--font-mono); font-size: 1.2rem; letter-spacing: normal; background: var(--surface-table); padding: 1px 5px; border-radius: 3px; }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+  .swatch { border: 1px solid var(--surface); border-radius: var(--r); overflow: hidden; background: var(--white); }
+  .swatch-chip { height: 78px; }
+  .swatch-body { padding: 12px 14px; }
+  .swatch-name { font-size: 1.4rem; font-weight: 500; letter-spacing: var(--ls); line-height: 1.5; }
+  .swatch-hex { font-family: var(--font-mono); font-size: 1.1rem; letter-spacing: normal; color: var(--teal); margin-top: 3px; }
+  .swatch-use { font-size: 1.2rem; letter-spacing: var(--ls); line-height: 1.6; margin-top: 6px; }
+
+  /* THEME DEMO */
+  .theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-top: 10px; }
+  .theme-card { border-radius: var(--r); padding: 22px; border: 1px solid var(--surface); }
+  .theme-card b { display: block; font-size: 1.6rem; font-weight: 500; letter-spacing: var(--ls); }
+  .theme-card span { font-family: var(--font-mono); font-size: 1.1rem; letter-spacing: normal; display: block; margin-top: 6px; }
+  .t-default { background: #ffffff; color: #1c4e6a; }
+  .t-blue    { background: #0072b2; color: #ffffff; }
+  .t-black   { background: #000000; color: #ffffff; }
+  .t-yellow  { background: #f0e442; color: #000000; }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--surface); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 1.1rem; letter-spacing: normal; color: var(--teal); line-height: 1.8; }
+  .type-meta b { display: block; font-family: var(--font); font-size: 1.3rem; font-weight: 500; letter-spacing: var(--ls); color: var(--navy); }
+  .ls-demo { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+  .ls-demo div { font-size: 2rem; line-height: 1.6; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 10px; }
+  .cmp-box { border: 1px solid var(--surface); border-radius: var(--r); padding: 18px; background: var(--white); }
+  .cmp-box h4 { font-family: var(--font-mono); font-size: 1.2rem; letter-spacing: normal; color: var(--teal); font-weight: 400; margin-bottom: 10px; }
+  .cmp-box p { font-size: 2.4rem; line-height: 1.5; }
+  .ff-none { font-feature-settings: normal; }
+  .ff-palt { font-feature-settings: "palt"; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 24px; }
+  .card { background: var(--card-bg); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 20px; text-decoration: none; color: var(--navy); display: block; }
+  .card-date { font-family: var(--font-num); font-size: 1.8rem; letter-spacing: var(--ls); color: var(--teal); }
+  .card-title { font-size: 1.5rem; font-weight: 500; letter-spacing: var(--ls); line-height: 1.38; margin-top: 10px; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+  .btn { font-family: var(--font); letter-spacing: var(--ls); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; border: none; }
+  .btn-cta { background: var(--cta); color: #ffffff; font-size: 1.4rem; font-weight: 500; border-radius: var(--r); padding: 14px 32px; }
+  .btn-orange { background: var(--orange); color: #ffffff; font-size: 1.4rem; font-weight: 400; border-radius: 6px; padding: 12px 30px; }
+  .btn-pill { background: var(--cta); color: #ffffff; font-size: 1.4rem; font-weight: 500; border-radius: var(--r-pill); padding: 12px 30px; }
+  .tabs { display: flex; gap: 4px; margin-top: 26px; }
+  .tab { background: var(--cta); color: #ffffff; font-size: 2rem; font-weight: 500; letter-spacing: var(--ls-tab); border: none; border-radius: 5px 5px 0 0; padding: 12px 30px 12px 38px; cursor: pointer; font-family: var(--font); }
+  .tab.is-off { background: var(--surface); color: var(--navy); }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 26px; }
+  .field label { display: block; font-size: 1.4rem; font-weight: 500; letter-spacing: var(--ls); margin-bottom: 8px; }
+  .field input { width: 100%; background: var(--white); color: var(--navy); border: 1px solid var(--surface); border-radius: var(--r); padding: 12px 14px; height: 50px; font-size: 1.6rem; font-family: var(--font); letter-spacing: var(--ls); }
+  .field.is-focus input { outline: 2px solid var(--teal); outline-offset: 1px; }
+  .field-msg { font-size: 1.2rem; letter-spacing: var(--ls); line-height: 1.6; color: var(--teal); margin-top: 7px; }
+
+  /* ELEVATION */
+  .elev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 30px; }
+  .elev { background: var(--white); border: 1px solid var(--surface); border-radius: var(--r-card); padding: 28px; text-align: center; }
+  .elev.e1 { box-shadow: var(--shadow); border-color: transparent; }
+  .elev.e2 { box-shadow: var(--shadow-box); border-color: transparent; }
+  .elev-name { font-size: 1.6rem; font-weight: 500; letter-spacing: var(--ls); }
+  .elev-val { font-family: var(--font-mono); font-size: 1.1rem; letter-spacing: normal; color: var(--teal); margin-top: 8px; line-height: 1.6; }
+
+  /* LAYOUT */
+  .layout-demo { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .layout-bar { background: var(--surface-table); border: 1px solid var(--surface); border-radius: var(--r); height: 38px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 1.1rem; letter-spacing: normal; color: var(--navy); }
+  .radius-row { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 30px; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 112px; height: 70px; background: #bcd6e4; border: 1px solid #5f8fa8; }
+  .radius-label { font-family: var(--font-mono); font-size: 1.1rem; letter-spacing: normal; color: var(--teal); margin-top: 7px; }
+
+  /* FOOTER */
+  .footer { background: var(--surface-foot); padding: 44px 20px; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; }
+  .footer-head { font-family: var(--font-en); font-size: 3.4rem; font-weight: 600; letter-spacing: var(--ls-head); }
+  .footer-cols { display: flex; gap: 56px; margin-top: 22px; flex-wrap: wrap; }
+  .footer-col a { display: block; font-size: 1.3rem; letter-spacing: var(--ls); line-height: 2; color: var(--navy); text-decoration: none; }
+  .footer-addr { font-size: 1.2rem; letter-spacing: var(--ls); line-height: 1.85; margin-top: 24px; }
+  .footer-copy { font-size: 1rem; letter-spacing: var(--ls); margin-top: 16px; }
+
+  @media only screen and (max-width: 767px) {
+    .section, .section-alt .section-inner { padding: 44px 16px; }
+    .section-title { font-size: 1.3rem; }
+    .hero-ttl { font-size: 3rem; letter-spacing: 0.25em; }   /* 実サイトも 45px/0.3em → 30px/0.25em */
+    .iconnav { grid-template-columns: repeat(2, 1fr); }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .cmp { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="topbar">名古屋港水族館公式ホームページです。</div>
+  <div class="header-inner">
+    <a href="#" class="logo"><span class="logo-mark">PNA</span><span class="logo-text">名古屋港水族館</span></a>
+    <div class="header-util">
+      <span class="util-label">文字サイズ</span>
+      <button class="size-btn is-active">標準</button>
+      <button class="size-btn">拡大</button>
+    </div>
+  </div>
+  <nav class="iconnav">
+    <a href="#">営業・イベント<br>スケジュール</a><a href="#">入館チケット</a><a href="#">館内案内</a><a href="#">交通アクセス</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-ttl">海の仲間に<br>会いに行こう！</div>
+    <div class="hero-card">
+      <h4>本日の営業時間</h4>
+      <span class="time">9:30~17:00</span>
+      <div class="sub">入館は閉館時間の1時間前まで</div>
+      <a href="#" class="go">本日のイベントを見る</a>
+    </div>
+  </div>
+</div>
+
+<section class="section" id="colors">
+  <div class="section-label">01 / Colors</div>
+  <h2 class="section-title">海の青 2 色をグラデーションでつなぐ</h2>
+  <p class="section-lead">本文は濃紺 <code>#1c4e6a</code>（可視 95 要素で最多）、アクセントは青緑 <code>#0095a1</code>（53 要素）。<b>CTA は <code>linear-gradient(to right, #005ca1 0%, #0095a1 51%, #005ca1 100%)</code> で、停止位置は 50% ではなく 51%。</b>値をそのまま写す。</p>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#1c4e6a"></div><div class="swatch-body"><div class="swatch-name">ネイビー</div><div class="swatch-hex">#1c4e6a</div><div class="swatch-use">本文・見出し。可視 95 要素で最多</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#0095a1"></div><div class="swatch-body"><div class="swatch-name">青緑</div><div class="swatch-hex">#0095a1</div><div class="swatch-use">日付・リンク・見出しの下線。53 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#005ca1"></div><div class="swatch-body"><div class="swatch-name">青（深）</div><div class="swatch-hex">#005ca1</div><div class="swatch-use">営業時間の見出し・グラデーションの両端</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:linear-gradient(to right,#005ca1 0%,#0095a1 51%,#005ca1 100%)"></div><div class="swatch-body"><div class="swatch-name">CTA グラデーション</div><div class="swatch-hex">to right / 0% 51% 100%</div><div class="swatch-use">主ボタン・館のタブ。12 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#d9e7ef"></div><div class="swatch-body"><div class="swatch-name">ユーティリティ面</div><div class="swatch-hex">#d9e7ef</div><div class="swatch-use">文字サイズ切替ボタンの地。文字は #1c4e6a</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#f6963f"></div><div class="swatch-body"><div class="swatch-name">オレンジ</div><div class="swatch-hex">#f6963f</div><div class="swatch-use">「イベント紹介を見る」だけに出る CTA</div></div></div>
+  </div>
+
+  <h3 style="font-size:2rem;font-weight:700;letter-spacing:var(--ls-head);margin:36px 0 12px">配色切替はカラーユニバーサルデザインの標準色</h3>
+  <p class="note" style="margin-top:0">フッターの <code>青色</code> / <code>黒色</code> / <code>黄色</code> を押すと <code>&lt;html class="theme-*"&gt;</code> が付き、面と文字色が丸ごと差し替わる。<b>青 <code>#0072b2</code> と黄 <code>#f0e442</code> は Okabe-Ito パレットの Blue / Yellow</b> で、色覚特性のある利用者にも判別できるよう選ばれた標準色。CSS 全文でこの 2 色が 10 箇所出てくる。<b>ブランド色を明るくしたものではないので、近い色に差し替えない。</b></p>
+  <div class="theme-grid">
+    <div class="theme-card t-default"><b>既定</b><span>#1c4e6a on #ffffff</span></div>
+    <div class="theme-card t-blue"><b>theme-blue</b><span>#ffffff on #0072b2</span></div>
+    <div class="theme-card t-black"><b>theme-black</b><span>#ffffff on #000000</span></div>
+    <div class="theme-card t-yellow"><b>theme-yellow</b><span>#000000 on #f0e442</span></div>
+  </div>
+</section>
+
+<section class="section-alt" id="typography">
+<div class="section-inner">
+  <div class="section-label">02 / Typography</div>
+  <h2 class="section-title">字間は <code>em</code>。詰めは一切しない</h2>
+  <p class="section-lead"><code>letter-spacing</code> の computed が <code>0.6</code> / <code>0.65</code> / <code>0.75</code> / <code>0.8</code> / <code>0.9px</code> とバラバラに見えるのは、<b>各要素が自分のサイズで <code>0.05em</code> を解決した結果</b>（13px → 0.65px、15px → 0.75px、16px → 0.8px、18px → 0.9px）。<code>body</code> から px で継承しているのではない。</p>
+
+  <div class="type-row">
+    <div class="type-meta"><b>一覧のラベル・補助</b>13px · 500/600 · 0.05em<br>下層 62 要素で最多</div>
+    <div style="font-size:1.3rem;letter-spacing:var(--ls);line-height:1.4">イルカプール【カマイルカ】／シャチプール【シャチ】</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>本文</b>16px · 400 · 0.05em（= 0.8px）<br>27 要素</div>
+    <div style="font-size:1.6rem;letter-spacing:var(--ls);line-height:1.6">2つのフロアに分かれる北館と3つのフロアに分かれる南館で、世界の海の仲間たちに会えます。</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>日付（Oswald）</b>18px · 400 · 0.05em<br>25 要素</div>
+    <div style="font-family:var(--font-num);font-size:1.8rem;letter-spacing:var(--ls);color:var(--teal)">2026.12.28</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>セクション見出し</b>24px · 700 · 0.15em<br>5 要素</div>
+    <div style="font-size:2.4rem;font-weight:700;letter-spacing:var(--ls-head);line-height:1.33">ピックアップイベント</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>ヒーローの大見出し</b>45px · 500 · 0.3em<br>lh 1.77 / 767px 以下は 30px・0.25em</div>
+    <div style="font-size:4.5rem;font-weight:500;letter-spacing:var(--ls-hero);line-height:1.77">海の仲間に</div>
+  </div>
+
+  <h3 style="font-size:2rem;font-weight:700;letter-spacing:var(--ls-head);margin:36px 0 12px">字間のスケール</h3>
+  <div class="ls-demo">
+    <div style="letter-spacing:0.025em">0.025em — 名古屋港水族館の海の仲間たち</div>
+    <div style="letter-spacing:0.05em">0.05em（基調） — 名古屋港水族館の海の仲間たち</div>
+    <div style="letter-spacing:0.1em">0.1em — 名古屋港水族館の海の仲間たち</div>
+    <div style="letter-spacing:0.15em">0.15em（見出し） — 名古屋港水族館の海の仲間たち</div>
+    <div style="letter-spacing:0.3em">0.3em（ヒーロー） — 海の仲間に</div>
+    <div style="letter-spacing:0.4em">0.4em（館のタブ） — 北館</div>
+  </div>
+  <p class="note"><b><code>em</code> なので文字サイズが変われば字間も追従する。</b>px に読み替えると、下の文字サイズ切替（1.152 倍）で字間だけが取り残される。<br>なお実サイトの CSS には <code>letter-spacing: 0.05</code> という<b>単位を書き忘れた宣言が 1 件</b>ある（CMS サイドバーの小見出し）。<code>0</code> 以外の数値は単位が無いと無効なので、この行だけ字間が付かない。真似しない。</p>
+
+  <h3 style="font-size:2rem;font-weight:700;letter-spacing:var(--ls-head);margin:36px 0 12px">効くのに <code>palt</code> を使っていない</h3>
+  <p class="note" style="margin-top:0"><code>font-feature-settings</code> の宣言は CSS 全文で 0 件（実測も全 1,524 要素が <code>normal</code>）。<b>ただし使っている書体は <code>palt</code> を持っている</b>——実スタック・40px・約物入りの実文で <code>normal</code> 1090.98px → <code>"palt"</code> 997.59px ＝ <b>−8.56%</b>。「書体が持っていないから効かない」のではなく、<b>効くのに使わず、字間で広げる方を選んでいる</b>。足すと <code>0.05em</code> で広げている字面と正反対になる。</p>
+  <div class="cmp">
+    <div class="cmp-box"><h4>font-feature-settings: normal（実サイト）</h4><p class="ff-none">「海の仲間たち」、9:30〜17:00。</p></div>
+    <div class="cmp-box"><h4>font-feature-settings: "palt"（足さない）</h4><p class="ff-palt">「海の仲間たち」、9:30〜17:00。</p></div>
+  </div>
+
+  <h3 style="font-size:2rem;font-weight:700;letter-spacing:var(--ls-head);margin:36px 0 12px">ウェイトは 400 / 500 / 700 の 3 段</h3>
+  <p class="note" style="margin-top:0">Google Fonts の URL が <code>Noto+Sans+JP:400,500,700</code> の 3 本しか読んでいないため、<b><code>font-weight: 600</code> を当てても 700 で描画される</b>（欧文幅の実測は 100〜400 が 1007.38px、500 が 1029.67px、600〜900 が 1058.55px の 3 面）。実サイトは下層の 40 要素に 600 を指定しているが、出ているのは 700。<b>新規実装では 400 / 500 / 700 で書く。</b></p>
+  <div class="ls-demo" style="gap:8px">
+    <div style="font-weight:400;letter-spacing:var(--ls)">400 — 海の仲間に会いに行こう Handgloves</div>
+    <div style="font-weight:500;letter-spacing:var(--ls)">500 — 海の仲間に会いに行こう Handgloves</div>
+    <div style="font-weight:700;letter-spacing:var(--ls)">700 — 海の仲間に会いに行こう Handgloves</div>
+  </div>
+</div>
+</section>
+
+<section class="section" id="buttons">
+  <div class="section-label">03 / Buttons</div>
+  <h2 class="section-title">角丸 5px が既定、タブは上だけ丸める</h2>
+  <p class="section-lead">ボタンとユーティリティは <code>border-radius: 5px</code>（52 要素で最多）、カードは <code>8px</code>、ピルは <code>100px</code>。館のタブは <code>5px 5px 0 0</code> で上だけ丸め、字間 <code>0.4em</code> で大きく開ける。</p>
+  <div class="btn-grid">
+    <a href="#" class="btn btn-cta">本日のイベントを見る</a>
+    <a href="#" class="btn btn-orange">イベント紹介を見る</a>
+    <a href="#" class="btn btn-pill">オンラインショップ</a>
+  </div>
+  <div class="tabs">
+    <button class="tab">北館</button>
+    <button class="tab is-off">南館</button>
+  </div>
+  <p class="note"><b>文字サイズ切替のボタンだけ <code>font-family: Arial</code> で、サイトのスタックから外れている。</b>ライブラリや CMS 由来の取り残しなので、新規実装ではサイトのスタックに揃える（このプレビューでは揃えてある）。</p>
+</section>
+
+<section class="section-alt" id="cards">
+<div class="section-inner">
+  <div class="section-label">04 / Cards</div>
+  <h2 class="section-title">淡いグラデーションの地に、青緑の影</h2>
+  <p class="section-lead">カードの地は <code>linear-gradient(87deg, #f1faff, #e3f7f6 100%)</code>。影は <b><code>rgba(0, 149, 161, 0.1) 10px 10px 40px 0px</code></b> で、X と Y に 10px ずつずらす。<b>黒に丸めず、真下にも落とさない。</b></p>
+  <div class="card-grid">
+    <a href="#" class="card"><div class="card-date">2026.12.28</div><div class="card-title">名古屋港水族館×名古屋みなとライオンズクラブ設立記念イベント</div></a>
+    <a href="#" class="card"><div class="card-date">2026.12.24</div><div class="card-title">年末年始の営業時間についてのお知らせ</div></a>
+    <a href="#" class="card"><div class="card-date">2026.12.22</div><div class="card-title">イルカパフォーマンス 冬の特別プログラム</div></a>
+  </div>
+</div>
+</section>
+
+<section class="section" id="forms">
+  <div class="section-label">05 / Forms</div>
+  <h2 class="section-title">入力欄は白地・角丸 5px・高さ 50px</h2>
+  <p class="section-lead">枠線は <code>#d9e7ef</code>、フォーカスリングは青緑。ラベルは 500、入力値は 400。字間は本文と同じ <code>0.05em</code>。</p>
+  <div class="form-grid">
+    <div class="field"><label for="f1">お名前</label><input id="f1" type="text" placeholder="名古屋 太郎"><div class="field-msg">団体でのご来館はお電話でも承ります</div></div>
+    <div class="field is-focus"><label for="f2">メールアドレス</label><input id="f2" type="text" value="example@nagoyaaqua.jp"><div class="field-msg">フォーカス時は青緑のアウトライン</div></div>
+    <div class="field"><label for="f3">ご来館予定日</label><input id="f3" type="text" placeholder="2027/01/10"><div class="field-msg">休館日は火曜日です</div></div>
+  </div>
+</section>
+
+<section class="section-alt" id="elevation">
+<div class="section-inner">
+  <div class="section-label">06 / Elevation</div>
+  <h2 class="section-title">影は 3 種。すべてブランド色を混ぜる</h2>
+  <p class="section-lead">黒に丸めない。<b>ニュースカードの <code>10px 10px</code> という斜めのオフセットがこのサイトの特徴</b>で、<code>0 N px</code> に直すと平凡になる。下層ページには影が 1 つも無い。</p>
+  <div class="elev-grid">
+    <div class="elev"><div class="elev-name">Flat（下層の既定）</div><div class="elev-val">box-shadow: none</div></div>
+    <div class="elev e2"><div class="elev-name">営業時間カード</div><div class="elev-val">rgba(0, 0, 0, 0.1)<br>0px 2px 7px 2px</div></div>
+    <div class="elev e1"><div class="elev-name">ニュースカード</div><div class="elev-val">rgba(0, 149, 161, 0.1)<br>10px 10px 40px 0px</div></div>
+  </div>
+</div>
+</section>
+
+<section class="section" id="layout">
+  <div class="section-label">07 / Layout</div>
+  <h2 class="section-title">1280px が主、下層は 1060px</h2>
+  <p class="section-lead">ルートも本文も全幅固定で、<code>html</code> / <code>body</code> とも 10px が 1920px〜320px の 24 幅すべてで動かない。<b><code>body</code> に <code>font-size</code> の宣言が無く、<code>html { font-size: 62.5% }</code> の 10px がそのまま降りている</b>ので、実サイトでは各要素が px を直書きする。</p>
+  <div class="layout-demo">
+    <div class="layout-bar" style="width:100%">viewport</div>
+    <div class="layout-bar" style="width:1280px;max-width:100%">1280px（トップ）</div>
+    <div class="layout-bar" style="width:1060px;max-width:100%">1060px（下層 4 要素）</div>
+    <div class="layout-bar" style="width:810px;max-width:100%">810px</div>
+    <div class="layout-bar" style="width:460px;max-width:100%">460px</div>
+  </div>
+  <div class="radius-row">
+    <div class="radius-item"><div class="radius-box" style="border-radius:5px"></div><div class="radius-label">5px / 既定・52 要素</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:8px"></div><div class="radius-label">8px / カード・14 要素</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:10px"></div><div class="radius-label">10px / 営業時間ボックス</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:5px 5px 0 0"></div><div class="radius-label">5px 5px 0 0 / 館のタブ</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:100px"></div><div class="radius-label">100px / ピル</div></div>
+  </div>
+  <p class="note"><b>文字サイズ切替は <code>&lt;html&gt;</code> のクラス 1 つで効く。</b><code>拡大</code> を押すと <code>html.enlarged</code> が付いてルートが <b>10px → 11.52px（1.152 倍）</b>になり、ヒーロー見出し 45px → 51.84px、ナビ 10px → 11.52px、ボタン 14px → 16.128px と<b>全要素が連動する</b>。個別要素を列挙しない。</p>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">FOLLOW US !</div>
+    <div class="footer-cols">
+      <div class="footer-col"><a href="#">営業・イベントスケジュール</a><a href="#">入館チケット</a><a href="#">館内案内</a></div>
+      <div class="footer-col"><a href="#">海の仲間たち</a><a href="#">体験学習プログラム</a><a href="#">研究・教育</a></div>
+      <div class="footer-col"><a href="#">サイトポリシー・プライバシーポリシー</a><a href="#">運営団体</a><a href="#">よくある質問</a></div>
+    </div>
+    <div class="footer-addr">〒455-0033　愛知県名古屋市港区港町1番3号<br>TEL：052-654-7080（代表）</div>
+    <div class="footer-copy">© Port of Nagoya Public Aquarium（再現用プレビュー。実サイトのフッターとは構成が異なります）</div>
+  </div>
+</footer>
+
+</body>
+</html>

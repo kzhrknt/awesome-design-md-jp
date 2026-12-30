@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 農林中央金庫（The Norinchukin Bank）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       実サイトの :root は 34 個すべて自社トークン（プラットフォーム由来 0）。
+       変数名と値はそのまま写している。2026-12-30 */
+    --color-black:     #191919;   /* ★本文。可視 153 要素。純黒ではない */
+    --color-gray:      #6b6b6b;   /* ★補助・日付。可視 95 要素 */
+    --color-white:     #ffffff;   /* 実サイトの宣言は #fff の略記 */
+    --color-primary:   #7f6601;   /* ★金茶。ログイン・タグの枠線・見出しのアクセント */
+    --color-primary-dark: #534300;
+    --color-secondary: #2c7500;   /* 緑 */
+    --color-tertiary:  #1260ad;   /* 青 */
+    --color-quaternary:#db0c0c;   /* 赤 */
+    --color-green:     #0d4021;   /* 深緑 */
+    --color-line-base: #bdbdbd;
+    --color-line-dark: #808080;   /* 実サイトは `gray` のキーワードで書かれている */
+    --color-bg-base:   #eeeeee;   /* 実サイトの宣言は #eee の略記 */
+    --color-bg-primary-light:   #f7f5ee;   /* 金茶の対 */
+    --color-bg-secondary-light: #e0f0d6;   /* 緑の対 */
+    --color-bg-tertiary-light:  #e5f0f9;   /* 青の対 */
+    --color-bg-green-light:     #e9f4ec;   /* 深緑の対 */
+    --color-bg-light:  #f7f7f7;
+
+    /* 宣言はあるが可視 0 要素。再現しない（下の Elevation 節を参照） */
+    --box-shadow: 0 12px 24px -12px #19191929;
+
+    /* === Layout === */
+    --width-max:  120rem;   /* 1920px */
+    --width-base: 1280px;
+    --width-sm:    960px;
+    --height-header:    108px;
+    --height-header-sp:  60px;
+    --outline-minus:     -6px;
+    --padding-pc: calc((100dvw - 1280px) / 2);   /* ★vw ではなく dvw */
+    --padding-sm: calc((100dvw - 960px) / 2);
+    --padding-sp: 1.5rem;
+    --bleed-cap:  min(20rem, calc((100dvw - 1280px) / 2));
+    --transition-base: .3s ease;
+
+    /* === Fonts ===
+       実サイトは Noto Sans JP の可変フォント 1 本を自社ホストから配信（100 900・loaded）。
+       preview では Google Fonts の可変版（wght@100..900）で同じ軸を再現する。
+       --font-serif / --font-mono は実サイトで可視 0 要素だが、トークンとしては存在する。 */
+    --font-sans:  "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans",
+                  "BIZ UDPGothic", "Meiryo", sans-serif;
+    --font-serif: "Noto Serif JP", "Hiragino Mincho ProN", "Hiragino Mincho",
+                  "BIZ UDPMincho", "Meiryo", serif;
+    --font-mono:  "SF Mono", "Segoe UI Mono", "Roboto Mono", "Menlo", "Monaco",
+                  "Consolas", "Liberation Mono", "Courier New", monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    font-family: var(--font-sans);
+    /* ★palt ではなく halt。全角約物を一律に半角幅へ揃える（実測 −5.50%） */
+    font-feature-settings: "halt" 1;
+    /* ★Chrome の既定 normal と同じ挙動だが、実サイトは明示している */
+    text-spacing-trim: trim-start;
+    font-size: 16px;         /* 1920〜320px の 24 幅すべてで固定 */
+    line-height: 1.8;        /* 最多。トップ 156 要素 / 下層 110 要素 */
+    /* letter-spacing は書かない。実サイトは可視テキスト 262/262 要素が normal */
+  }
+  body {
+    background: var(--color-white);
+    color: var(--color-black);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .header { border-bottom: 1px solid var(--color-line-base); }
+  .header-util { display: flex; justify-content: flex-end; align-items: center; gap: 24px; max-width: var(--width-base); margin: 0 auto; padding: 10px 20px 0; }
+  .header-util a { font-size: 14px; line-height: 1.4; color: var(--color-black); text-decoration: none; }
+  .btn-login { background: var(--color-primary); color: var(--color-white); font-size: 14px; line-height: 1.4; padding: 8px 24px; border: none; border-radius: 0; cursor: pointer; font-family: var(--font-sans); }
+  .header-main { display: flex; align-items: center; gap: 32px; max-width: var(--width-base); margin: 0 auto; padding: 14px 20px 18px; }
+  .logo { display: flex; align-items: center; gap: 10px; color: var(--color-black); text-decoration: none; }
+  .logo-mark { width: 40px; height: 40px; background: var(--color-primary); color: var(--color-white); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; }
+  .logo-text { font-size: 20px; font-weight: 500; line-height: 1.4; }
+  .gnav { display: flex; gap: 28px; margin-left: auto; }
+  .gnav a { font-size: 16px; font-weight: 500; line-height: 1.5; color: var(--color-black); text-decoration: none; }
+
+  /* SECTIONS */
+  .section { padding: 64px 20px; max-width: var(--width-base); margin: 0 auto; }
+  .section-alt { background: var(--color-bg-light); }
+  .section-alt .section-inner { padding: 64px 20px; max-width: var(--width-base); margin: 0 auto; }
+  .section-label { font-family: var(--font-mono); font-size: 12px; color: var(--color-gray); margin-bottom: 10px; }
+  .section-title { font-size: 40px; font-weight: 500; line-height: 1.5; margin-bottom: 16px; }
+  .section-lead { font-size: 16px; line-height: 1.8; max-width: 900px; margin-bottom: 36px; }
+  .note { font-size: 14px; line-height: 1.9; color: #444444; margin-top: 22px; max-width: 900px; }
+  code { font-family: var(--font-mono); font-size: 13px; background: var(--color-bg-base); padding: 1px 5px; }
+  .section-alt code { background: var(--color-white); }
+
+  /* COLORS */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+  .swatch { border: 1px solid var(--color-line-base); background: var(--color-white); }
+  .swatch-chip { height: 78px; }
+  .swatch-body { padding: 12px 14px; }
+  .swatch-name { font-size: 14px; font-weight: 500; line-height: 1.5; }
+  .swatch-hex { font-family: var(--font-mono); font-size: 11px; color: var(--color-gray); margin-top: 3px; }
+  .swatch-use { font-size: 12px; line-height: 1.6; color: #444444; margin-top: 6px; }
+  .pair-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 24px; }
+  .pair { padding: 24px; }
+  .pair b { display: block; font-size: 16px; font-weight: 500; line-height: 1.8; }
+  .pair span { font-family: var(--font-mono); font-size: 11px; }
+
+  /* TYPOGRAPHY */
+  .type-row { display: grid; grid-template-columns: 250px 1fr; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--color-line-base); align-items: baseline; }
+  .type-meta { font-family: var(--font-mono); font-size: 11px; color: var(--color-gray); line-height: 1.8; }
+  .type-meta b { display: block; font-family: var(--font-sans); font-size: 13px; font-weight: 500; color: var(--color-black); }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 10px; }
+  .cmp-box { border: 1px solid var(--color-line-base); padding: 18px; background: var(--color-white); }
+  .cmp-box h4 { font-family: var(--font-mono); font-size: 12px; color: var(--color-gray); font-weight: 400; margin-bottom: 10px; }
+  .cmp-box p { font-size: 24px; line-height: 1.5; }
+  .ff-none { font-feature-settings: normal; }
+  .ff-halt { font-feature-settings: "halt" 1; }
+  .ff-palt { font-feature-settings: "palt" 1; }
+  .weights { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .weights div { font-size: 22px; line-height: 1.5; }
+  .weights .used { background: var(--color-bg-primary-light); padding: 2px 8px; }
+
+  /* BUTTONS */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+  .btn { font-family: var(--font-sans); font-weight: 400; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; border: none; border-radius: 0; }
+  .btn-primary { background: var(--color-primary); color: var(--color-white); font-size: 14px; line-height: 1.4; padding: 8px 24px; }
+  .btn-surface { background: var(--color-bg-base); color: var(--color-black); font-size: 14px; line-height: 19.6px; padding: 12px 16px; }
+  .tag { display: inline-block; font-size: 14px; line-height: 21px; color: var(--color-black); background: transparent; border: 1px solid var(--color-primary); border-radius: 0; padding: 4px 12px; }
+  .tag-row { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+  .circle-row { display: flex; gap: 16px; margin-top: 24px; align-items: center; }
+  .circle { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--color-primary); color: var(--color-primary); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+
+  /* SERVICE CARDS（4 系統の対で塗り分ける） */
+  .svc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+  .svc { padding: 24px 24px 20px; text-decoration: none; display: block; }
+  .svc b { display: block; font-size: 16px; font-weight: 500; line-height: 1.8; }
+  .svc span { font-size: 14px; line-height: 1.8; color: var(--color-black); }
+  .svc-primary   { background: var(--color-bg-primary-light);   color: var(--color-primary); }
+  .svc-secondary { background: var(--color-bg-secondary-light); color: var(--color-secondary); }
+  .svc-tertiary  { background: var(--color-bg-tertiary-light);  color: var(--color-tertiary); }
+  .svc-green     { background: var(--color-bg-green-light);     color: var(--color-green); }
+
+  /* HERO（写真の上に半透明の金茶の面） */
+  .hero { position: relative; color: var(--color-white); background-color: #6f6a52;
+          background-image: linear-gradient(120deg, #7d8f55 0%, #5d7a46 48%, #46603a 100%); padding: 0; }
+  .hero-inner { max-width: var(--width-base); margin: 0 auto; padding: 72px 20px; }
+  .hero-card { background: rgba(102, 82, 1, 0.8); padding: 40px; max-width: 640px; }
+  .hero-card h3 { font-size: 36px; font-weight: 500; line-height: 1.5; }
+  .hero-card p { font-size: 16px; line-height: 1.8; margin-top: 12px; }
+  .hero-card a { display: inline-block; margin-top: 20px; color: var(--color-white); font-size: 14px; border-bottom: 1px solid var(--color-white); text-decoration: none; padding-bottom: 2px; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 26px; }
+  .field label { display: block; font-size: 14px; font-weight: 500; line-height: 1.4; margin-bottom: 8px; }
+  .field input { width: 100%; background: var(--color-white); color: var(--color-black); border: 1px solid var(--color-line-base); border-radius: 0; padding: 12px 14px; height: 50px; font-size: 16px; font-family: var(--font-sans); }
+  .field.is-focus input { outline: 2px solid var(--color-primary); outline-offset: -6px; }
+  .field-msg { font-size: 12px; line-height: 1.6; color: var(--color-gray); margin-top: 7px; }
+
+  /* ELEVATION */
+  .elev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+  .elev { background: var(--color-white); border: 1px solid var(--color-line-base); padding: 28px; text-align: center; }
+  .elev-name { font-size: 16px; font-weight: 500; }
+  .elev-val { font-family: var(--font-mono); font-size: 11px; color: var(--color-gray); margin-top: 8px; }
+
+  /* LAYOUT */
+  .layout-demo { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .layout-bar { background: var(--color-bg-base); height: 38px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; color: #444444; }
+  .gap-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 28px; align-items: flex-end; }
+  .gap-item { text-align: center; }
+  .gap-box { background: var(--color-bg-primary-light); border: 1px solid var(--color-primary); height: 48px; }
+  .gap-label { font-family: var(--font-mono); font-size: 11px; color: var(--color-gray); margin-top: 7px; }
+
+  /* FOOTER */
+  .footer { background: var(--color-bg-base); padding: 44px 20px; }
+  .footer-inner { max-width: var(--width-base); margin: 0 auto; }
+  .footer-head { font-size: 20px; font-weight: 500; line-height: 1.6; }
+  .footer-cols { display: flex; gap: 56px; margin-top: 22px; flex-wrap: wrap; }
+  .footer-col a { display: block; font-size: 14px; line-height: 2; color: var(--color-black); text-decoration: none; }
+  .footer-copy { font-size: 12px; color: var(--color-gray); margin-top: 30px; }
+
+  @media (width < 768px) {
+    .section, .section-alt .section-inner { padding: 44px 16px; }
+    .section-title { font-size: 28px; }
+    .gnav { display: none; }
+    .type-row { grid-template-columns: 1fr; gap: 8px; }
+    .cmp { grid-template-columns: 1fr; }
+    .hero-card { padding: 24px; }
+    .hero-card h3 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-util">
+    <a href="#">店舗のご案内</a><a href="#">お問い合わせ</a><a href="#">English</a>
+    <button class="btn-login">ログイン</button>
+  </div>
+  <div class="header-main">
+    <a href="#" class="logo"><span class="logo-mark">NCB</span><span class="logo-text">農林中央金庫</span></a>
+    <nav class="gnav">
+      <a href="#">農林中央金庫について</a><a href="#">ビジネス</a><a href="#">ニュース</a><a href="#">IRライブラリ</a><a href="#">サステナビリティ</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-card">
+      <h3>持てるすべてを「いのち」に向けて。</h3>
+      <p>農林水産業の発展を支える金融機関として、食と農、そして地域の未来に伴走します。</p>
+      <a href="#">ブランドメッセージを見る</a>
+    </div>
+  </div>
+</div>
+
+<section class="section" id="colors">
+  <div class="section-label">01 / Colors</div>
+  <h2 class="section-title">金茶ひとつ、対で使う 4 系統</h2>
+  <p class="section-lead">プライマリは金茶 <code>#7f6601</code>。写真の上に重ねるときは <code>rgba(102, 82, 1, 0.8)</code> の半透明にする。<b>緑・青・赤・深緑の 4 系統は、それぞれ「文字色」と「薄い地色」の対で設計されている</b>（<code>--color-secondary</code> ↔ <code>--color-bg-secondary-light</code>）。単色では使わない。</p>
+  <div class="color-grid">
+    <div class="swatch"><div class="swatch-chip" style="background:#7f6601"></div><div class="swatch-body"><div class="swatch-name">--color-primary</div><div class="swatch-hex">#7f6601</div><div class="swatch-use">金茶。ログインボタン・タグの枠線・見出しのアクセント</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#191919"></div><div class="swatch-body"><div class="swatch-name">--color-black</div><div class="swatch-hex">#191919</div><div class="swatch-use">本文。可視 153 要素。純黒ではない</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#6b6b6b"></div><div class="swatch-body"><div class="swatch-name">--color-gray</div><div class="swatch-hex">#6b6b6b</div><div class="swatch-use">日付・説明文。可視 95 要素</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#2c7500"></div><div class="swatch-body"><div class="swatch-name">--color-secondary</div><div class="swatch-hex">#2c7500</div><div class="swatch-use">緑。地は #e0f0d6 と対で使う</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#1260ad"></div><div class="swatch-body"><div class="swatch-name">--color-tertiary</div><div class="swatch-hex">#1260ad</div><div class="swatch-use">青。地は #e5f0f9</div></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#bdbdbd"></div><div class="swatch-body"><div class="swatch-name">--color-line-base</div><div class="swatch-hex">#bdbdbd</div><div class="swatch-use">罫線。面を分ける唯一の手段（影は使わない）</div></div></div>
+  </div>
+  <div class="pair-grid">
+    <div class="pair svc-primary"><b>金茶の対</b><span>#7f6601 on #f7f5ee</span></div>
+    <div class="pair svc-secondary"><b>緑の対</b><span>#2c7500 on #e0f0d6</span></div>
+    <div class="pair svc-tertiary"><b>青の対</b><span>#1260ad on #e5f0f9</span></div>
+    <div class="pair svc-green"><b>深緑の対</b><span>#0d4021 on #e9f4ec</span></div>
+  </div>
+</section>
+
+<section class="section-alt" id="typography">
+<div class="section-inner">
+  <div class="section-label">02 / Typography</div>
+  <h2 class="section-title">詰めは <code>halt</code>。ウェイトは 2 段だけ</h2>
+  <p class="section-lead"><code>font-feature-settings: "halt" 1</code> を <code>html, body</code> に書いて全 1,490 要素へ継承させる。<b><code>palt</code> ではない。</b><code>halt</code> は全角約物を一律に半角幅へ揃えるので、同じ約物がどこに来ても同じ幅になる。<b><code>letter-spacing</code> は 262/262 要素が <code>normal</code>。</b></p>
+
+  <div class="type-row">
+    <div class="type-meta"><b>ナビ・ラベル・日付</b>14px · 400 · lh 1.4<br>168 要素で最多</div>
+    <div style="font-size:14px;line-height:1.4">店舗のご案内　お問い合わせ　<span style="color:#6b6b6b">2026年12月28日</span></div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>本文</b>16px · 400 · lh 1.8<br>行送り 28.8px</div>
+    <div style="font-size:16px;line-height:1.8">農林水産業の発展を支える金融機関として、食と農、そして地域の未来に伴走します。国内外のネットワークを活かし、資金と知見の両面から支えます。</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>ヒーローの見出し</b>36px · 500 · lh 1.5<br>行送り 54px</div>
+    <div style="font-size:36px;font-weight:500;line-height:1.5">農業法人の成長に伴走。</div>
+  </div>
+  <div class="type-row">
+    <div class="type-meta"><b>セクション見出し</b>40px · 500 · lh 1.5</div>
+    <div style="font-size:40px;font-weight:500;line-height:1.5">農林中金Story</div>
+  </div>
+
+  <h3 style="font-size:20px;font-weight:500;margin:36px 0 12px">可変フォントなのに 400 と 500 しか使わない</h3>
+  <p class="note" style="margin-top:0"><code>@font-face</code> は自社ホスト配信の <code>NotoSansJP-VariableFont_wght.woff2</code>（<code>font-weight: 100 900</code>・<code>loaded</code>）1 本。欧文幅の実測は 100 → 956.20px / 900 → 1087.41px と <b>9 段すべて違う値</b>で、どのウェイトも実在する。それでも可視要素は 400（201/262）と 500（61/262）だけで、<b>700 は 1 要素も無い</b>。出せるのに出していない。</p>
+  <div class="weights">
+    <div style="font-weight:300">300 — 農林水産業の発展を支える Handgloves</div>
+    <div class="used" style="font-weight:400">400 — 農林水産業の発展を支える Handgloves（本文）</div>
+    <div class="used" style="font-weight:500">500 — 農林水産業の発展を支える Handgloves（見出し・ここで止める）</div>
+    <div style="font-weight:700">700 — 農林水産業の発展を支える Handgloves（出るが設計には無い）</div>
+  </div>
+
+  <h3 style="font-size:20px;font-weight:500;margin:36px 0 12px"><code>halt</code> と <code>palt</code> は別物</h3>
+  <p class="note" style="margin-top:0">実測（実スタック・40px・約物入りの実文）: <code>normal</code> 1090.98px ／ <b><code>"halt"</code> 1030.98px（−5.50%）</b> ／ <code>"palt"</code> 997.59px（−8.56%）。<code>palt</code> は文字ごとに詰め幅を変えるが、<code>halt</code> は全角約物を一律に半角幅へ揃える。<b>差し替えると 3% 余計に詰まって別物になる。</b></p>
+  <div class="cmp">
+    <div class="cmp-box"><h4>normal</h4><p class="ff-none">「いのち」、未来へ。</p></div>
+    <div class="cmp-box"><h4>"halt" 1（実サイト）</h4><p class="ff-halt">「いのち」、未来へ。</p></div>
+  </div>
+  <div class="cmp" style="margin-top:16px">
+    <div class="cmp-box"><h4>"palt" 1（使わない）</h4><p class="ff-palt">「いのち」、未来へ。</p></div>
+    <div class="cmp-box"><h4>text-spacing-trim: trim-start（実サイト）</h4><p style="text-spacing-trim:trim-start">「いのち」、未来へ。</p></div>
+  </div>
+  <p class="note"><code>text-spacing-trim: trim-start</code> は <code>html</code> と <code>body</code> の両方に書かれている。<b>ただし Chrome の既定 <code>normal</code> と同じ挙動</b>（実測 <code>normal</code> 1090.98px ＝ <code>trim-start</code> 1090.98px、<code>space-all</code> は 1110.98px）。「既定が変わっても削る」という意思表示として読む。<br>なお CSS には <code>font-feature-settings: initial</code> と <code>text-spacing-trim: space-all</code> の宣言もあるが、<b>どちらも実測 0 件</b>。grep の件数を使っている証拠にしない。</p>
+</div>
+</section>
+
+<section class="section" id="buttons">
+  <div class="section-label">03 / Buttons</div>
+  <h2 class="section-title">角丸はゼロ。丸めるのは円だけ</h2>
+  <p class="section-lead">CTA の <code>border-radius</code> はすべて <code>0px</code>。下層ページでは <code>border-radius</code> の実測が 0 種になる。<b>トップに出る <code>50%</code>（20 要素）は矢印アイコンの円で、「角を丸める」用途ではない。</b></p>
+  <div class="btn-grid">
+    <button class="btn btn-primary">ログイン</button>
+    <a href="#" class="btn btn-surface">オンラインサービス概要を見る</a>
+  </div>
+  <div class="tag-row">
+    <span class="tag">農業</span><span class="tag">林業</span><span class="tag">水産業</span><span class="tag">サステナビリティ</span>
+  </div>
+  <div class="circle-row">
+    <span class="circle">→</span><span class="circle">↓</span><span class="circle">＋</span>
+    <span style="font-size:14px;color:#6b6b6b">← border-radius: 50% は円を作る用途のみ</span>
+  </div>
+
+  <h3 style="font-size:20px;font-weight:500;margin:36px 0 14px">サービスカードは色の対で塗り分ける</h3>
+  <div class="svc-grid">
+    <a href="#" class="svc svc-primary"><b>農林中金ネットバンクサービス</b><span>でんさいサービス含む</span></a>
+    <a href="#" class="svc svc-secondary"><b>農林中金為替予約システム</b><span>ログイン</span></a>
+    <a href="#" class="svc svc-tertiary"><b>農林中金クライアントポータル</b><span>ログイン</span></a>
+  </div>
+</section>
+
+<section class="section-alt" id="forms">
+<div class="section-inner">
+  <div class="section-label">04 / Forms</div>
+  <h2 class="section-title">入力欄も角丸ゼロ・高さ 50px</h2>
+  <p class="section-lead">枠線は <code>#bdbdbd</code>。フォーカスリングは金茶で、<code>--outline-minus: -6px</code> を <code>outline-offset</code> に使って内側に寄せる。</p>
+  <div class="form-grid">
+    <div class="field"><label for="f1">お名前</label><input id="f1" type="text" placeholder="山田 太郎"><div class="field-msg">全角でご入力ください</div></div>
+    <div class="field is-focus"><label for="f2">メールアドレス</label><input id="f2" type="text" value="example@nochubank.or.jp"><div class="field-msg">フォーカス時は金茶のアウトライン（offset -6px）</div></div>
+    <div class="field"><label for="f3">ご所属</label><input id="f3" type="text" placeholder="〇〇農業協同組合"><div class="field-msg">任意</div></div>
+  </div>
+</div>
+</section>
+
+<section class="section" id="elevation">
+  <div class="section-label">05 / Elevation</div>
+  <h2 class="section-title">影のトークンはあるが、使っていない</h2>
+  <p class="section-lead"><code>--box-shadow: 0 12px 24px -12px #19191929</code> が <code>:root</code> に宣言されているのに、<b>両ページとも <code>box-shadow</code> の実測は 0 種</b>。<code>getComputedStyle</code> で <code>box-shadow !== "none"</code> の可視要素も 0 個だった。宣言値を実装値として書かない。</p>
+  <div class="elev-grid">
+    <div class="elev"><div class="elev-name">Flat（唯一の段）</div><div class="elev-val">box-shadow: none</div></div>
+    <div class="elev" style="background:var(--color-bg-base);border-color:transparent"><div class="elev-name">地色で分ける</div><div class="elev-val">background: #eeeeee</div></div>
+    <div class="elev"><div class="elev-name">罫線で分ける</div><div class="elev-val">1px solid #bdbdbd</div></div>
+  </div>
+  <p class="note">参考：宣言されているがどこにも出ない値 → <code>--box-shadow</code> ／ <code>--font-serif</code>（Noto Serif JP。<code>@font-face</code> も無いので OS の明朝に落ちる）／ <code>--font-mono</code> ／ <code>Cormorant Infant</code>（<code>@font-face</code> はあるが <code>unloaded</code>）。</p>
+</section>
+
+<section class="section-alt" id="layout">
+<div class="section-inner">
+  <div class="section-label">06 / Layout</div>
+  <h2 class="section-title">余白を <code>dvw</code> で作る</h2>
+  <p class="section-lead">左右の余白は <code>calc((100dvw - 1280px) / 2)</code>。<b><code>vw</code> ではなく <code>dvw</code></b> なので、モバイルのツールバーの出入りで基準が変わる。<code>vw</code> に読み替えると iOS Safari で計算がずれる。はみ出し量の上限は <code>min(20rem, calc((100dvw - 1280px) / 2))</code> で 320px に頭打ちする。</p>
+  <div class="layout-demo">
+    <div class="layout-bar" style="width:100%">viewport</div>
+    <div class="layout-bar" style="width:1920px;max-width:100%">--width-max 120rem（1920px）</div>
+    <div class="layout-bar" style="width:1280px;max-width:100%">--width-base 1280px</div>
+    <div class="layout-bar" style="width:960px;max-width:100%">--width-sm 960px</div>
+  </div>
+  <div class="gap-row">
+    <div class="gap-item"><div class="gap-box" style="width:8px"></div><div class="gap-label">8</div></div>
+    <div class="gap-item"><div class="gap-box" style="width:16px"></div><div class="gap-label">16</div></div>
+    <div class="gap-item"><div class="gap-box" style="width:24px"></div><div class="gap-label">24</div></div>
+    <div class="gap-item"><div class="gap-box" style="width:32px"></div><div class="gap-label">32</div></div>
+    <div class="gap-item"><div class="gap-box" style="width:40px"></div><div class="gap-label">40</div></div>
+    <div class="gap-item"><div class="gap-box" style="width:48px"></div><div class="gap-label">48</div></div>
+    <div class="gap-item"><div class="gap-box" style="width:80px"></div><div class="gap-label">80</div></div>
+  </div>
+  <p class="note"><b>ルートも本文も全幅固定。</b><code>html</code> / <code>body</code> とも 16px が 1920px〜320px の 24 幅すべてで動かない。流体（<code>vw</code> / <code>clamp()</code>）は 1 箇所も無く、幅で変わるのは段落の 36px → 24px だけ。ブレークポイントは <code>@media (width &lt; 768px)</code> のレンジ構文で書く。</p>
+</div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-head">農林中央金庫</div>
+    <div class="footer-cols">
+      <div class="footer-col"><a href="#">農林中金はやわかり</a><a href="#">私たちの成り立ち</a><a href="#">ごあいさつ</a><a href="#">組織概要</a></div>
+      <div class="footer-col"><a href="#">食農ビジネス</a><a href="#">リテールビジネス</a><a href="#">投資ビジネス</a></div>
+      <div class="footer-col"><a href="#">ニュース一覧</a><a href="#">IRライブラリ</a><a href="#">サステナビリティ</a></div>
+    </div>
+    <div class="footer-copy">© The Norinchukin Bank（再現用プレビュー。実サイトのフッターとは構成が異なります）</div>
+  </div>
+</footer>
+
+</body>
+</html>
