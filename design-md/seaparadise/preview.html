@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 横浜・八景島シーパラダイス（SEA PARADISE）</title>
+<style>
+  /* 実サイトは Web フォントを 1 本も使わない（Noto Sans JP の CSS は @import しているが
+     呼び出し側に 1 件も無く、フォントファイルの要求は 0 件。実描画は OS ローカルの游ゴシック）。
+     ここでも Web フォントは読み込まない。2026-12-31 実測 */
+  :root {
+    font-size: .625rem;      /* = 10px */
+    --font-family: "游ゴシック体", YuGothic, "游ゴシック Medium", "Yu Gothic Medium",
+                   "游ゴシック", "Yu Gothic", sans-serif;
+    font-family: var(--font-family);
+    font-feature-settings: "pkna";   /* 仮名だけ詰める（游ゴシックで −2.73%）。palt にしない */
+    --line-height--root: 1.5;
+    line-height: var(--line-height--root);
+    -webkit-text-size-adjust: 100%;
+
+    /* === エリアの色（6 つ） === */
+    --first-color:  #004da0;   /* 水族館 */
+    --second-color: #ffa827;   /* アトラクション */
+    --third-color:  #e57373;   /* レストラン＆ファストフード */
+    --fourth-color: #4db7ad;   /* ショップ＆アミューズメント */
+    --fifth-color:  #8cc34b;   /* ホテル */
+    --sixth-color:  #009c84;   /* シーパラとは？ */
+
+    /* 対になる淡い地 */
+    --section-color--first:  #eef7ff;
+    --section-color--second: #fff6e9;
+    --section-color--third:  #fdf1f1;
+    --section-color--fourth: #edf8f7;
+    --section-color--fifth:  #f5faef;
+    --section-color--white:  #ffffff;
+
+    /* ボタンは全部 2 色のグラデーション。角度は全部 90deg */
+    --btn-color--first:  linear-gradient(90deg, #307bcc 0%, #004188 100%);
+    --btn-color--second: linear-gradient(90deg, #ffbf61 0%, #ee8e00 100%);
+    --btn-color--third:  linear-gradient(90deg, #ff8b8b 0%, #e26363 100%);
+    --btn-color--fourth: linear-gradient(90deg, #47c9bd 0%, #1e9b90 100%);
+    --btn-color--fifth:  linear-gradient(90deg, #9bd657 0%, #77b133 100%);
+    --btn-color--sixth:  linear-gradient(90deg, #16c5ab 0%, #00917b 100%);
+    --btn-color--black:  #222222;
+    --btn-color--white:  #ffffff;
+
+    /* ニュートラル */
+    --txt-color--default: #222222;      /* 文字色 82 要素（最多） */
+    --txt-color--light-gray: #9a9a9a;   /* 4 要素 */
+    --bg-color--blue: #eef7ff;
+    --bg-color--gray: #ececec;          /* 実サイトでは --bg-color--black という名前でこの値 */
+    --border-color--light-gray: #e1e1e1;
+    --section-border--white: #cccccc;
+
+    /* レイアウト */
+    --contents-width: 1200px;
+    --contents-width--narrow: 800px;
+    --padding-contents-wrapper--t: 3rem;   /* = 30px */
+    --padding-contents-wrapper--b: 6rem;   /* = 60px */
+    --padding-contents-wrapper--lr: 1.6rem;/* = 16px */
+
+    /* 重ね順（実サイトは 14 本のトークンで管理している） */
+    --z-init: 0; --z-layer: 1; --z-site-header: 10; --z-page-to-top: 14; --z-modal: 15;
+
+    --font-mono: SFMono-Regular, Consolas, Menlo, monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #ffffff;
+    color: var(--txt-color--default);
+    font-size: 1.4rem;        /* = 14px */
+    line-height: inherit;     /* :root の 1.5 を引き継ぐ */
+    overflow-wrap: break-word;
+    min-width: 320px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /* letter-spacing は書かない。2 ページとも normal が 100%（119/119・55/55） */
+  }
+
+  .wrap { max-width: var(--contents-width); margin: 0 auto; padding: 0 var(--padding-contents-wrapper--lr); }
+
+  /* ---------- Header ---------- */
+  .header { background: #ffffff; border-bottom: 1px solid var(--border-color--light-gray); position: relative; z-index: var(--z-site-header); }
+  .header .wrap { display: flex; align-items: center; gap: 26px; padding-top: 16px; padding-bottom: 16px; }
+  .logo { font-size: 2rem; font-weight: 700; line-height: 1.5; color: var(--first-color); }
+  .gnav { display: flex; gap: 22px; margin-left: auto; flex-wrap: wrap; }
+  .gnav a { font-size: 1.4rem; font-weight: 700; line-height: 1.5; text-decoration: none; }
+  .subnav { background: var(--bg-color--blue); }
+  .subnav .wrap { display: flex; gap: 26px; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+  .subnav a { font-size: 1.4rem; font-weight: 700; line-height: 1.5; color: var(--txt-color--default); text-decoration: none; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    min-height: 360px; display: flex; align-items: flex-end;
+    background-color: #0d4f86;
+    background-image: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.35)),
+      radial-gradient(circle at 30% 34%, #6fd4ef 0%, #1d8ed1 34%, #0b4a80 70%, #04203a 100%),
+      radial-gradient(circle at 80% 70%, #ffd98a 0%, rgba(255,217,138,0) 36%);
+  }
+  .hero .wrap { padding-bottom: 32px; padding-top: 32px; }
+  .hero h1 { font-size: 3.2rem; font-weight: 700; line-height: 1.5; color: #ffffff; }
+  .hero p { font-size: 1.6rem; font-weight: 400; line-height: 1.5; color: #ffffff; margin-top: 8px; max-width: 560px; }
+
+  /* ---------- Sections ---------- */
+  .section { padding: var(--padding-contents-wrapper--t) 0 var(--padding-contents-wrapper--b); background: #ffffff; }
+  .section-blue { padding: var(--padding-contents-wrapper--t) 0 var(--padding-contents-wrapper--b); background: var(--section-color--first); }
+  .section-gray { padding: var(--padding-contents-wrapper--t) 0 var(--padding-contents-wrapper--b); background: var(--bg-color--gray); }
+  .section-grad { padding: var(--padding-contents-wrapper--t) 0 var(--padding-contents-wrapper--b);
+    background-color: #eef4fb; background-image: linear-gradient(0deg, #ffffff 0%, #d8e5f5 100%); }
+  .section-label { font-family: var(--font-mono); font-size: 1.2rem; line-height: 1.5; letter-spacing: 0.1em; color: var(--txt-color--light-gray); margin-bottom: 8px; }
+  .section-title { font-size: 3.2rem; font-weight: 700; line-height: 1.5; margin-bottom: 12px; color: var(--first-color); }
+  .section-lead { font-size: 1.6rem; font-weight: 400; line-height: 1.5; max-width: 840px; margin-bottom: 24px; }
+  .note { font-size: 1.4rem; font-weight: 400; line-height: 1.5; background: #ffffff; border-left: 4px solid var(--first-color); padding: 14px 18px; margin-top: 20px; border-radius: 0 10px 10px 0; box-shadow: rgba(0,77,160,.24) 0 3px 6px 0; }
+  code { font-family: var(--font-mono); font-size: 0.92em; line-height: 1.5; background: #ffffff; border: 1px solid var(--border-color--light-gray); padding: 2px 6px; border-radius: 4px; }
+
+  /* ---------- Swatches ---------- */
+  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .sw { border: 1px solid var(--border-color--light-gray); border-radius: 10px; overflow: hidden; background: #ffffff; }
+  .sw-chip { height: 56px; }
+  .sw-body { padding: 10px 12px; }
+  .sw-name { font-size: 1.3rem; font-weight: 700; line-height: 1.5; }
+  .sw-hex { font-family: var(--font-mono); font-size: 1.1rem; line-height: 1.5; color: var(--txt-color--light-gray); }
+
+  /* ---------- Demo ---------- */
+  .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 10px; }
+  .demo-box { background: #ffffff; border: 1px solid var(--border-color--light-gray); border-radius: 10px; padding: 18px 20px; }
+  .demo-cap { font-family: var(--font-mono); font-size: 1.2rem; line-height: 1.5; color: var(--first-color); font-weight: 700; margin-bottom: 10px; }
+  .demo-num { font-family: var(--font-mono); font-size: 1.2rem; line-height: 1.5; color: var(--txt-color--light-gray); margin-top: 8px; }
+
+  table.spec { width: 100%; border-collapse: collapse; font-size: 1.4rem; margin-top: 10px; background: #ffffff; }
+  table.spec th, table.spec td { border: 1px solid var(--border-color--light-gray); padding: 9px 12px; text-align: left; line-height: 1.5; }
+  table.spec th { background: var(--section-color--first); font-weight: 700; }
+  table.spec td.num { font-family: var(--font-mono); }
+  table.spec td .chip { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; border: 1px solid var(--border-color--light-gray); }
+
+  /* ---------- Type ---------- */
+  .type-row { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--border-color--light-gray); }
+  .type-meta { font-family: var(--font-mono); font-size: 1.2rem; line-height: 1.6; color: var(--txt-color--light-gray); }
+  .type-meta b { display: block; font-family: var(--font-family); font-size: 1.3rem; line-height: 1.5; color: var(--first-color); }
+
+  /* ---------- Components ---------- */
+  .btn-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin-bottom: 22px; }
+  .btn { font-family: var(--font-family); font-size: 1.8rem; font-weight: 700; line-height: 1.5;
+    color: #ffffff; background: var(--btn-color--first); border: 0; border-radius: 10px; padding: 12px 30px; cursor: pointer; }
+  .btn-2 { background: var(--btn-color--second); }
+  .btn-3 { background: var(--btn-color--third); }
+  .btn-4 { background: var(--btn-color--fourth); }
+  .btn-5 { background: var(--btn-color--fifth); }
+  .btn-6 { background: var(--btn-color--sixth); }
+  .btn.is-focus { outline: 3px solid var(--second-color); outline-offset: 2px; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: rgba(0,77,160,.24) 0 3px 6px 0; }
+  .card-img { height: 120px; background-color: #1d7fb8;
+    background-image: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.2)), radial-gradient(circle at 40% 42%, #a8e6f6 0%, #2f9ed6 44%, #0a4d7f 100%); }
+  .card-body { padding: 14px 16px; }
+  .card .label { display: inline-block; font-size: 1.2rem; font-weight: 700; line-height: 1.5; color: #ffffff; background: var(--first-color); padding: 2px 12px; border-radius: 0 10px; }
+  .card h3 { font-size: 2.2rem; font-weight: 700; line-height: 1.5; margin: 8px 0 6px; }
+  .card p { font-size: 1.4rem; font-weight: 400; line-height: 1.5; color: var(--txt-color--default); }
+
+  .cookie { position: static; background: #ffffff; border-radius: 10px; padding: 16px 20px; box-shadow: rgba(0,77,160,.24) 0 -3px 6px 0; display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .cookie p { font-size: 1.6rem; font-weight: 400; line-height: 1.5; }
+  .cookie button { background: var(--first-color); color: #ffffff; border: 0; border-radius: 4px; font-family: var(--font-family); font-size: 1.8rem; font-weight: 700; line-height: 1.5; padding: 10px 34px; cursor: pointer; }
+
+  footer { background: #004ea2; color: #ffffff; padding: 30px 0; }
+  footer .wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  footer small { font-size: 1.2rem; font-weight: 500; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="wrap">
+    <div class="logo">SEA PARADISE</div>
+    <nav class="gnav">
+      <a href="#colors" style="color:var(--first-color)">水族館</a>
+      <a href="#type" style="color:var(--second-color)">アトラクション</a>
+      <a href="#pkna" style="color:var(--third-color)">レストラン&amp;ファストフード</a>
+      <a href="#comp" style="color:var(--fourth-color)">ショップ&amp;アミューズメント</a>
+      <a href="#resp" style="color:var(--fifth-color)">ホテル</a>
+      <a href="#fonts" style="color:var(--sixth-color)">シーパラとは？</a>
+    </nav>
+  </div>
+</header>
+<div class="subnav">
+  <div class="wrap">
+    <a href="#colors">営業時間</a><a href="#colors">料金案内</a><a href="#colors">島内マップ</a><a href="#colors">アクセス</a><a href="#colors">イベントスケジュール</a>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>1日中楽しめる「海・島・生きもの」のテーマパーク</h1>
+    <p>行送りはサイト全体で 1.5 の 1 種類。見出しも本文も同じ比率で、サイズだけで差を付ける。</p>
+  </div>
+</div>
+
+<section class="section-blue" id="colors">
+  <div class="wrap">
+    <div class="section-label">01 / Colors</div>
+    <h2 class="section-title">エリアごとに色を 1 本決める</h2>
+    <p class="section-lead">6 エリアそれぞれに<b>文字の色・淡い地の色・2 色グラデーションのボタン</b>を対で持たせる。6 色とも同じ明度帯にそろえてあるので、グローバルナビのアイコンと見出しが呼応し、ページを移っても「いまどのエリアか」が色で分かる。</p>
+    <div class="swatches">
+      <div class="sw"><div class="sw-chip" style="background:#004da0"></div><div class="sw-body"><div class="sw-name">水族館</div><div class="sw-hex">#004da0 / 15 面</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#ffa827"></div><div class="sw-body"><div class="sw-name">アトラクション</div><div class="sw-hex">#ffa827</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#e57373"></div><div class="sw-body"><div class="sw-name">レストラン</div><div class="sw-hex">#e57373</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#4db7ad"></div><div class="sw-body"><div class="sw-name">ショップ</div><div class="sw-hex">#4db7ad</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#8cc34b"></div><div class="sw-body"><div class="sw-name">ホテル</div><div class="sw-hex">#8cc34b</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#009c84"></div><div class="sw-body"><div class="sw-name">施設紹介</div><div class="sw-hex">#009c84</div></div></div>
+    </div>
+    <h3 style="font-size:2.2rem;font-weight:700;line-height:1.5;margin:26px 0 10px">対になる淡い地の色も 6 本</h3>
+    <div class="swatches">
+      <div class="sw"><div class="sw-chip" style="background:#eef7ff"></div><div class="sw-body"><div class="sw-name">first</div><div class="sw-hex">#eef7ff</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#fff6e9"></div><div class="sw-body"><div class="sw-name">second</div><div class="sw-hex">#fff6e9</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#fdf1f1"></div><div class="sw-body"><div class="sw-name">third</div><div class="sw-hex">#fdf1f1</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#edf8f7"></div><div class="sw-body"><div class="sw-name">fourth</div><div class="sw-hex">#edf8f7</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#f5faef"></div><div class="sw-body"><div class="sw-name">fifth</div><div class="sw-hex">#f5faef</div></div></div>
+      <div class="sw"><div class="sw-chip" style="background:#ececec"></div><div class="sw-body"><div class="sw-name">gray</div><div class="sw-hex">#ececec</div></div></div>
+    </div>
+    <div class="note">CSS 変数は 120 個あるが、<b>40 個以上はこのサイトで 1 度も描画されない</b>。<code>--corp-color</code> <code>--joetsu-color</code> <code>--sendai-color</code> <code>--shinagawa-color</code> などは<b>系列水族館（上越・仙台・品川）用</b>で、グループ共通の CSS を全施設で共有しているために載っている。<b>変数の数は設計の厚みであって、実装ではない。</b></div>
+  </div>
+</section>
+
+<section class="section" id="pkna">
+  <div class="wrap">
+    <div class="section-label">02 / OpenType</div>
+    <h2 class="section-title">約物ではなく「仮名だけ」を詰める</h2>
+    <p class="section-lead"><code>:root</code> の 1 行に <code>font-feature-settings: "pkna"</code> があり、可視 1994 要素すべてに継承される。<b>プロポーショナル仮名</b>なので、ひらがなの間延びだけを直し、句読点や括弧のアキには手を付けない。</p>
+    <div class="demo">
+      <div class="demo-box">
+        <div class="demo-cap">normal（素の游ゴシック）</div>
+        <div style="font-size:2.1rem;line-height:1.5;font-feature-settings:normal">医療の未来を、オンリーワンの技術で。「品質」Quality</div>
+        <div class="demo-num">40px 換算の実測 <b>1089.69px</b></div>
+      </div>
+      <div class="demo-box">
+        <div class="demo-cap">"pkna"（実サイトの選択）</div>
+        <div style="font-size:2.1rem;line-height:1.5;font-feature-settings:'pkna'">医療の未来を、オンリーワンの技術で。「品質」Quality</div>
+        <div class="demo-num">40px 換算の実測 <b>1059.92px（−2.73%）</b></div>
+      </div>
+    </div>
+    <div class="demo">
+      <div class="demo-box">
+        <div class="demo-cap">"halt"（参考）</div>
+        <div style="font-size:2.1rem;line-height:1.5;font-feature-settings:'halt'">医療の未来を、オンリーワンの技術で。「品質」Quality</div>
+        <div class="demo-num">40px 換算の実測 <b>1029.69px（−5.5%）</b></div>
+      </div>
+      <div class="demo-box">
+        <div class="demo-cap">"palt"（置き換えてはいけない）</div>
+        <div style="font-size:2.1rem;line-height:1.5;font-feature-settings:'palt'">医療の未来を、オンリーワンの技術で。「品質」Quality</div>
+        <div class="demo-num">40px 換算の実測 <b>999.92px（−8.24%）</b> — <code>pkna</code> の <b>3 倍</b>詰まって別物になる</div>
+      </div>
+    </div>
+    <div class="note">字間（<code>letter-spacing</code>）は 2 ページとも <code>normal</code> が 100%。<b>詰めているのは <code>letter-spacing</code> ではなく <code>pkna</code> ひとつだけ</b>。<code>"liga"</code> は ±0.00（既定で有効）、<code>"pwid"</code> は −0.9%。</div>
+  </div>
+</section>
+
+<section class="section-gray" id="fonts">
+  <div class="wrap">
+    <div class="section-label">03 / Web Fonts</div>
+    <h2 class="section-title"><code>@import</code> した Web フォントが 1 バイトも使われていない</h2>
+    <p class="section-lead">CSS 全文（1,025,867 文字）に <code>font-family: 'Noto Sans JP'</code> が <b>372 件</b>ある。しかし<b>全部 <code>@font-face</code> ブロックの中</b>で、呼び出し側には 1 件も無い。<code>document.fonts</code> は 3 ウェイトとも <code>unloaded</code>、<b>フォントファイルの要求は 0 件</b>、CDP の実描画書体も <code>YuGothic</code>。</p>
+    <table class="spec">
+      <tr><th>確認する 3 点</th><th>結果</th><th>読み方</th></tr>
+      <tr><td><code>document.fonts</code> の status</td><td class="num">Noto Sans JP 400/500/700 とも <b>unloaded</b></td><td>宣言はあるが描画されていない</td></tr>
+      <tr><td><code>distributions.fontFamily</code> の可視件数</td><td class="num">游ゴシックスタック <b>119/119</b>（下層 55/55）</td><td>Noto Sans JP は 0 要素</td></tr>
+      <tr><td>フォントファイルの要求件数</td><td class="num"><b>0 件</b></td><td>CSS だけ落ちてきて、1 バイトも読まれない</td></tr>
+    </table>
+    <div class="note"><b>件数は証拠にならない。</b><code>@font-face</code> が 378 件あっても、呼び出し側に書かれていなければ 1 文字も使われない。判定は必ず上の 3 点で行う。</div>
+
+    <h3 style="font-size:2.2rem;font-weight:700;line-height:1.5;margin:28px 0 10px">実際に組んでいるのは OS ローカルの游ゴシック</h3>
+    <div class="demo">
+      <div class="demo-box">
+        <div class="demo-cap">font-weight: 400 / 500（同じ面で出る）</div>
+        <div style="font-size:2.2rem;font-weight:400;line-height:1.5">400 — 海・島・生きもののテーマパーク</div>
+        <div style="font-size:2.2rem;font-weight:500;line-height:1.5">500 — 海・島・生きもののテーマパーク</div>
+        <div class="demo-num">欧文 100px の実測は 100〜500 とも <b>788.41px</b>。スタックの 3・4 番目に Medium があるが、macOS では 1 番目の <code>游ゴシック体</code> が先に当たるので到達しない</div>
+      </div>
+      <div class="demo-box">
+        <div class="demo-cap">font-weight: 700（Bold）</div>
+        <div style="font-size:2.2rem;font-weight:700;line-height:1.5">700 — 海・島・生きもののテーマパーク</div>
+        <div style="font-size:2.2rem;font-weight:900;line-height:1.5">900 — 海・島・生きもののテーマパーク</div>
+        <div class="demo-num">欧文 100px の実測は 600〜900 とも <b>828.41px</b>。<b>出る面は Regular と Bold の 2 つだけ</b></div>
+      </div>
+    </div>
+    <div class="note">実サイトは <code>font-weight: 700</code> が <b>83/119 要素（最多）</b>。カードタイトルもナビもラベルも Bold で、Regular は本文の 29 要素だけ。<b><code>font-weight: 500</code> は書かない</b>（7 要素に当たっているが Regular で出ている）。</div>
+  </div>
+</section>
+
+<section class="section" id="type">
+  <div class="wrap">
+    <div class="section-label">04 / Typography</div>
+    <h2 class="section-title">行送りは 1.5 の 1 種類だけ</h2>
+    <p class="section-lead"><code>:root</code> の <code>--line-height--root: 1.5</code> を <code>body</code> が <code>line-height: inherit</code> で引き継ぐ。実測は <b>115/119 要素（下層は 55/55）が比率 1.50</b>。見出しも本文も同じ比率で、<b>サイズだけで差を付ける</b>。</p>
+    <div class="type-row"><div class="type-meta"><b>セクション見出し（欧文）</b>40px / 700 / lh 1.5</div><div style="font-size:4rem;font-weight:700;line-height:1.5">Pick Up</div></div>
+    <div class="type-row"><div class="type-meta"><b>エリア見出し</b>36px / 700 / lh 1.5</div><div style="font-size:3.6rem;font-weight:700;line-height:1.5">個性豊かな水族館で、海の生きものたちと出会う。</div></div>
+    <div class="type-row"><div class="type-meta"><b>リード</b>32px / 700 / lh 1.5</div><div style="font-size:3.2rem;font-weight:700;line-height:1.5">シーパラの楽しみ方</div></div>
+    <div class="type-row"><div class="type-meta"><b>中見出し</b>24px / 700 / lh 1.5</div><div style="font-size:2.4rem;font-weight:700;line-height:1.5">家族と楽しむ</div></div>
+    <div class="type-row"><div class="type-meta"><b>カードタイトル</b>22px / 700 / lh 1.5</div><div style="font-size:2.2rem;font-weight:700;line-height:1.5">「LIGHTIA〜七色のキセキ〜」毎日開催！</div></div>
+    <div class="type-row"><div class="type-meta"><b>本文</b>16px / 400 / lh 1.5</div><div style="font-size:1.6rem;font-weight:400;line-height:1.5">横浜・八景島シーパラダイスは日本最大級の水族館や多彩なアトラクションが揃う、海・島・生きもののテーマパークです。</div></div>
+    <div class="type-row"><div class="type-meta"><b>ナビ</b>14px / 700 / lh 1.5</div><div style="font-size:1.4rem;font-weight:700;line-height:1.5">営業時間　料金案内　島内マップ　アクセス</div></div>
+    <div class="type-row"><div class="type-meta"><b>ラベル</b>12px / 700 / lh 1.5</div><div><span style="display:inline-block;font-size:1.2rem;font-weight:700;line-height:1.5;color:#ffffff;background:var(--first-color);padding:2px 12px;border-radius:0 10px">イベント</span></div></div>
+    <div class="note">ルートは <code>.625rem</code>（= 10px）、<code>body</code> は <code>1.4rem</code>（= 14px）。<b>1920px から 320px まで 19 幅すべてで動かない</b>。</div>
+  </div>
+</section>
+
+<section class="section-grad" id="comp">
+  <div class="wrap">
+    <div class="section-label">05 / Components</div>
+    <h2 class="section-title">ボタンは 6 色のグラデーション、角度は全部 90deg</h2>
+    <p class="section-lead">明るい色から濃い色へ 0% → 100% で左から右に流す。<b>平面のベタ塗りに戻すと印象が変わる。</b></p>
+    <div class="btn-row">
+      <button class="btn">水族館を見る</button>
+      <button class="btn btn-2">アトラクション</button>
+      <button class="btn btn-3">レストラン</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-4">ショップ</button>
+      <button class="btn btn-5">ホテル</button>
+      <button class="btn btn-6">シーパラとは？</button>
+      <button class="btn is-focus">フォーカス状態</button>
+    </div>
+    <table class="spec">
+      <tr><th>エリア</th><th>色</th><th>ボタンのグラデーション</th><th>淡い地</th></tr>
+      <tr><td>水族館</td><td class="num"><span class="chip" style="background:#004da0"></span>#004da0</td><td class="num">#307bcc → #004188</td><td class="num">#eef7ff</td></tr>
+      <tr><td>アトラクション</td><td class="num"><span class="chip" style="background:#ffa827"></span>#ffa827</td><td class="num">#ffbf61 → #ee8e00</td><td class="num">#fff6e9</td></tr>
+      <tr><td>レストラン</td><td class="num"><span class="chip" style="background:#e57373"></span>#e57373</td><td class="num">#ff8b8b → #e26363</td><td class="num">#fdf1f1</td></tr>
+      <tr><td>ショップ</td><td class="num"><span class="chip" style="background:#4db7ad"></span>#4db7ad</td><td class="num">#47c9bd → #1e9b90</td><td class="num">#edf8f7</td></tr>
+      <tr><td>ホテル</td><td class="num"><span class="chip" style="background:#8cc34b"></span>#8cc34b</td><td class="num">#9bd657 → #77b133</td><td class="num">#f5faef</td></tr>
+      <tr><td>施設紹介</td><td class="num"><span class="chip" style="background:#009c84"></span>#009c84</td><td class="num">#16c5ab → #00917b</td><td class="num">#ffffff</td></tr>
+    </table>
+
+    <h3 style="font-size:2.2rem;font-weight:700;line-height:1.5;margin:28px 0 10px">影は 1 種類だけ。ブランド青に alpha 0.24</h3>
+    <div class="cards">
+      <div class="card"><div class="card-img"></div><div class="card-body"><span class="label">イベント</span><h3>深海生物まつり</h3><p>radius 10px（78 要素）／ 影 <code>rgba(0,77,160,.24) 0 3px 6px 0</code></p></div></div>
+      <div class="card"><div class="card-img"></div><div class="card-body"><span class="label" style="background:var(--second-color)">お知らせ</span><h3>新アトラクション OPEN</h3><p>浮きの段階を作らない。値は <code>0 3px 6px</code> の 1 組だけ</p></div></div>
+      <div class="card"><div class="card-img"></div><div class="card-body"><span class="label" style="background:var(--fourth-color)">お得情報</span><h3>シーパラ学割〈前売券〉</h3><p>向きを反転させるときは <code>-3px</code> にする</p></div></div>
+    </div>
+
+    <div style="margin-top:26px">
+      <div class="cookie">
+        <p>当サイトでは、サイトの利便性向上のため、クッキー（Cookie）を使用しています。</p>
+        <button>承認</button>
+      </div>
+      <div class="demo-num" style="margin-top:8px">画面下に固定するバナーは影だけ上向き（<code>rgba(0,77,160,.24) 0 -3px 6px 0</code>）。承認ボタンだけ radius 4px</div>
+    </div>
+    <div class="note"><b>黒の影は 1 つも使わない。</b>ブランドの青 <code>#004da0</code> に alpha を掛けた影 1 種類だけで、カード・バナー・注記のすべてを浮かせる。</div>
+  </div>
+</section>
+
+<section class="section-gray" id="resp">
+  <div class="wrap">
+    <div class="section-label">06 / Responsive</div>
+    <h2 class="section-title">文字サイズは 1920px から 320px まで動かない</h2>
+    <p class="section-lead"><code>:root</code> の <code>.625rem</code>（= 10px）、<code>body</code> の <code>1.4rem</code>（= 14px）、行送り <code>21px</code> はすべての幅で固定。<code>vw</code> も <code>clamp()</code> も使わず、崖も無い。</p>
+    <table class="spec">
+      <tr><th>幅</th><th>:root</th><th>body</th><th>h2</th><th>h3</th><th>p</th></tr>
+      <tr><td class="num">1920px</td><td class="num">10px</td><td class="num">14px</td><td class="num">21px</td><td class="num">16.38px</td><td class="num">14px</td></tr>
+      <tr><td class="num">768px</td><td class="num">10px</td><td class="num">14px</td><td class="num">21px</td><td class="num">16.38px</td><td class="num">14px</td></tr>
+      <tr><td class="num">320px</td><td class="num">10px</td><td class="num">14px</td><td class="num">21px</td><td class="num">16.38px</td><td class="num">14px</td></tr>
+    </table>
+    <table class="spec">
+      <tr><th>メディアクエリ</th><th>用途</th></tr>
+      <tr><td class="num">only screen and (max-width: 768px) and (min-width: 569px)</td><td>タブレット</td></tr>
+      <tr><td class="num">(max-width: 1080px) and (min-width: 569px)</td><td>中間幅</td></tr>
+      <tr><td class="num">(max-width: 568px)</td><td>スマートフォン</td></tr>
+    </table>
+    <div class="note"><b>569px という半端な境目</b>を使う。768 / 1080 / 568 の 3 段で、<b>文字サイズは変えずレイアウトだけ畳む</b>。<code>body { min-width: 320px }</code> が入っており、320px より狭い画面では横スクロールになる。</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <small>Design System Preview — 横浜・八景島シーパラダイス（SEA PARADISE）／実測日 2026-12-31</small>
+    <small>https://www.seaparadise.co.jp/</small>
+  </div>
+</footer>
+
+</body>
+</html>

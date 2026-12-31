@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (750 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (753 sites)</a>
 </p>
 
 <table>
@@ -1179,6 +1179,11 @@
 <td align="center"><strong>農林中央金庫</strong><br><img src="design-md/nochubank/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>名古屋港水族館</strong><br><img src="design-md/nagoyaaqua/preview-screenshot.png" width="120"></td>
 </tr>
+<tr>
+<td align="center"><strong>プレナス</strong><br><img src="design-md/plenus/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>大戸屋</strong><br><img src="design-md/ootoya/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>八景島シーパラダイス</strong><br><img src="design-md/seaparadise/preview-screenshot.png" width="120"></td>
+</tr>
 </table>
 
 ### テンプレートの使い方
@@ -1989,11 +1994,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [国境なき医師団 日本 (MSF Japan)](https://www.msf.or.jp/) | NPO / Humanitarian | [DESIGN.md](design-md/msf-jp/DESIGN.md) | [preview.html](design-md/msf-jp/preview.html) |
 | [農林中央金庫 (The Norinchukin Bank)](https://www.nochubank.or.jp/) | Finance / Bank | [DESIGN.md](design-md/nochubank/DESIGN.md) | [preview.html](design-md/nochubank/preview.html) |
 | [名古屋港水族館 (Port of Nagoya Public Aquarium)](https://nagoyaaqua.jp/) | Aquarium / Public Facility | [DESIGN.md](design-md/nagoyaaqua/DESIGN.md) | [preview.html](design-md/nagoyaaqua/preview.html) |
+| [プレナス (Plenus)](https://www.plenus.co.jp/) | Food Service / Corporate | [DESIGN.md](design-md/plenus/DESIGN.md) | [preview.html](design-md/plenus/preview.html) |
+| [大戸屋 (OOTOYA)](https://www.ootoya.com/) | Restaurant Chain | [DESIGN.md](design-md/ootoya/DESIGN.md) | [preview.html](design-md/ootoya/preview.html) |
+| [横浜・八景島シーパラダイス (SEA PARADISE)](https://www.seaparadise.co.jp/) | Leisure / Aquarium | [DESIGN.md](design-md/seaparadise/DESIGN.md) | [preview.html](design-md/seaparadise/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (750 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (753 sites)</a>
 </p>
 
 <table>
@@ -3137,6 +3145,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 <td align="center"><strong>国境なき医師団</strong><br><img src="design-md/msf-jp/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>農林中央金庫</strong><br><img src="design-md/nochubank/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>名古屋港水族館</strong><br><img src="design-md/nagoyaaqua/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>プレナス</strong><br><img src="design-md/plenus/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>大戸屋</strong><br><img src="design-md/ootoya/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>八景島シーパラダイス</strong><br><img src="design-md/seaparadise/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
