@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: シダックス（SHIDAX）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトのトップはこの link の引用符が全角（rel="”stylesheet”"）で無効になっている。
+     ここでは正しく半角で書く。ウェイトは実サイトのトップと同じ -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       実サイトに CSS Custom Properties は 0 個。以下は実測値を変数に起こしたもの。2027-01-01 実測 */
+    --red:        #d00000;   /* 面・枠線・強調。トップ 21 / 下層 11 要素 */
+    --red-alt:    #dc0a16;   /* 1 要素。丸めない */
+    --red-doc:    #f44345;   /* 資料請求。3 要素 */
+    --orange:     #ff981f;   /* 役員車運転手。3 要素 */
+    --orange-bd:  #e95622;   /* 資料ダウンロードの枠 */
+
+    --text:       #333333;   /* body の color。トップ 69 / 下層 33 要素 */
+    --text-sub:   #888888;   /* CTA の説明文。9 要素 */
+    --text-brown: #5d4a4a;   /* 下層のみ。16 要素。トップには 0 要素 */
+
+    --bg:         #ffffff;   /* html / body とも塗り指定なし ＝ UA 既定 */
+    --card:       rgba(255, 255, 255, 0.8);   /* 18 要素（面の最多） */
+    --card-light: rgba(255, 255, 255, 0.6);   /* 8 要素 */
+    --card-faint: rgba(255, 255, 255, 0.3);   /* 2 要素 */
+    --surface:    #eeeeee;   /* ユーティリティ。6 / 9 要素 */
+    --border-soft:#cec8c8;   /* 下層。4 要素 */
+    --deco:       #d8d2ce;   /* 下層の飾り欧文 100px。2 要素 */
+
+    /* === 影（色を要素の色に揃える。黒に丸めない） === */
+    --shadow-card:  rgba(0, 0, 0, 0.25) 0 0 10px 0;        /* 8 要素 */
+    --shadow-cta:   rgba(0, 0, 0, 0.2) 0 5px 10px 0;       /* 3 要素 */
+    --shadow-panel: rgba(0, 0, 0, 0.3) 0 0 20px 0;         /* 2 要素 */
+    --shadow-svc:   rgba(0, 0, 0, 0.3) 0 5px 10px 0;       /* 2 要素 */
+    --shadow-red:   rgba(208, 0, 0, 0.5) 0 0 10px 0;       /* 1 要素。赤いボタンの影 */
+    --shadow-brown: rgba(93, 74, 74, 0.15) 0 3px 15px 0;   /* 下層。3 要素 */
+
+    /* === 角丸（8 種） === */
+    --r-card: 10px;   /* カード・CTA */
+    --r-tile: 20px;   /* ターゲット別カード */
+    --r-pill: 50px;   /* 検索・ピル */
+
+    /* === 字間（すべて負。欧文だけ正） === */
+    --ls-hero: -.08em;   /* ヒーローのサブコピー。1 要素 */
+    --ls-tab:  -.05em;   /* 右端の縦タブ。3 要素 */
+    --ls-base: -.04em;   /* 本文・カード見出し・注記。20 要素 */
+    --ls-cta:  -.02em;   /* CTA。4 要素 */
+    --ls-en:    .04em;   /* Montserrat だけ正。3 要素 */
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-size: 62.5%; }                                           /* 1rem = 10px */
+  @media screen and (max-width: 373.8px) { html { font-size: 56%; } }  /* ＝ 8.96px。動くのはここだけ */
+
+  body {
+    margin: 0;
+    /* 実サイトは 'Noto Sans JP', Meiryo, sans-serif の 2 段だけ。
+       調達が切れた瞬間に和文が OS 既定へ落ちるので、ここでは受け皿を厚くする */
+    font-family: 'Noto Sans JP', "ヒラギノ角ゴ ProN", "Hiragino Kaku Gothic ProN",
+                 "游ゴシック Medium", "Yu Gothic Medium", Meiryo, sans-serif;
+    font-size: 1.6rem;        /* 16px */
+    line-height: 1;           /* 無単位。本文ブロックで必ず上書きする */
+    letter-spacing: normal;   /* body には字間を書かない */
+    color: var(--text);
+    background: var(--bg);
+    word-break: normal;
+    line-break: strict;       /* 日本語の禁則を厳格にする */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  code { font-family: SFMono-Regular, Consolas, Menlo, monospace; font-size: 0.85em; background: var(--surface); padding: 1px 5px; color: var(--text); }
+  a { color: var(--red); }
+
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 2.4rem; }
+
+  /* ---- ヘッダー ---- */
+  header.hd { border-bottom: 1px solid var(--surface); }
+  header.hd .row { display: flex; align-items: center; gap: 2.4rem; padding: 1.6rem 0; line-height: 1.3; }
+  .logo { font-size: 3rem; font-weight: 900; color: var(--red); letter-spacing: var(--ls-base); }
+  .logo small { display: block; font-size: 1.1rem; font-weight: 400; color: var(--text); letter-spacing: var(--ls-base); }
+  header.hd nav { margin-left: auto; display: flex; gap: 2rem; flex-wrap: wrap; }
+  header.hd nav a { font-size: 1.6rem; color: var(--text); text-decoration: none; letter-spacing: var(--ls-base); line-height: 1.5; }
+  .search { border: 1px solid var(--surface); border-radius: var(--r-pill); padding: 0.8rem 2rem; font-size: 1.4rem; color: var(--text-sub); box-shadow: rgba(0,0,0,.3) 0 0 10px 0; }
+
+  /* ---- ヒーロー（見出しは実テキスト。写真の上に載る） ---- */
+  .hero {
+    position: relative; min-height: 46rem; display: flex; align-items: center;
+    background-image: linear-gradient(90deg, rgba(208,0,0,.14) 0%, rgba(208,0,0,0) 46%),
+                      linear-gradient(120deg, #f3dcd8 0%, #ddc7c4 38%, #b59c9a 100%);
+  }
+  .hero .inner { padding: 0 2.4rem; max-width: 1160px; margin: 0 auto; width: 100%; }
+  .hero-ttl { font-size: 5rem; font-weight: 900; line-height: 1.2; letter-spacing: normal; margin: 0; }
+  .hero-ttl em { font-style: normal; color: var(--red); }
+  .hero-sub { font-size: 2.2rem; letter-spacing: var(--ls-hero); line-height: 1.75; margin: 1.6rem 0 0; }
+
+  .section { padding: 6rem 0 1rem; }
+  .section-alt { background: var(--surface); }
+  .label { font-family: "Montserrat", sans-serif; font-size: 2rem; letter-spacing: var(--ls-en); line-height: 1; color: var(--red); }
+  h2.ttl { font-size: 6rem; font-weight: 700; line-height: 1.2; letter-spacing: var(--ls-base); margin: 1rem 0 1.6rem; }
+  p.lead { font-size: 1.6rem; line-height: 1.75; letter-spacing: var(--ls-base); margin: 0 0 2.4rem; }
+  .note { margin-top: 1.4rem; font-size: 1.2rem; line-height: 1.75; letter-spacing: var(--ls-base); background: #fff; border: 1px solid var(--surface); padding: 1.2rem 1.6rem; border-radius: var(--r-card); }
+  .text { line-height: 1.75; letter-spacing: var(--ls-base); }
+
+  /* ---- 色 ---- */
+  .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.4rem; }
+  .sw > div { border: 1px solid var(--surface); background: #fff; border-radius: var(--r-card); overflow: hidden; }
+  .sw .chip { height: 6rem; }
+  .sw .body { padding: 0.9rem 1.1rem; font-size: 1.2rem; line-height: 1.6; letter-spacing: var(--ls-base); }
+  .sw .hex { font-family: SFMono-Regular, Consolas, Menlo, monospace; color: var(--red); }
+
+  /* ---- link の事故 ---- */
+  .broken { background: #fff; border: 1px solid var(--surface); border-radius: var(--r-card); padding: 1.8rem; }
+  .broken pre { margin: 0 0 1.2rem; font-family: SFMono-Regular, Consolas, Menlo, monospace; font-size: 1.2rem; line-height: 1.9; white-space: pre-wrap; word-break: break-all; color: var(--text); }
+  .broken b.bad { color: var(--red); }
+  .broken .ok { color: #1b7a3d; }
+
+  /* ---- 字間 ---- */
+  .ls > div { padding: 1.4rem 0; border-bottom: 1px solid var(--surface); }
+  .ls .cap { font-family: SFMono-Regular, Consolas, Menlo, monospace; font-size: 1.2rem; color: var(--red); margin-top: 0.4rem; }
+
+  /* ---- ボタン ---- */
+  .btns { display: flex; flex-wrap: wrap; gap: 1.6rem; align-items: center; }
+  .btn-primary { background: var(--red); border: 2px solid var(--red); color: #fff; padding: 10px 50px 10px 30px; border-radius: var(--r-pill); text-decoration: none; font-size: 1.6rem; letter-spacing: var(--ls-cta); box-shadow: var(--shadow-red); }
+  .btn-primary.is-focus { outline: 2px solid var(--text); outline-offset: 3px; }
+  .btn-doc { background: var(--red-doc); color: #fff; padding: 1rem 2.4rem; border-radius: var(--r-pill); text-decoration: none; font-size: 1.4rem; letter-spacing: var(--ls-tab); }
+  .btn-drv { background: var(--orange); color: #fff; padding: 1rem 2.4rem; border-radius: var(--r-pill); text-decoration: none; font-size: 1.4rem; letter-spacing: var(--ls-tab); }
+
+  /* ---- CTA カード 2 枚（枠の色が赤とオレンジで分かれる） ---- */
+  .cta2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .cta2 > a { display: block; text-decoration: none; color: var(--text); border-radius: var(--r-card); overflow: hidden; box-shadow: var(--shadow-panel); background: #fff; }
+  .cta2 .bd-red { border: 1px solid var(--red); }
+  .cta2 .bd-org { border: 1px solid var(--orange-bd); }
+  .cta2 .body { padding: 2.2rem 2rem; text-align: center; font-size: 1.5rem; line-height: 1.5; letter-spacing: var(--ls-cta); }
+  .cta2 .foot { padding: 1.4rem; text-align: center; color: #fff; font-size: 1.4rem; letter-spacing: var(--ls-base); border-radius: 0 0 var(--r-card) var(--r-card); }
+  .cta2 .foot.red { background: var(--red); }
+  .cta2 .foot.org { background: var(--orange-bd); }
+
+  /* ---- タイル（写真の上の半透明カード） ---- */
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+  .tile {
+    border-radius: var(--r-tile); box-shadow: var(--shadow-card); padding: 2rem;
+    background-image: linear-gradient(rgba(255,255,255,.8), rgba(255,255,255,.8)),
+                      linear-gradient(135deg, #e6d3d0 0%, #c3a9a6 100%);
+  }
+  .tile h3 { margin: 0 0 0.8rem; font-size: 2rem; font-weight: 700; line-height: 1.5; letter-spacing: var(--ls-base); }
+  .tile p { margin: 0; font-size: 1.4rem; line-height: 1.75; letter-spacing: var(--ls-base); color: var(--text-sub); }
+
+  /* ---- 下層（文字も影も茶） ---- */
+  .sub { background: #fff; border: 1px solid var(--border-soft); border-radius: var(--r-card); box-shadow: var(--shadow-brown); color: var(--text-brown); overflow: hidden; }
+  .sub .body { padding: 2.4rem; }
+  /* 実サイトの .catch-en は幅 1440px の帯で、写真の background-image の上に載る。
+     白地に置くとコントラスト 1.50 で読めないので、ここでも写真の代役を敷く */
+  .sub .deco {
+    font-family: "Nothing You Could Do", cursive; font-size: 6rem; line-height: 1.2;
+    color: var(--deco); padding: 1.6rem 2.4rem;
+    background-image: linear-gradient(120deg, #6b5550 0%, #8d7470 52%, #5d4a4a 100%);
+  }
+  .sub h3 { margin: 0 0 1rem; font-size: 4rem; font-weight: 400; line-height: 1.5; letter-spacing: var(--ls-base); font-family: "Zen Old Mincho", serif; }
+  .sub p { margin: 0; font-size: 1.4rem; line-height: 1.75; letter-spacing: var(--ls-base); }
+
+  .table { width: 100%; border-collapse: collapse; font-size: 1.4rem; background: #fff; }
+  .table th, .table td { border: 1px solid var(--surface); padding: 0.9rem 1.2rem; text-align: left; line-height: 1.6; letter-spacing: var(--ls-base); }
+  .table th { background: var(--surface); font-weight: 700; }
+  .table .bad { color: var(--red); font-weight: 700; }
+
+  /* ---- 右端の縦タブ（1 文字ずつ改行した横組み。縦組みではない） ---- */
+  .vtabs { position: fixed; right: 0; top: 14rem; display: flex; flex-direction: column; gap: 0.4rem; z-index: 5; }
+  .vtabs span { width: 4.4rem; padding: 1.2rem 0.6rem; text-align: center; color: #fff; font-size: 1.4rem; line-height: 1.3; letter-spacing: var(--ls-tab); border-radius: var(--r-card) 0 0 var(--r-card); }
+  .vtabs .a { background: var(--red); } .vtabs .b { background: var(--red-doc); } .vtabs .c { background: var(--orange); }
+
+  footer.ft { margin-top: 5rem; background: var(--surface); padding: 3rem 0; }
+  footer.ft a { color: var(--text); font-size: 1.2rem; margin-right: 2rem; text-decoration: none; letter-spacing: var(--ls-base); }
+  footer.ft .cr { margin-top: 1.4rem; font-size: 1.2rem; line-height: 1.75; letter-spacing: var(--ls-base); }
+
+  @media screen and (max-width: 679.8px) {
+    .cta2, .tiles { grid-template-columns: 1fr; }
+    .hero-ttl { font-size: 3.25rem; }
+    h2.ttl { font-size: 3rem; }
+    .vtabs { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="vtabs"><span class="a">お問い<br>合わせ</span><span class="b">資料<br>請求</span><span class="c">役員車<br>運転手</span></div>
+
+<header class="hd">
+  <div class="wrap row">
+    <div class="logo">SHIDAX<small>未来の子供たちのために</small></div>
+    <nav>
+      <a href="#colors">グループについて</a><a href="#link">サービス</a><a href="#ls">ニュース</a>
+      <a href="#comp">ナレッジ＆ノウハウ</a><a href="#resp">採用情報</a>
+    </nav>
+    <span class="search">検索</span>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="inner">
+    <h1 class="hero-ttl">未来の子供たちのために<br>事業を通じて<em>社会課題を解決する</em></h1>
+    <p class="hero-sub">交通インフラからコミュニティ活性化まで<br>地域社会をサービスで支える</p>
+  </div>
+</div>
+
+<section class="section" id="colors">
+  <div class="wrap">
+    <div class="label">COLORS</div>
+    <h2 class="ttl">白地に赤 1 色</h2>
+    <p class="lead">ブランドの赤 <code>#d00000</code> が面・枠線・強調文字のすべて。ユーティリティの 3 つだけ <code>#f44345</code> / <code>#ff981f</code> に分ける。<b>下層では文字が茶（<code>#5d4a4a</code>）に変わり、影の色まで茶に揃う。</b></p>
+    <div class="sw">
+      <div><div class="chip" style="background:#d00000"></div><div class="body">Red<div class="hex">#d00000 / 21・11 要素</div></div></div>
+      <div><div class="chip" style="background:#dc0a16"></div><div class="body">Red alt<div class="hex">#dc0a16 / 1 要素</div></div></div>
+      <div><div class="chip" style="background:#f44345"></div><div class="body">資料請求<div class="hex">#f44345 / 3 要素</div></div></div>
+      <div><div class="chip" style="background:#ff981f"></div><div class="body">役員車運転手<div class="hex">#ff981f / 3 要素</div></div></div>
+      <div><div class="chip" style="background:#e95622"></div><div class="body">DL の枠<div class="hex">#e95622</div></div></div>
+      <div><div class="chip" style="background:#333333"></div><div class="body">Text<div class="hex">#333333 / 69・33 要素</div></div></div>
+      <div><div class="chip" style="background:#888888"></div><div class="body">Text sub<div class="hex">#888888 / 9 要素</div></div></div>
+      <div><div class="chip" style="background:#5d4a4a"></div><div class="body">下層の文字（茶）<div class="hex">#5d4a4a / 16 要素</div></div></div>
+    </div>
+    <div class="note"><b>赤を 1 色に丸めない。</b><code>#d00000</code>（21 要素）と <code>#dc0a16</code>（1 要素）と <code>#f44345</code>（3 要素）は別々に実装されている。</div>
+  </div>
+</section>
+
+<section class="section section-alt" id="link">
+  <div class="wrap">
+    <div class="label">WEBFONT</div>
+    <h2 class="ttl">全角の引用符で <code>&lt;link&gt;</code> が死んでいる</h2>
+    <p class="lead">トップの HTML にはこう書いてある。<code>”</code>（U+201D）と <code>’</code>（U+2019）が属性値を包んでいるので、DOM の <code>rel</code> は <b><code>”stylesheet”</code></b> になり <code>link.sheet</code> は <code>null</code>。<b><code>fonts.gstatic.com</code> からのダウンロードは 0 件</b>で、フォントファイルの取得はサイト全体で自社の <code>icons.woff</code> 1 件だけ。</p>
+    <div class="broken">
+      <pre>&lt;link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;900&amp;family=Noto+Sans+JP:wght@500;700;900&amp;display=swap"
+      rel=<b class="bad">"”stylesheet”"</b> media=<b class="bad">"”print”"</b> onload=<b class="bad">"”this.media=’all'”"</b>&gt;</pre>
+      <pre class="ok">&lt;!-- 正しくはこう --&gt;
+&lt;link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;900&amp;family=Noto+Sans+JP:wght@500;700;900&amp;display=swap"
+      rel="stylesheet" media="print" onload="this.media='all'"&gt;</pre>
+    </div>
+    <table class="table" style="margin-top:1.6rem">
+      <tr><th>ページ</th><th><code>&lt;link&gt;</code></th><th>実際の調達</th></tr>
+      <tr><td><code>/</code>（トップ）</td><td class="bad">rel=&quot;”stylesheet”&quot; ＝ 無効（2 本とも）</td><td class="bad">0 件</td></tr>
+      <tr><td><code>/corporate/</code>（下層）</td><td>正常</td><td>Montserrat / Noto Sans JP / Zen Old Mincho / Oswald / Nothing You Could Do</td></tr>
+    </table>
+    <div class="note">同じ <code>&lt;link&gt;</code> が <b>2 回書いてある</b>。さらに <code>rel="rel="</code> という壊れた link が 7 本あり、HTML の属性の壊れ方が全体に及んでいる。<br>
+      結果、<code>font-family: 'Noto Sans JP', Meiryo, sans-serif</code>（可視 103 要素）は <b>OS に Noto Sans JP が入っていなければ Meiryo で出る</b>。<b>CDP の実描画書体が <code>Noto Sans JP</code> を返しても根拠にならない</b>（測定した端末にローカルで入っていただけ）。受け皿が <code>Meiryo → sans-serif</code> の 2 段しかないのも弱い。</div>
+  </div>
+</section>
+
+<section class="section" id="ls">
+  <div class="wrap">
+    <div class="label">LETTER SPACING</div>
+    <h2 class="ttl">字間が全部マイナス</h2>
+    <p class="lead"><code>-.02em</code> / <code>-.04em</code> / <code>-.05em</code> / <code>-.08em</code> の 4 段。正の値は Montserrat の欧文 3 要素（<code>0.04em</code>）だけ。<b>和文は詰める、欧文は空ける、と符号で分けている。</b></p>
+    <div class="ls">
+      <div><div style="font-size:2.2rem;letter-spacing:-.08em;line-height:1.75">交通インフラからコミュニティ活性化まで地域社会を支える</div><div class="cap">letter-spacing: -.08em &nbsp;/&nbsp; ヒーローのサブ・1 要素</div></div>
+      <div><div style="font-size:1.4rem;letter-spacing:-.05em;line-height:1.3">お問い合わせ ／ 資料請求 ／ 役員車運転手</div><div class="cap">letter-spacing: -.05em &nbsp;/&nbsp; 右端の縦タブ・3 要素</div></div>
+      <div><div class="text" style="font-size:1.6rem">ご相談・お問い合わせは無料です。こちらからお気軽にご連絡ください。</div><div class="cap">letter-spacing: -.04em &nbsp;/&nbsp; 本文・カード見出し・注記・20 要素</div></div>
+      <div><div style="font-size:1.5rem;letter-spacing:-.02em;line-height:1.3">サービスのご相談はこちらから</div><div class="cap">letter-spacing: -.02em &nbsp;/&nbsp; CTA・4 要素</div></div>
+      <div><div class="label" style="font-size:2rem">COMPANY &nbsp; SERVICE &nbsp; NEWS</div><div class="cap">letter-spacing: .04em &nbsp;/&nbsp; Montserrat だけ正・3 要素</div></div>
+    </div>
+    <div class="note"><code>font-feature-settings</code> の宣言は CSS 全文で 0 件。<b>約物の詰めは <code>letter-spacing: -.04em</code> を全体にかけて代用している。</b><code>palt</code> に置き換えると約物だけ詰まって漢字かなの字送りが戻るので別物になる。</div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="label">LINE HEIGHT</div>
+    <h2 class="ttl"><code>body { line-height: 1 }</code></h2>
+    <p class="lead">無単位の <code>1</code> が降りるので、<b>宣言し忘れた要素は行送りが文字サイズと同じになる</b>（実測で比率 <code>1.00</code> が 4 要素）。各コンポーネントが宣言し直す前提の設計。</p>
+    <table class="table">
+      <tr><th>行間比</th><th>トップ</th><th>下層</th><th>用途</th></tr>
+      <tr><td><code>1.30</code></td><td>46</td><td>32</td><td>ユーティリティ・カード</td></tr>
+      <tr><td><code>1.75</code></td><td>32</td><td>33</td><td>本文ブロック</td></tr>
+      <tr><td><code>1.50</code></td><td>20</td><td>17</td><td>ナビ・見出し</td></tr>
+      <tr><td><code>1.20</code></td><td>4</td><td>1</td><td>ヒーロー見出し</td></tr>
+      <tr><td><code>1.00</code></td><td>4</td><td>1</td><td>欧文ラベル（<code>COMPANY</code> など）</td></tr>
+    </table>
+    <div class="note"><code>body</code> には <code>line-break: strict</code> も書いてある（日本語の禁則を厳格にする）。<code>word-break</code> は <code>normal</code>。</div>
+  </div>
+</section>
+
+<section class="section" id="comp">
+  <div class="wrap">
+    <div class="label">COMPONENTS</div>
+    <h2 class="ttl">影の色を要素に揃える</h2>
+    <p class="lead">赤いボタンには赤い影（<code>rgba(208, 0, 0, 0.5)</code>）、下層の茶い文字のカードには茶い影（<code>rgba(93, 74, 74, 0.15)</code>）。<b>黒に丸めない。</b></p>
+    <div class="btns">
+      <a class="btn-primary" href="#">自治体向けサービス一覧へ</a>
+      <a class="btn-primary is-focus" href="#">事業会社一覧へ（focus）</a>
+      <a class="btn-doc" href="#">資料請求</a>
+      <a class="btn-drv" href="#">役員車運転手</a>
+    </div>
+
+    <h2 class="ttl" style="font-size:3rem;margin-top:3.4rem">CTA カードは枠の色で分ける</h2>
+    <div class="cta2">
+      <a class="bd-red" href="#"><div class="body">サービスのご相談は<br>こちらから</div><div class="foot red">お問い合わせ</div></a>
+      <a class="bd-org" href="#"><div class="body">法人、自治体の皆様へ<br>すぐにお役立つ資料の<br>無料ダウンロードはこちらから</div><div class="foot org">お役立ち資料ダウンロード</div></a>
+    </div>
+    <div class="note">下端だけ <code>border-radius: 0 0 10px 10px</code> の面を重ねてボタン部分を作る。角丸は全部で 8 種（<code>10px</code> / <code>20px</code> / <code>50px</code> / <code>0 0 10px 10px</code> / <code>900px</code> / <code>50%</code> / <code>10px 10px 0 0</code> / <code>0 0 0 10px</code>）。</div>
+
+    <h2 class="ttl" style="font-size:3rem;margin-top:3.4rem">カードの面は半透明の白</h2>
+    <div class="tiles">
+      <div class="tile"><h3>企業向けサービス</h3><p>面は <code>rgba(255, 255, 255, 0.8)</code>（18 要素・面の最多）。不透明な白のカードは使わない。</p></div>
+      <div class="tile"><h3>学校向けサービス</h3><p>角丸は <code>20px</code>、影は <code>rgba(0, 0, 0, 0.25) 0 0 10px 0</code>。</p></div>
+      <div class="tile"><h3>保育園・幼稚園向け</h3><p>背景写真がうっすら透ける。<code>0.6</code> と <code>0.3</code> の段もある。</p></div>
+    </div>
+
+    <h2 class="ttl" style="font-size:3rem;margin-top:3.4rem">下層は書体も色も切り替わる</h2>
+    <div class="sub">
+      <div class="deco">About Shidax</div>
+      <div class="body">
+      <h3>シダックスグループについて</h3>
+      <p>見出しは <code>"Zen Old Mincho", serif</code>、飾り欧文は <code>"Nothing You Could Do", cursive</code>（100px・<code>#d8d2ce</code>）。どちらも<b>トップには 1 要素も無い</b>。文字色は <code>#5d4a4a</code>、影は <code>rgba(93, 74, 74, 0.15) 0 3px 15px 0</code>。飾り欧文は<b>写真の上</b>に載るので、白地に置くとコントラスト 1.50 で読めない。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="label">CHARACTERS</div>
+    <h2 class="ttl">本文に康熙部首が 5 文字</h2>
+    <table class="table">
+      <tr><th>実サイトの文字</th><th>符号位置</th><th>件数</th><th>正しい漢字</th></tr>
+      <tr><td class="bad">⾏</td><td><code>U+2F8F</code></td><td>2</td><td>行 <code>U+884C</code></td></tr>
+      <tr><td class="bad">⽤</td><td><code>U+2F64</code></td><td>1</td><td>用 <code>U+7528</code></td></tr>
+      <tr><td class="bad">⾞</td><td><code>U+2F9E</code></td><td>1</td><td>車 <code>U+8ECA</code></td></tr>
+      <tr><td class="bad">⺠</td><td><code>U+2EA0</code></td><td>1</td><td>民 <code>U+6C11</code></td></tr>
+    </table>
+    <div class="note">実サイトの本文はこう出ている ——「シダックスグループの車両運行サービスを担う大新東株式会社は、<b class="bad">自家⽤自動⾞の運⾏管理</b>を一括して請け負うサービスを日本で初めて事業化した企業です」。<b>字形はほぼ同じで目では気づけないが、検索・コピー・読み上げが壊れる。</b><br>
+    もう 1 つの表記の揺れ ——ヒーロー写真の <code>alt</code> は「未来の<b>子ども達</b>のために１」、見出しのテキストは「未来の<b>子供たち</b>のために」。</div>
+  </div>
+</section>
+
+<section class="section" id="resp">
+  <div class="wrap">
+    <div class="label">RESPONSIVE</div>
+    <h2 class="ttl">ルートが動くのは 320px だけ</h2>
+    <table class="table">
+      <tr><th>幅</th><th><code>html</code></th><th><code>1rem</code></th><th><code>body</code></th><th><code>p</code></th><th>ヒーロー見出し</th></tr>
+      <tr><td>1920px</td><td>10px</td><td>10px</td><td>16px</td><td>24px</td><td>50px</td></tr>
+      <tr><td>1180px</td><td>10px</td><td>10px</td><td>16px</td><td><b>24px</b></td><td>50px</td></tr>
+      <tr><td>1179px</td><td>10px</td><td>10px</td><td>16px</td><td><b>16px</b></td><td>50px</td></tr>
+      <tr><td>680px</td><td>10px</td><td>10px</td><td>16px</td><td>16px</td><td><b>50px</b></td></tr>
+      <tr><td>679px</td><td>10px</td><td>10px</td><td>16px</td><td>16px</td><td><b>32.5px</b></td></tr>
+      <tr><td>375px</td><td>10px</td><td>10px</td><td>16px</td><td>16px</td><td>32.5px</td></tr>
+      <tr><td>320px</td><td>10px</td><td><b>8.96px</b></td><td><b>14.336px</b></td><td>14.336px</td><td><b>29.12px</b></td></tr>
+    </table>
+    <div class="note"><code>html { font-size: 62.5% }</code> ＝ 10px で、<code>@media (max-width: 373.8px) { html { font-size: 56% } }</code> ＝ 8.96px。<b>幅振りを 375px で止めると「完全固定のサイト」に見える。</b>崖は要素ごとに別の場所にある（<code>p</code> は 1180 → 1179px で 1.5 倍、ヒーロー見出しは 680 → 679px で 1.54 倍）。<code>679.8px</code> / <code>373.8px</code> という <code>-.2px</code> の境界は Bootstrap 方式。</div>
+  </div>
+</section>
+
+<footer class="ft">
+  <div class="wrap">
+    <a href="#">サイトマップ</a><a href="#">個人情報保護方針</a><a href="#">サイトのご利用にあたって</a>
+    <div class="cr">© SHIDAX CORPORATION</div>
+  </div>
+</footer>
+
+</body>
+</html>

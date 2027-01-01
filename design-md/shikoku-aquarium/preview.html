@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 四国水族館（Shikoku Aquarium）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトと同じ。Web フォントはこの 1 本だけで、和文は 1 バイトも読み込まない -->
+<link href="https://fonts.googleapis.com/css?family=Sorts+Mill+Goudy&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       実サイトに CSS Custom Properties は 0 個。以下は実測値を変数に起こしたもの。2027-01-01 実測 */
+    --text:        #4b4948;   /* body の color。トップ 111 要素 / 下層 39 要素（最多） */
+    --text-accent: #29737e;   /* ニュースの日付・リンク。48 要素 */
+    --text-navy:   #113f87;   /* セクション見出し。3 要素 */
+    --text-navy-deep: #011952;/* 下層の明朝見出し。8 要素 */
+    --text-link:   #005fbc;   /* 下層のリンク。2 要素 */
+
+    --bg:          #ffffff;   /* body { background-color: #fff } */
+    --surface:     #e2eff6;   /* カード・タブ。18 要素（面の最多） */
+    --surface-pale:#e4f0f7;   /* 駐車場パネル。2 要素 */
+    --surface-sky: #afd6e2;   /* 言語切替（選択中）。2 要素 */
+    --surface-gray:#b7bbbd;   /* 言語切替（未選択）。4 要素 */
+    --surface-deep:#1c557b;   /* 下層のセクション地（1160x2285px） */
+    --accent:      #76b5d5;
+    --coral:       #fb7383;   /* 「更新」だけ。1 要素 */
+
+    --veil-blue: rgba(0, 126, 191, 0.6);    /* 写真に重ねる。5 要素 */
+    --veil-sky:  rgba(137, 191, 219, 0.9);  /* 下層。4 要素 */
+
+    --border-blue: #0989e4;   /* CTA の枠 */
+    --border-text: #4b4948;   /* CTA の枠（文字色と同じ） */
+
+    /* === Fonts ===
+       和文の Web フォントは 1 本も読み込まない。"游ゴシック Medium" をスタックの 1 番目に置くので
+       macOS も Windows も Medium に当たる（@font-face を書かずに游ゴシック問題を解く流儀） */
+    --font-ja: "游ゴシック Medium", "Yu Gothic Medium", 游ゴシック体, YuGothic,
+               "ヒラギノ角ゴシック Pro", "Hiragino Kaku Gothic Pro", メイリオ, Meiryo, sans-serif;
+    /* 欧文セリフ ＋ 和文明朝の二層。Sorts Mill Goudy は CJK を持たないので和文は游明朝に落ちる */
+    --font-en: "Sorts Mill Goudy", 游明朝体, "Yu Mincho", YuMincho,
+               "ヒラギノ明朝 Pro", "Hiragino Mincho Pro", "MS P明朝", "MS PMincho", serif;
+    --font-mincho: 游明朝体, "Yu Mincho", YuMincho,
+               "ヒラギノ明朝 Pro", "Hiragino Mincho Pro", "MS P明朝", "MS PMincho", serif;
+    --font-mono: SFMono-Regular, Consolas, Menlo, monospace;
+
+    /* === 字間（見出しの数要素だけ。body には 1 文字も書かない） === */
+    --ls-area:    0.38em;   /* p.ttl エリア名。4 要素 */
+    --ls-program: 0.2em;    /* p.ttl プログラム名。3 要素 */
+    --ls-sub:     0.14em;   /* 1 要素 */
+
+    /* === 影（サイト唯一の 1 種。外と内に同じ値を重ねる） === */
+    --shadow: rgba(0, 0, 0, 0.2) 0 0 5px 3px, rgba(0, 0, 0, 0.2) 0 0 5px 3px inset;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-size: 100%; }          /* 16px 固定。1920〜320px で 1px も動かない */
+  body {
+    margin: 0;
+    font-family: var(--font-ja);
+    font-size: 18px;                  /* ≥1025px */
+    line-height: 1.5;                 /* 無単位。164/193 要素がこれを使う */
+    letter-spacing: normal;           /* body には字間を書かない */
+    color: var(--text);
+    background-color: var(--bg);
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    -webkit-text-size-adjust: none;
+  }
+  /* body だけが vw の線形流体。375px で 14px、1024px で 18px。崖は 1 箇所も無い */
+  @media screen and (max-width: 1024px) {
+    body { font-size: calc(0.875rem + 4 * (100vw - 375px) / 649); }
+  }
+  @media screen and (max-width: 375px) { body { font-size: 14px; } }
+
+  code { font-family: var(--font-mono); font-size: 0.82em; background: var(--surface); padding: 1px 5px; color: var(--text); }
+  a { color: var(--text-accent); }
+
+  /* ---- レイアウト：左にサイドナビ、右に本文の 2 カラム ---- */
+  .layout { display: flex; min-height: 100vh; }
+  .side {
+    width: 280px; flex: 0 0 280px; padding: 32px 24px;
+    border-right: 1px solid var(--surface); background: var(--bg);
+  }
+  .side .logo { font-family: var(--font-en); font-size: 0.94em; letter-spacing: 0.1em; color: var(--text-accent); }
+  .side .logo strong { display: block; font-family: var(--font-ja); font-size: 1.5em; letter-spacing: 0.26em; color: var(--text); font-weight: 400; }
+  .side nav { margin-top: 28px; }
+  .side nav a {
+    display: block; padding: 14px 0; font-size: 15px; color: var(--text);
+    text-decoration: none; border-bottom: 1px solid var(--surface);
+  }
+  .side nav a::after { content: "›"; float: right; color: var(--accent); }
+  .lang { display: flex; gap: 6px; margin-top: 26px; }
+  .lang span {
+    width: 30px; height: 30px; border-radius: 50%;       /* サイト唯一の角丸 */
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 700; color: #fff; background: var(--surface-gray);
+    padding: 6.48px 0;
+  }
+  .lang span.is-current { background: var(--surface-sky); color: var(--text); }
+
+  .main { flex: 1; min-width: 0; }
+  .wrap { max-width: 1044px; padding: 0 32px; margin: 0 auto; }
+
+  /* ---- ヒーロー：大見出しは実サイトでは画像。ここでは代役をテキストで置く ---- */
+  .hero {
+    position: relative; min-height: 420px; display: grid; place-items: center;
+    background-image: linear-gradient(rgba(0,0,0,.08), rgba(28,85,123,.34)),
+                      linear-gradient(170deg, #cfe4ef 0%, #8fbcd2 42%, #3f7fa2 100%);
+    color: #fff;
+  }
+  .hero .copy { text-align: center; }
+  .hero .copy > b { display: block; font-weight: 400; font-size: 2.1em; letter-spacing: var(--ls-area); line-height: 1.9; }
+  .hero .note-img b { font-weight: 700; font-size: inherit; letter-spacing: normal; line-height: inherit; }
+  .hero .note-img {
+    margin-top: 18px; font-size: 0.78em; letter-spacing: 0.04em;
+    background: rgba(255,255,255,.82); color: var(--text); padding: 7px 16px;
+  }
+
+  .section { padding: 56px 0 8px; }
+  .section-alt { background: var(--surface-pale); }
+  .label { font-family: var(--font-en); font-size: 0.83em; letter-spacing: 0.22em; color: var(--text-accent); }
+  h2.title { margin: 8px 0 14px; font-size: 1.5em; font-weight: 400; line-height: 1.5; color: var(--text-navy); }
+  p.lead { margin: 0 0 22px; font-size: 1em; line-height: 1.5; }
+  .note { margin-top: 12px; font-size: 0.83em; line-height: 1.8; color: var(--text); background: var(--surface); padding: 12px 16px; }
+
+  /* ---- 色 ---- */
+  .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 14px; }
+  .sw > div { border: 1px solid var(--surface); }
+  .sw .chip { height: 58px; }
+  .sw .body { padding: 9px 11px; font-size: 0.75em; line-height: 1.6; background: #fff; }
+  .sw .hex { font-family: var(--font-mono); color: var(--text-accent); }
+
+  /* ---- 字間のデモ ---- */
+  .ls-demo > div { padding: 16px 0; border-bottom: 1px solid var(--surface); }
+  .ls-demo .cap { font-size: 0.75em; color: var(--text-accent); font-family: var(--font-mono); }
+  .ls-area    { font-size: 1.35em; letter-spacing: var(--ls-area); }
+  .ls-program { font-size: 1.14em; letter-spacing: var(--ls-program); }
+  .ls-sub     { font-size: 1.35em; letter-spacing: var(--ls-sub); }
+  .ls-normal  { font-size: 1.35em; letter-spacing: normal; }
+
+  /* ---- palt の対照（実サイトは 0 件。足すと −8.24% 詰まる） ---- */
+  .palt-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--surface); }
+  .palt-demo > div { padding: 18px; }
+  .palt-demo > div + div { border-left: 1px solid var(--surface); }
+  .palt-demo .s { font-size: 1.16em; line-height: 1.7; }
+  .palt-demo .on .s { font-feature-settings: "palt"; }
+  .palt-demo .cap { font-size: 0.72em; font-family: var(--font-mono); color: var(--text-accent); margin-bottom: 8px; }
+
+  /* ---- 書体の 3 系統 ---- */
+  .fonts > div { padding: 15px 0; border-bottom: 1px solid var(--surface); }
+  .f-ja { font-family: var(--font-ja); font-size: 1.16em; }
+  .f-en { font-family: var(--font-en); font-size: 1.16em; }
+  .f-mincho { font-family: var(--font-mincho); font-size: 1.16em; }
+
+  /* ---- CTA：面で塗らず枠線だけ。角丸 0 ---- */
+  .btns { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .btn-primary {
+    border: 1px solid var(--border-blue); padding: 20px 70px; border-radius: 0;
+    color: #fff; background: var(--veil-blue); text-decoration: none; font-size: 0.94em;
+  }
+  .btn-secondary {
+    border: 1px solid var(--border-text); padding: 14.445px 34px; border-radius: 0;
+    color: var(--text); background: transparent; text-decoration: none; font-size: 0.94em;
+  }
+  .btn-refresh {
+    border: 1px solid var(--coral); background: var(--coral); color: #fff;
+    padding: 7px 18px 7px 33px; border-radius: 0; font-size: 0.83em;
+  }
+  .btn-card {
+    display: inline-block; padding: 13px 30px; background: #fff; color: var(--text);
+    text-decoration: none; font-size: 0.83em; letter-spacing: 0.12em;
+    box-shadow: var(--shadow);          /* サイト唯一の影。外 ＋ inset の二重 */
+  }
+  .btn-card.is-focus { outline: 2px solid var(--border-blue); outline-offset: 2px; }
+
+  /* ---- 写真の上のラベル（奥行きは影ではなくベールで作る） ---- */
+  .veil-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .veil-card {
+    position: relative; min-height: 150px; display: flex; align-items: flex-end;
+    background-image: linear-gradient(rgba(0,126,191,0), rgba(0,126,191,.18)),
+                      linear-gradient(135deg, #a9cfe2 0%, #6fa8c6 100%);
+  }
+  .veil-card span {
+    display: block; width: 100%; padding: 12px 16px;
+    background: var(--veil-blue); color: #fff; font-size: 0.94em; letter-spacing: 0.06em;
+  }
+
+  /* ---- 縦組み（下層の体験紹介だけ。字間は normal） ---- */
+  .v-row { display: flex; gap: 26px; }
+  .v-card {
+    writing-mode: vertical-rl;          /* 親が縦組み。flex の主軸は右→左になる */
+    display: flex;
+    height: 340px; padding: 22px 16px;
+    background: var(--surface-deep); color: #fff;
+    letter-spacing: normal;             /* 横組みの見出しには 0.38em を当てるが、縦組みには当てない */
+  }
+  .v-card .ttl { font-size: 1.38em; line-height: 1.5; }
+  .v-card .en  { font-family: var(--font-en); font-size: 0.78em; line-height: 1.5; }
+
+  /* ---- 下層の見出し（明朝 ＋ 濃紺） ---- */
+  .sub-head { font-family: var(--font-mincho); color: var(--text-navy-deep); }
+  .sub-head .big { font-size: 1.38em; letter-spacing: 0.38em; line-height: 2.26; }
+  .sub-head p { font-size: 0.9em; line-height: 2.26; margin: 0; }
+
+  .table { width: 100%; border-collapse: collapse; font-size: 0.83em; }
+  .table th, .table td { border: 1px solid var(--surface); padding: 9px 12px; text-align: left; line-height: 1.5; }
+  .table th { background: var(--surface); font-weight: 700; }
+  .table td code { background: #fff; }
+
+  footer.ft { margin-top: 48px; padding: 26px 0 40px; border-top: 1px solid var(--surface); }
+  footer.ft a { font-size: 13.86px; line-height: 1; color: var(--text); text-decoration: none; margin-right: 18px; }
+  footer.ft .cr { margin-top: 14px; font-family: var(--font-mincho); font-size: 0.77em; color: var(--text); }
+
+  @media screen and (max-width: 768px) {
+    .layout { display: block; }
+    .side { width: auto; flex: none; border-right: 0; border-bottom: 1px solid var(--surface); }
+    .palt-demo { grid-template-columns: 1fr; }
+    .palt-demo > div + div { border-left: 0; border-top: 1px solid var(--surface); }
+    .veil-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="side">
+    <div class="logo"><strong>四国水族館</strong>SHIKOKU AQUARIUM</div>
+    <nav>
+      <a href="#colors">四国水族館の魅力</a>
+      <a href="#type">館内のご案内</a>
+      <a href="#ls">イベント情報</a>
+      <a href="#palt">スペシャル</a>
+      <a href="#comp">料金・チケット</a>
+      <a href="#vertical">アクセス</a>
+    </nav>
+    <div class="lang">
+      <span class="is-current">JP</span><span>EN</span><span>简</span><span>繁</span><span>한</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="hero">
+      <div class="copy">
+        <b>四国を旅する</b>
+        <b>水族館</b>
+        <div class="note-img">実サイトのこの見出しは <code>mv_ttl_open.png</code>（340×134px）の<b>画像</b>。和文 Web フォントを 1 本も読まない設計なので、画像にするのが一貫している</div>
+      </div>
+    </div>
+
+    <section class="section" id="colors">
+      <div class="wrap">
+        <div class="label">01 / Colors</div>
+        <h2 class="title">面の色 11 種のうち 7 つが水色の濃淡</h2>
+        <p class="lead">文字は黒ではなく <b>R75 G73 B72 の暖かいグレー</b>。彩度を上げた色は「更新」ボタンの <code>#fb7383</code> だけで、残りは全部ブルー系。水族館という題材をパレットそのもので言っている。</p>
+        <div class="sw">
+          <div><div class="chip" style="background:#4b4948"></div><div class="body">Text<div class="hex">#4b4948 / 111 要素</div></div></div>
+          <div><div class="chip" style="background:#29737e"></div><div class="body">Accent（日付・リンク）<div class="hex">#29737e / 48 要素</div></div></div>
+          <div><div class="chip" style="background:#e2eff6"></div><div class="body">Surface<div class="hex">#e2eff6 / 18 要素</div></div></div>
+          <div><div class="chip" style="background:#113f87"></div><div class="body">Navy<div class="hex">#113f87 / 3 要素</div></div></div>
+          <div><div class="chip" style="background:#011952"></div><div class="body">Navy deep（下層）<div class="hex">#011952 / 8 要素</div></div></div>
+          <div><div class="chip" style="background:#1c557b"></div><div class="body">下層のセクション地<div class="hex">#1c557b</div></div></div>
+          <div><div class="chip" style="background:#fb7383"></div><div class="body">Coral（更新だけ）<div class="hex">#fb7383 / 1 要素</div></div></div>
+          <div><div class="chip" style="background:#b7bbbd"></div><div class="body">言語切替（未選択）<div class="hex">#b7bbbd / 4 要素</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="type">
+      <div class="wrap">
+        <div class="label">02 / Typography</div>
+        <h2 class="title">和文の Web フォントを 1 本も読まない</h2>
+        <p class="lead"><code>@font-face</code> は CSS 全文で 2 件、どちらも <b>Sorts Mill Goudy（欧文セリフ）</b>。フォントファイルの取得も 1 件だけ。和文は OS ローカルの游ゴシック Medium で組み、<b><code>"游ゴシック Medium"</code> を 1 番目に置く</b>ことで Windows でも Medium に当てる。</p>
+        <div class="fonts">
+          <div>
+            <div class="f-ja">四国ならではの豊かな水景にようこそ。生きものと出合う。</div>
+            <div class="note">① <code>游ゴシック Medium</code> 系 — 本文・ナビ・UI・エリア名。トップ 182 / 下層 56 要素</div>
+          </div>
+          <div>
+            <div class="f-en">Seto Inland Sea &mdash; 瀬戸内海エリアのご案内</div>
+            <div class="note">② <code>Sorts Mill Goudy</code> ＋ 游明朝の二層。欧文はセリフ、和文が来たら明朝に落ちる。トップ 9 / 下層 27 要素</div>
+          </div>
+          <div>
+            <div class="f-mincho">Copyright © SHIKOKU AQUARIUM All Rights Reserved.</div>
+            <div class="note">③ 游明朝体系（Web フォント無し）。欧文が混ざらない場所用。トップ 2 / 下層 4 要素</div>
+          </div>
+        </div>
+        <table class="table" style="margin-top:22px">
+          <tr><th>weight</th><th>件数（トップ / 下層）</th><th>用途</th></tr>
+          <tr><td><code>400</code></td><td>120 / 82</td><td>本文・見出し・ナビ</td></tr>
+          <tr><td><code>700</code></td><td>73 / 5</td><td>言語切替・ニュース見出し</td></tr>
+        </table>
+        <div class="note"><b>500 も 600 も 900 も 1 要素も無い。</b>游ゴシック Medium は実質 1 ウェイトなので、<code>700</code> は合成太字。下層では 700 が 5 要素（言語切替）しか出ない。</div>
+      </div>
+    </section>
+
+    <section class="section" id="ls">
+      <div class="wrap">
+        <div class="label">03 / Letter spacing</div>
+        <h2 class="title">字空けは 0.38em。ただし 180/193 要素は <code>normal</code></h2>
+        <p class="lead"><code>body</code> には字間を 1 文字も書かず、<b>見出しの数要素にだけ <code>em</code> で当てる</b>。<code>em</code> なので <code>body</code> が流体で縮むと字間も一緒に縮む。</p>
+        <div class="ls-demo">
+          <div><div class="ls-area">瀬戸内海</div><div class="cap">letter-spacing: 0.38em &nbsp;/&nbsp; p.ttl エリア名・4 要素</div></div>
+          <div><div class="ls-program">生き物たちのお食事タイム</div><div class="cap">letter-spacing: 0.2em &nbsp;/&nbsp; p.ttl プログラム名・3 要素</div></div>
+          <div><div class="ls-sub">生きものと出合う</div><div class="cap">letter-spacing: 0.14em &nbsp;/&nbsp; 1 要素</div></div>
+          <div><div class="ls-normal">本日の営業時間 9:00〜18:00（最終入館 17:30）</div><div class="cap">letter-spacing: normal &nbsp;/&nbsp; 本文・ナビ・UI すべて・180 要素</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="palt">
+      <div class="wrap">
+        <div class="label">04 / OpenType</div>
+        <h2 class="title"><code>font-feature-settings</code> は 0 件。効かないのではなく、使っていない</h2>
+        <p class="lead">游ゴシック Medium は <code>palt</code> を持っている。同じページ・同じスタック・40px・約物入りの実文で測ると <b><code>normal</code> 1089.69px → <code>"palt"</code> 999.92px ＝ −8.24%</b>。それでも 1 要素も当てていない。</p>
+        <div class="palt-demo">
+          <div>
+            <div class="cap">font-feature-settings: normal &nbsp;← 実サイトはこちら</div>
+            <div class="s">「瀬戸内海」「太平洋黒潮」、そして〈清流の女王〉。</div>
+          </div>
+          <div class="on">
+            <div class="cap">font-feature-settings: "palt" &nbsp;← 足すと別物になる</div>
+            <div class="s">「瀬戸内海」「太平洋黒潮」、そして〈清流の女王〉。</div>
+          </div>
+        </div>
+        <div class="note">約物（かぎ括弧・読点・山括弧）の前後が詰まっているのが右。<b>親切で <code>palt</code> を足すと実サイトより 8% 詰まる。</b><code>text-spacing-trim</code> も宣言なし（<code>normal</code>）。</div>
+      </div>
+    </section>
+
+    <section class="section" id="comp">
+      <div class="wrap">
+        <div class="label">05 / Components</div>
+        <h2 class="title">面で塗るボタンが無い。角丸は <code>50%</code> の 1 種類だけ</h2>
+        <p class="lead"><code>border-radius</code> はサイト全体で丸ボタン（言語切替 5 個）の <code>50%</code> のみ。<b>角丸の矩形が 1 つも無い。</b>影もサイト唯一の 1 種類で、外側と内側に同じ値を重ねて「縁取り」として使う。</p>
+        <div class="btns">
+          <a class="btn-primary" href="#">駐車場マップはこちら</a>
+          <a class="btn-secondary" href="#">本日のプログラム</a>
+          <button class="btn-refresh">更新</button>
+          <a class="btn-card" href="#">詳しくみる</a>
+          <a class="btn-card is-focus" href="#">詳しくみる（focus）</a>
+        </div>
+        <div class="note"><code>padding: 14.445px 0</code> のような端数は、<code>padding</code> も <code>em</code> で書かれているため。<code>px</code> に読み替えると <code>body</code> の流体に追従しなくなる。</div>
+
+        <h2 class="title" style="margin-top:34px">奥行きは影ではなく半透明のベールで作る</h2>
+        <div class="veil-row">
+          <div class="veil-card"><span>瀬戸内海エリア</span></div>
+          <div class="veil-card"><span>太平洋エリア</span></div>
+          <div class="veil-card"><span>清流・湖畔エリア</span></div>
+        </div>
+        <div class="note">ラベルの面は <code>rgba(0, 126, 191, 0.6)</code>（5 要素）。下層では <code>rgba(137, 191, 219, 0.9)</code>。<b>トップの <code>box-shadow</code> は 0 種。</b></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="vertical">
+      <div class="wrap">
+        <div class="label">06 / Vertical writing</div>
+        <h2 class="title">縦組みは下層の体験紹介だけ。和文ゴシック ＋ 欧文セリフを縦に積む</h2>
+        <p class="lead">親の <code>.box_txt</code>（58×400px）が <code>writing-mode: vertical-rl</code> で、その中に見出し（37px 幅）と欧文（21px 幅）が並ぶ。<b>親が縦組みなので flex の主軸は右→左</b>になり、DOM 順のまま見出しが右・欧文が左に出る。字間は <code>normal</code>。</p>
+        <div class="v-row">
+          <div class="v-card"><div class="ttl">水遊ゾーン</div><div class="en">Active field</div></div>
+          <div class="v-card"><div class="ttl">神無月の景</div><div class="en">View of shark shadow</div></div>
+          <div class="v-card"><div class="ttl">夜の水族館</div><div class="en">Aquarium at night</div></div>
+        </div>
+        <div class="note"><b>トップには縦組みが 1 要素も無い</b>（<code>verticalWriting: []</code>）。下層の体験紹介だけの語彙。</div>
+
+        <div class="sub-head" style="margin-top:34px">
+          <div class="big">美しき水中世界に心奪われる非日常空間</div>
+          <p>下層の大見出しは明朝（<code>#011952</code>）で、行間比 <code>2.26</code>。横組みの見出しには <code>0.38em</code> を当てる。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="label">07 / Responsive</div>
+        <h2 class="title"><code>html</code> は 16px 固定、<code>body</code> だけが vw の線形流体</h2>
+        <table class="table">
+          <tr><th>幅</th><th><code>html</code></th><th><code>body</code></th><th><code>1rem</code></th></tr>
+          <tr><td>1920px</td><td>16px</td><td>18px</td><td>16px</td></tr>
+          <tr><td>1025px</td><td>16px</td><td>18px</td><td>16px</td></tr>
+          <tr><td>1023px</td><td>16px</td><td><b>17.9938px</b></td><td>16px</td></tr>
+          <tr><td>834px</td><td>16px</td><td><b>16.829px</b></td><td>16px</td></tr>
+          <tr><td>375px</td><td>16px</td><td><b>14px</b></td><td>16px</td></tr>
+          <tr><td>320px</td><td>16px</td><td>14px</td><td>16px</td></tr>
+        </table>
+        <div class="note"><code>body { font-size: calc(0.875rem + 4 * (100vw - 375px) / 649) }</code>。分母の <code>649</code> は <code>1024 − 375</code> ＝ <b>設計幅はデスクトップ 1024px・モバイル 375px</b>。上下とも固定値でクランプされるので<b>崖は 1 箇所も無い</b>。<code>1rem</code> は常に 16px なので、サイズを <code>rem</code> で書くと流体が止まる。</div>
+      </div>
+
+      <div class="wrap">
+        <footer class="ft">
+          <a href="#">運営会社の紹介</a><a href="#">プライバシーポリシー</a><a href="#">動物取扱業に関する表示</a>
+          <div class="cr">Copyright © SHIKOKU AQUARIUM All Rights Reserved.</div>
+        </footer>
+      </div>
+    </section>
+  </main>
+</div>
+
+</body>
+</html>
