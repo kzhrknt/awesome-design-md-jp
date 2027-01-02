@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 天王寺動物園（TENNOJI ZOO）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトは v1 の URL（/css?family=Noto+Sans+JP:100,300,400,500,700,900）で 6 ウェイトを要求し、
+     6 本とも実在する（status 200・744 faces）。ここでは v2 で同じ 6 本を読む。
+     実測（和文 40px）: 100/200 → 1075.69px ／ 300 → 1081.97px ／ 400 → 1090.98px ／
+     500 → 1097.66px ／ 600/700 → 1106.3px ／ 800/900 → 1114.92px。
+     ＝ 200 は 100・600 は 700・800 は 900 に丸まる。900 は合成ではなく本物。 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100;300;400;500;700;900&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === 自社のトークンは 4 個だけ ===
+       実サイトの :root は 190 個あるが、186 個は WordPress テーマ Cocoon と Gutenberg の既定値で可視 0 要素。
+       本当に自社で書いているのは次の 4 個。実測日 2027-01-02 */
+    --card-ratio: 16/9;
+    --easing:     cubic-bezier(.2, 1, .2, 1);
+    --transition: .8s cubic-bezier(.2, 1, .2, 1);   /* 0.8 秒。ゆっくり減速する */
+    --box-shadow: 0 0 30px #ffffff;                  /* 白い発光。:root にあるが可視要素では未確認 */
+
+    /* === Colors ===（以下はすべてハードコード。変数に入っていない） */
+    --page-bg:   #f4f5f7;  /* ★ページの地（body）。わずかに青みのある灰 */
+    --surface:   #ffffff;  /* コンテンツの面 */
+    --txt:       #666666;  /* 本文。可視 28 要素 */
+    --txt-head:  #000000;  /* 見出し・日付。可視 14 要素 */
+    --txt-muted: #777777;  /* ニュースの日付。可視 8 要素 */
+    --white:     #ffffff;  /* ★面の上の文字。可視 319 要素（最多） */
+    --veil:      rgba(51, 51, 51, 0.7);   /* ★写真の上のベール。163 要素 */
+
+    /* カテゴリ色（情報の種類を色で分ける） */
+    --cat-news:    #f08437;  /* お知らせ。塗り 27 要素 */
+    --cat-event:   #37b4cc;  /* イベント情報。塗り 21 要素 */
+    --cat-recruit: #dcd400;  /* 募集情報。塗り 20 要素 */
+    --nav-green:   #bcd400;  /* 導線アイコン（総合案内・イベント・アクセス）。塗り 11 要素 */
+    --nav-orange:  #ec931a;  /* 応援・寄附。塗り 1 要素 */
+    --corp-orange: #e86419;  /* 法人・採用・入札。塗り 4 要素 */
+    --cta-blue:    #3879d9;  /* 学ぶ・研究する。塗り 2 要素 */
+    --sdgs-blue:   #8fcdf7;  /* SDGs の面。塗り 2 要素 */
+    --new-orange:  #eb6100;  /* NEW バッジの文字。文字 8 要素 */
+    --tab-off:     #aaaaaa;  /* 非選択のタブ */
+
+    --font: "Noto Sans JP", sans-serif;   /* ★和文はこれ 1 本。スタックが 2 個だけ */
+    --font-en: Montserrat, sans-serif;    /* 英字ラベル */
+  }
+
+  /* html は全幅 16px 固定（宣言は UA 既定のまま）。流体は一切使わない */
+
+  body {
+    margin: 0;
+    background: var(--page-bg);
+    color: var(--txt);
+    font-family: var(--font);
+    font-size: 18px;
+    line-height: 1.8;          /* ★無単位。= 32.4px。480px 以下で body が 16px に落ちると 28.8px へ自動追従 */
+    letter-spacing: normal;    /* 可視 350 要素。例外は 4 つだけ */
+    word-break: normal;
+    /* font-feature-settings の宣言は CSS 全文に 0 件。
+       Noto Sans JP は palt を持っているので、足すと約 8.6% 詰まって別物になる */
+  }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 36px 20px 64px; }
+  section { margin-bottom: 56px; }
+
+  h1.page-title { font-size: 27px; font-weight: 900; line-height: 1.5; color: var(--txt-head); margin: 0 0 6px; }
+  .page-sub { font-size: 14px; line-height: 1.8; margin: 0 0 36px; }
+  h2.sec { font-size: 20px; font-weight: 900; line-height: 1.5; color: var(--txt-head); margin: 0 0 16px; }
+  h3.sub { font-size: 18px; font-weight: 700; line-height: 1.8; color: var(--txt-head); margin: 28px 0 10px; }
+  p { margin: 0 0 10px; }
+  .note { font-size: 14px; line-height: 1.8; }
+
+  /* ---- ヒーロー（全画面の背景画像 ＋ 円形導線） ---- */
+  .hero {
+    position: relative;
+    border-radius: 5px;
+    padding: 36px 20px 30px;
+    text-align: center;
+    background-image:
+      linear-gradient(rgba(0,0,0,.12), rgba(0,0,0,.30)),
+      linear-gradient(145deg, #b8a386 0%, #9c8b72 45%, #6f6657 100%);
+    background-color: #9c8b72;
+  }
+  .hero__logo {
+    display: inline-grid; place-items: center;
+    width: 150px; height: 120px;
+    border: 2px solid rgba(255,255,255,.85);
+    border-radius: 8px;
+    color: var(--white);
+    font-size: 13px; line-height: 1.6;
+    margin-bottom: 22px;
+  }
+  .circles { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+  .circle {
+    display: grid; place-items: center;
+    width: 110px; height: 110px;
+    border-radius: 50%;          /* ★円形の導線 */
+    border: 0;
+    color: var(--white);
+    font-size: 13px; font-weight: 700; line-height: 23.4px;
+    background: var(--nav-green);
+    text-decoration: none;
+    transition: var(--transition);
+  }
+  .circle--support { background: var(--nav-orange); }
+  .circle.is-hover { filter: brightness(.92); }
+  .circle.is-focus { outline: 3px solid var(--white); outline-offset: 3px; }
+  .fee {
+    margin: 26px auto 0; max-width: 520px;
+    background: rgba(0, 0, 0, 0.75);
+    color: var(--white);
+    border-radius: 4px;
+    padding: 10px 18px;
+    font-size: 14px; line-height: 1.8;
+  }
+  .fee b { font-size: 20px; font-weight: 700; }
+
+  /* ---- タブ（上だけ角丸・字間 5px） ---- */
+  .tabs { display: flex; gap: 4px; }
+  .tab {
+    font-size: 22px; font-weight: 400;
+    letter-spacing: 5px;         /* ★22px なので 0.227em。各要素が px で直接持つ */
+    line-height: 55px;
+    color: var(--white);
+    background: var(--tab-off);
+    border-radius: 6px 6px 0 0;
+    padding: 0 22px;
+  }
+  .tab.is-on { background: var(--cat-news); }
+  .tab-body { background: var(--surface); border-radius: 0 5px 5px 5px; padding: 18px 22px; }
+
+  /* ---- ニュース行 ---- */
+  .news__row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e6e8ea; flex-wrap: wrap; }
+  .news__row:last-child { border-bottom: 0; }
+  .post-date { font-size: 16px; line-height: 16px; letter-spacing: 2px; color: var(--txt-muted); }  /* ★1 行ラベルは line-height: 1 */
+  .ico-new { font-size: 16px; line-height: 16px; letter-spacing: 2px; color: var(--new-orange); font-weight: 700; }
+  .cat-label {
+    font-size: 12.6px; font-weight: 400; line-height: 12.6px;   /* ★= 1 */
+    color: var(--white); background: var(--cat-news);
+    padding: 4px 12px; border-radius: 3px;
+  }
+  .cat-label--event   { background: var(--cat-event); }
+  /* 募集情報の黄 #dcd400 は明るいので、preview では読めるように文字色を濃くしている
+     （実サイトの面色はそのまま。白文字を載せるとコントラストが足りない） */
+  .cat-label--recruit { background: var(--cat-recruit); color: #3a3a00; }
+  .news__text { font-size: 14px; line-height: 1.8; }
+
+  /* ---- CTA ---- */
+  .ctas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .cta {
+    display: block; text-align: center; text-decoration: none;
+    font-size: 26px; font-weight: 700; line-height: 35.1px;
+    color: var(--white); background: var(--cta-blue);
+    border: 0; border-radius: 5px; padding: 20px 0;
+    transition: var(--transition);
+  }
+  .cta--corp { background: var(--corp-orange); }
+
+  /* ---- カード ---- */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { border-radius: 5px; overflow: hidden; background: var(--surface); }
+  .card__media {
+    position: relative; aspect-ratio: var(--card-ratio);
+    display: grid; place-items: center;
+    background-image:
+      linear-gradient(var(--veil), var(--veil)),
+      linear-gradient(135deg, #7e9a6d 0%, #5f7d5a 55%, #46603f 100%);
+    background-color: #5f7d5a;
+    color: var(--white);
+    font-size: 20px; font-weight: 900; line-height: 1.5;
+  }
+  .card__body { padding: 12px 16px 18px; }
+  .card__text { font-size: 14px; line-height: 1.8; margin: 0; }
+  .rank { border-radius: 25px; background: var(--surface); padding: 16px 20px; }
+
+  .sdgs {
+    background: var(--sdgs-blue);
+    border-radius: 10px 10px 0 0;
+    padding: 18px 22px;
+    color: #123449;
+  }
+  .sdgs h4 { margin: 0 0 6px; font-size: 18px; font-weight: 700; letter-spacing: 1.8px; line-height: 1.8; }
+  .sdgs p { margin: 0; font-size: 14px; line-height: 1.8; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 5px;
+    box-shadow: rgba(0, 0, 0, 0.2) 3px 3px 3px 3px;   /* ★実測 1 種類だけ。blur も spread も 3px */
+    padding: 18px 22px;
+    max-width: 560px;
+  }
+
+  /* ---- 検証用の表 ---- */
+  table.spec { border-collapse: collapse; width: 100%; background: var(--surface); border-radius: 5px; overflow: hidden; font-size: 14px; }
+  table.spec th, table.spec td { border-bottom: 1px solid #e6e8ea; padding: 9px 13px; text-align: left; vertical-align: top; line-height: 1.7; }
+  table.spec th { background: #e8eaee; font-weight: 700; color: var(--txt-head); }
+  .sw { display: inline-block; width: 16px; height: 16px; border-radius: 3px; vertical-align: -3px; margin-right: 6px; border: 1px solid rgba(0,0,0,.12); }
+
+  /* ---- デモ ---- */
+  .demo { background: var(--surface); border-radius: 5px; padding: 16px 20px; }
+  .demo .cols { display: flex; gap: 20px; flex-wrap: wrap; }
+  .demo .col { width: 250px; border: 1px dashed #ccd1d6; padding: 10px; font-size: 16px; }
+  .lh18 { line-height: 1.8; }
+  .lh1  { line-height: 1; }
+  .cap { font-size: 12px; line-height: 1.6; margin: 6px 0 0; }
+  .w-row { font-size: 22px; line-height: 1.7; }
+  .w-row .lbl { font-family: var(--font-en); font-size: 12px; font-weight: 700; color: var(--txt-muted); margin-right: 8px; }
+
+  /* ---- レスポンシブ：崖は 481/480px の 1 箇所だけ ---- */
+  @media screen and (max-width: 480px) {
+    body { font-size: 16px; }    /* line-height は無単位なので 28.8px へ自動追従 */
+    .ctas, .cards { grid-template-columns: 1fr; }
+    .tab { font-size: 16px; letter-spacing: 3px; padding: 0 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1 class="page-title">天王寺動物園</h1>
+  <p class="page-sub">TENNOJI ZOO — Design System Preview / 実測日 2027-01-02</p>
+
+  <section>
+    <div class="hero">
+      <div class="hero__logo">ロゴタイプは画像<br>main-logo.png<br>200×175px</div>
+      <div class="circles">
+        <a href="#" class="circle">総合案内</a>
+        <a href="#" class="circle is-hover">イベント</a>
+        <a href="#" class="circle is-focus">アクセス</a>
+        <a href="#" class="circle circle--support">応援・寄附</a>
+      </div>
+      <div class="fee">入園料　大人：<b>800</b>円　小･中学生：<b>200</b>円　未就学児：無料</div>
+    </div>
+    <p class="note">ヒーローは全画面の背景画像の上にロゴ画像と円形導線を重ねる。<strong>「てんのうじどうぶつえん」のひらがなロゴタイプは <code>main-logo.png</code>（<code>alt="天王寺動物園"</code>）で、その文字列を持つ DOM 要素は 0 件</strong>。Web フォントで組まない。円は <code>border-radius: 50%</code> ＋ <code>padding: 62px 0 0</code>（上にアイコン、下に 13px / 700 のラベル）。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">Color Palette — 情報の種類を色で分ける</h2>
+    <table class="spec">
+      <tr><th>役割</th><th>値</th><th>実測</th></tr>
+      <tr><td><span class="sw" style="background:#f4f5f7"></span>ページの地</td><td><code>#f4f5f7</code></td><td>body。わずかに青みのある灰</td></tr>
+      <tr><td><span class="sw" style="background:#ffffff"></span>面の上の文字</td><td><code>#ffffff</code></td><td>可視 319 要素（最多）</td></tr>
+      <tr><td><span class="sw" style="background:#666666"></span>本文</td><td><code>#666666</code></td><td>可視 28 要素</td></tr>
+      <tr><td><span class="sw" style="background:#f08437"></span>お知らせ</td><td><code>#f08437</code></td><td>塗り 27 要素</td></tr>
+      <tr><td><span class="sw" style="background:#37b4cc"></span>イベント情報</td><td><code>#37b4cc</code></td><td>塗り 21 要素</td></tr>
+      <tr><td><span class="sw" style="background:#dcd400"></span>募集情報</td><td><code>#dcd400</code></td><td>塗り 20 要素</td></tr>
+      <tr><td><span class="sw" style="background:#bcd400"></span>導線アイコン</td><td><code>#bcd400</code></td><td>塗り 11 要素</td></tr>
+      <tr><td><span class="sw" style="background:#3879d9"></span>学ぶ・研究する</td><td><code>#3879d9</code></td><td>塗り 2 要素</td></tr>
+      <tr><td><span class="sw" style="background:rgba(51,51,51,.7)"></span>写真の上のベール</td><td><code>rgba(51, 51, 51, 0.7)</code></td><td><strong>163 要素</strong>。影ではなく面で層を分ける</td></tr>
+    </table>
+    <p class="note">これらは <strong>CSS 変数に入っていない</strong>。<code>:root</code> の 190 個のうち 186 個は Cocoon / Gutenberg の既定値で可視 0 要素（<code>--cocoon-text-color: #333333</code> は実装の <code>#666666</code> とは別物）。<strong>変数名から実装値を推測しない。</strong></p>
+  </section>
+
+  <section>
+    <h2 class="sec">Typography</h2>
+
+    <h3 class="sub">ウェイトは 6 本実在し、使うのは 400 / 700 / 900 の 3 段</h3>
+    <div class="demo">
+      <div class="w-row"><span class="lbl">100</span><span style="font-weight:100">天王寺動物園 Handgloves</span></div>
+      <div class="w-row"><span class="lbl">300</span><span style="font-weight:300">天王寺動物園 Handgloves</span></div>
+      <div class="w-row"><span class="lbl">400</span><span style="font-weight:400">天王寺動物園 Handgloves</span></div>
+      <div class="w-row"><span class="lbl">500</span><span style="font-weight:500">天王寺動物園 Handgloves</span></div>
+      <div class="w-row"><span class="lbl">700</span><span style="font-weight:700">天王寺動物園 Handgloves</span></div>
+      <div class="w-row"><span class="lbl">900</span><span style="font-weight:900">天王寺動物園 Handgloves</span></div>
+      <p class="note">実測（和文 40px）は 100/200 = 1075.69px ／ 300 = 1081.97px ／ 400 = 1090.98px ／ 500 = 1097.66px ／ 600/700 = 1106.3px ／ 800/900 = 1114.92px。<strong>200 は 100・600 は 700・800 は 900 に丸まる</strong>ので、当てるなら上の 6 つのどれかにする。<strong>900 は合成ではなく本物</strong>（セクション見出し 13 要素に使われている）。</p>
+    </div>
+
+    <h3 class="sub">行間は <code>1.8</code> と <code>1</code> の二極</h3>
+    <div class="demo" style="margin-top:10px">
+      <div class="cols">
+        <div>
+          <div class="col lh18">天王寺動物園は「ひとにも動物にもやさしい動物園」を目指しています。</div>
+          <p class="cap"><strong>本文</strong>：<code>line-height: 1.8</code>（body から継承。79 要素）</p>
+        </div>
+        <div>
+          <div class="col lh1">2027.01.01　NEW　お知らせ</div>
+          <p class="cap"><strong>1 行ラベル</strong>：<code>line-height: 1</code>（303 要素）。日付・NEW・カテゴリラベル・アンカーリンク専用</p>
+        </div>
+      </div>
+      <p class="note" style="margin-top:10px"><code>line-height</code> は<strong>無単位で書く</strong>。480px 以下で <code>body</code> が 16px に落ちたとき 32.4px → 28.8px へ自動で追従する（px で書き直すとここが壊れる）。<strong><code>line-height: 1</code> を本文ブロックに写さない。</strong></p>
+    </div>
+
+    <h3 class="sub">字間は原則 <code>normal</code>。例外は 4 つだけ</h3>
+    <table class="spec">
+      <tr><th>値</th><th>件数</th><th>どこ</th></tr>
+      <tr><td><code>normal</code></td><td>350</td><td>ほぼ全部</td></tr>
+      <tr><td><code>2px</code></td><td>24</td><td>ニュースの日付・<code>NEW</code>・見出し</td></tr>
+      <tr><td><code>1px</code></td><td>15</td><td>住所・<code>所在地</code> などの定義リスト</td></tr>
+      <tr><td><code>5px</code></td><td>4</td><td>タブ（22px なので <strong>0.227em</strong>。各要素が px で直接持つ）</td></tr>
+      <tr><td><code>1.8px</code></td><td>2</td><td>SDGs の見出し（18px なので 0.1em）</td></tr>
+    </table>
+    <p class="note"><code>font-feature-settings</code> の宣言は CSS 全文に 0 件。Noto Sans JP は <code>palt</code> を持っているので、足すと約 8.6% 詰まって別物になる。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">Components</h2>
+
+    <h3 class="sub">Tabs &amp; News</h3>
+    <div class="tabs">
+      <span class="tab is-on">すべて</span>
+      <span class="tab">お知らせ</span>
+      <span class="tab">イベント情報</span>
+    </div>
+    <div class="tab-body">
+      <div class="news__row"><span class="post-date">2027.01.01</span><span class="ico-new">NEW</span><span class="cat-label">お知らせ</span><span class="news__text">1月の営業日についてのご案内</span></div>
+      <div class="news__row"><span class="post-date">2026.12.28</span><span class="ico-new">NEW</span><span class="cat-label cat-label--event">イベント情報</span><span class="news__text">夜行性動物舎の観覧を再開しました</span></div>
+      <div class="news__row"><span class="post-date">2026.12.18</span><span class="cat-label cat-label--recruit">募集情報</span><span class="news__text">飼育ボランティアを募集しています</span></div>
+    </div>
+    <p class="note">タブは上だけ角丸（<code>6px 6px 0 0</code>）＋ <code>letter-spacing: 5px</code>。非選択は <code>#aaaaaa</code>。<code>NEW</code> は面ではなく<strong>文字色</strong>（<code>#eb6100</code>）で出す。</p>
+
+    <h3 class="sub">CTA</h3>
+    <div class="ctas">
+      <a href="#" class="cta">天王寺動物園で学ぶ</a>
+      <a href="#" class="cta cta--corp">天王寺動物園で研究する</a>
+    </div>
+
+    <h3 class="sub">Cards（ベールで層を分ける）</h3>
+    <div class="cards">
+      <div class="card">
+        <div class="card__media">動物図鑑</div>
+        <div class="card__body"><p class="card__text">園内で暮らすいきものを、ゾーンごとに紹介します。</p></div>
+      </div>
+      <div class="card">
+        <div class="card__media">園内紹介</div>
+        <div class="card__body"><p class="card__text">アフリカサバンナゾーン、エレファントヴィレッジなど。</p></div>
+      </div>
+      <div class="card">
+        <div class="card__media">スタッフブログ</div>
+        <div class="card__body"><p class="card__text">飼育員が日々の様子をお届けします。</p></div>
+      </div>
+    </div>
+    <p class="note">カードは <code>border-radius: 5px</code>、写真の上は <code>rgba(51, 51, 51, 0.7)</code>。比率は自社トークンの <code>--card-ratio: 16/9</code>。</p>
+
+    <h3 class="sub">SDGs の箱（片側だけの角丸）と影</h3>
+    <div class="sdgs">
+      <h4>「ひとにも動物にもやさしい動物園」</h4>
+      <p>当園は、社会教育施設として、地球上のあらゆる生き物が繋がりをもって生きていることを伝えます。</p>
+    </div>
+    <div class="modal" style="margin-top:18px">
+      <p style="margin:0;font-size:14px">お知らせ：ご入園は WEB チケットの事前購入が便利です。</p>
+    </div>
+    <p class="note">影は <code>rgba(0, 0, 0, 0.2) 3px 3px 3px 3px</code> の<strong>1 種類だけ</strong>。<strong>blur と spread が同じ 3px</strong> で、ぼかしをほとんどかけない硬い影。下層ページには影が 1 つも無い。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">Layout &amp; Responsive</h2>
+    <table class="spec">
+      <tr><th>項目</th><th>値</th><th>メモ</th></tr>
+      <tr><td>ルート</td><td><code>html { font-size: 16px }</code></td><td>22 幅すべて固定。流体は一切なし</td></tr>
+      <tr><td>body</td><td><code>18px / line-height: 1.8</code></td><td>= 32.4px。無単位なので追従する</td></tr>
+      <tr><td>崖</td><td><strong>481 / 480px の 1 箇所</strong></td><td>body 18→16px、行送り 32.4→28.8px、h1/p/a も同じ比率で下がる</td></tr>
+      <tr><td>ブレークポイント</td><td><code>480px</code>（8 件）/ <code>600px</code> / <code>782px</code> / <code>1023px</code></td><td>782px は Gutenberg 由来</td></tr>
+      <tr><td>gap</td><td>宣言 0 件</td><td>余白は margin / padding で直接書く</td></tr>
+      <tr><td>トランジション</td><td><code>.8s cubic-bezier(.2, 1, .2, 1)</code></td><td>自社トークン。ゆっくり減速する</td></tr>
+    </table>
+    <p class="note">規定の 4 幅（1440 / 1200 / 834 / 375px）でも 6 幅でも、<strong>この崖は 375px 側でしか見えない</strong>（834px は 18px のまま）。</p>
+  </section>
+
+</div>
+</body>
+</html>

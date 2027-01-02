@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 東京ズーネット（TOKYO ZOO NET）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 実サイトの見出しはモリサワ Fonts Web の「秀英丸ゴシック StdN B」（MFW-PShueiMGoStdN-B）。
+     ドメインライセンスのためここでは出ないので、同じモリサワ系で字形の近い Zen Maru Gothic で代替する。
+     実サイトの @font-face は font-weight: 1 1000 の宣言だが実体は B 1 本だけで、
+     font-weight を 100〜900 のどれにしても字面は 1px も変わらない（実測 9 段すべて同値）。 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* === Colors ===
+       実サイトの :root は 26 個だが、色のトークンは --txt-color--default の 1 個だけ。
+       5 園の色も面の色もハードコードされている。実測日 2027-01-02 */
+    --txt-color--default: #222222;  /* ★本文の文字。可視 82 要素。唯一の色トークン */
+    --txt-sub:   #333333;  /* グローバルナビ。可視 10 要素 */
+    --txt-muted: #5b676e;  /* 見出し・ボタン面と同じ色を文字にも使う。可視 11 要素 */
+    --surface:   #5b676e;  /* ★塗りボタン・フッターの面。可視 12 要素 */
+    --page-bg:   #f0f0f0;  /* ★ページの地（body）。3 ページとも同じ */
+    --card-bg:   #ffffff;
+    --white:     #ffffff;  /* 面の上の文字。可視 15 要素 */
+
+    /* 5 園のカテゴリ色（CSS 変数に入っていない。ハードコード。連番で補間しない） */
+    --zoo-ueno:       #00696d;
+    --zoo-tama:       #6fa230;
+    --zoo-kasai:      #6998c8;
+    --zoo-inokashira: #005913;
+    --zoo-oshima:     #c7765e;
+
+    /* === Fonts ===
+       実サイトの --font-family は
+         "Noto Sans JP", "Noto Sans", sans-serif, 游ゴシック体, YuGothic, 游ゴシック, "Yu Gothic", sans-serif
+       3 番目に sans-serif があるので、以降の游ゴシック 4 個は一生使われない（generic で探索が止まる）。
+       ここでは「正しい書き方」＝ generic を最後に 1 回だけ、で書いている。 */
+    --font-family: "Noto Sans JP", "Noto Sans", 游ゴシック体, YuGothic, 游ゴシック, "Yu Gothic", sans-serif;
+    --font-round:  "Zen Maru Gothic", "MFW-PShueiMGoStdN-B", sans-serif;  /* 見出し・ナビ・ボタン */
+    --font-en:     Poppins, sans-serif;   /* 日付・英数ラベル。可視 17 要素 */
+
+    /* === Layout ===
+       html { font-size: 10px } なので 1rem = 10px。3rem は 48px ではなく 30px */
+    --contents-width:         1100px;  /* ★標準のコンテナ。可視 20〜21 要素 */
+    --contents-width--narrow:  800px;
+    --contents-width--wide:   1792px;
+    --padding-contents-wrapper--t:  3rem;    /* = 30px */
+    --padding-contents-wrapper--b:  6rem;    /* = 60px */
+    --padding-contents-wrapper--lr: 1.6rem;  /* = 16px */
+    --line-height--root: 1.5;  /* body は 24px ÷ 16px */
+
+    /* === Radius ===（トークン化されていないが実測の種類） */
+    --r-card:    32px;  /* 可視 29 要素（最多） */
+    --r-section: 40px;
+    --r-pill:   100px;  /* 可視 17 要素 */
+    --r-s:       10px;
+
+    /* === Shadow ===（実測 1 種類だけ。offset が右下 2px ずつで 0 ではない） */
+    --shadow: rgba(0, 0, 0, 0.2) 2px 2px 10px 0px;
+  }
+
+  html { font-size: 10px; }   /* ★1rem = 10px。16px 基準で読み替えない */
+
+  body {
+    margin: 0;
+    background: var(--page-bg);
+    color: var(--txt-color--default);
+    font-family: var(--font-family);
+    font-size: 16px;
+    line-height: 24px;        /* = 1.5 */
+    letter-spacing: normal;   /* ★字間の宣言が CSS 全文に 1 つも無い */
+    word-break: normal;
+    /* ★実サイトは font-feature-settings: "pkna" を 6808 要素へ配っているが、
+       Noto Sans JP も秀英丸ゴも pkna テーブルを持たず実測 ±0.00 で 1px も効かない。
+       preview では宣言を省いて同じ字面にしている（palt で代用すると 8〜10% 詰まって別物になる）。 */
+  }
+
+  .wrap {
+    max-width: var(--contents-width);
+    margin: 0 auto;
+    padding: var(--padding-contents-wrapper--t) var(--padding-contents-wrapper--lr) var(--padding-contents-wrapper--b);
+  }
+  section { margin-bottom: 64px; }
+
+  h1.page-title {
+    font-family: var(--font-round);
+    font-size: 40px; font-weight: 400; line-height: 1.5;
+    color: var(--txt-muted); margin: 0 0 8px;
+  }
+  .page-sub { font-size: 14px; color: var(--txt-muted); margin: 0 0 40px; }
+
+  h2.sec {
+    font-family: var(--font-round);
+    font-size: 32px; font-weight: 400; line-height: 1.5;
+    color: var(--txt-muted);
+    margin: 0 0 20px;
+  }
+  h3.sub {
+    font-family: var(--font-family);
+    font-size: 24px; font-weight: 700; line-height: 1.5;
+    margin: 32px 0 12px;
+  }
+  p { margin: 0 0 12px; }
+  .note { font-size: 14px; color: var(--txt-muted); }
+
+  /* ---- 5 園のタイル ---- */
+  .zoo-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+  .zoo-tile {
+    border-radius: var(--r-card);
+    padding: 28px 12px;
+    text-align: center;
+    color: var(--white);
+    font-family: var(--font-round);
+    font-size: 18px; font-weight: 400; line-height: 1.5;
+  }
+  .zoo-tile small { display: block; font-family: var(--font-en); font-size: 12px; font-weight: 600; opacity: .85; margin-top: 4px; }
+  .t-ueno       { background: var(--zoo-ueno); }
+  .t-tama       { background: var(--zoo-tama); }
+  .t-kasai      { background: var(--zoo-kasai); }
+  .t-inokashira { background: var(--zoo-inokashira); }
+  .t-oshima     { background: var(--zoo-oshima); }
+
+  /* ---- カード ---- */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card__media {
+    height: 130px;
+    background-image:
+      linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.18)),
+      linear-gradient(135deg, #8fb9a6 0%, #6d9a9d 55%, #5b676e 100%);
+  }
+  .card__body { padding: 16px 20px 22px; }
+  .card__title {
+    font-family: var(--font-round);
+    font-size: 22px; font-weight: 400; line-height: 1.5;
+    margin: 0 0 6px;
+  }
+  .card__text { font-size: 16px; line-height: 1.5; margin: 0; }
+
+  /* ---- 片側だけの角丸（帯をつなぐ） ---- */
+  .band {
+    background: var(--card-bg);
+    border-radius: 40px 40px 0 0;
+    padding: 28px 32px 20px;
+  }
+  .band + .band-foot {
+    background: var(--surface); color: var(--white);
+    border-radius: 0 0 24px 24px;
+    padding: 16px 32px;
+    font-size: 14px;
+  }
+
+  /* ---- ボタン ---- */
+  .btn-pill {
+    display: inline-block;
+    font-family: var(--font-round);
+    font-size: 18px; font-weight: 400; line-height: 27px;
+    letter-spacing: normal;
+    color: var(--txt-color--default);
+    background: var(--white);
+    border: 1px solid var(--surface);
+    border-radius: var(--r-pill);
+    padding: 10px 22px 10px 20px;   /* 左右が非対称（右に矢印が入る） */
+    text-decoration: none;
+  }
+  .btn-pill.is-hover { background: #eef1f2; }
+  .btn-pill.is-focus { outline: 2px solid var(--surface); outline-offset: 2px; }
+  .btn-fill {
+    display: inline-block;
+    font-family: var(--font-family);
+    font-size: 20px; font-weight: 700; line-height: 30px;
+    color: var(--white);
+    background: var(--surface);
+    border: 1px solid var(--surface);
+    border-radius: var(--r-s);
+    padding: 10px 28px;
+    text-decoration: none;
+  }
+
+  /* ---- チップ ---- */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip {
+    font-family: var(--font-en);
+    font-size: 12px; font-weight: 700; line-height: 18px;
+    color: var(--white);
+    background: var(--surface);
+    border: 0; border-radius: var(--r-pill);
+    padding: 3px 16px;
+  }
+  .chip--ueno       { background: var(--zoo-ueno); }
+  .chip--tama       { background: var(--zoo-tama); }
+  .chip--kasai      { background: var(--zoo-kasai); }
+  .chip--inokashira { background: var(--zoo-inokashira); }
+  .chip--oshima     { background: var(--zoo-oshima); }
+
+  /* ---- ニュース行 ---- */
+  .news { background: var(--card-bg); border-radius: var(--r-section); padding: 24px 32px; }
+  .news__row { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid #e3e6e7; }
+  .news__row:last-child { border-bottom: 0; }
+  .news__date { font-family: var(--font-en); font-size: 12px; font-weight: 700; color: var(--txt-muted); white-space: nowrap; }
+  .news__text { font-size: 16px; line-height: 1.5; }
+
+  /* ---- 検証用の表 ---- */
+  table.spec { border-collapse: collapse; width: 100%; background: var(--card-bg); border-radius: var(--r-s); overflow: hidden; font-size: 14px; }
+  table.spec th, table.spec td { border-bottom: 1px solid #e3e6e7; padding: 10px 14px; text-align: left; vertical-align: top; }
+  table.spec th { background: #e8ebec; font-weight: 700; }
+  table.spec td code { font-size: 13px; }
+  .sw { display: inline-block; width: 16px; height: 16px; border-radius: 4px; vertical-align: -3px; margin-right: 6px; border: 1px solid rgba(0,0,0,.12); }
+
+  /* ---- ウェイトの対照 ---- */
+  .w-demo { background: var(--card-bg); border-radius: var(--r-s); padding: 18px 22px; }
+  .w-demo div { font-size: 22px; line-height: 1.6; }
+  .w-demo .lbl { font-family: var(--font-en); font-size: 12px; font-weight: 700; color: var(--txt-muted); }
+  .w100 { font-family: var(--font-family); font-weight: 400; }
+  .w500 { font-family: var(--font-family); font-weight: 500; }
+  .w700 { font-family: var(--font-family); font-weight: 700; }
+  .round-a { font-family: var(--font-round); font-weight: 700; }
+  .round-b { font-family: var(--font-round); font-weight: 700; }
+
+  /* ---- 字間の対照 ---- */
+  .ls-demo { background: var(--card-bg); border-radius: var(--r-s); padding: 18px 22px; }
+  .ls-demo p { font-size: 20px; line-height: 1.6; margin: 0 0 10px; }
+  .ls-normal { letter-spacing: normal; }
+  .ls-wide   { letter-spacing: .08em; }
+
+  /* ---- レスポンシブ：階段 1 箇所だけ（768px） ---- */
+  @media screen and (max-width: 768px) {
+    .zoo-row { grid-template-columns: repeat(2, 1fr); }
+    .cards { grid-template-columns: 1fr; }
+    h2.sec { font-size: 24px; }
+    h3.sub { font-size: 20px; }
+    .card__text, .news__text { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1 class="page-title">東京ズーネット</h1>
+  <p class="page-sub">TOKYO ZOO NET — Design System Preview / 実測日 2027-01-02</p>
+
+  <section>
+    <h2 class="sec">5 園のカテゴリ色</h2>
+    <p class="note">CSS 変数に入っていない（<code>:root</code> の色トークンは <code>--txt-color--default</code> の 1 個だけ）。彩度も明度も揃っていないので連番のランプとして補間しない。</p>
+    <div class="zoo-row">
+      <div class="zoo-tile t-ueno">上野動物園<small>Ueno Zoological Gardens</small></div>
+      <div class="zoo-tile t-tama">多摩動物公園<small>Tama Zoological Park</small></div>
+      <div class="zoo-tile t-kasai">葛西臨海水族園<small>Tokyo Sea Life Park</small></div>
+      <div class="zoo-tile t-inokashira">井の頭自然文化園<small>Inokashira Park Zoo</small></div>
+      <div class="zoo-tile t-oshima">大島公園動物園<small>Oshima Park Zoo</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">Color Palette</h2>
+    <table class="spec">
+      <tr><th>役割</th><th>値</th><th>実測</th></tr>
+      <tr><td><span class="sw" style="background:#f0f0f0"></span>ページの地</td><td><code>#f0f0f0</code></td><td>body の背景。3 ページとも同じ</td></tr>
+      <tr><td><span class="sw" style="background:#222222"></span>本文の文字</td><td><code>#222222</code></td><td>可視 82 要素。<code>--txt-color--default</code></td></tr>
+      <tr><td><span class="sw" style="background:#5b676e"></span>見出し・塗りボタンの面</td><td><code>#5b676e</code></td><td>塗り 12 要素 / 文字 11 要素</td></tr>
+      <tr><td><span class="sw" style="background:#333333"></span>グローバルナビ</td><td><code>#333333</code></td><td>可視 10 要素</td></tr>
+      <tr><td><span class="sw" style="background:#ffffff"></span>面の上の文字</td><td><code>#ffffff</code></td><td>可視 15 要素</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2 class="sec">Typography</h2>
+
+    <h3 class="sub">ウェイトは丸ゴが 1 本・Noto が 3 本</h3>
+    <div class="w-demo">
+      <div><span class="lbl">丸ゴ 400</span> <span class="round-a">秀英丸ゴシック 動物園 Handgloves</span></div>
+      <div><span class="lbl">丸ゴ 900</span> <span class="round-b">秀英丸ゴシック 動物園 Handgloves</span></div>
+      <p class="note">実サイトの秀英丸ゴ StdN B は <code>@font-face</code> が <code>font-weight: 1 1000</code> だが実体は B 1 本だけ。100〜900 のどれを当てても字面は 1px も変わらない（実測 9 段すべて 1118.13px・欧文 1030.91px）。<strong>この環境では代替書体の Zen Maru Gothic 700 を両方に当てているので、上下が同じに見えるのが正しい。</strong></p>
+      <div style="margin-top:14px"><span class="lbl">Noto 400</span> <span class="w100">生き物・展示 Handgloves</span></div>
+      <div><span class="lbl">Noto 500</span> <span class="w500">生き物・展示 Handgloves</span></div>
+      <div><span class="lbl">Noto 700</span> <span class="w700">生き物・展示 Handgloves</span></div>
+      <p class="note">Noto Sans JP の URL は <code>wght@400;500;700</code> の 3 本。<strong>100 / 300 を当てると 400 で、600 / 900 を当てると 700 で描画される</strong>（実測：100/300/400 = 1090.98px、700/900 = 1106.3px）。合成太字は起きない。</p>
+    </div>
+
+    <h3 class="sub">字間はひとつも触らない</h3>
+    <div class="ls-demo">
+      <p class="ls-normal">新しい価値の創造 Life-changing な毎日へ、都立動物園・水族園から。</p>
+      <p class="ls-wide">新しい価値の創造 Life-changing な毎日へ、都立動物園・水族園から。</p>
+      <p class="note">上が実サイト（<code>letter-spacing: normal</code>）、下が <code>.08em</code> を足した場合。<strong>実サイトは 3 ページ計 1,486 要素すべてが <code>normal</code></strong> で、詰めも空けもしない。</p>
+    </div>
+
+    <h3 class="sub">効かない <code>pkna</code></h3>
+    <table class="spec">
+      <tr><th>書体</th><th><code>normal</code></th><th><code>"pkna"</code></th><th><code>"palt"</code></th><th><code>"halt"</code></th></tr>
+      <tr><td>Noto Sans JP（Google Fonts）</td><td>1090.98px</td><td><strong>1090.98px（±0.00）</strong></td><td>997.59px（−8.6%）</td><td>1030.98px（−5.5%）</td></tr>
+      <tr><td>MFW-PShueiMGoStdN-B（秀英丸ゴ）</td><td>1118.13px</td><td><strong>1118.13px（±0.00）</strong></td><td>1003.64px（−10.2%）</td><td>1038.13px（−7.2%）</td></tr>
+      <tr><td>（対照）游ゴシック</td><td>1089.69px</td><td>1059.92px（−2.7%）</td><td>999.92px（−8.2%）</td><td>1029.69px（−5.5%）</td></tr>
+    </table>
+    <p class="note">同一ページ・40px・約物入りの実文での実測。<code>pkna</code> は登録された正しいタグだが、<strong>このサイトが使う 2 書体ともテーブルを持っていない</strong>。対照の游ゴシックでは効くので「書体が持っていない」と確定できる。<strong><code>palt</code> で代用すると 8〜10% 詰まって別物になる。</strong></p>
+  </section>
+
+  <section>
+    <h2 class="sec">Components</h2>
+
+    <h3 class="sub">Buttons</h3>
+    <div class="chips" style="gap:14px">
+      <a href="#" class="btn-pill">詳細はこちら</a>
+      <a href="#" class="btn-pill is-hover">研究成果一覧（hover）</a>
+      <a href="#" class="btn-pill is-focus">ボランティア（focus）</a>
+      <a href="#" class="btn-fill">すべての園を見る</a>
+    </div>
+    <p class="note">ピル型は <code>border-radius: 100px</code> / <code>border: 1px solid #5b676e</code> / <code>padding: 10px 22px 10px 20px</code>（右に矢印が入るので左右が非対称）。塗りは <code>border-radius: 10px</code>。</p>
+
+    <h3 class="sub">Badges / Chips</h3>
+    <div class="chips">
+      <span class="chip">総合</span>
+      <span class="chip">ニュース</span>
+      <span class="chip chip--ueno">上野動物園</span>
+      <span class="chip chip--tama">多摩動物公園</span>
+      <span class="chip chip--kasai">葛西臨海水族園</span>
+      <span class="chip chip--inokashira">井の頭自然文化園</span>
+      <span class="chip chip--oshima">大島公園動物園</span>
+    </div>
+    <p class="note">チップだけ書体が Poppins 600（日付と同じ）。<code>padding: 3px 16px</code> / <code>border-radius: 100px</code>。</p>
+
+    <h3 class="sub">Cards（角丸 32px ／ 影は 1 種類）</h3>
+    <div class="cards">
+      <div class="card">
+        <div class="card__media"></div>
+        <div class="card__body">
+          <p class="card__title">ホッキョクグマ</p>
+          <p class="card__text">厚い毛と脂肪で氷の海を泳ぐ。前あしは大きな水かきの役目をはたす。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card__media"></div>
+        <div class="card__body">
+          <p class="card__title">ユウゼン</p>
+          <p class="card__text">黒と白の模様が着物の柄に似ていることから名づけられた。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card__media"></div>
+        <div class="card__body">
+          <p class="card__title">モウコノウマ</p>
+          <p class="card__text">一度は野生で絶滅し、動物園で飼育されていた個体から復元された。</p>
+        </div>
+      </div>
+    </div>
+    <p class="note">影は <code>rgba(0, 0, 0, 0.2) 2px 2px 10px 0px</code> の 1 種類だけ。<strong>offset が 0 ではなく右下 2px ずつ</strong>なので、浮かせるのではなく紙を重ねた見え方になる。</p>
+
+    <h3 class="sub">片側だけの角丸で帯をつなぐ</h3>
+    <div class="band">
+      <p style="margin:0;font-family:var(--font-round);font-size:22px">都立動物園・水族園の取り組み</p>
+      <p class="card__text" style="margin:6px 0 0">野生動物とその生息環境への理解を広げる活動を続けています。</p>
+    </div>
+    <div class="band-foot">上 <code>40px 40px 0 0</code> ／ 下 <code>0 0 24px 24px</code>。実サイトには <code>80px 80px 0 0</code> もある。</div>
+
+    <h3 class="sub">News（gap 20px・コンテナ 1100px）</h3>
+    <div class="news">
+      <div class="news__row"><span class="news__date">2026.11.26</span><span class="chip">総合</span><span class="news__text">冬の周遊キャンペーン2027 を開催します</span></div>
+      <div class="news__row"><span class="news__date">2027.01.02</span><span class="chip chip--tama">多摩動物公園</span><span class="news__text">コアラ舎の観覧を再開しました</span></div>
+      <div class="news__row"><span class="news__date">2026.12.29</span><span class="chip chip--inokashira">井の頭自然文化園</span><span class="news__text">年末年始の開園時間についてのお知らせ</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">Layout &amp; Responsive</h2>
+    <table class="spec">
+      <tr><th>項目</th><th>値</th><th>メモ</th></tr>
+      <tr><td>ルート</td><td><code>html { font-size: 10px }</code></td><td><strong>1rem = 10px。</strong>16px 基準で読み替えない</td></tr>
+      <tr><td>body</td><td><code>16px / line-height: 24px</code></td><td>= 1.5。<code>--line-height--root</code> と同値</td></tr>
+      <tr><td>コンテナ</td><td><code>1100px</code> / <code>800px</code> / <code>1792px</code></td><td>標準 / 記事 / 全幅</td></tr>
+      <tr><td>gap</td><td><code>20px</code></td><td>350 箇所。ほぼこれ一択</td></tr>
+      <tr><td>ブレークポイント</td><td><code>768px</code></td><td>320 箇所。<strong>崖でも流体でもなく階段が 1 箇所</strong></td></tr>
+      <tr><td>幅振り（1920→320px の 22 幅）</td><td><code>html 10px / body 16px</code></td><td>1px も動かない。流体は一切なし</td></tr>
+      <tr><td>768px で変わるもの</td><td>h3 24→20px / p 32→24px</td><td>字間は全幅 normal なのでずれない</td></tr>
+    </table>
+  </section>
+
+</div>
+</body>
+</html>

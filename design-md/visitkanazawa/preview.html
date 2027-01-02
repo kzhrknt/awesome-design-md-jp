@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: 金沢旅物語（金沢市観光公式サイト）</title>
+<!-- ★ Web フォントの link を意図的に 1 本も置いていない。
+     実サイトは @import で Noto Serif JP を要求しているが、明朝スタックの 11 個中 10 番目にあり、
+     1 番目の游明朝が macOS / Windows に必ずあるため到達しない。
+     document.fonts は 400 / 600 とも unloaded、フォントファイルの取得は全ページ 0 件。
+     ＝このサイトの和文は OS 同梱の游明朝・游ゴシックだけで組まれている（CDP 実測 YuMincho / YuGothic）。 -->
+<style>
+  :root {
+    /* === Colors ===
+       実サイトの :root は自社トークン 16 個。カテゴリ色は変数に入っていない。実測日 2027-01-02 */
+    --color:        #4d4d4d;  /* ★本文の文字。可視 86 要素 */
+    --color-white:  #ffffff;  /* 面の上の文字。可視 95 要素 */
+    --color-gold:   #b9840c;  /* ★アクセント。塗り 14 要素（行きたいリスト・番号バッジ） */
+    --color-dark:   #1a1a1a;  /* 濃い面。塗り 11 要素（もっと見る・言語切替・左サイドバー） */
+    --color-card:   #f5f3ee;  /* ★カードの地。塗り 50 要素（最多）。白ではない生成り */
+    --color-page:   #f2f2f2;  /* ページの地。html/body に塗り指定は無く div::after が受け持つ */
+
+    /* 写真の上のベール */
+    --veil-dark:  rgba(0, 0, 0, 0.2);          /* ヒーローのキャプション。21 要素 */
+    --veil-light: rgba(255, 255, 255, 0.9);    /* スポットカードの見出し帯。16 要素 */
+
+    /* カテゴリ色（季節・ジャンル。連番で補間しない） */
+    --cat-beige:  #e0c1b0;
+    --cat-purple: #4f43a9;
+    --cat-pink:   #ff7085;
+    --cat-teal:   #0a8fa1;
+    --cat-red:    #f04831;
+    --cat-orange: #cf5819;
+
+    /* === Fonts ===
+       明朝スタックの実サイトは最後から 2 番目に "Noto Serif JP" を挟むが一生到達しないので、
+       preview では宣言ごと省いている（実装するときも足す意味は無い。足すなら 1 番目に置く）。 */
+    --font: "Yu Gothic", YuGothic, "ヒラギノ角ゴ ProN W3", "Hiragino Kaku Gothic ProN",
+            メイリオ, Meiryo, "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --font-min: 游明朝, YuMincho, "Yu Mincho", "ヒラギノ明朝 ProN W3", HiraMinProN-W3,
+                "Hiragino Mincho ProN", HG明朝E, "ＭＳ Ｐ明朝", "MS PMincho", "ＭＳ 明朝", serif;
+
+    --wrap-fit: calc(100% - 32px);
+    --container: 1140px;   /* Bootstrap 5 の .container 既定値そのまま */
+  }
+
+  /* html に font-size の宣言が無い ＝ UA 既定の 16px。22 幅すべて動かない */
+
+  body {
+    margin: 0;
+    background: var(--color-page);
+    color: var(--color);
+    font-family: var(--font);
+    font-size: 16px;
+    /* ★ここがこのサイトの核心。3 つはセットで写す */
+    line-height: 1;                /* 無単位。行間比 1.00 が 164 要素。本文は必ず宣言し直す */
+    text-align: justify;           /* 可視 233 要素 */
+    text-justify: inter-word;
+    word-break: break-all;         /* 可視 334 要素。熟語の途中でも折り返して行末を揃える */
+    letter-spacing: normal;
+    /* font-feature-settings は書かない。游明朝は palt を持っているので、
+       足すと実測 1082.53px → 976.53px（−9.8%）と詰まって別物になる */
+  }
+
+  .wrap { max-width: var(--container); margin: 0 auto; padding: 40px 16px 64px; }
+  section { margin-bottom: 56px; }
+
+  h1.page-title {
+    font-family: var(--font-min);
+    font-size: 1.75em; font-weight: bold; line-height: 1.4;
+    margin: 0 0 6px;
+  }
+  .page-sub { font-family: var(--font); font-size: 0.87em; line-height: 1.75; margin: 0 0 36px; }
+
+  h2.sec {
+    font-family: var(--font-min);
+    font-size: 1.42em; font-weight: bold; line-height: 1.5;
+    margin: 0 0 16px;
+  }
+  h3.sub {
+    font-family: var(--font-min);
+    font-size: 1.12em; font-weight: bold; line-height: 1.5;
+    margin: 28px 0 10px;
+  }
+  p { margin: 0 0 10px; line-height: 1.75; }   /* ★宣言し直さないと body の 1 が降りる */
+  .note { font-family: var(--font); font-size: 0.87em; line-height: 1.75; }
+
+  /* ---- ヒーロー（白の 2px 枠 ＋ 黒のベール。影は使わない） ---- */
+  .hero {
+    position: relative;
+    display: grid; place-items: center;
+    min-height: 280px;
+    border-radius: 4px;
+    background-image:
+      linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.28)),
+      linear-gradient(140deg, #6a7f93 0%, #43586e 48%, #2b3a4b 100%);
+    background-color: #43586e;
+  }
+  .hero h2 {
+    font-family: var(--font-min);
+    font-size: 1.25em; font-weight: bold;
+    letter-spacing: 0.2em;       /* ★20px のとき 4px。字間を使う唯一の箇所 */
+    line-height: 1.6em;
+    color: var(--color-white);
+    background: var(--veil-dark);
+    border: 2px solid var(--color-white);
+    padding: 0.8em 1em;
+    margin: 1.5em;
+    text-align: center;
+  }
+
+  /* ---- カード（地は生成り・角丸 4px・影なし） ---- */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card {
+    background: var(--color-card);
+    border-radius: 4px;
+    box-shadow: none;            /* ★3 ページとも影は 0 種 */
+    overflow: hidden;
+  }
+  .card__media {
+    position: relative; height: 140px;
+    background-image: linear-gradient(130deg, #9aa98e 0%, #7c8e7a 55%, #5d6f5f 100%);
+    background-color: #7c8e7a;
+  }
+  .card__cap {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: var(--veil-light);
+    font-family: var(--font-min);
+    font-size: 1.12em; font-weight: bold; line-height: 1.5;
+    color: var(--color);
+    padding: 8px 12px;
+    text-align: left;
+  }
+  .card__body { padding: 12px 14px 18px; }
+  .card__text { font-family: var(--font); font-size: 0.87em; line-height: 1.75; margin: 0; }
+
+  /* ---- ボタン ---- */
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn-gold {
+    font-family: var(--font);
+    font-size: 16px; font-weight: bold;
+    color: var(--color-white); background: var(--color-gold);
+    border: 0; border-radius: 4px; padding: 10px 20px;
+    text-decoration: none; line-height: 1.4;
+  }
+  .btn-gold.is-hover { background: #a0730a; }
+  .btn-gold.is-focus { outline: 2px solid var(--color-dark); outline-offset: 2px; }
+  .btn-dark {
+    font-family: var(--font-min);
+    font-size: 1.12em; font-weight: bold;
+    color: var(--color-white); background: var(--color-dark);
+    border: 0; border-radius: 6px; padding: 10px 24px;
+    text-decoration: none; line-height: 1.4;
+  }
+
+  /* ---- 番号バッジ ---- */
+  .nums { display: flex; gap: 10px; align-items: center; }
+  .num {
+    display: grid; place-items: center;
+    width: 28px; height: 28px;
+    font-family: var(--font); font-size: 16px; font-weight: 400; line-height: 28px;
+    color: var(--color); background: var(--cat-beige);
+    border-radius: 100%;
+  }
+  .num--alt { background: var(--cat-orange); color: var(--color-white); }
+
+  /* ---- タグ ---- */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    font-family: var(--font); font-size: 12px; line-height: 1.4;
+    color: var(--color-white); padding: 3px 10px; border-radius: 4px;
+  }
+  .tag--winter { background: var(--cat-purple); }
+  .tag--flower { background: var(--cat-pink); }
+  .tag--culture{ background: var(--cat-teal); }
+  .tag--hot    { background: var(--cat-red); }
+
+  /* ---- 検証用の表 ---- */
+  table.spec { border-collapse: collapse; width: 100%; background: var(--color-card); border-radius: 4px; overflow: hidden; font-family: var(--font); font-size: 0.87em; }
+  table.spec th, table.spec td { border-bottom: 1px solid #ddd9d1; padding: 9px 13px; text-align: left; vertical-align: top; line-height: 1.6; }
+  table.spec th { background: #e7e3da; font-weight: bold; }
+  .sw { display: inline-block; width: 16px; height: 16px; border-radius: 3px; vertical-align: -3px; margin-right: 6px; border: 1px solid rgba(0,0,0,.12); }
+
+  /* ---- 組版の対照デモ ---- */
+  .demo { background: var(--color-card); border-radius: 4px; padding: 16px 20px; }
+  .demo .col { width: 260px; border: 1px dashed #c9c3b6; padding: 10px; font-family: var(--font); font-size: 16px; line-height: 1.75; }
+  .demo .cols { display: flex; gap: 20px; flex-wrap: wrap; }
+  .just-on  { text-align: justify; text-justify: inter-word; word-break: break-all; }
+  .just-off { text-align: left; word-break: normal; }
+  /* ★.demo .col（詳細度 0,1,1）に line-height: 1.75 があるので、
+     対照側はクラスを重ねて詳細度を上げないと効かない（等倍クロップで気づいた） */
+  .demo .col.lh-on  { line-height: 1.75; }
+  .demo .col.lh-off { line-height: 1; }
+  .cap { font-family: var(--font); font-size: 12px; line-height: 1.6; margin: 6px 0 0; }
+
+  /* ---- レスポンシブ ---- */
+  @media (max-width: 767px) {
+    .cards { grid-template-columns: 1fr; }
+    h2.sec { font-size: 0.875em; }   /* 実サイトは 18px → 14px */
+    h3.sub { font-size: 0.744em; }   /* 17.92px → 11.9px */
+  }
+  @media (max-width: 400px) {
+    /* ★400px を境に流体へ。400px でちょうど 14px なので段差が出ない */
+    h2.sec, .card__text, .page-sub, .note { font-size: 3.5vw; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1 class="page-title">金沢旅物語</h1>
+  <p class="page-sub">金沢市観光公式サイト — Design System Preview / 実測日 2027-01-02</p>
+
+  <section>
+    <div class="hero">
+      <h2>金沢の初詣と新年のイベント情報</h2>
+    </div>
+    <p class="note">ヒーローのキャプションは <code>letter-spacing: 0.2em</code>（20px のとき 4px）＋ 白の 2px 枠 ＋ <code>rgba(0,0,0,0.2)</code> の面。<strong>字間を使うのはここだけ</strong>で、他の 174 要素は <code>normal</code>。影は一切使わず線で区切る。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">Color Palette</h2>
+    <table class="spec">
+      <tr><th>役割</th><th>値</th><th>実測</th></tr>
+      <tr><td><span class="sw" style="background:#f2f2f2"></span>ページの地</td><td><code>#f2f2f2</code></td><td>html/body に塗り指定が無く <code>div::after</code> が受け持つ</td></tr>
+      <tr><td><span class="sw" style="background:#f5f3ee"></span>カードの地</td><td><code>#f5f3ee</code></td><td>塗り 50 要素（最多）。<strong>白ではない生成り</strong></td></tr>
+      <tr><td><span class="sw" style="background:#4d4d4d"></span>本文の文字</td><td><code>#4d4d4d</code></td><td>可視 86 要素</td></tr>
+      <tr><td><span class="sw" style="background:#b9840c"></span>アクセント（金）</td><td><code>#b9840c</code></td><td>塗り 14 要素</td></tr>
+      <tr><td><span class="sw" style="background:#1a1a1a"></span>濃い面</td><td><code>#1a1a1a</code></td><td>塗り 11 要素</td></tr>
+      <tr><td><span class="sw" style="background:#ffffff"></span>面の上の文字</td><td><code>#ffffff</code></td><td>可視 95 要素</td></tr>
+    </table>
+    <div class="tags" style="margin-top:12px">
+      <span class="tag tag--winter">冬</span>
+      <span class="tag tag--flower">花の名所</span>
+      <span class="tag tag--culture">文化施設</span>
+      <span class="tag tag--hot">注目</span>
+    </div>
+    <p class="note">カテゴリ色は <code>#4f43a9</code> / <code>#ff7085</code> / <code>#0a8fa1</code> / <code>#f04831</code> / <code>#e0c1b0</code> / <code>#cf5819</code>。<strong>CSS 変数に入っていない</strong>（<code>:root</code> の 16 個に色は含まれない）。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">Typography</h2>
+
+    <h3 class="sub">和文の両端揃え（justify ＋ break-all はセット）</h3>
+    <div class="demo">
+      <div class="cols">
+        <div>
+          <div class="col just-on">金沢は加賀百万石の城下町。ひがし茶屋街や兼六園など、Life-changing な風景が徒歩圏に集まっています。</div>
+          <p class="cap"><strong>実サイト</strong>：<code>text-align: justify; text-justify: inter-word; word-break: break-all</code></p>
+        </div>
+        <div>
+          <div class="col just-off">金沢は加賀百万石の城下町。ひがし茶屋街や兼六園など、Life-changing な風景が徒歩圏に集まっています。</div>
+          <p class="cap">比較：<code>text-align: left; word-break: normal</code></p>
+        </div>
+      </div>
+      <p class="note" style="margin-top:10px">右端が揃っているかどうかと、欧文語（<code>Life-changing</code>）の割れ方を見る。<strong>片方だけ写すと別物になる</strong>：<code>justify</code> だけだと行間にアキができ、<code>break-all</code> だけだと左揃えのまま熟語が割れる。</p>
+    </div>
+
+    <h3 class="sub"><code>line-height: 1</code> は既定値。本文は必ず宣言し直す</h3>
+    <div class="demo" style="margin-top:10px">
+      <div class="cols">
+        <div>
+          <div class="col lh-on">兼六園は日本三名園のひとつ。四季折々の景色が楽しめる廻遊式庭園です。</div>
+          <p class="cap"><strong>宣言し直した場合</strong>：<code>line-height: 1.75</code>（記事の説明文・41 要素）</p>
+        </div>
+        <div>
+          <div class="col lh-off">兼六園は日本三名園のひとつ。四季折々の景色が楽しめる廻遊式庭園です。</div>
+          <p class="cap">宣言を忘れた場合：<code>body</code> の <code>line-height: 1</code> が降りて行が潰れる（164 要素がこの状態）</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub">サイズは <code>em</code> で書く</h3>
+    <table class="spec">
+      <tr><th>宣言</th><th>実測（body 16px のとき）</th><th>どこ</th></tr>
+      <tr><td><code>0.87em</code></td><td>13.92px</td><td>記事の説明文・日付</td></tr>
+      <tr><td><code>1.12em</code></td><td>17.92px</td><td>セクション見出し・ページャ</td></tr>
+      <tr><td><code>1.42em</code></td><td>22.72px</td><td>カード見出し</td></tr>
+    </table>
+    <p class="note"><code>em</code> は親のサイズに乗るので、<strong>px に読み替えると入れ子の計算が壊れる</strong>。ウェイトは 400 と 700 の 2 段だけ（500 / 600 は 1 要素も無い）。</p>
+
+    <h3 class="sub">Web フォントは 1 本も読まない</h3>
+    <table class="spec">
+      <tr><th>書体</th><th>出どころ</th><th>実測</th></tr>
+      <tr><td>游明朝（見出し・記事タイトル・ナビ）</td><td>OS 同梱</td><td>可視 151 要素。CDP の実描画書体も <code>YuMincho</code></td></tr>
+      <tr><td>游ゴシック（本文・UI）</td><td>OS 同梱</td><td>可視 49 要素。CDP は <code>YuGothic</code></td></tr>
+      <tr><td>Noto Serif JP</td><td><code>@import</code>（status 200・248 faces）</td><td><strong>フォント要求 0 件・<code>unloaded</code></strong>。スタックの 10 番目で到達しない</td></tr>
+    </table>
+    <p class="note"><code>font-feature-settings</code> の宣言も CSS 全文に 0 件。<strong>ただし游明朝は <code>palt</code> を持っている</strong>（実測 1082.53px → 976.53px ＝ −9.8%）。足すと実サイトと別物になるので書かない。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">Components</h2>
+
+    <h3 class="sub">Buttons &amp; Badges</h3>
+    <div class="btns">
+      <a href="#" class="btn-gold">行きたいリスト</a>
+      <a href="#" class="btn-gold is-hover">行きたいリスト（hover）</a>
+      <a href="#" class="btn-gold is-focus">行きたいリスト（focus）</a>
+      <a href="#" class="btn-dark">特集記事をもっと見る</a>
+    </div>
+    <div class="nums" style="margin-top:14px">
+      <span class="num">1</span><span class="num">2</span><span class="num">3</span>
+      <span class="num num--alt">4</span>
+      <span class="note" style="margin-left:8px">番号バッジ：<code>border-radius: 100%</code> / <code>line-height: 28px</code></span>
+    </div>
+
+    <h3 class="sub">Cards（生成りの地・角丸 4px・影なし）</h3>
+    <div class="cards">
+      <div class="card">
+        <div class="card__media"><div class="card__cap">兼六園</div></div>
+        <div class="card__body"><p class="card__text">日本三名園のひとつ。四季折々の景色が楽しめる廻遊式庭園。</p></div>
+      </div>
+      <div class="card">
+        <div class="card__media"><div class="card__cap">金沢城公園・玉泉院丸庭園</div></div>
+        <div class="card__body"><p class="card__text">加賀百万石の象徴。復元された菱櫓・五十間長屋がみどころ。</p></div>
+      </div>
+      <div class="card">
+        <div class="card__media"><div class="card__cap">ひがし茶屋街</div></div>
+        <div class="card__body"><p class="card__text">紅殻格子の町家が続く。石畳の通りに甘味処と工芸の店が並ぶ。</p></div>
+      </div>
+    </div>
+    <p class="note">写真の上の見出し帯は <code>rgba(255, 255, 255, 0.9)</code>（16 要素）。<strong>影は 3 ページとも 0 種</strong>で、層は面の重なりだけで作る。</p>
+  </section>
+
+  <section>
+    <h2 class="sec">Layout &amp; Responsive</h2>
+    <table class="spec">
+      <tr><th>項目</th><th>値</th><th>メモ</th></tr>
+      <tr><td>ルート</td><td><code>html</code> に宣言なし</td><td>UA 既定の 16px。22 幅すべて動かない</td></tr>
+      <tr><td>コンテナ</td><td><code>1140px</code></td><td>Bootstrap 5 の <code>.container</code> 既定値</td></tr>
+      <tr><td>ブレークポイント</td><td>576 / 768 / 992 / 1200 / 1400px</td><td>max 側は <code>.98</code> 方式（Bootstrap 5）</td></tr>
+      <tr><td>崖</td><td><strong>768 / 767px の 1 箇所</strong></td><td>h2 18→14px、h3 17.92→11.9px（p は 13.92→14px とわずかに上がる）</td></tr>
+      <tr><td>400px 未満</td><td><code>font-size: 3.5vw</code></td><td><strong>400px でちょうど 14px なので段差が無い</strong>（399px で 13.965px、375px で 13.125px、320px で 11.2px）</td></tr>
+      <tr><td>デスクトップの骨格</td><td>左 256px 固定サイドバー ＋ 右カルーセル</td><td>サイドバーにロゴと <code>language</code> を縦に積む</td></tr>
+    </table>
+    <p class="note">規定の 4 幅（1440 / 1200 / 834 / 375px）では <strong>400px の境界が見えない</strong>。375px だけが流体域に入る。</p>
+  </section>
+
+</div>
+</body>
+</html>

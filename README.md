@@ -34,7 +34,7 @@
 各 DESIGN.md のデザイントークンを可視化したショーケースページ（`preview.html`）を同梱しています。
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (756 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (759 sites)</a>
 </p>
 
 <table>
@@ -1189,6 +1189,11 @@
 <td align="center"><strong>シキボウ</strong><br><img src="design-md/shikibo/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>シダックス</strong><br><img src="design-md/shidax/preview-screenshot.png" width="120"></td>
 </tr>
+<tr>
+<td align="center"><strong>東京ズーネット</strong><br><img src="design-md/tokyo-zoo/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>金沢旅物語</strong><br><img src="design-md/visitkanazawa/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>天王寺動物園</strong><br><img src="design-md/tennojizoo/preview-screenshot.png" width="120"></td>
+</tr>
 </table>
 
 ### テンプレートの使い方
@@ -2005,11 +2010,14 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 | [四国水族館 (Shikoku Aquarium)](https://shikoku-aquarium.jp/) | Aquarium / Leisure | [DESIGN.md](design-md/shikoku-aquarium/DESIGN.md) | [preview.html](design-md/shikoku-aquarium/preview.html) |
 | [シキボウ (Shikibo)](https://www.shikibo.co.jp/) | Textile / Materials | [DESIGN.md](design-md/shikibo/DESIGN.md) | [preview.html](design-md/shikibo/preview.html) |
 | [シダックス (SHIDAX)](https://www.shidax.co.jp/) | Food Service / Outsourcing | [DESIGN.md](design-md/shidax/DESIGN.md) | [preview.html](design-md/shidax/preview.html) |
+| [東京ズーネット (TOKYO ZOO NET)](https://www.tokyo-zoo.net/) | Zoo / Public Institution | [DESIGN.md](design-md/tokyo-zoo/DESIGN.md) | [preview.html](design-md/tokyo-zoo/preview.html) |
+| [金沢旅物語 (VISIT KANAZAWA)](https://www.kanazawa-kankoukyoukai.or.jp/) | Tourism / DMO | [DESIGN.md](design-md/visitkanazawa/DESIGN.md) | [preview.html](design-md/visitkanazawa/preview.html) |
+| [天王寺動物園 (TENNOJI ZOO)](https://www.tennojizoo.jp/) | Zoo / Public Institution | [DESIGN.md](design-md/tennojizoo/DESIGN.md) | [preview.html](design-md/tennojizoo/preview.html) |
 
 ### Previews
 
 <p align="center">
-  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (756 sites)</a>
+  <a href="https://kzhrknt.github.io/awesome-design-md-jp/gallery.html">Gallery (759 sites)</a>
 </p>
 
 <table>
@@ -3163,6 +3171,11 @@ Without these specifications, AI agents produce Japanese UI with broken typograp
 <td align="center"><strong>四国水族館</strong><br><img src="design-md/shikoku-aquarium/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>シキボウ</strong><br><img src="design-md/shikibo/preview-screenshot.png" width="120"></td>
 <td align="center"><strong>シダックス</strong><br><img src="design-md/shidax/preview-screenshot.png" width="120"></td>
+</tr>
+<tr>
+<td align="center"><strong>東京ズーネット</strong><br><img src="design-md/tokyo-zoo/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>金沢旅物語</strong><br><img src="design-md/visitkanazawa/preview-screenshot.png" width="120"></td>
+<td align="center"><strong>天王寺動物園</strong><br><img src="design-md/tennojizoo/preview-screenshot.png" width="120"></td>
 </tr>
 </table>
 
